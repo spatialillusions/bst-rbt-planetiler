@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareGeometries } from '../../scripts/lib/geometry-comparison.mjs';
+import { attributeSignature, compareGeometries } from '../../scripts/lib/geometry-comparison.mjs';
 const feature=(geometry,properties={},type=2)=>({geometry,properties,type});
 const layer=(features,extent=4096)=>({features,extent});
+test('unsafe MVT integers compare exactly to numeric floats while genuine strings remain distinct',()=>{
+  assert.equal(attributeSignature({area:'9248477632528384'},{area:'uint'}),attributeSignature({area:9248477632528384},{area:'double'}));
+  assert.notEqual(attributeSignature({area:'9248477632528385'},{area:'uint'}),attributeSignature({area:9248477632528384},{area:'double'}));
+  assert.notEqual(attributeSignature({area:'9248477632528384'},{area:'string'}),attributeSignature({area:9248477632528384},{area:'double'}));
+  assert.notEqual(attributeSignature({area:'18446744073709551615'},{area:'uint'}),attributeSignature({area:18446744073709551615},{area:'double'}));
+});
 test('geometry comparison normalizes extent, ring start, orientation and attribute changes',()=>{
   const a=layer([feature([[[0,0],[10,0],[10,10],[0,0]]],{area:50},3)]);
   const b=layer([feature([[[40,40],[40,0],[0,0],[40,40]]],{area:51},3)],16384);

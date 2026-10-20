@@ -1,6 +1,6 @@
 # Current implementation checkpoint
 
-Updated 20 October 2026, 19:00 UTC. Owner: Codex. This supplements the phased [implementation plan](implementation-plan.md); its unchecked tasks and review gates remain authoritative. All 59 layer implementations remain partial. Contours are excluded throughout.
+Updated 20 October 2026, 19:32 UTC. Owner: Codex. This supplements the phased [implementation plan](implementation-plan.md); its unchecked tasks and review gates remain authoritative. All 59 layer implementations remain partial. Contours are excluded throughout.
 
 ## Results that can be reproduced now
 
@@ -10,7 +10,10 @@ The following archives exist locally. Large artifacts and their detailed manifes
 |---|---:|---|---:|---|---:|
 | `stockholm-valid-coalescing.mbtiles` | 52,981,760 | 2,036 tiles; 1,612,897 features; zero errors | 111.41 | 4 GB | 2,934,030,336 bytes |
 | `tokyo-valid-coalescing-4g.mbtiles` | 240,599,040 | 968 tiles; 14,325,289 features; zero errors | 138.45 | 4 GB | 4,998,066,176 bytes |
-| `global-preview-wrapped-points.mbtiles` | 1,560,576 | All 85 world tiles at z0–3; 9,232 features; zero errors | 48.54 | 4 GB | 5,545,672,704 bytes |
+| `global-preview-wrapped-points.mbtiles` | 1,560,576 | Historical structural scan: 85 tiles; 9,232 features; source audit added later | 48.54 | 4 GB | 5,545,672,704 bytes |
+| `global-preview-reviewed-rings.mbtiles` | 1,560,576 | 85 tiles; 9,232 features; zero errors; one reviewed partial source relation | 61.92 | 4 GB | 5,397,696,512 bytes |
+| `rotterdam-valid-coalescing-4g.mbtiles` | 124,403,712 | 1,325 tiles; 5,489,550 features; zero errors | 176.04 | 4 GB | 3,199,078,400 bytes |
+| `washington-robust-coalescing-4g.mbtiles` | 139,939,840 | 1,506 tiles; 5,964,192 features; zero errors | 129.55 | 4 GB | 3,287,752,704 bytes |
 
 The regional timings overlap each other; downloads/rendering also ran on the machine. These are development measurements including generation, not isolated benchmarks or end-to-end preparation timings. Working sets include mapped/native pages and can exceed the heap limit. Sampled temporary-directory peaks are 1,653,924,261 / 2,834,179,830 / 2,653,084,185 bytes respectively; inputs, prepared sources and output are additional. No RBT speedup or full-planet capacity claim is established.
 
@@ -24,8 +27,8 @@ Changed pixels as a percentage of each 768×768 view, actual MapLibre style zoom
 |---|---:|---:|---:|---:|---:|
 | Stockholm latest, z13 | 1.847% | 1.507% | 0.669% | 0.687% | 0.663% |
 | Tokyo latest, z13 | 1.007% | 1.120% | 1.208% | 1.215% | 1.089% |
-| Rotterdam prior coalescing repair, z13 | 0.784% | 0.926% | 0.923% | 0.957% | 0.918% |
-| Washington prior coalescing repair, z13 | 1.812% | 0.819% | 0.926% | 0.940% | 0.869% |
+| Rotterdam valid coalescing, z13 | 0.783% | 0.926% | 0.925% | 0.959% | 0.917% |
+| Washington robust coalescing, z13 | 1.796% | 0.802% | 0.926% | 0.940% | 0.869% |
 | Global preview, Stockholm center, z0 | 0.064% | 0.075% | 0.077% | 0.073% | 0.065% |
 | Global preview, Stockholm center, z3 | 0.112% | 0.167% | 0.088% | 0.087% | 0.067% |
 | Global preview, Fiji east, z3 | 0.006% | 0.005% | 0.004% | 0.004% | 0.003% |
@@ -77,7 +80,7 @@ To reproduce a render, stop the recorded candidate server, prepare its configura
 Set-ExecutionPolicy Bypass -Scope Process -Force
 . ./scripts/Use-Toolchain.ps1
 ./scripts/Stop-ComparisonServer.ps1 -Side candidate
-node scripts/prepare-comparison.mjs --candidate test-output/candidates/global-preview-wrapped-points.mbtiles
+node scripts/prepare-comparison.mjs --candidate test-output/candidates/global-preview-reviewed-rings.mbtiles
 ./scripts/Start-ComparisonServer.ps1 -Side candidate -Port 8081
 node --disable-warning=ExperimentalWarning scripts/render-compare.mjs --case fiji-east --zoom 3 `
   --output test-output/comparisons/renders/NEW_FIJI_RUN
@@ -89,15 +92,28 @@ Keep the phase tasks open until their full exit gates pass. Each defect fix need
 
 | Priority / phase | Concrete next action | Verification needed before closing |
 |---|---|---|
-| 1 / P8-02, P8-03 | Rebuild Rotterdam and Washington with the polygon repair; scan all tiles and rerender all five styles. | No unknown processing failures; zero geometry/schema errors; retained detail and comparisons recorded. |
-| 2 / P8-04 | Trace the single intermittent water polygon absent in Washington's center tile to source selection/geometry/date. | Exact object evidence and same-input fixture; restore it if caused by implementation. |
+| 1 / P8-02, P8-03 | Latest repair rebuilds and five-style renders for Rotterdam/Washington pass. Finish rechecking all regions with the new partial-source audit, then broaden zooms/locations. | No unknown processing failures or unreviewed partial rings; full scans; retained detail and comparisons recorded. |
+| 2 / P8-04 | Washington pool date/classification investigation is complete: its two rings match exactly in permanent water. Keep the documented discrepancy; investigate the other individual source differences. | See the [source difference register](source-difference-register.md); do not apply old tags to new data. |
 | 3 / P8-04 | Resolve remaining NGA equal-priority name ties and unnamed cemetery global ranks. Current SQL has no final tie rule. | Broad source-ID evidence or same-input upstream oracle; no city-specific name overrides or invented ranking. |
-| 4 / P8-02, P8-04 | Compare all 85 low-zoom tiles by layer and canonical geometry; test adjacent-tile mosaics, low/mid zoom transitions, polar and antimeridian cases. | Explicit missing/extra features and numeric discrepancies triaged; valid geometry alone cannot close this. |
+| 4 / P8-02, P8-04 | All 85 low-zoom tile comparisons now exist; triage their remaining differences and test adjacent-tile mosaics, low/mid zoom transitions, polar and antimeridian cases. | Explicit missing/extra features and numeric discrepancies triaged; valid geometry alone cannot close this. |
 | 5 / P4, P8-04 | Assess adjacency-only polygon coalescing and remaining simplification/repair equivalence to Clipper/GEOS. | Same-input fixtures for touching, overlapping and separated equal-attribute polygons; line shared-node and tiny-polygon cases. |
 | 6 / P1 | Finish all 535 catalog files and verify hashes/content. | Completed downloads plus semantic coverage acceptance; original incomplete NGA ZIPs remain rejected and complete REST replacements retain provenance. |
 | 7 / P3, P8-05 | Freeze startup configurations/provenance, detect source drift, record validator artifact/config hashes and repeat with different worker counts. Provide durable pinned SDK acquisition. | Controlled mutation/recovery fixtures, canonical semantic repeatability, fresh-checkout setup; runtime jar freezing alone is insufficient. |
 | 8 / P9-01, P9-03 | Measure a complete-tag native OSM prefilter and plan disk-bounded global contexts/shards. | Retain every required OSM mapping and member dependency; measure filter/node-map/sort/output size plus remaining Overture and headroom before a global run. |
-| 9 / P9-03, P9-04 | Replace planet-scale dependency bottlenecks: dams currently stage all nearby-candidate roads/water with a 5-million-row budget; densify water-only component IDs; precompute globally consistent forests, river context and cemetery ranks; prepare global Overture output. | Same-input whole-region/shard equivalence and seam tests with memory/disk limits enforced; no lost features at ownership boundaries. |
+| 9 / P9-03, P9-04 | Replace planet-scale dependency bottlenecks: dams currently stage all nearby-candidate roads/water with a 5-million-row budget; water-only IDs are now dense and tested with 64-bit sparse store IDs; precompute globally consistent forests, river context and cemetery ranks; prepare global Overture output. | Same-input whole-region/shard equivalence and seam tests with memory/disk limits enforced; no lost features at ownership boundaries. |
 | 10 / P9-02, P9-04–06 | Run matched RBT/Planetiler benchmarks, full high-zoom global generation, stratified release verification and independent-machine handover. | Entire source/preparation cost included; 59 layers; full provenance and accepted parity; no production claim from the 48-second low-zoom preview. |
 
 Native complete-tag filtering and geographic ownership shards above are proposals, not implemented production features. No monolithic full-planet high-zoom build has been shown to fit this machine. At 19:00 UTC C: had approximately 327 GB free, while 190 catalog files were still pending. Recheck capacity before launching larger jobs; preserve original reference/raw inputs.
+
+
+## Later checkpoint: dense water IDs, complete world diagnostics and source audit
+
+Commit `7604030c3fce1dd2887ce7f228d46843ef5a4fee` contains the prior checkpoint. Subsequent changes add a real 82 KB encoded urban-polygon regression: fixed-grid union can fail even when every component polygon is valid. Complete-collection GeometryFixer repair followed by the same-grid union preserves expected topology/area and restores Washington's failed layer. A structurally valid but processing-rejected archive remains rejected.
+
+Water connectivity now maps shared 64-bit store FIDs to dense water-only IDs in SQLite. Stockholm's 6,033 water records use 24,136 index bytes, independent of unrelated families. A fixture starts FIDs above five billion and proves the water-row budget, cluster count and output remain correct. The fresh Stockholm control matches all 9,672 center features, every attribute and every canonical path; its 4 GB heap run took 87.58 seconds with OS Java peak working set 2,851,643,392 bytes.
+
+`compare-low-zooms.mjs` reads every world tile through z3, records per-tile SHA/schema/count/geometry diagnostics and tool/config hashes, and rejects archive drift during inspection. It found zero missing tiles/schema errors. All 1,444 ADM0 label paths and attributes and all 97 hydrographic label paths/attributes match exactly. Most ADM1/place labels also match; glacier grouping and several line/shape differences remain. Numeric comparison now handles int64 values above JavaScript's safe integer range exactly, including integer-valued floating encodings, while retaining genuine string distinctions. The earlier apparent Antarctic area mismatch was a comparison representation issue.
+
+The world audit identified two dated source changes (Washington pool and Jerusalem raw-name eligibility) and Sulawesi's open main island ring. Read the [object-specific evidence](source-difference-register.md). The fifth SDK overlay reports partial multipolygon assembly; the source-review gate rejects unreviewed partial rings while preserving the actual Imposm/SDK closed-piece geometry. Source review is scoped to the exact input SHA and diagnostic. It is neither a geometry repair nor parity acceptance. `global-preview-partial-audit` correctly rejected its unreviewed Sulawesi diagnostic; `global-preview-reviewed-rings` subsequently built and passed all 85 tiles with the reviewed diagnostic retained. The current pointer identifies the latter.
+
+Current tests: 109 Java, 14 Node and six offline Python tests; repository checks include all 175 vendored files. The source catalog was 379/535 complete at 19:31 UTC (205,404,038,320 bytes); sixteen transfers continue. C: had roughly 304 GB free. Recheck resource capacity and source status before larger work.

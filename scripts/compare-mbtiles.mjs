@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { decodeTile } from './lib/mvt.mjs';
 import { generatedPath } from './lib/output-path.mjs';
 import { validateLayers } from './lib/contract-validation.mjs';
-import { compareGeometries } from './lib/geometry-comparison.mjs';
+import { attributeSignature, compareGeometries } from './lib/geometry-comparison.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (key, fallback) => { const i = argv.indexOf(key); return i < 0 ? fallback : argv[i + 1]; };
@@ -28,14 +28,13 @@ for (const [side, filename] of [['reference', opt('--reference', 'test-data/tile
     report.sides[side] = { file: path.resolve(filename), tileBytes: row?.tile_data.length ?? 0, tilePresent: !!row, schemaErrors: validateLayers(decoded[side], contract, zoom) };
   } finally { db.close(); }
 }
-const signature = attrs => JSON.stringify(Object.fromEntries(Object.entries(attrs).sort(([a], [b]) => a.localeCompare(b))));
 for (const id of [...new Set(Object.values(decoded).flat().map(l => l.name))].sort()) {
   const result = { id };
   for (const side of ['reference', 'candidate']) {
     const layer = decoded[side].find(l => l.name === id);
     const attrs = {}, names = {}, values = {};
     for (const feature of layer?.features ?? []) {
-      const key = signature(feature.properties); attrs[key] = (attrs[key] ?? 0) + 1;
+      const key = attributeSignature(feature.properties,feature.propertyTypes); attrs[key] = (attrs[key] ?? 0) + 1;
       if (feature.properties.name) names[feature.properties.name] = (names[feature.properties.name] ?? 0) + 1;
       for (const field of ['subclass', 'class', 'dps_type', 'lifecycle_type', 'z_level']) {
         const value = feature.properties[field];

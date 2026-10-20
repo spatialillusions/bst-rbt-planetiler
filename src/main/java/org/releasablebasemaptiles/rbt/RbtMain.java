@@ -17,6 +17,7 @@ public final class RbtMain {
 
   public static void main(String[] argv) throws Exception {
     Instant started = Instant.now();
+    com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
       .withDefault("tile_format", "mvt");
     String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
@@ -57,6 +58,7 @@ public final class RbtMain {
         }
       }
       profile.setSourceExceptions(allowed);
+      com.onthegomap.planetiler.RbtMultipolygonAudit.configure(allowed);
     }
     if (!fixtureMode && enabled.contains("place_labels")) {
       var source = RbtSources.ngaSource("populated_places",args.getString("region","Prepared regional source name","stockholm"));
@@ -90,7 +92,9 @@ public final class RbtMain {
     try { planetiler.setOutput(output).run(); }
     finally { profile.closeLookups(); }
     Map<String, Object> manifest = new LinkedHashMap<>();
-    manifest.put("status", profile.processingFailures() == 0 ? "partial-development" : "rejected-processing-failures"); manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
+    var partialSourceGeometry=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot();
+    boolean unreviewedPartial=partialSourceGeometry.stream().anyMatch(row->!Boolean.TRUE.equals(row.get("reviewed")));
+    manifest.put("status", profile.processingFailures() != 0 ? "rejected-processing-failures" : unreviewedPartial ? "rejected-partial-source-review" : "partial-development"); manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
     manifest.put("auxiliaryInputs", auxiliaryInputs);
     manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));
@@ -104,6 +108,8 @@ public final class RbtMain {
     if (!placeIndex.isEmpty()) manifest.put("ngaPlaceIndex",new ObjectMapper().readValue(Path.of(placeIndex+".source.json").toFile(),Map.class));
     manifest.put("processingFailures", profile.processingFailures()); manifest.put("failureExamples", profile.failureExamples());
     manifest.put("diagnosedSourceGeometryFailures", profile.diagnosedSourceFailures());
+    manifest.put("partialSourceGeometryAudit",partialSourceGeometry);
+    manifest.put("partialSourceGeometryPolicy","Preserve upstream partial geometry; reject development publication until every partial ring has input-hash-scoped review. This is not parity acceptance.");
     manifest.put("deferredGeometry", profile.deferredDiagnostics());
     manifest.put("sourceExceptionConfigSha256", sha256(sourceExceptionFile));
     manifest.put("geometryDiagnostics", new java.util.TreeMap<>(planetiler.stats().dataErrors()));
@@ -126,6 +132,7 @@ public final class RbtMain {
     }
     new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(Path.of(output + ".build.json").toFile(), manifest);
     if (profile.processingFailures() != 0) throw new IllegalStateException("Candidate rejected: " + profile.processingFailures() + " feature processing failures; inspect build manifest");
+    if(unreviewedPartial)throw new IllegalStateException("Candidate rejected: unreviewed partial source rings; inspect partialSourceGeometryAudit in build manifest");
   }
 
   private static String sha256(Path file) throws Exception {

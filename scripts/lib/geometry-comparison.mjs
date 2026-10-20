@@ -1,5 +1,12 @@
 // Diagnostic matching only: nearby features are not evidence of identical source identity.
-export const attributeSignature = properties => JSON.stringify(Object.fromEntries(Object.entries(properties).sort(([a],[b]) => a.localeCompare(b))));
+export const attributeSignature = (properties,propertyTypes={}) => JSON.stringify(Object.fromEntries(Object.entries(properties).sort(([a],[b]) => a.localeCompare(b)).map(([key,value])=>{
+  // The MVT decoder retains unsafe int64 values as decimal strings. Compare
+  // their exact numeric value with integer-valued floats without conflating
+  // actual string attributes or rounding int64 values through a JS Number.
+  if(typeof value==='string' && ['int','uint','sint'].includes(propertyTypes[key]))value={$numericInteger:BigInt(value).toString()};
+  else if(typeof value==='number' && Number.isInteger(value) && !Number.isSafeInteger(value))value={$numericInteger:BigInt(value).toString()};
+  return [key,value];
+})));
 const pointKey = p => `${p[0]},${p[1]}`;
 const same = (a,b) => a[0] === b[0] && a[1] === b[1];
 function canonicalPath(path, closed) {
@@ -19,7 +26,7 @@ function prepared(feature, extent, index) {
   const segments = paths.flatMap(p => p.slice(1).map((v,i) => [p[i],v]));
   const bounds = vertices.reduce((b,[x,y]) => [Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)],[Infinity,Infinity,-Infinity,-Infinity]);
   const geometry = feature.type+':'+paths.map(p => canonicalPath(p,feature.type === 3)).sort().join('|');
-  return { index, feature, paths, vertices, segments, bounds, geometry, attributes:attributeSignature(feature.properties) };
+  return { index, feature, paths, vertices, segments, bounds, geometry, attributes:attributeSignature(feature.properties,feature.propertyTypes) };
 }
 function pointSegmentSquared(p,a,b) {
   const dx=b[0]-a[0],dy=b[1]-a[1],denominator=dx*dx+dy*dy;
@@ -37,7 +44,7 @@ function directedDistance(a,b) {
   return Math.sqrt(maximum);
 }
 export function vertexSegmentDistance(a,b) { return Math.max(directedDistance(a,b),directedDistance(b,a)); }
-const stableAttributes = p => attributeSignature(Object.fromEntries(Object.entries(p).filter(([key]) => !['area','length'].includes(key))));
+const stableAttributes = feature => attributeSignature(Object.fromEntries(Object.entries(feature.properties).filter(([key]) => !['area','length'].includes(key))),feature.propertyTypes);
 
 export function compareGeometries(reference, candidate, { maximumDistance=32, maximumPairVertices=10000, exampleLimit=12 }={}) {
   const left=(reference?.features??[]).map((f,i) => prepared(f,reference.extent,i));
@@ -56,10 +63,10 @@ export function compareGeometries(reference, candidate, { maximumDistance=32, ma
   // Bounds pruning and explicit vertex budgets keep expensive diagnostics bounded.
   const edges=[], buckets=new Map(); let skippedLargePairs=0;
   for (const b of right) if (!usedRight.has(b.index)) {
-    const key=b.feature.type+stableAttributes(b.feature.properties), bucket=buckets.get(key)??[];
+    const key=b.feature.type+stableAttributes(b.feature), bucket=buckets.get(key)??[];
     bucket.push(b);buckets.set(key,bucket);
   }
-  for (const a of left) if (!usedLeft.has(a.index)) for (const b of buckets.get(a.feature.type+stableAttributes(a.feature.properties))??[]) {
+  for (const a of left) if (!usedLeft.has(a.index)) for (const b of buckets.get(a.feature.type+stableAttributes(a.feature))??[]) {
     if (a.bounds.some((v,i) => Math.abs(v-b.bounds[i])>maximumDistance)) continue;
     if (a.vertices.length+b.vertices.length>maximumPairVertices) { skippedLargePairs++;continue; }
     const distance=vertexSegmentDistance(a,b);

@@ -95,6 +95,29 @@ foreach ($file in $manifest.files) {
   public static double decodeWorldY(long encoded) {
     if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.worldY(encoded);
 '@
+    } elseif ($file.path -like '*/OsmMultipolygon.java') {
+        $text = Replace-ExactlyOnce $text 'getClosedRings(nodeCache, minGap, fix, idSegments)' 'getClosedRings(nodeCache, minGap, fix, idSegments, osmId)'
+        $text = Replace-ExactlyOnce $text 'List<LongArrayList> idSegments) throws GeometryException {' 'List<LongArrayList> idSegments, long osmId) throws GeometryException {'
+        $text = Replace-ExactlyOnce $text '    List<Ring> polygons = new ArrayList<>(idSegments.size());' "    List<Ring> polygons = new ArrayList<>(idSegments.size());`n    int unclosed = 0;"
+        $text = Replace-ExactlyOnce $text '      int size = segment.size();' "      int size = segment.size();`n      if (size < 4) { unclosed++; continue; }"
+        $text = Replace-ExactlyOnce $text @'
+        addPolygonRings(polygons, fixed);
+      }
+    }
+    return polygons;
+'@ @'
+        addPolygonRings(polygons, fixed);
+      } else {
+        unclosed++;
+      }
+    }
+    if (unclosed > 0 && !polygons.isEmpty()) {
+      com.onthegomap.planetiler.RbtMultipolygonAudit.record(osmId, unclosed, polygons.size());
+    }
+    return polygons;
+'@
+        # Retain short open fragments for the completeness check as well.
+        $text = Replace-ExactlyOnce $text 'if (value.size() >= 4 && (value.get(0) == value.get(value.size() - 1) || entry.key == value.get(0))) {' 'if (value.size() >= 2 && (value.get(0) == value.get(value.size() - 1) || entry.key == value.get(0))) {'
     } elseif ($file.path -like '*/FeatureGroup.java') {
         $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
         $text = Replace-ExactlyOnce $text '        VectorTile tile = new VectorTile();' '        VectorTile tile = new VectorTile(RbtPrecision.outputScale(tileCoord.z()));'

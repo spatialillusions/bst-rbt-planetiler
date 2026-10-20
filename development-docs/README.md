@@ -14,6 +14,7 @@ The required result is a global Web Mercator MBTiles file as close as possible t
 | [Source data and operations](source-data-and-operations.md) | Existing commands, download recovery, input provenance, storage planning, and operational limitations |
 | [Execution log](execution-log.md) | Current implementation, working commands, measured results, and unresolved defects |
 | [Current checkpoint and remaining gaps](current-checkpoint.md) | Latest validated outputs, reproduction commands, and ordered work for the next developer |
+| [Source difference register](source-difference-register.md) | Object-specific historical/source-geometry explanations and unresolved differences |
 
 ## Verified starting state
 
@@ -27,7 +28,7 @@ These are observations from this workspace, not claims that an implementation is
 - [x] Added PowerShell catalog, download, background-launch, and verification scripts.
 - [x] Started background downloads and verified hashes for completed files during initial setup.
 - [ ] Finish downloading and semantically validating all inputs.
-- [x] Build a partial Java profile with 59 development layer processors, pinned dependencies, and 105 passing Java tests.
+- [x] Build a partial Java profile with 59 development layer processors, pinned dependencies, and 109 passing Java tests.
 - [x] Implement reproducible TileServer GL reference/candidate comparisons for all five supplied styles.
 - [x] Validate every tile in the latest Stockholm and Tokyo archives and a complete global zoom 0-3 preview.
 - [ ] Demonstrate regional parity, benchmark resource usage, and build the planet.

@@ -28,7 +28,9 @@ try {
         }
     }
     $revision = (& git.exe rev-parse HEAD).Trim()
-    & git.exe diff --quiet HEAD
+    # Suppress line-ending conversion warnings without changing repository
+    # settings; PS5 turns native stderr into a terminating error when redirected.
+    & git.exe -c core.safecrlf=false diff --quiet HEAD
     if ($LASTEXITCODE -eq 1) { $revision += '+dirty' }
     elseif ($LASTEXITCODE) { throw 'Cannot inspect profile working tree' }
     $memory = if ($env:RBT_HEAP) { $env:RBT_HEAP } else { '8g' }

@@ -24,6 +24,10 @@
     {
       "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/geo/GeoUtils.java",
       "sha256": "f1be87993eb28a6d39597f2f56a8257f928c930464f215ea1455b6a825669bf2"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/reader/osm/OsmMultipolygon.java",
+      "sha256": "d5614365032decba64dab02bd6076205e42f23fbfc5468b11d2bc2d7cbcf2a87"
     }
   ]
 }

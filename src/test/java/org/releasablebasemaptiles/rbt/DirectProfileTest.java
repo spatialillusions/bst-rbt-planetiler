@@ -26,6 +26,16 @@ class DirectProfileTest {
   private static final String RING = "LINESTRING(18 59,18.01 59,18.01 59.01,18 59.01,18 59)";
   private static final String LINE = "LINESTRING(18 59,18.01 59.01)";
 
+  @Test void changingIntermittentBasinToPermanentReflectingPoolMovesTheSameShape() throws Exception {
+    // r13212718 changed these tags on 2026-09-08, after the reference build.
+    var layers=Set.of("water_polygon","inland_water_intermittent_polygon");
+    var old=process(RING,Map.of("natural","water","water","basin","intermittent","yes"),layers);
+    var current=process(RING,Map.of("natural","water","water","reflecting_pool","intermittent","no"),layers);
+    assertEquals(1,old.size());assertEquals("inland_water_intermittent_polygon",old.getFirst().getLayer());
+    assertEquals(1,current.size());assertEquals("water_polygon",current.getFirst().getLayer());
+    assertEquals(old.getFirst().getGeometry(),current.getFirst().getGeometry());
+  }
+
   @Test void grainPolygonCreatesPointAndRetainsNonPowerStationSqlEligibility() throws Exception {
     var features = process(RING, Map.of("man_made", "silo", "content", "wheat"), Set.of("grain_point", "grain_polygon", "pumping_station_polygon", "pumping_station_label"));
     assertEquals(Set.of("grain_point", "grain_polygon", "pumping_station_polygon", "pumping_station_label"), features.stream().map(FeatureCollector.Feature::getLayer).collect(java.util.stream.Collectors.toSet()));

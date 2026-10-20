@@ -9,6 +9,23 @@ import org.locationtech.jts.io.WKTReader;
 import org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer;
 
 class PolygonCoalescerTest {
+  @Test void denseValidComponentsThatBreakFixedGridUnionAreRepairedWithoutDroppingArea() throws Exception {
+    int[] commands;
+    try(var input=new java.io.DataInputStream(new java.util.zip.GZIPInputStream(java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/test/resources/fixtures/washington-coalescing-topology.commands.gz"))))) {
+      commands=new int[input.readInt()];for(int i=0;i<commands.length;i++)commands[i]=input.readInt();
+    }
+    var encoded=new VectorTile.VectorGeometry(commands,com.onthegomap.planetiler.geo.GeometryType.POLYGON,0);
+    var geometry=encoded.decode();
+    for(int i=0;i<geometry.getNumGeometries();i++)assertTrue(geometry.getGeometryN(i).isValid());
+    assertThrows(org.locationtech.jts.geom.TopologyException.class,()->org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(geometry,new org.locationtech.jts.geom.PrecisionModel(16)));
+    var fixed=org.locationtech.jts.geom.util.GeometryFixer.fix(geometry);
+    var expected=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(fixed,new org.locationtech.jts.geom.PrecisionModel(16));
+    var output=PolygonCoalescer.coalesce(List.of(new VectorTile.Feature("builtup_polygon",0,encoded,Map.of("class","osm"))),8);
+    assertEquals(1,output.size());assertEquals(Map.of("class","osm"),output.getFirst().tags());
+    var actual=output.getFirst().geometry().decode();assertTrue(actual.isValid());
+    assertEquals(expected.getArea(),actual.getArea(),1e-9);
+    assertTrue(expected.equalsTopo(actual));
+  }
   @Test void overlappingPartsBecomeAValidUnionAtTheFull16384Grid() throws Exception {
     var reader=new WKTReader();
     var a=reader.read("POLYGON((10.015625 10.015625,10.046875 10.015625,10.046875 10.046875,10.015625 10.046875,10.015625 10.015625))");

@@ -37,7 +37,17 @@ public final class PolygonCoalescer {
         if(!geometry.isValid()) {
           if(geometry.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget: "+geometry.getNumPoints());
           var precision=new org.locationtech.jts.geom.PrecisionModel(16<<scale);
-          var united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(geometry,precision);
+          org.locationtech.jts.geom.Geometry united;
+          try { united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(geometry,precision); }
+          catch(org.locationtech.jts.geom.TopologyException e) {
+            // An invalid collection can have valid individual polygons yet fail
+            // the fixed-grid union. Repair the complete collection first, then
+            // repeat on the same output grid; never skip the failed features.
+            var fixed=org.locationtech.jts.geom.util.GeometryFixer.fix(geometry);
+            if(fixed.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget after fixing: "+fixed.getNumPoints(),e);
+            united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(fixed,precision);
+            stats.dataError("coalesce_union_topology_repair");
+          }
           if(!united.isValid())united=org.locationtech.jts.geom.util.GeometryFixer.fix(united);
           // SDK helper orients shells clockwise in Cartesian coordinates. Reverse
           // afterwards for the MVT Y-down winding, retaining the full z13 grid.

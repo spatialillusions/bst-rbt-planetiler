@@ -132,6 +132,16 @@
       "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
       "previousInputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
       "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
+    },
+    {
+      "inputSha256": "8707e06a5238fa72358bb623f8987a76a52e4d51707f6f5eb02ed4fe1f7064e8",
+      "source": "osm",
+      "type": "relation",
+      "id": 3986124,
+      "errorContains": "error building multipolygon 3986124: 1 unclosed rings discarded while retaining 13 closed rings",
+      "reason": "Complete current Sulawesi subgraph has all 677 member ways and nodes, but endpoints 3232831070 and 296291197 are 13695.988 metres apart. Independent Osmium rejects area export. Both pinned Imposm buildRings and Planetiler retain closed rings when another ring remains open; preserve that source behavior while reporting it. The 13 retained small rings explain rank 7 instead of the reference rank 2. Relation 293 is dated 2026-08-19; versions 294/295 changed membership after the reference on 2026-09-14/20.",
+      "evidence": "development-docs/source-difference-register.md",
+      "acceptance": "Reviewed source diagnostic for the exact global place extract in development only. Preserve upstream partial geometry and record it in partialSourceGeometryAudit; this is not reference or release parity acceptance. Unknown partial rings reject publication."
     }
   ]
 }
