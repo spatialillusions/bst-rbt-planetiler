@@ -78,6 +78,11 @@ foreach ($file in $manifest.files) {
             new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
 '@
     } elseif ($file.path -like '*/GeoUtils.java') {
+        $text = Replace-ExactlyOnce $text '      if (naiveSnap.isValid()) {' @'
+      // A collapsed exterior with a surviving inner ring can be a valid LINESTRING.
+      // Polygon repair must retain its dimension; use the robust reducer otherwise.
+      if (naiveSnap.isValid() && (naiveSnap.isEmpty() || naiveSnap instanceof org.locationtech.jts.geom.Polygonal)) {
+'@
         $text = Replace-ExactlyOnce $text '  public static long encodeFlatLocation(double lon, double lat) {' @'
   public static long encodeFlatLocation(double lon, double lat) {
     if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.encode(lon, lat);

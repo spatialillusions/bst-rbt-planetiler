@@ -111,6 +111,7 @@ public final class RbtProfile implements Profile {
     return false;
   }
   public void setPlaces(PlaceLayers places) { this.places = places; }
+  public void closeLookups() throws Exception { places.close(); }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
@@ -143,6 +144,9 @@ public final class RbtProfile implements Profile {
     if (deferredDams != null) deferredDams.process(source,mappings);
     if (deferredRivers != null) deferredRivers.process(source,mappings);
     if (enabled.contains("utility_point")) for (String table : new String[]{"utility_point", "building_polygon"}) {
+      // Building geometry is only needed for the SQL's selected man_made values.
+      // Avoid assembling and calculating areas for every ordinary planet building.
+      if (table.equals("building_polygon") && !UtilityRules.buildingEligible(source.tags())) continue;
       var utilityRow = mappings.row(table, source);
       if (utilityRow == null) continue;
       boolean onLand = false;
@@ -345,8 +349,13 @@ public final class RbtProfile implements Profile {
         case "point" -> source.isPoint() ? features.point(id) : features.pointOnSurface(id);
         default -> throw new IllegalArgumentException("Unsupported geometry " + layer.geometry());
       };
+      boolean preserveMaximumDetail=java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--simplify-only-low-zooms");
       feature.setId(0).setZoomRange(start, end).setBufferPixels(5)
-        .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(0.1).setPixelToleranceAtMaxZoom(0);
+        .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(0.1)
+        .setPixelToleranceAtMaxZoom(preserveMaximumDetail?0:0.1)
+        // SDK render_maxzoom defaults to 14 even with maxzoom=13. Apply the
+        // layer's actual RBT maximum explicitly rather than relying on that default.
+        .setPixelToleranceOverrides(z -> preserveMaximumDetail && z==Math.min(layer.maxzoom(),13)?0:0.1);
       encoded.forEach(feature::setAttr);
       start = end;
     }
@@ -374,7 +383,7 @@ public final class RbtProfile implements Profile {
       "rbt:tag_compatibility", mappings.compatibility(),
       "rbt:node_coordinates",System.getProperty("rbt.node_coordinates","planetiler"),
       "license", credits.path("license").toString(),
-      "rbt:known_gaps", "Land-cover dissolves, river relation unions, remaining normalization, complete global NGA recovery, dam dependency partitioning, numerical LSIB audit parity, and regional/global acceptance pending",
+      "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");
   }
 }

@@ -1,14 +1,16 @@
 param(
     [int]$Concurrency = 4,
     [string]$Only,
-    [switch]$AuxiliaryOnly
+    [switch]$AuxiliaryOnly,
+    [string]$CatalogFile = "$PSScriptRoot/../config/auxiliary-sources.json",
+    [string]$DataDirectory = "$PSScriptRoot/../test-data"
 )
 $ErrorActionPreference = 'Stop'
 if ($Concurrency -lt 1 -or $Concurrency -gt 16) { throw 'Concurrency must be between 1 and 16' }
 $repo = [IO.Path]::GetFullPath("$PSScriptRoot/..")
-$catalogPath = "$repo/config/auxiliary-sources.json"
+$catalogPath = [IO.Path]::GetFullPath($CatalogFile)
 $catalog = Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json
-$dataRoot = "$repo/test-data"
+$dataRoot = [IO.Path]::GetFullPath($DataDirectory)
 $logRoot = "$dataRoot/download-logs"
 New-Item -ItemType Directory -Force $logRoot | Out-Null
 $lockPath = "$logRoot/download.lock"

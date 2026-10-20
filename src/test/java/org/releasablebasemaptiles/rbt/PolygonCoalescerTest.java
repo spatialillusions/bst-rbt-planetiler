@@ -9,6 +9,13 @@ import org.locationtech.jts.io.WKTReader;
 import org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer;
 
 class PolygonCoalescerTest {
+  @Test void emptyEncodedGeometryCannotMakeAnOtherwiseValidPolygonLayerFail() throws Exception {
+    var polygon=VectorTile.encodeGeometry(new WKTReader().read("POLYGON((0 0,1 0,1 1,0 0))"));
+    var empty=new VectorTile.VectorGeometry(new int[0],com.onthegomap.planetiler.geo.GeometryType.POINT,0);
+    var valid=new VectorTile.Feature("water",0,polygon,Map.of());
+    assertEquals(List.of(valid),PolygonCoalescer.coalesce(List.of(new VectorTile.Feature("water",0,empty,Map.of()),valid),9));
+    assertThrows(IllegalArgumentException.class,()->PolygonCoalescer.coalesce(List.of(new VectorTile.Feature("water",0,VectorTile.encodeGeometry(new WKTReader().read("POINT(1 1)")),Map.of())),9));
+  }
   @Test void coalescingRetainsSub4096PartsAndSeparatesAttributes() throws Exception {
     var reader = new WKTReader();
     var a = reader.read("POLYGON((10.015625 10.015625,10.03125 10.015625,10.03125 10.03125,10.015625 10.03125,10.015625 10.015625))");

@@ -15,7 +15,16 @@ import org.locationtech.jts.io.WKBWriter;
 public final class SpatialStore implements AutoCloseable {
   private final Connection connection;
   private final PreparedStatement insert;
-  private final ObjectMapper json = new ObjectMapper();
+  private final ObjectMapper json = exactNumbers();
+  private static ObjectMapper exactNumbers() {
+    // Float.toString's shortest decimal round-trips only when decoded as Float.
+    // Generic JSON readers use Double; write the exact promoted value instead.
+    var module=new com.fasterxml.jackson.databind.module.SimpleModule();
+    module.addSerializer(Float.class,new com.fasterxml.jackson.databind.JsonSerializer<Float>() {
+      @Override public void serialize(Float value,com.fasterxml.jackson.core.JsonGenerator generator,com.fasterxml.jackson.databind.SerializerProvider provider) throws java.io.IOException { generator.writeNumber(value.doubleValue()); }
+    });
+    return new ObjectMapper().registerModule(module);
+  }
   private final WKBWriter writer = new WKBWriter();
   private int pending;
   public final Path path;

@@ -176,7 +176,7 @@ Observed sizes at the initial handover:
 | Existing terrain | 111.11 GB |
 | Pinned Overture raw objects | 276.86 GB total, largely still pending |
 | C: total capacity | Approximately 1.023 TB |
-| Free C: space at the latest handover check | Approximately 552 GB, with most downloads still outstanding |
+| Free C: space at the coordinate checkpoint | Approximately 395 GB, with Overture downloads still outstanding |
 
 These use decimal units. Source ZIP extraction, prepared indexes, node maps, intermediate/sorted features, candidate output, and rendering artifacts need additional space. The general Planetiler disk guidance for OSM basemaps is not a measured estimate for this richer RBT profile. RBT-specific Overture and geometry processing may change the total substantially.
 
@@ -206,8 +206,43 @@ python scripts/prepare-admin.py
 
 The background process and logs are recorded in `test-data/download-logs/nga-rest-run.json`. Fixed object-ID snapshots, raw compressed JSON pages, page hashes, source TSVs and final manifests are under `test-data/auxiliary/nga-rest/`. Rerunning the same family/scope resumes valid pages. A membership/count change rejects completion and requires investigation; do not silently refresh the snapshot. Do not run a second writer for a locked family/scope. Washington's regional NGA files contain their schema and zero records, which is correct for NGA's domestic-US exclusion.
 
-The Java regional runner freezes its selected NGA places path/manifest before reading. It prefers the completed regional subset to avoid accidentally loading eight million global place rows into heap. The current one-million-row in-memory budget fails explicitly; a disk-backed name index remains required for planet work. Dam dependencies have a separate five-million-record regional budget. These controls are guardrails, not proof that global processing is ready.
+The Java regional runner freezes its selected NGA places path/manifest before reading. It prefers the completed regional subset; its one-million-row in-memory budget fails explicitly. A disk-backed index is now available for complete global matching, as described below. Dam dependencies retain a separate five-million-record regional budget. These controls are guardrails, not proof that global processing is ready.
 
 `Initialize-Geo.ps1` also installs the SHA256-pinned GeographicLib wheel in [geo-python-requirements.txt](../config/geo-python-requirements.txt). Administrative preparation writes six global GeoParquet files, a source/outputs manifest and a measured LSIB supplement audit. The audit's numerical equivalence to PostGIS remains an acceptance task. Hydrographic preparation keeps the original SQL SELECT and its unresolved equal-priority coordinate ties.
 
 Full global NGA acquisition, original-catalog completion, accepted source coverage, and measured output/temp capacity are all separate gates. The historical free-space figure above is not current capacity. Check live free bytes and account for remaining raw downloads before a planet run.
+
+## Completed global NGA names and disk index
+
+All three global NGA recovery families are now complete: 625,018 administrative, 2,584,820 hydrographic and 8,043,966 populated-place rows. Original incomplete ZIPs remain preserved. Global hydrographic preparation produced 1,747,934 label points; regional hydrographic adapters remain the default for regional comparisons.
+
+After a successful build, prepare or verify the global populated-place index:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Prepare-PlaceIndex.ps1
+```
+
+The wrapper uses a frozen profile jar and a 2 GB Java heap limit. Preparation streams the TSV, uses a 64 MiB SQLite page cache and disk-backed sorting, commits bounded batches, builds a covering name/coordinate index, checks input hashes before and after, checks row counts and publishes only the complete result. Repeating the command verifies/reuses the same source/index; incompatible existing output is preserved and rejected. A `.lock` file prevents concurrent publication. Investigate a stale lock's PID before removing that exact file; failed unpublished staging files remain evidence. The current global result is `test-data/prepared/indexes/nga-places-global.sqlite`, 1,090,523,136 bytes; its sidecar records input and output SHA256.
+
+To exercise the global index against a regional OSM build, add all three arguments to `Run-Rbt.ps1` so source provenance and index agree:
+
+```powershell
+--nga-places-path=test-data/auxiliary/nga-rest/global/populated_places/records.tsv
+--nga-places-manifest=test-data/auxiliary/nga-rest/global/populated_places/records.source.json
+--nga-places-index=test-data/prepared/indexes/nga-places-global.sqlite
+```
+
+Each worker has a read-only connection with a 4 MiB page cache. Matching preserves Java Locale.ROOT name folding, live-variant filtering, preferred conventional/native selection, the exact 0.5 degree circle, aliases, source ordinal ties, nullable display values and string identifiers. Preferred rows intentionally retain the upstream second query's retirement semantics. Three offline Java fixtures compare memory/disk results, concurrency, the covering query plan, source/version mismatch, empty inputs and incomplete preparation. Readers close at generation completion. Startup verifies the index's full file hash and source sidecar; source snapshot drift safeguards elsewhere remain separate work.
+
+## Stop and resume catalog downloads
+
+`Stop-AuxiliaryDownloads.ps1` verifies the recorded manager's command and process creation time, stops its scheduler, then verifies and stops only its curl children writing `.part` files inside the data directory. It preserves completed files, partial bytes and ETag/request headers, then checks the exclusive download lock is released. Do not stop only the scheduler and leave orphan curl writers running.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Stop-AuxiliaryDownloads.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-AuxiliaryDownloads.ps1 -Concurrency 8
+```
+
+An offline Windows HTTP fixture verifies the second-manager lock, actual worker cancellation, retained partial bytes, ETag-constrained HTTP Range resume, final payload/hash completion and removal of the partial name. Run `python -m unittest discover -s test/tooling -p test_auxiliary_downloads.py`. The real catalog manager was restarted from four to eight workers on 20 October after this fixture passed; run metadata contains its current PID/log paths. Download completion remains a separate check. The publisher's October listing exposed only Overture releases `2026-09-23.0` and `2026-09-23.1`; it cannot reconstruct the earlier-than-7-September building snapshot from that listing.
+
+`scripts/Measure-Rbt.ps1 -RunId UNIQUE_ID` accepts the same profile arguments as the runner and supplies its own fresh temporary directory. It retains logs, sampled memory/CPU/run-directory sizes and measurement limitations under `test-output/performance/UNIQUE_ID/`. Samples are every two seconds; working sets can include shared/mapped pages, disk figures exclude inputs/prepared indexes/output and are apparent file bytes. This establishes development measurements only, without an isolated RBT baseline or planet capacity guarantee.

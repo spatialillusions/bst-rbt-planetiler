@@ -15,7 +15,8 @@ public final class PolygonCoalescer {
   public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features, int zoom) {
     var groups = new LinkedHashMap<Map<String,Object>, List<VectorTile.Feature>>();
     for (var feature : features) {
-      if (feature.geometry().geomType() != GeometryType.POLYGON) throw new IllegalArgumentException("Polygon coalescer received another geometry type");
+      if (feature.geometry().isEmpty()) continue;
+      if (feature.geometry().geomType() != GeometryType.POLYGON) throw new IllegalArgumentException("Polygon coalescer received " + feature.geometry().geomType() + " with " + feature.geometry().commands().length + " commands: " + java.util.Arrays.toString(java.util.Arrays.copyOf(feature.geometry().commands(),Math.min(30,feature.geometry().commands().length))));
       groups.computeIfAbsent(feature.tags(), key -> new ArrayList<>()).add(feature);
     }
     var result = new ArrayList<VectorTile.Feature>();

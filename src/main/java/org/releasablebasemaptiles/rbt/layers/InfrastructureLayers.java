@@ -59,6 +59,7 @@ public final class InfrastructureLayers {
       emit.emit(family + "_polygon", source, features, attrs); emit.emit(family + "_label", source, features, attrs);
     }
     if (enabled.contains("radar_label")) for (String table : new String[]{"utility_point", "building_polygon"}) {
+      if (table.equals("building_polygon") && !"radar".equals(string(source.tags(),"tower:type"))) continue;
       row = mappings.row(table, source);
       if (row != null && "radar".equals(string(row, "tower_type"))) {
         var attrs = normal(row); put(attrs, "name", name(row));

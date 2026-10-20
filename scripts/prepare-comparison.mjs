@@ -3,11 +3,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generatedPath } from './lib/output-path.mjs';
 import { DatabaseSync } from 'node:sqlite';
+import { assertCandidateStatus } from './lib/candidate-status.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (key, fallback) => { const i = args.indexOf(key); return i < 0 ? fallback : args[i + 1]; };
 const candidate = opt('--candidate');
+let candidateStatus=null;
+if (candidate) {
+  const buildManifest=candidate+'.build.json';
+  if (!fs.existsSync(buildManifest)) throw new Error('Candidate requires its successful .build.json provenance');
+  candidateStatus=assertCandidateStatus(JSON.parse(fs.readFileSync(buildManifest,'utf8')));
+}
 const output = generatedPath(opt('--output', 'test-output/comparisons/current'));
 const assets = path.join(root, 'test-data/tileserver-gl');
 const cases = JSON.parse(fs.readFileSync(path.join(root, 'config/comparison-cases.json'), 'utf8'));
@@ -49,7 +56,8 @@ for (const side of candidate ? ['reference', 'candidate'] : ['reference']) {
   finally { database.close(); }
   manifest.sides.push({ side, config: configPath, archive, archiveBytes: fs.statSync(archive).size,
     bounds: metadata.bounds?.split(',').map(Number), minzoom: Number(metadata.minzoom), maxzoom: Number(metadata.maxzoom),
-    buildManifest: fs.existsSync(archive + '.build.json') ? archive + '.build.json' : null });
+    buildManifest: fs.existsSync(archive + '.build.json') ? archive + '.build.json' : null,
+    ...(side==='candidate'?{candidateStatus}:{}) });
 }
 fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(JSON.stringify(manifest));

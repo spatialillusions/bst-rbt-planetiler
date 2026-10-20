@@ -53,7 +53,15 @@ public final class RbtMain {
     if (!fixtureMode && enabled.contains("place_labels")) {
       var source = RbtSources.ngaSource("populated_places",args.getString("region","Prepared regional source name","stockholm"));
       args = args.withDefault("nga_places_path",source.data().toString()).withDefault("nga_places_manifest",source.manifest().toString());
-      profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.load(Path.of(args.getString("nga_places_path","Frozen NGA populated-place records",null)),RbtSources.selectedSource("natural_earth_10m")));
+      String indexArgument=args.getString("nga_places_index","Optional prepared disk-backed NGA place index","");
+      if (indexArgument.isEmpty()) profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.load(Path.of(args.getString("nga_places_path","Frozen NGA populated-place records",null)),RbtSources.selectedSource("natural_earth_10m")));
+      else {
+        Path index=Path.of(indexArgument),indexManifest=Path.of(indexArgument+".source.json");
+        var indexState=new ObjectMapper().readTree(indexManifest.toFile());
+        var sourceState=new ObjectMapper().readTree(Path.of(args.getString("nga_places_manifest","Frozen NGA populated-place provenance",null)).toFile());
+        if (!"complete".equals(indexState.path("status").asText()) || !sourceState.path("sha256").asText().equals(indexState.path("sourceSha256").asText()) || Files.size(index)!=indexState.path("bytes").asLong() || !sha256(index).equals(indexState.path("sha256").asText())) throw new IllegalArgumentException("NGA place index/source provenance does not match");
+        profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.loadIndexed(index,sourceState.path("sha256").asText(),RbtSources.selectedSource("natural_earth_10m")));
+      }
     }
     Path joinRoot = Path.of(args.getString("tmpdir", "Temporary working directory", "test-output/tmp"));
     protectTemporaryDirectory(joinRoot, input, output);
@@ -71,7 +79,8 @@ public final class RbtMain {
     var auxiliaryInputs = fixtureMode ? java.util.List.<Map<String,Object>>of() : RbtSources.register(planetiler, enabled, args);
     if (fixtureMode) planetiler.addGeoJsonSource("osm", input);
     else planetiler.addOsmSource("osm", input);
-    planetiler.setOutput(output).run();
+    try { planetiler.setOutput(output).run(); }
+    finally { profile.closeLookups(); }
     Map<String, Object> manifest = new LinkedHashMap<>();
     manifest.put("status", profile.processingFailures() == 0 ? "partial-development" : "rejected-processing-failures"); manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
@@ -80,6 +89,8 @@ public final class RbtMain {
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
     manifest.put("tagCompatibility", mappings.compatibility());
     manifest.put("nodeCoordinates",nodeCoordinates);
+    String placeIndex=args.getString("nga_places_index","Optional prepared disk-backed NGA place index","");
+    if (!placeIndex.isEmpty()) manifest.put("ngaPlaceIndex",new ObjectMapper().readValue(Path.of(placeIndex+".source.json").toFile(),Map.class));
     manifest.put("processingFailures", profile.processingFailures()); manifest.put("failureExamples", profile.failureExamples());
     manifest.put("diagnosedSourceGeometryFailures", profile.diagnosedSourceFailures());
     manifest.put("deferredGeometry", profile.deferredDiagnostics());

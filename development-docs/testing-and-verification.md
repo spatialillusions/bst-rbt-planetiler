@@ -215,7 +215,8 @@ Record paths and concise results in the tracked phase evidence record. Share/arc
 | `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-AuxiliarySources.ps1` | Exists; exits 1 while incomplete |
 | Same command with `-VerifyHashes` | Exists; hashes completed files and still exits 1 if other entries are incomplete |
 | `./mvnw -B verify` / `.\mvnw.cmd -B verify` | Planned after Phase 3 creates the wrapper/project; not runnable now |
-| Regional extract/build/inspect/compare/benchmark commands | Must be implemented and documented in Phases 2–9; no existing commands implied |
+| Regional extract/build/inspect/compare commands | Exist; see execution log and operations guide for exact current commands |
+| Resource measurement wrapper | `scripts/Measure-Rbt.ps1`; development sampling with explicit limitations, not an isolated benchmark |
 
 ## Final acceptance checklist
 
@@ -265,3 +266,7 @@ The reported distance is the symmetric maximum of vertex-to-segment distances, n
 The runner defaults to `--node-coordinates=imposm`, using the geographic integer scale in Imposm commit `3d25f252a2d7627e1a2600b281c46cc8ec183698` before projection. Longitude and latitude still occupy one eight-byte node slot together. `--node-coordinates=planetiler` selects the original SDK codec for controlled comparisons. Never mix a node-cache file between modes. Both modes and exact reference area values have Java regression tests, and manifests/archive metadata record the selected mode.
 
 River tests include complete relation length outside processing bounds. Forest tests cover the original 300-vertex eligibility threshold, per-zoom cascades, class/leaf separation, cross-cell touching after a 0.001 metre precision grid, scratch cleanup and explicit component budgets. The grid fixture detects JTS's single-input union shortcut, which otherwise fails to snap coordinates. JTS repair versus GEOS linework MakeValid parity and real adjacent-tile mosaics remain open.
+
+Additional regressions now cover a polygon turning into a line during grid snapping after simplification, exact float32 attributes through generic JSON spooling, and a small road bend retained at RBT z13 even when SDK `render_maxzoom` is 14. The latter uses a real generated archive and also verifies the bend simplifies at z12. Maximum-zoom preservation follows each pinned layer's `--simplify-only-low-zooms` flag; building, runway, station and military flags must be assessed separately. The current complete suite has 92 Java tests, 13 Node tests, four NGA recovery tests and one Windows download-lifecycle test.
+
+`prepare-comparison.mjs` now requires a candidate build manifest with `status=partial-development` and zero numeric processing failures. A rejected build cannot enter the comparison configuration merely because it contains a readable MBTiles file. A Node fixture and the rejected Washington candidate exercise this gate. Comparison reports still do not grant parity acceptance.

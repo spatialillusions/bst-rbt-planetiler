@@ -18,13 +18,19 @@ import org.releasablebasemaptiles.rbt.OsmMappings;
 import org.releasablebasemaptiles.rbt.TabularReader;
 
 /** 026_places city/town/village ranking and polygon island labels. */
-public final class PlaceLayers {
+public final class PlaceLayers implements AutoCloseable {
   public record Nga(String ufi, String designation, Integer display, String nameType, int ordinal, double lon, double lat) {}
   public record NaturalEarth(String name, String ascii, int rank, long population, double lon, double lat) {}
   private final Map<String, List<Nga>> variants = new HashMap<>();
   private final Map<String, Nga> preferred = new HashMap<>();
   private final List<NaturalEarth> naturalEarth = new ArrayList<>();
   private final Map<String, List<NaturalEarth>> neNames = new HashMap<>();
+  private NgaPlaceIndex index;
+  static final Set<String> NGA_COLUMNS = Set.of("ufi", "full_nm_nd", "lat_dd", "long_dd", "display", "desig_cd", "name_rank", "nt", "term_dt_f");
+  static Nga parseNga(Map<String,Object> row, int ordinal) {
+    String display = string(row,"display"), last = display.substring(display.lastIndexOf(',')+1);
+    return new Nga(string(row,"ufi"),string(row,"desig_cd"),last.isEmpty()?null:Integer.valueOf(last),string(row,"nt"),ordinal,Double.parseDouble(string(row,"long_dd")),Double.parseDouble(string(row,"lat_dd")));
+  }
   private static final Set<Long> SECONDARY = Set.of(235857686L,266478791L,1046100133L,2872238032L,26576175L,313764484L,32675806L,26938845L,301351574L,50794342L,4415037938L);
   public static PlaceLayers load(Path nga, Path ne) throws Exception {
     return load(nga,ne,1_000_000);
@@ -33,23 +39,30 @@ public final class PlaceLayers {
     if (maximumNgaRows < 1) throw new IllegalArgumentException("NGA place lookup row budget must be positive");
     var result = new PlaceLayers();
     int[] ordinal = {0};
-    TabularReader.read(nga, '\t', Set.of("ufi", "full_nm_nd", "lat_dd", "long_dd", "display", "desig_cd", "name_rank", "nt", "term_dt_f"), row -> {
+    TabularReader.read(nga, '\t', NGA_COLUMNS, row -> {
       if (ordinal[0] >= maximumNgaRows) throw new IllegalArgumentException("NGA place lookup row budget exceeded: " + maximumNgaRows + "; use a bounded regional input or implement a disk-backed global name index");
-      String display = string(row, "display"); String last = display.substring(display.lastIndexOf(',') + 1);
-      Integer maximum = last.isEmpty() ? null : Integer.valueOf(last);
-      var entry = new Nga(string(row, "ufi"), string(row, "desig_cd"), maximum, string(row, "nt"), ordinal[0]++, Double.parseDouble(string(row, "long_dd")), Double.parseDouble(string(row, "lat_dd")));
+      var entry = parseNga(row,ordinal[0]++);
       if (nonempty(string(row, "term_dt_f")) == null) result.variants.computeIfAbsent(fold(string(row, "full_nm_nd")), key -> new ArrayList<>()).add(entry);
       if ("1".equals(string(row, "name_rank")) && Set.of("C", "N").contains(entry.nameType())) result.preferred.merge(entry.ufi(), entry, (a,b) -> preference(a) <= preference(b) ? a : b);
     },true);
+    result.loadNaturalEarth(ne);
+    return result;
+  }
+  public static PlaceLayers loadIndexed(Path index, String expectedSourceSha256, Path ne) throws Exception {
+    var result = new PlaceLayers();
+    result.index = NgaPlaceIndex.open(index,expectedSourceSha256);
+    try { result.loadNaturalEarth(ne); return result; }
+    catch (Exception e) { result.close(); throw e; }
+  }
+  private void loadNaturalEarth(Path ne) throws Exception {
     var properties = new java.util.Properties(); properties.setProperty("open_mode", "1");
     try (var connection = DriverManager.getConnection("jdbc:sqlite:" + ne, properties); var query = connection.createStatement(); var rows = query.executeQuery("SELECT name,nameascii,rank_max,pop_max,geom FROM ne_10m_populated_places")) {
       while (rows.next()) {
         var geometry = GeoPackageGeometryData.create(rows.getBytes(5)).getGeometry();
         if (!(geometry instanceof mil.nga.sf.Point point)) throw new IllegalArgumentException("NE place is not a point");
-        result.addNe(new NaturalEarth(rows.getString(1), rows.getString(2), rows.getInt(3), rows.getLong(4), point.getX(), point.getY()));
+        addNe(new NaturalEarth(rows.getString(1), rows.getString(2), rows.getInt(3), rows.getLong(4), point.getX(), point.getY()));
       }
     }
-    return result;
   }
   public void addNe(NaturalEarth entry) {
     naturalEarth.add(entry);
@@ -63,13 +76,14 @@ public final class PlaceLayers {
     keys.add(fold(entry.ascii()).replace("-e-", " "));
     for (String key : keys) neNames.computeIfAbsent(key, unused -> new ArrayList<>()).add(entry);
   }
-  private static int preference(Nga n) {
+  static int preference(Nga n) {
     int designation = switch (n.designation()) { case "PPLC" -> 1; case "PPLCD" -> 2; case "PPL" -> 3; case "PPLA" -> 4; case "PPLA2" -> 5; case "PPLA3" -> 6; default -> 7; };
     return (n.nameType().equals("C") ? 0 : 10) + designation;
   }
-  private static String fold(String s) { return s == null ? "" : s.toLowerCase(Locale.ROOT); }
+  static String fold(String s) { return s == null ? "" : s.toLowerCase(Locale.ROOT); }
   private static double distance(double x, double y, double a, double b) { return Math.hypot(x-a, y-b); }
   public Nga matchNga(String local, String english, double lon, double lat) {
+    if (index != null) return index.match(local,english,lon,lat);
     Nga best = null; double bestDistance = Double.POSITIVE_INFINITY;
     for (String name : fold(local).equals(fold(english)) ? List.of(fold(local)) : List.of(fold(local), fold(english))) {
       for (Nga candidate : variants.getOrDefault(name, List.of())) {
@@ -79,6 +93,7 @@ public final class PlaceLayers {
     }
     return best == null ? null : preferred.get(best.ufi());
   }
+  @Override public void close() throws Exception { if (index != null) index.close(); }
   public NaturalEarth matchNe(String local, String english, double lon, double lat) {
     boolean wildcard = java.util.stream.Stream.of(local, english).anyMatch(s -> s != null && (s.contains("%") || s.contains("_") || s.contains("\\")));
     var candidates = wildcard ? naturalEarth.stream() : java.util.stream.Stream.concat(neNames.getOrDefault(fold(local), List.of()).stream(), neNames.getOrDefault(fold(english), List.of()).stream()).distinct();

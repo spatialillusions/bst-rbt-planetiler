@@ -10,6 +10,7 @@ public final class UtilityRules {
   private static final Set<String> POINT_TYPES = Set.of("oil_well", "petroleum_well", "antenna", "chimney", "communications_tower", "crane", "flare", "gasometer", "lighthouse", "mast", "obelisk", "offshore_platform", "pumping_station", "silo", "storage_tank", "stupa", "tower", "utility_pole", "water_tower", "windmill", "windpump", "generator", "pole", "portal", "substation", "light_major", "platform", "pylon", "gate");
   private static final Set<String> BUILDING_TYPES = Set.of("storage_tank", "oil_well", "petroleum_well", "offshore_platform", "lighthouse", "communications_tower", "tower", "mast", "antenna", "utility_pole", "pole", "water_tower", "substation", "transmission", "silo", "telescope", "lock_gate");
   private static final Pattern HEIGHT = Pattern.compile("^[0-9]+([.,][0-9]+)?\\s*m?$", Pattern.CASE_INSENSITIVE);
+  public static boolean buildingEligible(Map<String,Object> tags) { String value=string(tags,"man_made");return value!=null && BUILDING_TYPES.contains(value); }
   public static String height(Object value) {
     String raw = value == null ? null : value.toString().trim();
     return raw != null && HEIGHT.matcher(raw).matches() ? raw.replaceAll("[^0-9.,]", "").replace(',', '.') : null;
