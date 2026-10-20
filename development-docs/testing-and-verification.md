@@ -245,7 +245,7 @@ Test both read-time tag retention modes when changing OSM mappings or SQL transl
 ## Additional source and policy checks now available
 
 ```powershell
-# Three offline stdlib tests for NGA page recovery, membership and empty US subsets.
+# Four offline stdlib tests for NGA recovery, membership, retries and empty US subsets.
 python -m unittest discover -s test/tooling -p test_nga_rest.py
 # GIS-environment tests of actual pinned SQL selections and geodesy.
 python scripts/prepare-hydrographic.py --self-test
@@ -255,3 +255,13 @@ python scripts/audit-nga-coverage.py
 ```
 
 The first candidate enabling all 59 families is recorded in the execution log. Every layer remains partial. A locally absent layer may be legitimate; a globally present layer name alone is not evidence that its classifications, topology, label selection and zoom rules match. Inspect equal-priority NGA records at shared coordinates before interpreting a name difference as a classification defect. The global LSIB audit measured all seven supplements at 100% coincidence, but compare the numerical method against PostGIS before closing political-policy verification.
+
+## Geometry and coordinate diagnostics now available
+
+`compare-mbtiles.mjs` now also reports per-layer geometry diagnostics for the selected center tile. Coordinates are normalized to 4,096 units per tile edge, so different extents are comparable. Exact path matching ignores direction, polygon ring start and multipart order, but retains every vertex. Identical paths are paired first, preferring identical attributes. Remaining features can pair only as unique mutual nearest neighbours with identical attributes apart from `area` and `length`, within 32 normalized units. Ties and unpaired features remain explicit. These are diagnostic associations, not proof of common source identity.
+
+The reported distance is the symmetric maximum of vertex-to-segment distances, not continuous Hausdorff distance, polygon overlap or a topology acceptance check. Pairs exceeding the explicit vertex budget are skipped and counted. Source-date changes, split/merged features and different classifications can remain unmatched. Inspect the examples and original geometry before changing rules. Three independent Node fixtures cover extent/orientation normalization, attributes, resampling, displacement, ambiguous matching and budget rejection; the complete Node suite now has 12 tests.
+
+The runner defaults to `--node-coordinates=imposm`, using the geographic integer scale in Imposm commit `3d25f252a2d7627e1a2600b281c46cc8ec183698` before projection. Longitude and latitude still occupy one eight-byte node slot together. `--node-coordinates=planetiler` selects the original SDK codec for controlled comparisons. Never mix a node-cache file between modes. Both modes and exact reference area values have Java regression tests, and manifests/archive metadata record the selected mode.
+
+River tests include complete relation length outside processing bounds. Forest tests cover the original 300-vertex eligibility threshold, per-zoom cascades, class/leaf separation, cross-cell touching after a 0.001 metre precision grid, scratch cleanup and explicit component budgets. The grid fixture detects JTS's single-input union shortcut, which otherwise fails to snap coordinates. JTS repair versus GEOS linework MakeValid parity and real adjacent-tile mosaics remain open.

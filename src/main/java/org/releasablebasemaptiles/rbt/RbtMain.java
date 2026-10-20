@@ -19,6 +19,9 @@ public final class RbtMain {
     Instant started = Instant.now();
     Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
       .withDefault("tile_format", "mvt");
+    String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
+    if (!java.util.List.of("imposm","planetiler").contains(nodeCoordinates)) throw new IllegalArgumentException("Unknown OSM coordinate mode: " + nodeCoordinates);
+    System.setProperty("rbt.node_coordinates",nodeCoordinates);
     Path fixture = Path.of(args.getString("fixture", "Optional raw-tag GeoJSON fixture", ""));
     boolean fixtureMode = !fixture.toString().isEmpty();
     Path input = fixtureMode ? fixture : Path.of(args.getString("osm_path", "Local OSM PBF input", "test-data/extracts/stockholm.osm.pbf"));
@@ -54,7 +57,10 @@ public final class RbtMain {
     }
     Path joinRoot = Path.of(args.getString("tmpdir", "Temporary working directory", "test-output/tmp"));
     protectTemporaryDirectory(joinRoot, input, output);
-    profile.enableGeometryJoins(joinRoot.resolve("rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite"), args.getInteger("max_join_records", "Water connectivity record budget (4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in one water union before partitioning is required", 2_000_000));
+    // Planetiler clears its own temp directory at run startup. Keep the already-open
+    // source-join database outside that managed directory on Windows and Unix alike.
+    Path joinDatabase = joinRoot.resolveSibling(joinRoot.getFileName() + ".rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite");
+    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000));
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     if (!fixtureMode && (enabled.contains("airport_label") || enabled.contains("heliport_point"))) {
       var airports = org.releasablebasemaptiles.rbt.sources.AirportData.load(RbtSources.preparedSource("ourairports_airports"), enabled.contains("airport_label") ? RbtSources.preparedSource("ourairports_runways") : null);
@@ -73,12 +79,16 @@ public final class RbtMain {
     manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
     manifest.put("tagCompatibility", mappings.compatibility());
+    manifest.put("nodeCoordinates",nodeCoordinates);
     manifest.put("processingFailures", profile.processingFailures()); manifest.put("failureExamples", profile.failureExamples());
     manifest.put("diagnosedSourceGeometryFailures", profile.diagnosedSourceFailures());
     manifest.put("deferredGeometry", profile.deferredDiagnostics());
     manifest.put("sourceExceptionConfigSha256", sha256(sourceExceptionFile));
     manifest.put("geometryDiagnostics", new java.util.TreeMap<>(planetiler.stats().dataErrors()));
     manifest.put("javaVersion", System.getProperty("java.version")); manifest.put("maximumHeapBytes", Runtime.getRuntime().maxMemory());
+    manifest.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));
+    manifest.put("profileArtifactPath",System.getProperty("rbt.profile.path","in-process-test-classpath"));
+    manifest.put("profileSourceRevision",System.getProperty("rbt.profile.revision","in-process-test-classpath"));
     manifest.put("commandArguments", Arrays.asList(argv));
     manifest.put("toolchainLockSha256", sha256(Path.of("config/toolchain-lock.json")));
     manifest.put("contractSha256", sha256(Path.of("config/layer-contract.json")));
@@ -86,6 +96,12 @@ public final class RbtMain {
     manifest.put("rbtRuleProvenanceSha256", sha256(Path.of("vendor/rbt-schema-provenance.json")));
     Path inputManifest = Path.of(input + ".source.json");
     if (Files.isRegularFile(inputManifest)) manifest.put("inputProvenance", new ObjectMapper().readValue(inputManifest.toFile(), Map.class));
+    Path riverCheck = Path.of(input + ".river-check.json");
+    if (Files.isRegularFile(riverCheck)) {
+      var context = new ObjectMapper().readValue(riverCheck.toFile(),Map.class);
+      if (!sha256(input).equals(context.get("inputSha256"))) throw new IllegalArgumentException("River context check belongs to a different input: " + riverCheck);
+      manifest.put("riverRelationContext",context);
+    }
     new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(Path.of(output + ".build.json").toFile(), manifest);
     if (profile.processingFailures() != 0) throw new IllegalStateException("Candidate rejected: " + profile.processingFailures() + " feature processing failures; inspect build manifest");
   }
@@ -120,5 +136,11 @@ public final class RbtMain {
   static void protectTemporaryDirectory(Path temporary, Path input, Path output) throws Exception {
     Path root = canonicalDestination(temporary);
     if (root.startsWith(canonicalDestination(Path.of("test-data"))) || canonicalDestination(input).startsWith(root) || canonicalDestination(output).startsWith(root)) throw new IllegalArgumentException("Temporary directory overlaps input/reference/output paths");
+    if (Files.exists(root)) {
+      if (!Files.isDirectory(root)) throw new IllegalArgumentException("Temporary path is not a directory");
+      try (var entries = Files.list(root)) {
+        if (entries.findAny().isPresent()) throw new IllegalArgumentException("Temporary directory must be fresh or empty; no existing files were removed: " + root);
+      }
+    }
   }
 }

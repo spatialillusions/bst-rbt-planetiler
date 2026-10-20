@@ -10,6 +10,128 @@
       "reason": "Source relation has overlapping member ways 766510473 and 766510476 and does not close into a usable outer ring. All member ways are present. Independent osmium export also reports Could not build area geometry.",
       "evidence": "development-docs/execution-log.md",
       "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    },
+    {
+      "inputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "source": "osm",
+      "type": "relation",
+      "id": 8439456,
+      "errorContains": "error building multipolygon 8439456: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [13660094303, 13663712164] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    },
+    {
+      "inputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "source": "osm",
+      "type": "relation",
+      "id": 15820311,
+      "errorContains": "error building multipolygon 15820311: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [10874846408, 9323535399] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    },
+    {
+      "inputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "source": "osm",
+      "type": "relation",
+      "id": 15820312,
+      "errorContains": "error building multipolygon 15820312: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [10874846408, 9323535399] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    },
+    {
+      "inputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "source": "osm",
+      "type": "relation",
+      "id": 18184211,
+      "errorContains": "error building multipolygon 18184211: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [12615672809, 499192613] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    },
+    {
+      "inputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "source": "osm",
+      "type": "relation",
+      "id": 18184212,
+      "errorContains": "error building multipolygon 18184212: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [12615672809, 499192613] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    },
+    {
+      "inputSha256": "6ba1c36436677eb268a62bae401502c6bf27a663bcd7bb4a6a17bd3e943fce18",
+      "source": "osm",
+      "type": "relation",
+      "id": 10626307,
+      "errorContains": "error building multipolygon 10626307: no rings to process after fixing",
+      "reason": "Source relation has overlapping member ways 766510473 and 766510476 and does not close into a usable outer ring. All member ways are present. Independent osmium export also reports Could not build area geometry.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
+      "previousInputSha256": "c539400a64462c6b3e19147eeb45a1f3e905a18302f260381b09da69ced6e51d",
+      "equivalentSubgraphSha256": "eb348b5a8b3009b3a6d6cf065946b73e437575572386532cbf9613e7731a77ca"
+    },
+    {
+      "inputSha256": "a1d1f444a59972d7f8fb62253f150a2a27a42f9e5493f54f419c45e25263cb42",
+      "source": "osm",
+      "type": "relation",
+      "id": 8439456,
+      "errorContains": "error building multipolygon 8439456: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [13660094303, 13663712164] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
+      "previousInputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
+    },
+    {
+      "inputSha256": "a1d1f444a59972d7f8fb62253f150a2a27a42f9e5493f54f419c45e25263cb42",
+      "source": "osm",
+      "type": "relation",
+      "id": 15820311,
+      "errorContains": "error building multipolygon 15820311: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [10874846408, 9323535399] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
+      "previousInputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
+    },
+    {
+      "inputSha256": "a1d1f444a59972d7f8fb62253f150a2a27a42f9e5493f54f419c45e25263cb42",
+      "source": "osm",
+      "type": "relation",
+      "id": 15820312,
+      "errorContains": "error building multipolygon 15820312: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [10874846408, 9323535399] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
+      "previousInputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
+    },
+    {
+      "inputSha256": "a1d1f444a59972d7f8fb62253f150a2a27a42f9e5493f54f419c45e25263cb42",
+      "source": "osm",
+      "type": "relation",
+      "id": 18184211,
+      "errorContains": "error building multipolygon 18184211: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [12615672809, 499192613] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
+      "previousInputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
+    },
+    {
+      "inputSha256": "a1d1f444a59972d7f8fb62253f150a2a27a42f9e5493f54f419c45e25263cb42",
+      "source": "osm",
+      "type": "relation",
+      "id": 18184212,
+      "errorContains": "error building multipolygon 18184212: no rings to process after fixing",
+      "reason": "All member ways/nodes are present, but outer endpoints [12615672809, 499192613] do not close. Independent osmium export also fails area assembly. Reviewed Imposm's EPSG:4326 closure threshold is 1e-6 degrees; the measured gap exceeds it.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
+      "previousInputSha256": "1d159443da4b16c56ee53bcbfc9f373f7c77f91ce7fe98a93f0bf0b5c6acbaac",
+      "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
     }
   ]
 }

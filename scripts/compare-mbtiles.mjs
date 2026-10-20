@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { decodeTile } from './lib/mvt.mjs';
 import { generatedPath } from './lib/output-path.mjs';
 import { validateLayers } from './lib/contract-validation.mjs';
+import { compareGeometries } from './lib/geometry-comparison.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (key, fallback) => { const i = argv.indexOf(key); return i < 0 ? fallback : argv[i + 1]; };
@@ -47,6 +48,7 @@ for (const id of [...new Set(Object.values(decoded).flat().map(l => l.name))].so
   const allAttrs = new Set([...Object.keys(result.referenceAttributeSets), ...Object.keys(result.candidateAttributeSets)]);
   result.attributeSetDifferences = [...allAttrs].filter(key => result.referenceAttributeSets[key] !== result.candidateAttributeSets[key]).map(key => ({ attributes: JSON.parse(key), referenceCount: result.referenceAttributeSets[key] ?? 0, candidateCount: result.candidateAttributeSets[key] ?? 0 }));
   delete result.referenceAttributeSets; delete result.candidateAttributeSets;
+  result.geometry = compareGeometries(decoded.reference.find(l => l.name === id), decoded.candidate.find(l => l.name === id));
   report.layers.push(result);
 }
 fs.mkdirSync(path.dirname(output), { recursive: true }); fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');

@@ -1,25 +1,29 @@
-﻿{
-    "commit":  "d88cf89f88b7feed75f2e5c9c87d6e7793c4e614",
-    "files":  [
-                  {
-                      "path":  "planetiler-core/src/main/java/com/onthegomap/planetiler/VectorTile.java",
-                      "sha256":  "d801463a31baf5f54060ab0ab967c10f3197e55bdb68eea03cb184c6f10ead86"
-                  },
-                  {
-                      "path":  "planetiler-core/src/main/java/com/onthegomap/planetiler/render/FeatureRenderer.java",
-                      "sha256":  "4b50d6d01dfe6532e4caf929432d167257b0eadd490d9bdbea00c1fd1ba019ae"
-                  },
-                  {
-                      "path":  "planetiler-core/src/main/java/com/onthegomap/planetiler/collection/FeatureGroup.java",
-                      "sha256":  "fc5dd739d6558cc4be7acd91c454aeec26bbadb0efd6908fc4be09d819a6359a"
-                  },
-                  {
-                      "path":  "LICENSE",
-                      "sha256":  "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
-                  },
-                  {
-                      "path":  "NOTICE.md",
-                      "sha256":  "3be23b6bbda3818967b747ffaf968ad918289a7c583259e1b3e01799eb624ce1"
-                  }
-              ]
+{
+  "commit": "d88cf89f88b7feed75f2e5c9c87d6e7793c4e614",
+  "files": [
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/VectorTile.java",
+      "sha256": "d801463a31baf5f54060ab0ab967c10f3197e55bdb68eea03cb184c6f10ead86"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/render/FeatureRenderer.java",
+      "sha256": "4b50d6d01dfe6532e4caf929432d167257b0eadd490d9bdbea00c1fd1ba019ae"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/collection/FeatureGroup.java",
+      "sha256": "fc5dd739d6558cc4be7acd91c454aeec26bbadb0efd6908fc4be09d819a6359a"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+    },
+    {
+      "path": "NOTICE.md",
+      "sha256": "3be23b6bbda3818967b747ffaf968ad918289a7c583259e1b3e01799eb624ce1"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/geo/GeoUtils.java",
+      "sha256": "f1be87993eb28a6d39597f2f56a8257f928c930464f215ea1455b6a825669bf2"
+    }
+  ]
 }

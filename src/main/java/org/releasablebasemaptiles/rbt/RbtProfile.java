@@ -53,6 +53,8 @@ public final class RbtProfile implements Profile {
   private org.releasablebasemaptiles.rbt.geometry.DeferredIslands deferredIslands;
   private org.releasablebasemaptiles.rbt.geometry.DeferredAirports deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(null);
   private org.releasablebasemaptiles.rbt.geometry.DeferredDams deferredDams;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredRivers deferredRivers;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredLandcover deferredLandcover;
   private Map<String,Object> deferredDiagnostics = Map.of();
   private com.onthegomap.planetiler.stats.Stats stats;
   private Map<Long, String> sourceExceptions = Map.of();
@@ -75,8 +77,13 @@ public final class RbtProfile implements Profile {
 
   @Override public List<OsmRelationInfo> preprocessOsmRelation(OsmElement.Relation relation) {
     String network = relation.getString("network");
-    return relation.hasTag("route", "road") && network != null && !network.isBlank() && !network.contains(":Historic")
-      ? List.of(new RoadRoute(relation.id(), network)) : null;
+    var result = new java.util.ArrayList<OsmRelationInfo>();
+    if (relation.hasTag("route", "road") && network != null && !network.isBlank() && !network.contains(":Historic")) result.add(new RoadRoute(relation.id(), network));
+    if (enabled.contains("water_line")) {
+      var water = mappings.relationMemberRow("waterway_relation",relation);
+      if (water != null) result.add(new org.releasablebasemaptiles.rbt.geometry.DeferredRivers.River(relation.id(),nonempty(string(water,"name"))));
+    }
+    return result.isEmpty() ? null : result;
   }
 
   @Override public void processFeature(SourceFeature source, FeatureCollector features) {
@@ -106,7 +113,7 @@ public final class RbtProfile implements Profile {
   public void setPlaces(PlaceLayers places) { this.places = places; }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
-    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
+    if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices);
       if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
@@ -114,6 +121,8 @@ public final class RbtProfile implements Profile {
       if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore);
       deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
       if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore);
+      if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices);
+      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
@@ -126,12 +135,13 @@ public final class RbtProfile implements Profile {
     source = mappings.prepare(source);
     DirectLayers.process(source, features, mappings, enabled, this::emit);
     RailLayers.process(source, features, mappings, enabled, this::emit);
-    LandcoverLayers.process(source, features, mappings, enabled, this::emitGeometry);
+    LandcoverLayers.process(source, features, mappings, enabled, this::emitGeometry,deferredLandcover);
     InfrastructureLayers.process(source, features, mappings, enabled, this::emit);
     if (enabled.contains("place_labels")) places.process(source, features, mappings, this::emit);
     if (deferredIslands != null) deferredIslands.process(source, features, mappings, this);
     deferredAirports.process(source, features, mappings, enabled, this);
     if (deferredDams != null) deferredDams.process(source,mappings);
+    if (deferredRivers != null) deferredRivers.process(source,mappings);
     if (enabled.contains("utility_point")) for (String table : new String[]{"utility_point", "building_polygon"}) {
       var utilityRow = mappings.row(table, source);
       if (utilityRow == null) continue;
@@ -287,7 +297,10 @@ public final class RbtProfile implements Profile {
         if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, next));
         if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", deferredAirports.finish(this, enabled, collectors, next));
         if (deferredDams != null) diagnostics.put("dams",deferredDams.finish(this,enabled,collectors,next));
+        if (deferredRivers != null) diagnostics.put("rivers",deferredRivers.finish(this,collectors,next));
+        if (deferredLandcover != null) diagnostics.put("landcover",deferredLandcover.finish(this,collectors,next));
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
+        diagnostics.put("database",geometryStore.path.toAbsolutePath().toString());
         deferredDiagnostics = diagnostics;
       }
       catch (Exception e) {
@@ -359,6 +372,7 @@ public final class RbtProfile implements Profile {
   @Override public Map<String, String> extraArchiveMetadata() {
     return Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
       "rbt:tag_compatibility", mappings.compatibility(),
+      "rbt:node_coordinates",System.getProperty("rbt.node_coordinates","planetiler"),
       "license", credits.path("license").toString(),
       "rbt:known_gaps", "Land-cover dissolves, river relation unions, remaining normalization, complete global NGA recovery, dam dependency partitioning, numerical LSIB audit parity, and regional/global acceptance pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");

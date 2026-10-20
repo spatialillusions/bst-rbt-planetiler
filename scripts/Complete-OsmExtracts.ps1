@@ -26,12 +26,16 @@ foreach ($area in $spec.extracts) {
     if ($LASTEXITCODE) { throw "Missing nodes in $($area.id)" }
     & python "$PSScriptRoot/check-osm-areas.py" $source
     if ($LASTEXITCODE) { throw "Missing mapped polygon relation members in $($area.id)" }
+    & python "$PSScriptRoot/check-osm-rivers.py" $source
+    if ($LASTEXITCODE) { throw "Missing waterway relation context in $($area.id)" }
+    $riverCheck = Get-Content -LiteralPath "$source.river-check.json" -Raw | ConvertFrom-Json
     $check = Get-Content -LiteralPath "$source.area-check.json" -Raw | ConvertFrom-Json
     $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($source -ne $output) {
         Move-Item -LiteralPath $source -Destination $output
         Move-Item -LiteralPath "$source.area-check.json" -Destination "$output.area-check.json" -Force
+        Move-Item -LiteralPath "$source.river-check.json" -Destination "$output.river-check.json" -Force
     }
-    [ordered]@{ status='complete'; id=$area.id; configSha256=$configHash; input=$spec.input; inputBytes=$inputFile.Length; inputLastWriteUtc=$inputFile.LastWriteTimeUtc.ToString('o'); bytes=(Get-Item -LiteralPath $output).Length; sha256=$hash; strategy=$spec.strategy; strategyOptions=$spec.strategyOptions; processingBounds=$area.processingBounds; comparisonBounds=$area.comparisonBounds; tool=$version; startedUtc=$started; completedUtc=[DateTime]::UtcNow.ToString('o'); nodeReferences='complete'; mappedAreaRelationReferences=$check; areaRulesSha256=(Get-FileHash -LiteralPath "$rbtRepoRoot/config/osm-area-rules.json" -Algorithm SHA256).Hash.ToLowerInvariant() } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath "$output.source.json" -Encoding UTF8
+    [ordered]@{ status='complete'; id=$area.id; configSha256=$configHash; input=$spec.input; inputBytes=$inputFile.Length; inputLastWriteUtc=$inputFile.LastWriteTimeUtc.ToString('o'); bytes=(Get-Item -LiteralPath $output).Length; sha256=$hash; strategy=$spec.strategy; strategyOptions=$spec.strategyOptions; processingBounds=$area.processingBounds; comparisonBounds=$area.comparisonBounds; tool=$version; startedUtc=$started; completedUtc=[DateTime]::UtcNow.ToString('o'); nodeReferences='complete'; mappedAreaRelationReferences=$check; waterwayRelationReferences=$riverCheck; areaRulesSha256=(Get-FileHash -LiteralPath "$rbtRepoRoot/config/osm-area-rules.json" -Algorithm SHA256).Hash.ToLowerInvariant() } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath "$output.source.json" -Encoding UTF8
     Write-Output "EXTRACT VERIFIED $($area.id)"
 }

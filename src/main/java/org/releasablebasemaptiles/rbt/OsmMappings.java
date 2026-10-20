@@ -68,7 +68,16 @@ public final class OsmMappings {
       case "polygon" -> source.canBePolygon();
       default -> false;
     })) return null;
-    Map<String, Object> tags = source.tags();
+    return values(table, source.tags(), source, null);
+  }
+
+  public Map<String,Object> relationMemberRow(String tableName, com.onthegomap.planetiler.reader.osm.OsmElement.Relation relation) {
+    Table table = tables.get(tableName);
+    if (table == null || !table.type().equals("relation_member")) throw new IllegalArgumentException("Not a relation-member mapping: " + tableName);
+    return values(table,tagFilter.filter("relation",relation.tags()),null,-relation.id());
+  }
+
+  private Map<String,Object> values(Table table, Map<String,Object> tags, SourceFeature source, Long explicitId) {
     for (var filter : table.filters().entrySet()) {
       boolean any = filter.getValue().entrySet().stream().anyMatch(e -> matches(tags.get(e.getKey()), e.getValue()));
       if (filter.getKey().equals("reject") && any || filter.getKey().equals("require") && !any) return null;
@@ -85,7 +94,7 @@ public final class OsmMappings {
       Object converted = switch (type) {
         case "mapping_key" -> key;
         case "mapping_value" -> value;
-        case "id" -> imposmId(source);
+        case "id" -> explicitId == null ? imposmId(source) : explicitId;
         case "hstore_tags" -> tags;
         case "bool" -> truth(raw);
         case "string" -> raw == null ? "" : raw.toString();
@@ -108,6 +117,10 @@ public final class OsmMappings {
   public List<Map<String,Object>> areaRules() {
     return tables.entrySet().stream().filter(e -> e.getValue().type().equals("polygon"))
       .map(e -> Map.<String,Object>of("table", e.getKey(), "mapping", e.getValue().mapping(), "filters", e.getValue().filters())).toList();
+  }
+  public List<Map<String,Object>> relationMemberRules() {
+    return tables.entrySet().stream().filter(e -> e.getValue().type().equals("relation_member"))
+      .map(e -> Map.<String,Object>of("table",e.getKey(),"mapping",e.getValue().mapping(),"filters",e.getValue().filters())).toList();
   }
 
   public static long imposmId(SourceFeature source) {

@@ -14,6 +14,28 @@ SPEC.loader.exec_module(NGA)
 
 
 class NgaRecoveryTest(unittest.TestCase):
+    def test_completed_pages_survive_a_later_retry_round(self):
+        config = {'service':'https://example.invalid/MapServer','fields':['objectid','lat_dd','long_dd','cc_ft'],'pageSize':1,'workers':1}
+        metadata = {'fields':[{'name':name} for name in config['fields']],'advancedQueryCapabilities':{'supportsOrderBy':True}}
+        attempts = {1:0,3:0}
+        def request(url,params):
+            if 'returnIdsOnly' in params:
+                return {'objectIds':[1,3]}
+            if 'returnCountOnly' in params:
+                return {'count':2}
+            if 'outFields' not in params:
+                return metadata
+            oid = 3 if '>= 3 ' in params['where'] else 1
+            attempts[oid] += 1
+            if oid == 3 and attempts[oid] == 1:
+                raise ConnectionError('transient service disconnect')
+            return {'features':[{'attributes':{'objectid':oid,'lat_dd':10,'long_dd':10,'cc_ft':'TST'}}]}
+        with tempfile.TemporaryDirectory() as directory,patch.object(NGA,'request',side_effect=request):
+            folder = Path(directory)
+            NGA.run(config,{'id':'hydrographic','layer':1},None,folder)
+            self.assertEqual(2,json.loads((folder/'records.source.json').read_text())['rows'])
+            self.assertEqual({1:1,3:2},attempts)
+
     def test_only_bounded_regional_queries_may_be_empty(self):
         config = {'service':'https://example.invalid/MapServer','fields':['objectid','lat_dd','long_dd','cc_ft'],'pageSize':3000,'workers':1}
         metadata = {'fields':[{'name':name} for name in config['fields']],'advancedQueryCapabilities':{'supportsOrderBy':True}}

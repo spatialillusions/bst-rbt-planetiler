@@ -30,6 +30,8 @@ public final class SpatialStore implements AutoCloseable {
       sql.execute("CREATE INDEX features_family ON features(family)");
       sql.execute("CREATE VIRTUAL TABLE bounds USING rtree(fid,xmin,xmax,ymin,ymax)");
       sql.execute("CREATE TRIGGER features_bounds AFTER INSERT ON features BEGIN INSERT INTO bounds VALUES(new.fid,new.xmin,new.xmax,new.ymin,new.ymax); END");
+      sql.execute("CREATE TRIGGER features_bounds_update AFTER UPDATE OF xmin,xmax,ymin,ymax ON features BEGIN UPDATE bounds SET xmin=new.xmin,xmax=new.xmax,ymin=new.ymin,ymax=new.ymax WHERE fid=new.fid; END");
+      sql.execute("CREATE TRIGGER features_bounds_delete AFTER DELETE ON features BEGIN DELETE FROM bounds WHERE fid=old.fid; END");
     }
     connection.setAutoCommit(false);
     insert = connection.prepareStatement("INSERT INTO features(family,source_id,attrs,geom,xmin,xmax,ymin,ymax) VALUES(?,?,?,?,?,?,?,?)");
@@ -44,6 +46,22 @@ public final class SpatialStore implements AutoCloseable {
     } catch (Exception e) { throw new IllegalStateException("Cannot spool " + family + "/" + id, e); }
   }
   public synchronized void flush() throws SQLException { connection.commit(); pending = 0; }
+  /** Finish-stage cascade update; keeps the spatial index synchronized with the stored geometry. */
+  public synchronized void update(long fid, Map<String,Object> attrs, Geometry geometry) throws Exception {
+    var box = geometry.getEnvelopeInternal();
+    try (var update = connection.prepareStatement("UPDATE features SET attrs=?,geom=?,xmin=?,xmax=?,ymin=?,ymax=? WHERE fid=?")) {
+      update.setString(1,json.writeValueAsString(attrs)); update.setBytes(2,writer.write(geometry));
+      update.setDouble(3,box.getMinX()); update.setDouble(4,box.getMaxX()); update.setDouble(5,box.getMinY()); update.setDouble(6,box.getMaxY()); update.setLong(7,fid); update.executeUpdate();
+    }
+    if (++pending >= 10000) flush();
+  }
+  public synchronized void delete(long fid) throws SQLException {
+    try (var statement = connection.prepareStatement("DELETE FROM features WHERE fid=?")) { statement.setLong(1,fid); statement.executeUpdate(); }
+  }
+  public synchronized void deleteFamily(String family) throws SQLException {
+    try (var statement = connection.prepareStatement("DELETE FROM features WHERE family=?")) { statement.setString(1,family); statement.executeUpdate(); }
+    flush();
+  }
   /** Only the source's finish hook may read, after its writer workers have joined. */
   public Connection connection() throws SQLException { flush(); return connection; }
   @Override public void close() throws Exception { flush(); insert.close(); connection.close(); }

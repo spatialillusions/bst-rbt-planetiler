@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "input": "test-data/openstreetmap/planet-260921.osm.pbf",
   "strategy": "smart",
-  "strategyOptions": ["types=multipolygon,boundary"],
+  "strategyOptions": ["types=multipolygon,boundary,waterway"],
   "extracts": [
     { "id": "stockholm", "processingBounds": [17.4, 58.9, 18.9, 59.8], "comparisonBounds": [17.85, 59.20, 18.35, 59.45] },
     { "id": "rotterdam", "processingBounds": [3.6, 51.5, 5.0, 52.25], "comparisonBounds": [4.1, 51.75, 4.65, 52.02] },

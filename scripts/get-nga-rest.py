@@ -128,13 +128,26 @@ def run(config, family, region, folder):
     print(f"NGA {family['id']} {region['id'] if region else 'global'}: {len(ids):,} rows in {len(batches)} fixed-ID pages",flush=True)
     completed = 0
     next_report = size*10
-    with ThreadPoolExecutor(max_workers=config['workers']) as pool:
-        jobs = {pool.submit(page,pages/f'{batch[0]:012}-{batch[-1]:012}.json.gz',url+'/query',params,batch,config['fields']):batch for batch in batches}
-        for job in as_completed(jobs):
-            completed += job.result()
-            if completed >= next_report or completed == len(ids):
-                print(f"NGA {family['id']}: {completed:,}/{len(ids):,}",flush=True)
-                next_report = (completed//(size*10)+1)*(size*10)
+    pending = batches
+    for recovery_round in range(3):
+        failed = []; failures = []
+        with ThreadPoolExecutor(max_workers=config['workers']) as pool:
+            jobs = {pool.submit(page,pages/f'{batch[0]:012}-{batch[-1]:012}.json.gz',url+'/query',params,batch,config['fields']):batch for batch in pending}
+            for job in as_completed(jobs):
+                try:
+                    completed += job.result()
+                except Exception as error:
+                    failed.append(jobs[job]); failures.append(str(error))
+                    continue
+                if completed >= next_report or completed == len(ids):
+                    print(f"NGA {family['id']}: {completed:,}/{len(ids):,}",flush=True)
+                    next_report = (completed//(size*10)+1)*(size*10)
+        if not failed:
+            break
+        if recovery_round == 2:
+            raise RuntimeError(f"NGA page recovery failed for {len(failed)} pages after three rounds: {failures[:5]}")
+        print(f"NGA {family['id']}: retrying {len(failed)} failed pages after completing the remaining transfers",flush=True)
+        pending = failed
     counts = {}
     partial = folder/'records.tsv.part'
     with partial.open('w',encoding='utf-8',newline='') as target:

@@ -8,6 +8,12 @@ public final class ExportAreaRules {
   private ExportAreaRules() {}
   public static void main(String[] args) throws Exception {
     var mappings = new OsmMappings(Path.of("vendor/rbt-schema/import/osm"));
-    new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(Path.of("config/osm-area-rules.json").toFile(), mappings.areaRules());
+    var json = new ObjectMapper();
+    for (var item : java.util.Map.of("config/osm-area-rules.json",mappings.areaRules(),"config/osm-relation-member-rules.json",mappings.relationMemberRules()).entrySet()) {
+      var file = Path.of(item.getKey());
+      if (java.util.Arrays.asList(args).contains("--check")) {
+        if (!json.readTree(file.toFile()).equals(json.valueToTree(item.getValue()))) throw new IllegalStateException("Generated OSM rules differ: " + file);
+      } else json.writerWithDefaultPrettyPrinter().writeValue(file.toFile(),item.getValue());
+    }
   }
 }

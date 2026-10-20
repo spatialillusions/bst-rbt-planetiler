@@ -13,7 +13,7 @@ import org.locationtech.jts.geom.util.GeometryFixer;
 import org.locationtech.jts.simplify.VWSimplifier;
 import org.releasablebasemaptiles.rbt.OsmMappings;
 
-/** 009_land_cover preprocessing/cascade. Cross-feature dissolves remain pending. */
+/** 009_land_cover preprocessing/cascade, with eligible unions deferred to bounded source joins. */
 public final class LandcoverLayers {
   private LandcoverLayers() {}
   private static final Set<String> COAST = Set.of("bare_rock", "beach", "dune", "dune_system", "glacier", "sand", "scree", "shoal");
@@ -54,7 +54,15 @@ public final class LandcoverLayers {
   public static boolean eligibleAt(String type, int zoom) {
     return zoom >= 10 || COAST.contains(type) || zoom >= 6 && WET.contains(type) || zoom >= 7 && FOREST.contains(type);
   }
+  /** PostGIS simplifies first, then calls MakeValid; avoid JTS's implicit buffer(0) repair. */
+  public static Geometry simplify(Geometry geometry, double distanceTolerance) {
+    var simplifier = new VWSimplifier(geometry); simplifier.setDistanceTolerance(distanceTolerance); simplifier.setEnsureValid(false);
+    return GeometryFixer.fix(simplifier.getResultGeometry());
+  }
   public static void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, Set<String> enabled, GeometryEmitter emit) {
+    process(source,features,mappings,enabled,emit,null);
+  }
+  public static void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, Set<String> enabled, GeometryEmitter emit, org.releasablebasemaptiles.rbt.geometry.DeferredLandcover deferred) {
     if (!enabled.contains("landcover_polygon") && !enabled.contains("landcover_label")) return;
     var row = mappings.row("landcover_polygon", source);
     if (row == null) return;
@@ -70,12 +78,19 @@ public final class LandcoverLayers {
     }
     if (!enabled.contains("landcover_polygon")) return;
     try {
-      Geometry shape = GeometryFixer.fix(source.polygon());
+      Geometry original = source.polygon(); Geometry shape = GeometryFixer.fix(original);
+      String type = string(attrs,"subclass");
+      int joinTop = deferred == null ? -1 : FOREST.contains(type) ? (original.getNumPoints() < 300 ? 13 : 9) : COAST.contains(type) || WET.contains(type) ? 7 : -1;
       for (int z = 13; z >= 4; z--) {
+        if (z == joinTop) {
+          // Keep one current cascade geometry, not ten simultaneous copies.
+          deferred.add(OsmMappings.imposmId(source),shape,attrs,z==13?13:z+1,joinTop,COAST.contains(type)?4:WET.contains(type)?6:7);
+          return;
+        }
         if (z < 13) {
           double projectedArea = shape.getArea() * OsmMappings.EARTH_CIRCUMFERENCE * OsmMappings.EARTH_CIRCUMFERENCE;
           if (projectedArea <= resolution(z - 1) * resolution(z - 1)) break;
-          shape = GeometryFixer.fix(VWSimplifier.simplify(shape, resolution(z) / OsmMappings.EARTH_CIRCUMFERENCE));
+          shape = simplify(shape, resolution(z) / OsmMappings.EARTH_CIRCUMFERENCE);
         }
         if (!eligibleAt(string(attrs, "subclass"), z)) continue;
         emitParts(shape, source, features, attrs, z, emit);

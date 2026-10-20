@@ -77,6 +77,19 @@ foreach ($file in $manifest.files) {
           geom = GeoUtils.snapAndFixPolygon(geom,
             new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
 '@
+    } elseif ($file.path -like '*/GeoUtils.java') {
+        $text = Replace-ExactlyOnce $text '  public static long encodeFlatLocation(double lon, double lat) {' @'
+  public static long encodeFlatLocation(double lon, double lat) {
+    if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.encode(lon, lat);
+'@
+        $text = Replace-ExactlyOnce $text '  public static double decodeWorldX(long encoded) {' @'
+  public static double decodeWorldX(long encoded) {
+    if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.worldX(encoded);
+'@
+        $text = Replace-ExactlyOnce $text '  public static double decodeWorldY(long encoded) {' @'
+  public static double decodeWorldY(long encoded) {
+    if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.worldY(encoded);
+'@
     } elseif ($file.path -like '*/FeatureGroup.java') {
         $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
         $text = Replace-ExactlyOnce $text '        VectorTile tile = new VectorTile();' '        VectorTile tile = new VectorTile(RbtPrecision.outputScale(tileCoord.z()));'

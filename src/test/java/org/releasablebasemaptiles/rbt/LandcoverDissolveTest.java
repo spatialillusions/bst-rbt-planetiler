@@ -1,0 +1,80 @@
+package org.releasablebasemaptiles.rbt;
+
+import static org.junit.jupiter.api.Assertions.*;
+import com.onthegomap.planetiler.FeatureCollector;
+import com.onthegomap.planetiler.config.PlanetilerConfig;
+import com.onthegomap.planetiler.geo.GeoUtils;
+import com.onthegomap.planetiler.reader.SimpleFeature;
+import com.onthegomap.planetiler.stats.Stats;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.GeometryFactory;
+import org.locationtech.jts.geom.util.AffineTransformation;
+
+class LandcoverDissolveTest {
+  @TempDir Path temporary;
+  private static final double CIRC = OsmMappings.EARTH_CIRCUMFERENCE;
+  private static final GeometryFactory FACTORY = new GeometryFactory();
+  @Test void publishedPostgisVwExampleUsesAnAreaTolerance() throws Exception {
+    // Independent example: https://postgis.net/docs/ST_SimplifyVW.html
+    var input = new org.locationtech.jts.io.WKTReader().read("LINESTRING(5 2,3 8,6 20,7 25,10 10)");
+    assertEquals("LINESTRING (5 2, 7 25, 10 10)",org.releasablebasemaptiles.rbt.layers.LandcoverLayers.simplify(input,Math.sqrt(30)).toText());
+  }
+  private RbtProfile profile(int budget) throws Exception {
+    var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon","landcover_label"));
+    profile.enableGeometryJoins(temporary.resolve("joins.sqlite"),10000,budget); return profile;
+  }
+  private static Geometry rectangle(double left, double bottom, double right, double top) {
+    return FACTORY.createPolygon(new Coordinate[]{new Coordinate(left,bottom),new Coordinate(right,bottom),new Coordinate(right,top),new Coordinate(left,top),new Coordinate(left,bottom)});
+  }
+  private static SimpleFeature source(int id, Geometry metres, String leaf) {
+    var world = new AffineTransformation(1/CIRC,0,0.5,0,-1/CIRC,0.5).transform(metres);
+    return SimpleFeature.create(GeoUtils.worldToLatLonCoords(world),Map.of("natural","wood","leaf_type",leaf,"name","Forest "+id),"osm","",id);
+  }
+  private static List<FeatureCollector.Feature> run(RbtProfile profile, List<SimpleFeature> sources) {
+    var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory()); var output = new ArrayList<FeatureCollector.Feature>();
+    for (var source : sources) { var collector = factory.get(source); profile.processFeature(source,collector); collector.forEach(output::add); }
+    profile.finish("osm",factory,output::add); return output;
+  }
+  private static List<FeatureCollector.Feature> at(List<FeatureCollector.Feature> features, int zoom) {
+    return features.stream().filter(f -> f.getLayer().equals("landcover_polygon") && f.getMinZoom()<=zoom && f.getMaxZoom()>=zoom).toList();
+  }
+  @Test void overlappingSmallForestsUnionButDifferentLeafAttributesStaySeparate() throws Exception {
+    var profile = profile(100000);
+    var output = run(profile,List.of(source(1,rectangle(10000,10000,20000,20000),"broadleaved"),source(2,rectangle(15000,10000,25000,20000),"broadleaved"),source(3,rectangle(15000,10000,25000,20000),"needleleaved")));
+    assertEquals(2,at(output,13).size());
+    var broad = at(output,13).stream().filter(f -> "broadleaved".equals(f.getAttrsAtZoom(13).get("leaf_type"))).findFirst().orElseThrow();
+    assertEquals(150000000,broad.getGeometry().getArea()*CIRC*CIRC,0.1);
+    assertEquals(3,output.stream().filter(f -> f.getLayer().equals("landcover_label")).count());
+    assertTrue(output.stream().allMatch(f -> f.getAttrsAtZoom(13).keySet().stream().noneMatch(key -> key.startsWith("_"))));
+  }
+  @Test void originalVertexCountControlsPassthroughEvenAfterSimplification() throws Exception {
+    var circle = new Coordinate[361];
+    for (int index=0;index<360;index++) { double angle=index*Math.PI/180; circle[index]=new Coordinate(20000+10000*Math.cos(angle),20000+10000*Math.sin(angle)); }
+    circle[360]=new Coordinate(circle[0]);
+    var output = run(profile(100000),List.of(source(1,FACTORY.createPolygon(circle),"broadleaved"),source(2,rectangle(25000,15000,35000,25000),"broadleaved")));
+    assertEquals(2,at(output,13).size()); assertEquals(2,at(output,11).size()); assertEquals(1,at(output,9).size());
+  }
+  @Test void millimetrePrecisionWeldsAcrossCellBoundariesWithoutAVisibleSeam() throws Exception {
+    var profile = profile(100000);
+    var output = run(profile,List.of(source(1,rectangle(99000,0,100000.0003,1000),"broadleaved"),source(2,rectangle(100000.0004,0,101000,1000),"broadleaved")));
+    assertEquals(1,at(output,13).size());
+    assertEquals(2000000,at(output,13).getFirst().getGeometry().getArea()*CIRC*CIRC,0.1);
+    var diagnostics = (Map<?,?>)profile.deferredDiagnostics().get("landcover");
+    @SuppressWarnings("unchecked") var levels = (List<Map<String,Object>>)diagnostics.get("levels");
+    assertEquals(1L,levels.getFirst().get("crossCellAdjacencyPairs")); assertEquals(1L,levels.getFirst().get("crossCellClusters"));
+    try (var connection = java.sql.DriverManager.getConnection("jdbc:sqlite:"+temporary.resolve("joins.sqlite")); var sql=connection.createStatement(); var rows=sql.executeQuery("SELECT count(*) FROM features WHERE family LIKE 'landcover_%'")) { assertEquals(0,rows.getLong(1)); }
+  }
+  @Test void anOversizedCellFailsExplicitlyInsteadOfKeepingUnboundedUnionInput() throws Exception {
+    var profile = profile(9);
+    assertThrows(IllegalStateException.class,() -> run(profile,List.of(source(1,rectangle(10000,10000,20000,20000),"broadleaved"),source(2,rectangle(15000,10000,25000,20000),"broadleaved"))));
+    assertEquals(1,profile.processingFailures());
+  }
+}

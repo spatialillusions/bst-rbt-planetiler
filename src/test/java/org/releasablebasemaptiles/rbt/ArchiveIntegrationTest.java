@@ -81,4 +81,10 @@ class ArchiveIntegrationTest {
     assertThrows(IllegalArgumentException.class, () -> RbtMain.protectInputs(
       Path.of("src/test/resources/fixtures/pilot.geojson"), Path.of("test-data/tileserver-gl/data/RBT.mbtiles")));
   }
+  @Test void refusesToLetTheSdkCleanAnExistingNonemptyTemporaryDirectory() throws Exception {
+    Path existing = temporary.resolve("existing-work"); java.nio.file.Files.createDirectory(existing);
+    Path keep = existing.resolve("keep.txt"); java.nio.file.Files.writeString(keep,"existing data");
+    assertThrows(IllegalArgumentException.class,() -> RbtMain.protectTemporaryDirectory(existing,Path.of("src/test/resources/fixtures/pilot.geojson"),temporary.resolve("candidate.mbtiles")));
+    assertEquals("existing data",java.nio.file.Files.readString(keep));
+  }
 }
