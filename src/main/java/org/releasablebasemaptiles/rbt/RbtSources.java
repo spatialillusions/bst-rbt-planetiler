@@ -34,7 +34,11 @@ public final class RbtSources {
     return data;
   }
 
-  public static List<Map<String,Object>> register(Planetiler builder, Set<String> enabled, Arguments args) throws Exception {
+  private static boolean visible(LayerContract contract,Arguments args,String layer,Map<String,Object> attrs) {
+    for(int z=args.getInteger("minzoom","Minimum output zoom",0);z<=args.getInteger("maxzoom","Maximum output zoom",13);z++)if(contract.layer(layer).visible(attrs,z))return true;
+    return false;
+  }
+  public static List<Map<String,Object>> register(Planetiler builder, Set<String> enabled, Arguments args,LayerContract contract) throws Exception {
     var inputs = new java.util.ArrayList<Map<String,Object>>();
     if (enabled.stream().anyMatch(Set.of("us_military_installations_polygon", "us_military_installations_label")::contains)) {
       Path data = selectedSource("disdi"); builder.addGeoPackageSource("disdi", data, null); inputs.add(describe("disdi", data, Path.of("test-data/prepared/adapters/disdi/selected.source.json")));
@@ -46,10 +50,10 @@ public final class RbtSources {
       builder.addGeoPackageSource("natural_earth", selectedSource("natural_earth_10m"), null);
       inputs.add(describe("natural_earth_10m", selectedSource("natural_earth_10m"), Path.of("test-data/prepared/adapters/natural_earth_10m/selected.source.json")));
     }
-    if (enabled.contains("ocean_polygon")) {
+    if (enabled.contains("ocean_polygon") && visible(contract,args,"ocean_polygon",Map.of("z_level",1))) {
       Path data = preparedSource("osm_ocean"); builder.addShapefileSource("osm_ocean", data); inputs.add(describe("osm_ocean", data, Path.of("test-data/prepared/auxiliary/osm_ocean/prepared.json")));
     }
-    if (enabled.contains("glacier_polygon")) {
+    if (enabled.contains("glacier_polygon") && visible(contract,args,"glacier_polygon",Map.of("source","osm"))) {
       Path data = preparedSource("osm_icesheet"); builder.addShapefileSource("osm_icesheet", data); inputs.add(describe("osm_icesheet", data, Path.of("test-data/prepared/auxiliary/osm_icesheet/prepared.json")));
     }
     if (enabled.contains("place_labels")) inputs.add(describe("nga_geonames_populated_places",Path.of(args.getString("nga_places_path","Frozen NGA populated-place records",null)),Path.of(args.getString("nga_places_manifest","Frozen NGA populated-place provenance",null))));

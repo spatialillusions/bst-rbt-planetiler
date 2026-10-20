@@ -23,6 +23,9 @@ import org.releasablebasemaptiles.rbt.layers.UtilityRules;
 
 /** Development profile. Missing source enrichments/generalization are explicitly reported in metadata. */
 public final class RbtProfile implements Profile {
+  // Tippecanoe default simplification=1 at line_detail=12: one 4096-grid
+  // unit, expressed in Planetiler's 256-pixel tile coordinates.
+  public static final double SIMPLIFICATION_PIXELS=256d/4096;
   public static final Set<String> IMPLEMENTED = Set.of(
     "building_polygon", "builtup_polygon", "cemetery_label", "cemetery_polygon",
     "culvert_point", "energy_label", "energy_polygon", "ferry_line",
@@ -46,6 +49,27 @@ public final class RbtProfile implements Profile {
   private final OsmMappings mappings;
   private final Set<String> enabled;
   private PlaceLayers places = new PlaceLayers();
+  private String pointOrder="tippecanoe";
+  private int minimumOutputZoom=0,maximumOutputZoom=13;
+  private int maximumTileRepairVertices=2_000_000;
+  public void setOutputZoomRange(int minimum,int maximum) {
+    if(minimum<0 || maximum>13 || minimum>maximum)throw new IllegalArgumentException("RBT output zoom range must be within 0..13");
+    minimumOutputZoom=minimum;maximumOutputZoom=maximum;
+  }
+  public boolean visibleAtAnyOutputZoom(String id,Map<String,Object> attrs) {
+    var layer=contract.layer(id);for(int z=minimumOutputZoom;z<=maximumOutputZoom;z++)if(layer.visible(attrs,z))return true;return false;
+  }
+  private String lineOrder="tippecanoe";
+  public String lineOrder() { return lineOrder; }
+  public void setLineOrder(String value) {
+    if(!Set.of("tippecanoe","planetiler").contains(value))throw new IllegalArgumentException("Unknown line order: "+value);
+    lineOrder=value;
+  }
+  public String pointOrder() { return pointOrder; }
+  public void setPointOrder(String value) {
+    if(!Set.of("tippecanoe","planetiler").contains(value))throw new IllegalArgumentException("Unknown point order: "+value);
+    pointOrder=value;
+  }
   private org.releasablebasemaptiles.rbt.geometry.SpatialStore geometryStore;
   private org.releasablebasemaptiles.rbt.geometry.DeferredWater deferredWater;
   private org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries deferredCemeteries;
@@ -114,13 +138,14 @@ public final class RbtProfile implements Profile {
   public void closeLookups() throws Exception { places.close(); }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
+    maximumTileRepairVertices=maxClusterVertices;
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices);
       if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
       if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore);
       if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore);
-      deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
+      if(enabled.contains("airport_label") || enabled.contains("heliport_point"))deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
       if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore);
       if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices);
       if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices);
@@ -212,8 +237,8 @@ public final class RbtProfile implements Profile {
       }
     }
     if (enabled.contains("water_line") && (row = mappings.row("waterway_linestring", source)) != null) {
+      if (!org.releasablebasemaptiles.rbt.layers.WaterRules.lineEligible(string(row,"subclass"))) return;
       String type = classifyWater(string(row, "subclass"));
-      if (Set.of("dam", "lock").contains(type)) return;
       double length = OsmMappings.projectedLength(source);
       int z = type.equals("river") || type.equals("canal") ? 10 : type.equals("stream") && length >= 10000 ? 11 : Set.of("stream", "drain", "ditch", "creek").contains(type) ? 12 : 13;
       Map<String, Object> attrs = new LinkedHashMap<>();
@@ -333,16 +358,16 @@ public final class RbtProfile implements Profile {
       Object typed = switch (field.getValue()) {
         case "string" -> Values.tileString(value);
         case "bool", "boolean" -> value instanceof Boolean ? value : OsmMappings.truth(value);
-        case "int", "integer" -> value instanceof Number n ? n.longValue() : new java.math.BigDecimal(value.toString()).longValue();
+        case "int", "integer" -> Values.tileInteger(value);
         case "float", "double" -> value instanceof Number n ? n.doubleValue() : Double.parseDouble(value.toString());
         default -> throw new IllegalArgumentException("Unknown contract type " + field.getValue());
       };
       encoded.put(field.getKey(), typed);
     }
-    for (int start = layer.minzoom(); start <= layer.maxzoom(); start++) {
+    for (int start = Math.max(layer.minzoom(),minimumOutputZoom); start <= Math.min(layer.maxzoom(),maximumOutputZoom); start++) {
       if (!layer.visible(encoded, start)) continue;
       int end = start;
-      while (end < layer.maxzoom() && layer.visible(encoded, end + 1)) end++;
+      while (end < Math.min(layer.maxzoom(),maximumOutputZoom) && layer.visible(encoded, end + 1)) end++;
       FeatureCollector.Feature feature = worldGeometry != null ? features.geometry(id, worldGeometry) : switch (layer.geometry()) {
         case "polygon" -> features.polygon(id);
         case "linestring" -> features.line(id);
@@ -350,12 +375,15 @@ public final class RbtProfile implements Profile {
         default -> throw new IllegalArgumentException("Unsupported geometry " + layer.geometry());
       };
       boolean preserveMaximumDetail=java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--simplify-only-low-zooms");
-      feature.setId(0).setZoomRange(start, end).setBufferPixels(5)
-        .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(0.1)
-        .setPixelToleranceAtMaxZoom(preserveMaximumDetail?0:0.1)
+      // Reuse the internal feature-ID slot to retain the whole-line index through
+      // clipping. Strip it before encoding; RBT output IDs remain zero.
+      long orderingKey=lineOrder.equals("tippecanoe") && layer.geometry().equals("linestring") ? org.releasablebasemaptiles.rbt.geometry.LineOrder.fromWorldGeometry(feature.getGeometry()) : 0;
+      feature.setId(orderingKey).setZoomRange(start, end).setBufferPixels(5)
+        .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(SIMPLIFICATION_PIXELS)
+        .setPixelToleranceAtMaxZoom(preserveMaximumDetail && maximumOutputZoom==Math.min(layer.maxzoom(),13)?0:SIMPLIFICATION_PIXELS)
         // SDK render_maxzoom defaults to 14 even with maxzoom=13. Apply the
         // layer's actual RBT maximum explicitly rather than relying on that default.
-        .setPixelToleranceOverrides(z -> preserveMaximumDetail && z==Math.min(layer.maxzoom(),13)?0:0.1);
+        .setPixelToleranceOverrides(z -> preserveMaximumDetail && z==Math.min(layer.maxzoom(),13)?0:SIMPLIFICATION_PIXELS);
       encoded.forEach(feature::setAttr);
       start = end;
     }
@@ -363,10 +391,26 @@ public final class RbtProfile implements Profile {
 
   public static String classifyWater(String value) { return org.releasablebasemaptiles.rbt.layers.WaterRules.classify(value); }
 
+  @Override public Map<String,List<com.onthegomap.planetiler.VectorTile.Feature>> postProcessTileFeatures(com.onthegomap.planetiler.geo.TileCoord tile,Map<String,List<com.onthegomap.planetiler.VectorTile.Feature>> layers) {
+    if(!pointOrder.equals("tippecanoe") && !lineOrder.equals("tippecanoe"))return layers;
+    try {
+      var result=new java.util.TreeMap<>(layers);
+      for(var entry:layers.entrySet()) {
+        String geometry=contract.layer(entry.getKey()).geometry();
+        if(geometry.equals("point") && pointOrder.equals("tippecanoe"))result.put(entry.getKey(),org.releasablebasemaptiles.rbt.geometry.PointOrder.sort(entry.getValue(),tile));
+        if(geometry.equals("linestring") && lineOrder.equals("tippecanoe"))result.put(entry.getKey(),org.releasablebasemaptiles.rbt.geometry.LineOrder.sort(entry.getValue()));
+      }
+      return result;
+    } catch(RuntimeException e) {
+      processingFailures.increment();if(failureExamples.size()<100)failureExamples.add(Map.of("source","feature_order","id",-1,"error",e.toString()));throw e;
+    }
+  }
+
   @Override public List<com.onthegomap.planetiler.VectorTile.Feature> postProcessLayerFeatures(String id, int zoom, List<com.onthegomap.planetiler.VectorTile.Feature> features) {
     var definition = contract.layer(id);
+    if(lineOrder.equals("tippecanoe") && definition.geometry().equals("linestring"))return features.stream().map(f->f.copyWithIdAndGeometry(0,f.geometry())).toList();
     if (definition.geometry().equals("polygon") && java.util.Arrays.asList(definition.tileFlags().split("\\s+")).contains("--coalesce")) {
-      try { return org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(features, zoom); }
+      try { return org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(features,zoom,stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats,maximumTileRepairVertices); }
       catch (RuntimeException e) {
         processingFailures.increment(); if (failureExamples.size() < 100) failureExamples.add(Map.of("source", "postprocess:" + id, "id", -1, "error", e.toString()));
         throw e;
@@ -382,6 +426,9 @@ public final class RbtProfile implements Profile {
     return Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
       "rbt:tag_compatibility", mappings.compatibility(),
       "rbt:node_coordinates",System.getProperty("rbt.node_coordinates","planetiler"),
+      "rbt:point_order",pointOrder,
+      "rbt:line_order",lineOrder,
+      "rbt:pixel_tolerance",Double.toString(SIMPLIFICATION_PIXELS),
       "license", credits.path("license").toString(),
       "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");

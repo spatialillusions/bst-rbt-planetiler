@@ -11,13 +11,13 @@ Current owner: Codex for tasks in progress. See the [execution log](execution-lo
 | 0 | Reproducible toolchain and safe workspace | In progress: portable pinned toolchain builds and tests | Existing workspace inventory |
 | 1 | Complete, validated, pinned source inputs | In progress: download tooling exists | 0 for toolchain fixes; downloads can continue now |
 | 2 | Executable output contract and reference comparison harness | In progress: contract, inspector and five-style rendering work | 0; local reference assets |
-| 3 | Working profile skeleton and precision/geometry feasibility decisions | In progress: archive integration and 16K precision pass; union strategy open | 0, initial contract from 2; tiny fixtures |
-| 4 | Source adapters, extraction, normalization, and bounded lookup data | In progress: all source-family adapters; full NGA coverage recovery and bounded global lookups open | 1 for required sources; 3 |
+| 3 | Working profile skeleton and precision/geometry feasibility decisions | In progress: archive integration, 16K precision and bounded polygon repair pass; complete equivalence open | 0, initial contract from 2; tiny fixtures |
+| 4 | Source adapters, extraction, normalization, and bounded lookup data | In progress: full NGA recovery, global place index and scoped native filter complete; broader global contexts open | 1 for required sources; 3 |
 | 5 | Direct and moderately enriched layer families | In progress: per-row processors; final parity open | 2, 3, required adapters from 4 |
 | 6 | Production-quality water, ocean, land-cover, and cross-feature geometry | In progress: water and land-cover cascade; cross-feature work open | Early spikes in 3; 4; relevant 5 work |
 | 7 | Enriched labels, airports, and administrative rules | In progress: all label, airport and administrative families; policy/geometry acceptance open | 4; relevant geometry from 5/6 |
-| 8 | Complete regional parity and reproducible regression suite | In progress: first 59-family Stockholm candidate; parity open | 5, 6, 7 |
-| 9 | Measured planet build and release handover | Not started | 8; adequate build storage and hardware |
+| 8 | Complete regional parity and reproducible regression suite | In progress: four regional candidates; latest Stockholm/Tokyo full scans pass; parity open | 5, 6, 7 |
+| 9 | Measured planet build and release handover | Capacity experiments started: world z0–3 preview passes; full high-zoom build and release not started | 8 for release; capacity experiments can run alongside 8 |
 
 Do not wait for every global download to finish before writing synthetic tests or building the skeleton. A regional milestone can use the required subset, clearly labeled incomplete. The final regional and planet gates require all source families and all 59 layers.
 
@@ -37,7 +37,7 @@ For each package, open a branch, assign an owner, read the relevant pinned upstr
 
 ## Proposed repository layout
 
-Most core paths below now exist. The actual package is `org.releasablebasemaptiles.rbt`; `Build.ps1` and `Run-Rbt.ps1` are the portable build/runner entry points. Join infrastructure and some adapters remain planned. Use the execution log as the current command reference.
+Most core paths below now exist. The actual package is `org.releasablebasemaptiles.rbt`; `Build.ps1` and `Run-Rbt.ps1` are the portable build/runner entry points. Bounded join infrastructure and the source-family adapters exist, while planet-scale contexts and final equivalence remain open. Use the [current checkpoint](current-checkpoint.md) and execution log as the current command reference.
 
 ```text
 config/

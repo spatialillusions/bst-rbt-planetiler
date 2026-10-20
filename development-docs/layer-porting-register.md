@@ -143,3 +143,7 @@ When adding automated contract tooling in Phase 2, compare this register against
 4. Decoded reference/candidate samples and actual style source-layer dependencies.
 
 Require unique IDs and set equality for the first three inventories. Use actual features to validate geometry/types; metadata alone is insufficient. Any upstream refresh that changes this set needs an explicit contract/register update and review.
+
+## Shared verification checkpoint
+
+All rows remain partial. The [current checkpoint](current-checkpoint.md) records full geometry/schema scans for the latest Stockholm and Tokyo candidates, plus the complete world z0–3 preview and five-style comparisons. Shared fidelity fixes now include Imposm coordinates, exact float spooling, rounded integer attributes, reference spatial ordering, per-layer maximum detail, subtype selection and valid precision-preserving polygon coalescing. These shared improvements do not establish per-layer source coverage, all zoom transitions, seam correctness, global ranks or final parity. Rotterdam and Washington still need the latest polygon-repair rebuild and full scan.

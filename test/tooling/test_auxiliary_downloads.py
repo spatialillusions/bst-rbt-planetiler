@@ -17,6 +17,7 @@ class AuxiliaryDownloadLifecycle(unittest.TestCase):
     def test_stop_resume_and_second_manager_lock(self):
         payload=b'PAR1'+b'x'*(2*1024*1024)+b'PAR1'
         requests=[]
+        release_initial=threading.Event()
         class Handler(http.server.BaseHTTPRequestHandler):
             def log_message(self,*args): pass
             def do_GET(self):
@@ -29,7 +30,11 @@ class AuxiliaryDownloadLifecycle(unittest.TestCase):
                 self.end_headers()
                 try:
                     for position in range(start,len(payload),16384):
-                        self.wfile.write(payload[position:position+16384]);self.wfile.flush();time.sleep(.02)
+                        # Hold the first request after a known partial payload.
+                        # Process startup/stop can exceed a timed transfer under load.
+                        if not start and position==65536:
+                            if not release_initial.wait(45):return
+                        self.wfile.write(payload[position:position+16384]);self.wfile.flush()
                 except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -56,6 +61,7 @@ class AuxiliaryDownloadLifecycle(unittest.TestCase):
                     self.assertEqual(0,stopped.returncode,stopped.stderr.decode(errors='replace'))
                     manager.wait(timeout=10);before=partial.stat().st_size
                     self.assertGreater(before,0);self.assertLess(before,len(payload));self.assertFalse((data/'fixture.parquet').exists())
+                    release_initial.set()
                 resumed=subprocess.run(command,cwd=ROOT,capture_output=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
                 self.assertEqual(0,resumed.returncode,resumed.stdout.decode(errors='replace')+resumed.stderr.decode(errors='replace'))
                 self.assertEqual(payload,(data/'fixture.parquet').read_bytes())
@@ -64,6 +70,7 @@ class AuxiliaryDownloadLifecycle(unittest.TestCase):
                 self.assertTrue(any(r['start']>=before and r['ifMatch']=='"fixture"' for r in requests),requests)
                 self.assertFalse(partial.exists())
             finally:
+                release_initial.set()
                 if manager and manager.poll() is None:
                     subprocess.run(powershell('Stop-AuxiliaryDownloads.ps1','-DataDirectory',data),cwd=ROOT,capture_output=True,timeout=20,creationflags=subprocess.CREATE_NO_WINDOW)
                     manager.wait(timeout=10)

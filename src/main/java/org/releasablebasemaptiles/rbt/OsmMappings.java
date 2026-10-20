@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 
@@ -121,6 +122,19 @@ public final class OsmMappings {
   public List<Map<String,Object>> relationMemberRules() {
     return tables.entrySet().stream().filter(e -> e.getValue().type().equals("relation_member"))
       .map(e -> Map.<String,Object>of("table",e.getKey(),"mapping",e.getValue().mapping(),"filters",e.getValue().filters())).toList();
+  }
+  public List<String> extractionFilters(Set<String> selectedTables) {
+    var result=new java.util.TreeSet<String>();
+    for(String name:selectedTables) {
+      Table table=tables.get(name);if(table==null)throw new IllegalArgumentException("Unknown extraction table: "+name);
+      var types=switch(table.type()){case "point"->List.of("n");case "polygon"->List.of("w","r");default->throw new IllegalArgumentException("Unsupported extraction table: "+name);};
+      for(var entry:table.mapping().entrySet()) {
+        String values=entry.getValue().stream().map(Object::toString).collect(java.util.stream.Collectors.joining(","));
+        if(values.contains("__any__"))values="";
+        for(String type:types)result.add(type+"/"+entry.getKey()+(values.isEmpty()?"":"="+values));
+      }
+    }
+    return List.copyOf(result);
   }
 
   public static long imposmId(SourceFeature source) {

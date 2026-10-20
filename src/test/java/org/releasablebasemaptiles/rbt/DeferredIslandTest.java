@@ -39,4 +39,18 @@ class DeferredIslandTest {
     assertEquals("Abu Musa", DeferredIslands.polygonName(468798441, "Local", "English"));
     assertEquals("English", DeferredIslands.polygonName(1, "Local", "English"));
   }
+  @Test void lowZoomBuildRetainsLargeIslandsWithoutSpoolingInvisiblePointDeduplicationContext() throws Exception {
+    var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("place_labels","road_line"));
+    profile.setOutputZoomRange(0,3);Path database=temporary.resolve("low-islands.sqlite");profile.enableGeometryJoins(database,100,1000);
+    var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());var reader=new WKTReader();var output=new ArrayList<FeatureCollector.Feature>();
+    var shapes=Map.of("Large","POLYGON((0 0,2 0,2 1,0 1,0 0))","Small","POLYGON((3 0,3.01 0,3.01 0.01,3 0.01,3 0))");
+    for(var entry:shapes.entrySet()) {
+      var input=SimpleFeature.create(reader.read(entry.getValue()),Map.of("place","island","name",entry.getKey()),"osm","",entry.getKey().hashCode());
+      var features=factory.get(input);profile.processFeature(input,features);for(var feature:features)output.add(feature);
+    }
+    var point=SimpleFeature.create(reader.read("POINT(0.5 0.5)"),Map.of("place","island","name","Node"),"osm","",99);profile.processFeature(point,factory.get(point));
+    var road=SimpleFeature.create(reader.read("LINESTRING(0.5 0.5,0.51 0.51)"),Map.of("highway","secondary"),"osm","",100);var roadFeatures=factory.get(road);profile.processFeature(road,roadFeatures);assertFalse(roadFeatures.iterator().hasNext());
+    profile.finish("osm",factory,output::add);assertEquals(1,output.size());assertEquals("Large",output.getFirst().getAttrsAtZoom(3).get("name"));assertEquals(3,output.getFirst().getMinZoom());assertEquals(3,output.getFirst().getMaxZoom());
+    try(var connection=java.sql.DriverManager.getConnection("jdbc:sqlite:"+database);var query=connection.createStatement();var rows=query.executeQuery("SELECT count(*) FROM features WHERE family IN ('island_point','island_polygon')")){assertEquals(0,rows.getInt(1));}
+  }
 }

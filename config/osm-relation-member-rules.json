@@ -1,20 +1,20 @@
 [ {
+  "table" : "building_relation",
+  "filters" : { },
   "mapping" : {
     "type" : [ "building" ]
-  },
-  "table" : "building_relation",
-  "filters" : { }
+  }
 }, {
+  "table" : "highway_relation",
+  "filters" : { },
   "mapping" : {
     "route" : [ "road", "bicycle", "bus", "ferry" ]
-  },
-  "table" : "highway_relation",
-  "filters" : { }
+  }
 }, {
+  "table" : "waterway_relation",
+  "filters" : { },
   "mapping" : {
     "waterway" : [ "river", "__any__" ],
     "water" : [ "__any__" ]
-  },
-  "table" : "waterway_relation",
-  "filters" : { }
+  }
 } ]

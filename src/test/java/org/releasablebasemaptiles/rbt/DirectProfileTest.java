@@ -57,10 +57,10 @@ class DirectProfileTest {
     var rail = process(LINE, Map.of("railway", "rail", "service", "yard", "electrified", "no", "gauge", "1435"), Set.of("rail_line"));
     assertEquals(1, rail.size()); assertEquals(13, rail.getFirst().getMinZoom());
     var lock = process(LINE, Map.of("waterway", "lock_gate", "intermittent", "yes"), Set.of("lock_line", "water_line"));
-    assertEquals(2, lock.size());
+    // 005b's explicit WHERE list excludes lock_gate from water_line.
+    assertEquals(1, lock.size());assertEquals("lock_line",lock.getFirst().getLayer());
     // SQL's lock intermediate contains intermittent, but export/lock_line.json omits it.
     assertFalse(lock.stream().filter(f -> f.getLayer().equals("lock_line")).findFirst().orElseThrow().getAttrsAtZoom(13).containsKey("intermittent"));
-    assertEquals("true", lock.stream().filter(f -> f.getLayer().equals("water_line")).findFirst().orElseThrow().getAttrsAtZoom(13).get("intermittent"));
   }
   @Test void radarUsesInternalOsmBuildingDependency() throws Exception {
     var radar = process(RING, Map.of("building", "yes", "tower:type", "radar", "name", "Radar"), Set.of("radar_label"));

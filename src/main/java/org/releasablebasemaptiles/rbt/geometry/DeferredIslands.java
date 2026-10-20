@@ -36,17 +36,23 @@ public final class DeferredIslands {
     put(attrs, "name", name(row)); attrs.put("class", "island"); return attrs;
   }
   public void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, RbtProfile profile) {
+    boolean needPointContext=profile.visibleAtAnyOutputZoom("place_labels",Map.of("rank",7));
     var row = mappings.row("island_polygon", source);
     try {
       if (row != null && nonempty(string(row, "name")) != null) {
         var original = GeoUtils.worldToLatLonCoords(source.polygon()); var attrs = attrs(row);
         long id = OsmMappings.imposmId(source); attrs.put("name", polygonName(id, string(row, "name"), string(row, "name_en")));
         attrs.put("rank", rank(BuildingRules.groundArea(original)));
-        var valid = GeometryFixer.fix(original); store.add("island_polygon", id, attrs, valid);
-        var labelSource = SimpleFeature.fromLatLonGeometry(valid, id);
-        profile.emitGeometry("place_labels", labelSource, features, attrs, org.releasablebasemaptiles.rbt.RbtGeometry.pointOnSurface(labelSource));
+        boolean visible=profile.visibleAtAnyOutputZoom("place_labels",attrs);
+        if(needPointContext || visible) {
+          var valid = GeometryFixer.fix(original);if(needPointContext)store.add("island_polygon", id, attrs, valid);
+          if(visible) {
+            var labelSource = SimpleFeature.fromLatLonGeometry(valid, id);
+            profile.emitGeometry("place_labels", labelSource, features, attrs, org.releasablebasemaptiles.rbt.RbtGeometry.pointOnSurface(labelSource));
+          }
+        }
       }
-      row = mappings.row("island_point", source);
+      row = needPointContext ? mappings.row("island_point", source) : null;
       if (row != null && nonempty(string(row, "name")) != null) {
         var attrs = attrs(row); attrs.put("rank", 7); store.add("island_point", source.id(), attrs, source.latLonGeometry());
       }

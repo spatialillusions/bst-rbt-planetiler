@@ -13,6 +13,7 @@ The required result is a global Web Mercator MBTiles file as close as possible t
 | [Testing and verification](testing-and-verification.md) | Test fixtures, schema checks, geometry checks, visual comparisons, performance measurements, and release gates |
 | [Source data and operations](source-data-and-operations.md) | Existing commands, download recovery, input provenance, storage planning, and operational limitations |
 | [Execution log](execution-log.md) | Current implementation, working commands, measured results, and unresolved defects |
+| [Current checkpoint and remaining gaps](current-checkpoint.md) | Latest validated outputs, reproduction commands, and ordered work for the next developer |
 
 ## Verified starting state
 
@@ -26,11 +27,12 @@ These are observations from this workspace, not claims that an implementation is
 - [x] Added PowerShell catalog, download, background-launch, and verification scripts.
 - [x] Started background downloads and verified hashes for completed files during initial setup.
 - [ ] Finish downloading and semantically validating all inputs.
-- [x] Build a partial Java profile with 59 development layer processors, pinned dependencies, and 92 passing Java tests.
+- [x] Build a partial Java profile with 59 development layer processors, pinned dependencies, and 105 passing Java tests.
 - [x] Implement reproducible TileServer GL reference/candidate comparisons for all five supplied styles.
+- [x] Validate every tile in the latest Stockholm and Tokyo archives and a complete global zoom 0-3 preview.
 - [ ] Demonstrate regional parity, benchmark resource usage, and build the planet.
 
-The original-catalog status checked at `2026-10-20T17:44:11.7815481Z` was **260 complete out of 535 catalog entries**, with 142,980,767,893 completed bytes and eight active transfers. All 23 non-Overture auxiliary inputs are structurally prepared; all three NGA feature-class ZIPs failed geographic coverage acceptance. Recovery through the same publisher's complete REST service has finished all global administrative (625,018), hydrographic (2,584,820) and populated-place (8,043,966) records plus all four regional subsets. A complete global place index and hydrographic adapter are prepared. Overture acquisition continues in the background. This is a historical snapshot. A catalog entry is a file, not a complete source family. Do not equate a running process or a `.part` file with completion.
+The original-catalog status checked at `2026-10-20T19:00:43.1216178Z` was **345 complete out of 535 catalog entries**, with 187,633,606,894 completed bytes and sixteen configured transfers. All 23 non-Overture auxiliary inputs are structurally prepared; all three NGA feature-class ZIPs failed geographic coverage acceptance. Recovery through the same publisher's complete REST service has finished all global administrative (625,018), hydrographic (2,584,820) and populated-place (8,043,966) records plus all four regional subsets. A complete global place index and hydrographic adapter are prepared. Overture acquisition continues in the background. This is a historical snapshot. A catalog entry is a file, not a complete source family. Do not equate a running process or a `.part` file with completion.
 
 A working `pom.xml`, portable PowerShell toolchain/build entry points, Java profile, regional candidates, MVT inspector, and rendering harness now exist. Implementation is partial and no layer has final parity approval. See the execution log for commands and current evidence. The local research clones and large evidence are ignored by Git; reviewed upstream rules and encoder patch inputs are vendored with checksums and attribution.
 
@@ -73,7 +75,7 @@ All layer families now have development implementations. Continue the open sourc
 
 The current TileServer configuration includes an `RBT-OVERLAY` style entry, but the corresponding directory is absent. Create a validated comparison configuration containing the available styles; do not silently modify the supplied reference configuration.
 
-The C: volume had approximately 382 GB free at this checkpoint, with most Overture downloads still outstanding. The full raw Overture set needs roughly 277 GB. This does not establish enough room for planet-scale intermediate files and candidate output. Regional work can proceed; Phase 9 requires an explicit storage-capacity check.
+The C: volume had approximately 327 GB free at this checkpoint, with 190 catalog files still outstanding. The full raw Overture set needs roughly 277 GB. This does not establish enough room for planet-scale intermediate files and candidate output. Regional work can proceed; Phase 9 requires an explicit storage-capacity check.
 
 ## Progress and handover rules
 

@@ -9,10 +9,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Tippecanoe --coalesce semantics: combine equal-attribute parts without another union or rounding. */
+/** Combine equal-attribute parts and repair overlap at the exact output grid, like tile-side coalescing. */
 public final class PolygonCoalescer {
   private PolygonCoalescer() {}
   public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features, int zoom) {
+    return coalesce(features,zoom,com.onthegomap.planetiler.stats.Stats.inMemory(),2_000_000);
+  }
+  public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features,int zoom,com.onthegomap.planetiler.stats.Stats stats,int maximumRepairVertices) {
     var groups = new LinkedHashMap<Map<String,Object>, List<VectorTile.Feature>>();
     for (var feature : features) {
       if (feature.geometry().isEmpty()) continue;
@@ -21,10 +24,31 @@ public final class PolygonCoalescer {
     }
     var result = new ArrayList<VectorTile.Feature>();
     for (var group : groups.values()) {
-      if (group.size() == 1) { result.add(group.getFirst()); continue; }
-      var merger = VectorTile.newMerger(GeometryType.POLYGON, RbtPrecision.outputScale(zoom));
-      group.stream().sorted(Comparator.comparingInt(f -> f.geometry().hilbertIndex())).map(VectorTile.Feature::geometry).forEachOrdered(merger);
-      result.add(group.getFirst().copyWithNewGeometry(merger.finish()));
+      int scale=RbtPrecision.outputScale(zoom);
+      VectorTile.VectorGeometry encoded;
+      if(group.size()==1)encoded=group.getFirst().geometry().rescale(scale);
+      else {
+        var merger=VectorTile.newMerger(GeometryType.POLYGON,scale);
+        group.stream().sorted(Comparator.comparingInt(f->f.geometry().hilbertIndex())).map(VectorTile.Feature::geometry).forEachOrdered(merger);
+        encoded=merger.finish();
+      }
+      try {
+        var geometry=encoded.decode();
+        if(!geometry.isValid()) {
+          if(geometry.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget: "+geometry.getNumPoints());
+          var precision=new org.locationtech.jts.geom.PrecisionModel(16<<scale);
+          var united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(geometry,precision);
+          if(!united.isValid())united=org.locationtech.jts.geom.util.GeometryFixer.fix(united);
+          // SDK helper orients shells clockwise in Cartesian coordinates. Reverse
+          // afterwards for the MVT Y-down winding, retaining the full z13 grid.
+          united=com.onthegomap.planetiler.geo.GeoUtils.snapAndFixPolygon(united,precision,stats,"coalesce").reverse();
+          if(!united.isEmpty() && !(united instanceof org.locationtech.jts.geom.Polygonal))throw new IllegalStateException("Polygon coalescing repair changed dimension");
+          encoded=VectorTile.encodeGeometry(united,scale);
+          if(!encoded.decode().isValid())throw new IllegalStateException("Polygon coalescing remains invalid after repair");
+          stats.dataError("coalesce_union_repair");
+        }
+        if(!encoded.isEmpty())result.add(group.getFirst().copyWithNewGeometry(encoded));
+      } catch(com.onthegomap.planetiler.geo.GeometryException e){throw new IllegalArgumentException("Cannot decode/repair coalesced polygons",e);}
     }
     return result;
   }
