@@ -18,7 +18,7 @@ class DeferredCemeteryTest {
   @TempDir Path temporary;
   @Test void properContainmentAndRanksAreComputedBeforeFiltering() throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")), new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("cemetery_polygon", "cemetery_label"));
-    profile.enableDeferredWater(temporary.resolve("landuse.sqlite"), 100, 100);
+    profile.enableGeometryJoins(temporary.resolve("landuse.sqlite"), 100, 100);
     var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory());
     var reader = new WKTReader(); long id = 1;
     for (String wkt : List.of("POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))", "POLYGON((0.001 0.001,0.009 0.001,0.009 0.009,0.001 0.009,0.001 0.001))", "POLYGON((0 0,0.005 0,0.005 0.005,0 0.005,0 0))", "POLYGON((0.02 0,0.025 0,0.025 0.005,0.02 0.005,0.02 0))")) {

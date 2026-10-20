@@ -26,7 +26,7 @@ These are observations from this workspace, not claims that an implementation is
 - [x] Added PowerShell catalog, download, background-launch, and verification scripts.
 - [x] Started background downloads and verified hashes for completed files during initial setup.
 - [ ] Finish downloading and semantically validating all inputs.
-- [x] Build a partial Java profile with 43 development layer processors, pinned dependencies, and 47 passing Java tests.
+- [x] Build a partial Java profile with 45 development layer processors, pinned dependencies, and 53 passing Java tests.
 - [x] Implement reproducible TileServer GL reference/candidate comparisons for all five supplied styles.
 - [ ] Demonstrate regional parity, benchmark resource usage, and build the planet.
 

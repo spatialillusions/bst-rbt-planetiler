@@ -32,7 +32,7 @@ public final class RbtMain {
     }
     Set<String> enabled = Arrays.stream(args.getString("layers", "Explicit development layer subset", String.join(",", RbtProfile.IMPLEMENTED.stream().sorted().toList())).split(",")).map(String::trim).collect(Collectors.toSet());
     var contract = new LayerContract(Path.of(args.getString("contract", "Layer contract", "config/layer-contract.json")));
-    var mappings = new OsmMappings(Path.of(args.getString("osm_mapping", "Pinned OSM mapping folder", "vendor/rbt-schema/import/osm")));
+    var mappings = new OsmMappings(Path.of(args.getString("osm_mapping", "Pinned OSM mapping folder", "vendor/rbt-schema/import/osm")), args.getString("tag_compatibility", "Imposm tag retention: reference-2026-09 or upstream", "reference-2026-09"));
     var profile = new RbtProfile(contract, mappings, enabled);
     Path sourceExceptionFile = Path.of("config/source-geometry-exceptions.json");
     if (!fixtureMode && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
@@ -50,7 +50,7 @@ public final class RbtMain {
     if (!fixtureMode && enabled.contains("place_labels")) profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.load(RbtSources.preparedSource("nga_geonames_populated_places"), RbtSources.selectedSource("natural_earth_10m")));
     Path joinRoot = Path.of(args.getString("tmpdir", "Temporary working directory", "test-output/tmp"));
     protectTemporaryDirectory(joinRoot, input, output);
-    profile.enableDeferredWater(joinRoot.resolve("rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite"), args.getInteger("max_join_records", "Water connectivity record budget (4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in one water union before partitioning is required", 2_000_000));
+    profile.enableGeometryJoins(joinRoot.resolve("rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite"), args.getInteger("max_join_records", "Water connectivity record budget (4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in one water union before partitioning is required", 2_000_000));
     var planetiler = Planetiler.create(args).setProfile(profile);
     profile.setStats(planetiler.stats());
     var auxiliaryInputs = fixtureMode ? java.util.List.<Map<String,Object>>of() : RbtSources.register(planetiler, enabled, args);
@@ -63,6 +63,7 @@ public final class RbtMain {
     manifest.put("auxiliaryInputs", auxiliaryInputs);
     manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
+    manifest.put("tagCompatibility", mappings.compatibility());
     manifest.put("processingFailures", profile.processingFailures()); manifest.put("failureExamples", profile.failureExamples());
     manifest.put("diagnosedSourceGeometryFailures", profile.diagnosedSourceFailures());
     manifest.put("deferredGeometry", profile.deferredDiagnostics());

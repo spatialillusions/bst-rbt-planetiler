@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generatedPath } from './lib/output-path.mjs';
+import { DatabaseSync } from 'node:sqlite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -12,7 +13,7 @@ const assets = path.join(root, 'test-data/tileserver-gl');
 const cases = JSON.parse(fs.readFileSync(path.join(root, 'config/comparison-cases.json'), 'utf8'));
 const original = JSON.parse(fs.readFileSync(path.join(assets, 'config/config.json'), 'utf8'));
 const originalHash = (await import('node:crypto')).createHash('sha256').update(fs.readFileSync(path.join(assets, 'config/config.json'))).digest('hex');
-const manifest = { referenceConfigSha256: originalHash, excludedLayers: cases.excludedSourceLayers, sides: [], absentStyles: Object.keys(original.styles).filter(id => !fs.existsSync(path.join(assets, 'styles', id, 'style.json'))) };
+const manifest = { formatVersion: 2, referenceConfigSha256: originalHash, excludedLayers: cases.excludedSourceLayers, sides: [], absentStyles: Object.keys(original.styles).filter(id => !fs.existsSync(path.join(assets, 'styles', id, 'style.json'))) };
 for (const side of candidate ? ['reference', 'candidate'] : ['reference']) {
   const target = path.join(output, side);
   fs.mkdirSync(target, { recursive: true });
@@ -41,7 +42,14 @@ for (const side of candidate ? ['reference', 'candidate'] : ['reference']) {
   };
   const configPath = path.join(target, 'config.json');
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
-  manifest.sides.push({ side, config: configPath });
+  const archive = config.data.RBT.mbtiles;
+  const database = new DatabaseSync(archive, { readOnly: true });
+  let metadata;
+  try { metadata = Object.fromEntries(database.prepare('SELECT name,value FROM metadata').all().map(r => [r.name, r.value])); }
+  finally { database.close(); }
+  manifest.sides.push({ side, config: configPath, archive, archiveBytes: fs.statSync(archive).size,
+    bounds: metadata.bounds?.split(',').map(Number), minzoom: Number(metadata.minzoom), maxzoom: Number(metadata.maxzoom),
+    buildManifest: fs.existsSync(archive + '.build.json') ? archive + '.build.json' : null });
 }
 fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(JSON.stringify(manifest));

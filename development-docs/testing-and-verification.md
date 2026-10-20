@@ -230,3 +230,13 @@ Record paths and concise results in the tracked phase evidence record. Share/arc
 - [ ] Resource numbers include all required processing and have a clearly stated baseline/cache policy.
 - [ ] Output and evidence checksums/manifests are retained and another developer can reproduce the documented workflow.
 - [ ] The original reference assets remain unchanged; later contour integration has an explicit supported handoff.
+
+## Renderer zoom convention and source identity
+
+The supported renderer is TileServer GL 5.6.0. Its static image path passes `width === 512 ? z : z - 1` to MapLibre. The comparison script compensates for this and defines `--zoom` as actual MapLibre style zoom. Report format 2 records the style zoom, HTTP request zoom, and geographic viewport bounds. Historical format-1 reports used HTTP zoom directly; relabel them when discussing results rather than comparing them as the same view.
+
+Every format-2 comparison fetches the center PBF from each running server and checks its decompressed bytes against the intended local MBTiles. It also reports whether the complete viewport lies within each archive's bounds. Coverage failures and stale source/configuration failures must be resolved before interpreting a visual difference as a classification or generalization defect. The MVT data-difference command inspects the center tile; it does not imply complete viewport coverage by itself.
+
+## Imposm compatibility modes
+
+Test both read-time tag retention modes when changing OSM mappings or SQL translations. The default `reference-2026-09` intentionally reproduces the pre-28-September tag filter of the supplied reference; `upstream` includes the pinned base tag-retention fix. Include the mode in every comparison/benchmark. Unknown or unconfigured values must fail. Fixtures cover mapped-value restrictions, different node/way/relation tag sets, column keys, explicit includes, lifecycle fallbacks, and the effect on a reject filter whose key was previously discarded.

@@ -1,6 +1,6 @@
 # Planetiler RBT phased implementation plan
 
-Read the [handover](README.md) first. All unchecked tasks are planned work. Task IDs are stable references for issues, pull requests, and evidence folders. Each task's owner is initially unassigned.
+Read the [handover](README.md) first. All unchecked tasks are planned work. Task IDs are stable references for issues, pull requests, and evidence folders. Current work is owned by Codex; future handover assignments remain open.
 
 Current owner: Codex for tasks in progress. See the [execution log](execution-log.md) for exact commands and measurements. Unchecked tasks may have partial implementations; phase exit gates remain open until every required behavior is verified.
 
@@ -76,7 +76,7 @@ The proposed architecture is a starting structure. Select the Java package and e
 - [ ] **P0-02 — Harden downloader lifecycle and recovery.** Review the existing scripts before treating them as production tooling. Add an explicit graceful stop/restart path that tracks and stops only its own curl children, releases its lock, and preserves partial data. Make launch success confirm child startup/lock acquisition; PID existence alone is insufficient. Test the cases in the operations guide. Leave the active transfer alone while implementing isolated tests.
 - [x] **P0-03 — Make research inputs reproducible.** Add a setup command that obtains both upstream revisions and required submodules, or vendors the reviewed rule/config subset with attribution. The research clones and inspection JSON live in ignored directories; reviewed rules and core overlay inputs are now vendored with provenance. `New-SourceCatalog.ps1` now reads the vendored rule directory and its provenance; normal builds do not regenerate the catalog. Make these dependencies explicit or configurable. Never regenerate the catalog during a normal build.
 - [ ] **P0-04 — Establish storage and output conventions.** Keep reference files read-only during all build/test commands. Reserve separate candidate, temporary, extracted-source, and comparison directories. Make input, temp, and output paths configurable; allow a separate build volume. Preserve `.gitignore` exclusions for raw/generated data.
-- [ ] **P0-05 — Commit a clean starting checkpoint.** Review and commit the current small config/scripts/docs after checks. Add CI that validates JSON and PowerShell syntax and checks documentation links; later phases extend it with Java/tests. Do not add downloaded data or nested research repositories.
+- [x] **P0-05 — Commit a clean starting checkpoint.** Review and commit the current small config/scripts/docs after checks. Add CI that validates JSON and PowerShell syntax and checks documentation links; later phases extend it with Java/tests. Do not add downloaded data or nested research repositories.
 
 **Verification:** a fresh checkout can reproduce the small tooling setup; source-status reporting works even while files are incomplete; a downloader lifecycle test leaves no child transfers or falsely complete sidecars. Tool versions and a clean working-tree check are saved.
 

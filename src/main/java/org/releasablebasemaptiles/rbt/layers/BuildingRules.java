@@ -12,6 +12,7 @@ import org.locationtech.jts.geom.Polygon;
 
 public final class BuildingRules {
   private BuildingRules() {}
+  private static final Geodesic WGS84_SPHERE = new Geodesic(6371008.77141506, 0);
 
   public static Map<String, Object> attributes(SourceFeature source) {
     Map<String, Object> tags = source.tags();
@@ -32,7 +33,7 @@ public final class BuildingRules {
   }
   /** PostGIS geography area with use_spheroid=false uses the WGS84 mean-radius sphere. */
   public static double sphericalArea(Geometry geometry) {
-    return area(geometry, new Geodesic(6371008.77141506, 0));
+    return area(geometry, WGS84_SPHERE);
   }
   private static double area(Geometry geometry, Geodesic geodesic) {
     if (geometry instanceof Polygon polygon) {

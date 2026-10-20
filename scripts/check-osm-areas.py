@@ -18,13 +18,9 @@ def relevant(tags, rules):
     for rule in rules:
         if not any(matches(tags.get(key), choices) for key, choices in rule["mapping"].items()):
             continue
-        rejected = False
-        for kind, filters in rule["filters"].items():
-            any_match = any(matches(tags.get(key), choices) for key, choices in filters.items())
-            if kind == "reject" and any_match or kind == "require" and not any_match:
-                rejected = True
-        if not rejected:
-            return True
+        # Be conservative across both Imposm tag-retention modes: a raw-tag
+        # reject key may be discarded before that filter runs in the reference.
+        return True
     return False
 
 

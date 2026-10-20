@@ -78,3 +78,4 @@ The single-file launcher binaries (`launcher/`, distributed on the releases page
 | OSM Water Polygons         | acknowledgement, data from OSM [ODBL](https://www.openstreetmap.org/copyright)                                         | yes             | yes              |
 | Wikidata name translations | [CCO](https://www.wikidata.org/wiki/Wikidata:Licensing)                                                                | no              | no               |
 | Overture Maps              | [Various](https://docs.overturemaps.org/attribution)                                                                   | no              | yes              |
+

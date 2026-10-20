@@ -23,7 +23,20 @@ import org.releasablebasemaptiles.rbt.layers.UtilityRules;
 
 /** Development profile. Missing source enrichments/generalization are explicitly reported in metadata. */
 public final class RbtProfile implements Profile {
-  public static final Set<String> IMPLEMENTED = Set.of("road_line", "road_polygon", "water_line", "water_polygon", "inland_water_intermittent_polygon", "builtup_polygon", "glacier_polygon", "park_polygon", "ferry_line", "pier_line", "pier_polygon", "culvert_point", "ocean_polygon", "building_polygon", "rail_line", "yard_label", "transportation_station_polygon", "transportation_station_label", "landcover_polygon", "landcover_label", "pipeline_line", "powerline_line", "grain_point", "grain_polygon", "lock_line", "lock_label", "poi_point", "stadium_polygon", "stadium_label", "power_station_polygon", "power_station_label", "pumping_station_polygon", "pumping_station_label", "radar_label", "physical_labels", "us_military_installations_polygon", "us_military_installations_label", "place_labels", "utility_point", "cemetery_polygon", "cemetery_label", "energy_polygon", "energy_label");
+  public static final Set<String> IMPLEMENTED = Set.of(
+    "building_polygon", "builtup_polygon", "cemetery_label", "cemetery_polygon",
+    "culvert_point", "energy_label", "energy_polygon", "ferry_line",
+    "glacier_polygon", "grain_point", "grain_polygon", "inland_water_intermittent_polygon",
+    "landcover_label", "landcover_polygon", "lock_label", "lock_line",
+    "ocean_polygon", "park_polygon", "physical_labels", "pier_line",
+    "pier_polygon", "pipeline_line", "place_labels", "poi_point",
+    "port_label", "port_polygon", "power_station_label", "power_station_polygon",
+    "powerline_line", "pumping_station_label", "pumping_station_polygon", "radar_label",
+    "rail_line", "road_line", "road_polygon", "stadium_label",
+    "stadium_polygon", "transportation_station_label", "transportation_station_polygon", "us_military_installations_label",
+    "us_military_installations_polygon", "utility_point", "water_line", "water_polygon",
+    "yard_label"
+  );
   private final LayerContract contract;
   private final com.onthegomap.planetiler.geo.PolygonIndex<Boolean> land = com.onthegomap.planetiler.geo.PolygonIndex.create();
   private final java.util.concurrent.ConcurrentLinkedQueue<org.locationtech.jts.geom.Geometry> pendingLand = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -33,6 +46,8 @@ public final class RbtProfile implements Profile {
   private org.releasablebasemaptiles.rbt.geometry.SpatialStore geometryStore;
   private org.releasablebasemaptiles.rbt.geometry.DeferredWater deferredWater;
   private org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries deferredCemeteries;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredPorts deferredPorts;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredIslands deferredIslands;
   private Map<String,Object> deferredDiagnostics = Map.of();
   private com.onthegomap.planetiler.stats.Stats stats;
   private Map<Long, String> sourceExceptions = Map.of();
@@ -83,11 +98,13 @@ public final class RbtProfile implements Profile {
   }
   public void setPlaces(PlaceLayers places) { this.places = places; }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
-  public void enableDeferredWater(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
-    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label")::contains)) {
+  public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
+    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices);
       if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
+      if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore);
+      if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
@@ -95,11 +112,13 @@ public final class RbtProfile implements Profile {
 
   private void processFeatureInternal(SourceFeature source, FeatureCollector features) {
     if (!source.getSource().equals("osm")) { processAuxiliary(source, features); return; }
+    source = mappings.prepare(source);
     DirectLayers.process(source, features, mappings, enabled, this::emit);
     RailLayers.process(source, features, mappings, enabled, this::emit);
     LandcoverLayers.process(source, features, mappings, enabled, this::emitGeometry);
     InfrastructureLayers.process(source, features, mappings, enabled, this::emit);
     if (enabled.contains("place_labels")) places.process(source, features, mappings, this::emit);
+    if (deferredIslands != null) deferredIslands.process(source, features, mappings, this);
     if (enabled.contains("utility_point")) for (String table : new String[]{"utility_point", "building_polygon"}) {
       var utilityRow = mappings.row(table, source);
       if (utilityRow == null) continue;
@@ -112,6 +131,11 @@ public final class RbtProfile implements Profile {
       if (attrs != null) emit("utility_point", source, features, attrs);
     }
     Map<String, Object> row;
+    if (deferredPorts != null && (row = mappings.row("builtup_area", source)) != null && (Set.of("port", "harbour").contains(string(row, "subclass")) || "industrial".equals(string(row, "subclass")) && "port".equals(string(row, "industrial")))) {
+      var attrs = new LinkedHashMap<String,Object>(); put(attrs, "name", Values.name(row)); put(attrs, "class", row.get("class")); put(attrs, "subclass", row.get("subclass"));
+      for (String field : new String[]{"industrial", "port", "cargo", "access", "port_type"}) put(attrs, field, nonempty(string(row, field)));
+      attrs.put("area", (float) OsmMappings.projectedArea(source)); deferredPorts.add(source, attrs);
+    }
     if (deferredCemeteries != null && (row = mappings.row("landuse_polygon", source)) != null) {
       String type = string(row, "subclass").toLowerCase(Locale.ROOT);
       if (type.contains("cemetery") || type.contains("graveyard") || Set.of("grave_yard", "grave", "gravesite", "burial_ground").contains(type)) {
@@ -244,6 +268,8 @@ public final class RbtProfile implements Profile {
         var diagnostics = new LinkedHashMap<String,Object>();
         if (deferredWater != null) diagnostics.put("water", deferredWater.finish(this, collectors, next));
         if (deferredCemeteries != null) diagnostics.put("cemeteries", deferredCemeteries.finish(this, collectors, next));
+        if (deferredPorts != null) diagnostics.put("ports", deferredPorts.finish(this, collectors, next));
+        if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, next));
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
         deferredDiagnostics = diagnostics;
       }
@@ -315,7 +341,8 @@ public final class RbtProfile implements Profile {
   @Override public String attribution() { return "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a>"; }
   @Override public Map<String, String> extraArchiveMetadata() {
     return Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
-      "rbt:known_gaps", "Remaining auxiliary sources, touching-water unions, river relation unions, pre-tiling normalization, and other output layers pending",
+      "rbt:tag_compatibility", mappings.compatibility(),
+      "rbt:known_gaps", "Land-cover dissolves, river relation unions, aeroway/dam/admin/hydrographic families, and remaining normalization pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");
   }
 }

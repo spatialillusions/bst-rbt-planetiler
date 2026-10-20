@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 import { generatedPath } from './lib/output-path.mjs';
+import { staticRequestZoom, viewportBounds, coversViewport } from './lib/render-geometry.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { gunzipSync } from 'node:zlib';
 
 const args = process.argv.slice(2);
 const opt = (key, fallback) => { const i = args.indexOf(key); return i < 0 ? fallback : args[i + 1]; };
@@ -16,10 +19,40 @@ const root = generatedPath(opt('--output', `test-output/comparisons/renders/${se
 const referenceUrl = opt('--reference-url', 'http://127.0.0.1:8080');
 const candidateUrl = opt('--candidate-url', 'http://127.0.0.1:8081');
 const { width, height } = config.viewport;
-const report = { case: selectedCase.id, zoom, settings: config.viewport, center: selectedCase.center, excludedLayers: config.excludedSourceLayers, budgetStatus: config.budgets.status, parityAccepted: false, results: [] };
+if (config.viewport.bearing !== 0 || config.viewport.pitch !== 0) throw new Error('Viewport coverage currently requires zero bearing and pitch');
+const rendererVersion = JSON.parse(fs.readFileSync('node_modules/tileserver-gl/package.json', 'utf8')).version;
+const requestZoom = staticRequestZoom(zoom, width, rendererVersion);
+const prepared = JSON.parse(fs.readFileSync(opt('--manifest', 'test-output/comparisons/current/manifest.json'), 'utf8'));
+if (prepared.formatVersion !== 2) throw new Error('Run prepare-comparison.mjs to refresh archive provenance');
+const viewBounds = viewportBounds(selectedCase.center, width, height, zoom);
+const report = { formatVersion: 2, case: selectedCase.id, zoom, zoomConvention: 'MapLibre style zoom', staticRequestZoom: requestZoom, rendererVersion,
+  settings: config.viewport, center: selectedCase.center, viewBounds, excludedLayers: config.excludedSourceLayers, budgetStatus: config.budgets.status, parityAccepted: false, sourceChecks: [], results: [] };
+const repeatability = args.includes('--require-identical') && referenceUrl === candidateUrl;
+for (const [side, base] of [['reference', referenceUrl], ['candidate', candidateUrl]]) {
+  const source = prepared.sides.find(s => s.side === (repeatability ? 'reference' : side));
+  if (!source) throw new Error(`No prepared ${side} archive`);
+  const z = Math.min(source.maxzoom, Math.floor(zoom)), n = 2 ** z;
+  const [lon, lat] = selectedCase.center;
+  const x = Math.floor((lon + 180) / 360 * n), y = Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n);
+  const database = new DatabaseSync(source.archive, { readOnly: true });
+  let local;
+  try { local = database.prepare('SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?').get(z,x,n-y-1)?.tile_data; }
+  finally { database.close(); }
+  const remote = await fetch(`${base}/data/RBT/${z}/${x}/${y}.pbf`, { signal: AbortSignal.timeout(30000) });
+  const normalize = bytes => bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes;
+  let tileSha256 = null;
+  if (local) {
+    if (!remote.ok) throw new Error(`${side} did not serve the expected center tile: ${remote.status}`);
+    const body = normalize(Buffer.from(await remote.arrayBuffer()));
+    if (!Buffer.from(normalize(local)).equals(body)) throw new Error(`${side} server is serving different tile bytes; restart it with the prepared configuration`);
+    tileSha256 = createHash('sha256').update(body).digest('hex');
+  } else if (![204,404].includes(remote.status)) throw new Error(`${side} served an unexpected center tile`);
+  report.sourceChecks.push({ side, archive: source.archive, centerTile: [z,x,y], tileSha256, viewportCovered: coversViewport(source.bounds, viewBounds), sourceBounds: source.bounds });
+}
+report.coverageComplete = report.sourceChecks.every(s => s.viewportCovered);
 for (const style of styles) {
   const dir = path.join(root, style); fs.mkdirSync(dir, { recursive: true });
-  const endpoint = `/styles/${encodeURIComponent(style)}/static/${selectedCase.center.join(',')},${zoom}/${width}x${height}.png`;
+  const endpoint = `/styles/${encodeURIComponent(style)}/static/${selectedCase.center.join(',')},${requestZoom}/${width}x${height}.png`;
   const buffers = await Promise.all([referenceUrl, candidateUrl].map(async base => {
     const response = await fetch(base + endpoint, { signal: AbortSignal.timeout(60000) });
     if (!response.ok || !response.headers.get('content-type')?.includes('image/png')) throw new Error(`Failed render: ${base + endpoint} ${response.status}`);

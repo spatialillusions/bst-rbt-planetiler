@@ -18,7 +18,7 @@ class DeferredWaterTest {
   @TempDir Path temporary;
   @Test void waterClustersAreCappedBeforeTilingAndSnappedOnce() throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")), new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("water_polygon"));
-    profile.enableDeferredWater(temporary.resolve("water.sqlite"), 100, 1000);
+    profile.enableGeometryJoins(temporary.resolve("water.sqlite"), 100, 1000);
     var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory());
     var reader = new WKTReader();
     for (var input : Map.of(1, "POLYGON((18 59,18.01 59,18.01 59.01,18 59.01,18 59))", 2, "POLYGON((18.0100004 59,18.02 59,18.02 59.01,18.0100004 59.01,18.0100004 59))", 3, "POLYGON((18.1 59,18.11 59,18.11 59.01,18.1 59.01,18.1 59))").entrySet()) {

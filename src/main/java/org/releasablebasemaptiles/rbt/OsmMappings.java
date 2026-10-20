@@ -17,15 +17,25 @@ public final class OsmMappings {
   private record Table(String type, Map<String, List<Object>> mapping, List<Map<String, Object>> columns,
                        Map<String, Map<String, List<Object>>> filters) {}
   private final Map<String, Table> tables = new LinkedHashMap<>();
+  private final OsmTagFilter tagFilter;
+  private final String compatibility;
 
   @SuppressWarnings("unchecked")
   public OsmMappings(Path folder) throws IOException {
+    this(folder, "upstream");
+  }
+  @SuppressWarnings("unchecked")
+  public OsmMappings(Path folder, String compatibility) throws IOException {
+    if (!List.of("upstream", "reference-2026-09").contains(compatibility)) throw new IllegalArgumentException("Unknown tag compatibility: " + compatibility);
+    this.compatibility = compatibility;
+    var rawTables = new LinkedHashMap<String,Map<String,Object>>();
     var loader = new Load(LoadSettings.builder().build());
     try (var paths = Files.list(folder)) {
       for (Path file : paths.filter(p -> p.toString().endsWith(".yml")).sorted().toList()) {
         var root = (Map<String, Map<String, Object>>) loader.loadFromString(Files.readString(file));
         for (var entry : root.entrySet()) {
           Map<String, Object> row = entry.getValue();
+          rawTables.put(entry.getKey(), row);
           if (row.get("mapping") instanceof Map<?, ?>) tables.put(entry.getKey(), new Table(
             row.get("type").toString(), (Map<String, List<Object>>) row.get("mapping"),
             (List<Map<String, Object>>) row.get("columns"),
@@ -33,7 +43,13 @@ public final class OsmMappings {
         }
       }
     }
+    Path basePath = folder.resolveSibling("imposm_base.yml");
+    Map<String,Object> base = compatibility.equals("upstream") && Files.isRegularFile(basePath) ? (Map<String,Object>) loader.loadFromString(Files.readString(basePath)) : Map.of();
+    tagFilter = new OsmTagFilter(rawTables, base);
   }
+
+  public SourceFeature prepare(SourceFeature source) { return tagFilter.prepare(source); }
+  public String compatibility() { return compatibility; }
 
   public static boolean truth(Object value) {
     return com.onthegomap.planetiler.util.Imposm3Parsers.bool(value);
@@ -69,7 +85,7 @@ public final class OsmMappings {
       Object converted = switch (type) {
         case "mapping_key" -> key;
         case "mapping_value" -> value;
-        case "id" -> source.id();
+        case "id" -> imposmId(source);
         case "hstore_tags" -> tags;
         case "bool" -> truth(raw);
         case "string" -> raw == null ? "" : raw.toString();
@@ -92,6 +108,10 @@ public final class OsmMappings {
   public List<Map<String,Object>> areaRules() {
     return tables.entrySet().stream().filter(e -> e.getValue().type().equals("polygon"))
       .map(e -> Map.<String,Object>of("table", e.getKey(), "mapping", e.getValue().mapping(), "filters", e.getValue().filters())).toList();
+  }
+
+  public static long imposmId(SourceFeature source) {
+    return source instanceof com.onthegomap.planetiler.reader.osm.OsmSourceFeature<?> osm && osm.originalElement().type() == com.onthegomap.planetiler.reader.osm.OsmElement.Type.RELATION ? -source.id() : source.id();
   }
 
   public static double projectedArea(SourceFeature source) {

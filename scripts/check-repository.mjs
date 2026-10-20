@@ -1,9 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const git = fs.existsSync('C:/Program Files/Git/cmd/git.exe') ? 'C:/Program Files/Git/cmd/git.exe' : 'git';
 const files = [...new Set(execFileSync(git, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\0').filter(Boolean))];
+let vendoredFiles = 0;
+for (const manifestPath of ['vendor/rbt-schema-provenance.json', 'vendor/planetiler-provenance.json']) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
+  const base = manifestPath.replace('-provenance.json', '');
+  for (const file of manifest.files) {
+    const actual = createHash('sha256').update(fs.readFileSync(path.join(base, file.path))).digest('hex');
+    if (actual !== file.sha256) throw new Error(`Vendored bytes differ: ${base}/${file.path}`);
+    vendoredFiles++;
+  }
+}
 let jsonCount = 0, markdownCount = 0;
 for (const filename of files) {
   if (!fs.existsSync(filename) || !fs.statSync(filename).isFile()) continue;
@@ -27,4 +38,4 @@ if (registered.length !== 59 || new Set(registered).size !== 59 || contract.laye
 const plan = fs.readFileSync('development-docs/implementation-plan.md', 'utf8');
 const tasks = [...plan.matchAll(/^- \[[ x]\] \*\*(P\d-\d\d)/gm)].map(m => m[1]);
 if (tasks.length < 45 || new Set(tasks).size !== tasks.length) throw new Error('Missing/duplicate phase task IDs');
-console.log(JSON.stringify({ jsonFiles: jsonCount, markdownFiles: markdownCount, layers: registered.length, tasks: tasks.length }));
+console.log(JSON.stringify({ jsonFiles: jsonCount, markdownFiles: markdownCount, vendoredFiles, layers: registered.length, tasks: tasks.length }));

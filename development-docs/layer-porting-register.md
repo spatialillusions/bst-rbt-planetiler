@@ -61,8 +61,8 @@ The zoom range is the configured export envelope, not the complete per-feature v
 | `pipeline_line` | linestring | 9–13 | `013_pipeline.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `place_labels` | point | 3–13 | `026_places.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `poi_point` | point | 11–13 | `032_poi.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
-| `port_label` | point | 9–13 | `012_port.sql` | 5 | Not started | — |
-| `port_polygon` | polygon | 9–13 | `012_port.sql` | 5 | Not started | — |
+| `port_label` | point | 9–13 | `012_port.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `port_polygon` | polygon | 9–13 | `012_port.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `power_station_label` | point | 9–13 | `019_power_station.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `power_station_polygon` | polygon | 9–13 | `019_power_station.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `powerline_line` | linestring | 9–13 | `018_powerline.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
