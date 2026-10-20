@@ -1,5 +1,7 @@
 # Planet input and geometry checkpoint
 
+Later continuation, 21:58 UTC: all 535 downloads complete (283,839,016,801 bytes); raw Overture's 512 objects are fully verified and its global manifest is ready. Parquet metadata counts 2,533,842,612 source rows before eligibility or zoom expansion; report `test-output/research/overture-global-row-counts.json` records DuckDB 1.5.6 and manifest SHA `a7467ce4e861286debb33d8e6688da069c03b8f7bacfece6bb7692ecd61af176`. The full OSM filter completed at 21:34:37 UTC: 65,583,403,236 bytes, SHA256 `51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e`. Node-reference check passes; disk-backed relation-member checking is still running (362 million ways checked at 21:58 UTC, about 227 MB process working set). Final publication is pending. Read [building ownership operations](building-ownership-operations.md) for the implemented bounded runner, byte-identical regional/synthetic controls and remaining production gates. Full repository rerun and combined Python suite pass: 122 Java, 17 Node, 15 offline Python tests, 175 vendored files, generated-source checks and PowerShell parsing.
+
 20 October 2026, 20:49 UTC. Owner: Codex. Working evidence for P3/P4/P8/P9 in the [phased plan](implementation-plan.md), not release acceptance. Default polygon repair order remains `planetiler`. All 59 layers remain partial.
 
 ## Verified work

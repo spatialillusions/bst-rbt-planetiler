@@ -60,6 +60,12 @@ public final class RbtMain {
     if(!Set.of("java","proj").contains(buildingArea))throw new IllegalArgumentException("Unknown building area calculator: "+buildingArea);
     if(buildingArea.equals("proj") && (!enabled.contains("building_polygon")||!args.getString("buildings_mode","Building source mode","prepared").equals("raw")))throw new IllegalArgumentException("PROJ area mode requires raw building inputs");
     if(args.getString("buildings_mode","Building source mode","prepared").equals("raw"))profile.setBuildingSelectionBounds(args.bounds("bounds","Exact raw building selection bounds"));
+    String selectionFile=args.getString("building_selection_file","Frozen owned-building source rectangles","");
+    BuildingSelection buildingSelection=null;
+    if(!selectionFile.isEmpty()) {
+      if(fixtureMode||!enabled.equals(Set.of("building_polygon")))throw new IllegalArgumentException("Owned building selections require a building-only source build");
+      buildingSelection=BuildingSelection.load(Path.of(selectionFile));profile.setBuildingSelectionGeometry(buildingSelection.geometry());
+    }
     profile.setOutputZoomRange(args.getInteger("minzoom","Minimum output zoom",0),args.getInteger("maxzoom","Maximum output zoom",13));
     profile.setPointOrder(args.getString("point_order","Point ordering: tippecanoe or planetiler","tippecanoe"));
     profile.setLineOrder(args.getString("line_order","Line ordering: tippecanoe or planetiler","tippecanoe"));
@@ -109,6 +115,7 @@ public final class RbtMain {
     try {
       if(buildingArea.equals("proj"))profile.enableNativeBuildingArea();
       planetiler.setOutput(output).run();RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();
+      if(buildingSelection!=null)buildingSelection.verifyUnchanged();
     }
     finally { profile.closeLookups(); }
     Map<String, Object> manifest = new LinkedHashMap<>();
@@ -118,6 +125,7 @@ public final class RbtMain {
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
     manifest.put("auxiliaryInputs", auxiliaryInputs);
     manifest.put("osmPbfSourceRead",readOsm);
+    if(buildingSelection!=null)manifest.put("buildingSelection",buildingSelection.provenance());
     manifest.put("rawBuildingArea",args.getString("buildings_mode","Building source mode","prepared").equals("raw")?profile.nativeBuildingAreaProvenance():Map.of("mode",enabled.contains("building_polygon")?"prepared-source-attribute":"not-enabled"));
     manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));

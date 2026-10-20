@@ -58,6 +58,22 @@ public final class ValidateArchive {
     }
   }
   public static Map<String,Object> scan(Path archive,LayerContract contract) throws Exception {
+    return scan(archive,contract,false);
+  }
+  private static void verifyEmptyBuildingShard(Path archive) throws Exception {
+    var state=new ObjectMapper().readTree(Path.of(archive+".build.json").toFile());
+    String expected=System.getProperty("rbt.profile.sha256","");
+    if(!expected.matches("[0-9a-f]{64}")||!expected.equals(state.path("profileArtifactSha256").asText())||!state.path("status").asText().equals("partial-development")||!state.path("processingFailures").isNumber()||state.path("processingFailures").asLong()!=0||!state.path("osmPbfSourceRead").isBoolean()||state.path("osmPbfSourceRead").asBoolean())throw new IllegalArgumentException("Empty shard needs successful building-only generation from the frozen validator artifact");
+    for(String field:java.util.List.of("failureExamples","diagnosedSourceGeometryFailures","partialSourceGeometryAudit"))if(!state.path(field).isArray()||!state.path(field).isEmpty())throw new IllegalArgumentException("Empty shard has missing/nonempty source diagnostics: "+field);
+    var selected=state.path("buildingSelection");var selection=BuildingSelection.load(Path.of(selected.path("path").asText()));
+    if(!selection.sha256().equals(selected.path("sha256").asText()))throw new IllegalArgumentException("Empty shard selection changed");
+    var properties=new java.util.Properties();properties.setProperty("open_mode","1");
+    try(var connection=java.sql.DriverManager.getConnection("jdbc:sqlite:"+archive.toAbsolutePath(),properties);var query=connection.createStatement();var rows=query.executeQuery("SELECT name,value FROM metadata WHERE name IN ('rbt:building_owned_shard','rbt:implemented_layers')")) {
+      var values=new java.util.HashMap<String,String>();while(rows.next())values.put(rows.getString(1),rows.getString(2));
+      if(!"true".equals(values.get("rbt:building_owned_shard"))||!"building_polygon".equals(values.get("rbt:implemented_layers")))throw new IllegalArgumentException("Empty archive is not marked as an owned building shard");
+    }
+  }
+  public static Map<String,Object> scan(Path archive,LayerContract contract,boolean allowEmptyBuildingShard) throws Exception {
     if(!Files.isRegularFile(archive))throw new IllegalArgumentException("Archive does not exist: "+archive);
     var audit=new Audit();var properties=new java.util.Properties();properties.setProperty("open_mode","1");
     try(var connection=java.sql.DriverManager.getConnection("jdbc:sqlite:"+archive.toAbsolutePath(),properties);var query=connection.createStatement();var rows=query.executeQuery("SELECT zoom_level,tile_column,tile_row,tile_data FROM tiles ORDER BY zoom_level,tile_column,tile_row")) {
@@ -68,15 +84,21 @@ public final class ValidateArchive {
         if(audit.tiles%1000==0)System.out.println("Validated tiles="+audit.tiles+", features="+audit.features+", errors="+audit.errors);
       }
     }
-    var report=new LinkedHashMap<String,Object>();report.put("status",audit.errors==0 && audit.tiles>0?"pass":"fail");report.put("parityAccepted",false);report.put("archive",archive.toAbsolutePath().toString());report.put("archiveBytes",Files.size(archive));report.put("tiles",audit.tiles);report.put("features",audit.features);report.put("errors",audit.errors);report.put("layers",audit.layers);report.put("categories",audit.categories);report.put("errorsByLayer",audit.errorsByLayer);report.put("examples",audit.examples);report.put("completedUtc",java.time.Instant.now().toString());report.put("limitations",java.util.List.of("Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.","Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."));return report;
+    boolean emptyOwned=false;
+    if(allowEmptyBuildingShard && audit.tiles==0 && audit.errors==0) {
+      try {verifyEmptyBuildingShard(archive);emptyOwned=true;}
+      catch(Exception e){audit.error("empty-shard-proof",0,0,0,"building_polygon",e.toString());}
+    }
+    var report=new LinkedHashMap<String,Object>();report.put("status",audit.errors==0 && audit.tiles>0?"pass":emptyOwned?"pass-empty-owned-building-shard":"fail");report.put("emptyOwnedBuildingShard",emptyOwned);report.put("parityAccepted",false);report.put("archive",archive.toAbsolutePath().toString());report.put("archiveBytes",Files.size(archive));report.put("tiles",audit.tiles);report.put("features",audit.features);report.put("errors",audit.errors);report.put("layers",audit.layers);report.put("categories",audit.categories);report.put("errorsByLayer",audit.errorsByLayer);report.put("examples",audit.examples);report.put("completedUtc",java.time.Instant.now().toString());report.put("limitations",java.util.List.of("Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.","Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."));return report;
   }
   public static void main(String[] args) throws Exception {
-    if(args.length!=2)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles OUTPUT.json");
+    boolean allowEmpty=args.length==3 && args[2].equals("--allow-empty-owned-building-shard");
+    if(args.length!=2 && !allowEmpty)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles OUTPUT.json [--allow-empty-owned-building-shard]");
     Path output=Path.of(args[1]).toAbsolutePath().normalize(),root=Path.of("test-output").toAbsolutePath().normalize();
     if(!output.startsWith(root))throw new IllegalArgumentException("Validation reports must be under test-output");
     Files.createDirectories(output.getParent());if(!output.getParent().toRealPath().startsWith(root.toRealPath()))throw new IllegalArgumentException("Report directory escapes test-output");
-    var report=scan(Path.of(args[0]),new LayerContract(Path.of("config/layer-contract.json")));
+    var report=scan(Path.of(args[0]),new LayerContract(Path.of("config/layer-contract.json")),allowEmpty);
     new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.toFile(),report);System.out.println("Archive validation "+report.get("status")+": "+report.get("tiles")+" tiles, "+report.get("features")+" features, "+report.get("errors")+" errors; "+output);
-    if(!report.get("status").equals("pass"))throw new IllegalStateException("Archive validation failed; inspect "+output);
+    if(!report.get("status").equals("pass") && !report.get("status").equals("pass-empty-owned-building-shard"))throw new IllegalStateException("Archive validation failed; inspect "+output);
   }
 }

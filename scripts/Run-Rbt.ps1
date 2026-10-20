@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/Use-Toolchain.ps1"
 Push-Location $rbtRepoRoot
 try {
-    $artifact = "$rbtRepoRoot/target/planetiler-rbt-0.1.0-SNAPSHOT.jar"
+    $artifact = if($env:RBT_PROFILE_ARTIFACT){[IO.Path]::GetFullPath($env:RBT_PROFILE_ARTIFACT)}else{"$rbtRepoRoot/target/planetiler-rbt-0.1.0-SNAPSHOT.jar"}
     if (-not (Test-Path -LiteralPath $artifact)) { throw 'Run scripts/Build.ps1 first' }
     $runtimeRoot = "$rbtRepoRoot/.tools/rbt-run-artifacts"
     [IO.Directory]::CreateDirectory($runtimeRoot) | Out-Null
@@ -33,6 +33,7 @@ try {
     & git.exe -c core.safecrlf=false diff --quiet HEAD
     if ($LASTEXITCODE -eq 1) { $revision += '+dirty' }
     elseif ($LASTEXITCODE) { throw 'Cannot inspect profile working tree' }
+    if($env:RBT_PROFILE_ARTIFACT){$revision="frozen-artifact:$artifactHash"}
     $memory = if ($env:RBT_HEAP) { $env:RBT_HEAP } else { '8g' }
     & java "-Xmx$memory" --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED "-Drbt.profile.sha256=$artifactHash" "-Drbt.profile.path=$snapshot" "-Drbt.profile.revision=$revision" -cp "$snapshot;$rbtRepoRoot/.tools/planetiler/planetiler-d88cf89.jar" org.releasablebasemaptiles.rbt.RbtMain @ProfileArguments
     if ($LASTEXITCODE) { throw 'RBT generation failed' }

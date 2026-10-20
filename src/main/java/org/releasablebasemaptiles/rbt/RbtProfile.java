@@ -89,6 +89,8 @@ public final class RbtProfile implements Profile {
   private final java.util.concurrent.ConcurrentLinkedQueue<org.locationtech.jts.geom.Geometry> pendingUsa = new java.util.concurrent.ConcurrentLinkedQueue<>();
   private record RoadRoute(long id, String network) implements OsmRelationInfo {}
   private org.locationtech.jts.geom.Geometry buildingSelectionBounds;
+  private boolean buildingOwnedShard;
+  public void setBuildingSelectionGeometry(org.locationtech.jts.geom.Geometry selection) {buildingSelectionBounds=selection;buildingOwnedShard=true;}
   private org.releasablebasemaptiles.rbt.geometry.NativeGeodesicArea nativeBuildingArea;
   private java.util.function.ToDoubleFunction<org.locationtech.jts.geom.Geometry> buildingAreaCalculator=BuildingRules::groundArea;
   public void enableNativeBuildingArea() throws Exception {
@@ -445,6 +447,7 @@ public final class RbtProfile implements Profile {
       "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748"));
     metadata.put("rbt:polygon_repair_order",Boolean.getBoolean("rbt.canonical_polygon_repair")?"canonical":"planetiler");
+    metadata.put("rbt:building_owned_shard",Boolean.toString(buildingOwnedShard));
     return Map.copyOf(metadata);
   }
 }

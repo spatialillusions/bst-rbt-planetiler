@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+New implemented stage: [independent building tile ownership](building-ownership-operations.md), including exact halo/ownership rules, frozen jobs, transactional resume, resource budgets, tests and remaining global gates.
+
 Latest continuation: [planet input and geometry checkpoint](planet-input-and-geometry-checkpoint.md), including full base-filter operation, exact archive controls, resource limits and optional repair experiments. Use its latest test/capacity evidence alongside the still-open phased plan.
 
 Updated: 20 October 2026. This directory is the implementation plan and progress record for replacing the RBT tile-generation pipeline with Planetiler.

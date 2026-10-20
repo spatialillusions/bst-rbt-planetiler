@@ -71,7 +71,10 @@ public final class RawBuildingInputs {
     String value=args.getString("buildings_manifest","Verified raw Overture manifest","");
     if(value.isEmpty())throw new IllegalArgumentException("Raw building mode requires --buildings-manifest");
     Envelope requested=args.bounds("bounds","Bounds covered by raw Overture selection");
-    return load(Path.of(value),requested==null?GeoUtils.WORLD_LAT_LON_BOUNDS:requested,Path.of("").toAbsolutePath());
+    requested=requested==null?new Envelope(GeoUtils.WORLD_LAT_LON_BOUNDS):new Envelope(requested);
+    String selection=args.getString("building_selection_file","Owned-building source rectangles","");
+    if(!selection.isEmpty())requested.expandToInclude(BuildingSelection.load(Path.of(selection)).geometry().getEnvelopeInternal());
+    return load(Path.of(value),requested,Path.of("").toAbsolutePath());
   }
   @SuppressWarnings("unchecked")
   public static void verifyUnchanged(List<Map<String,Object>> inputs) throws Exception {
