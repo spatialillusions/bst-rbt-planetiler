@@ -1,0 +1,12 @@
+{
+  "platform": "windows-x86_64",
+  "projVersion": "9.9.0",
+  "geodesicVersion": "2.2.0",
+  "library": ".tools/geo/Library/bin/proj_9.dll",
+  "librarySha256": "10e11fa329a8ac47ef3c71d35e7988f994abc532a608ac608d43d992bd2394d4",
+  "header": ".tools/geo/Library/include/geodesic.h",
+  "headerSha256": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10",
+  "geodGeodesicBytes": 408,
+  "source": "https://github.com/OSGeo/PROJ/blob/9.9.0/src/geodesic.h",
+  "operation": "geod_init WGS84; geod_polygonarea without repeated final vertex; absolute exterior area minus absolute holes"
+}

@@ -62,10 +62,44 @@ GDAL 3.13.3/GEOS 3.14.1 independently reproduce 22,374 components, area 2120.833
 
 ## Ordered continuation
 
-- [ ] Finish filtered Tokyo all-tile control and full scan; record size/time/memory separately from historical parity.
+- [x] Finish filtered Tokyo all-tile control and full scan; record size/time/memory separately from historical parity. Evidence below.
 - [ ] Freeze preparation scripts and launch capacity-approved global base filtering; retain complete-reference/manifest evidence.
 - [ ] Finish/verify catalog downloads; implement bounded, resumable global Overture preparation with coverage tests.
 - [ ] Resolve planet-scale dam/forest/water dependencies with bounded contexts and region/shard/seam equivalence tests.
 - [ ] Investigate repair-only canonical normalization; keep optional until region/zoom controls pass.
 - [ ] Broaden RBT zoom/mosaic comparisons, resolve source/name differences and calibrate acceptance budgets.
 - [ ] Complete matched benchmarks, full global generation and fresh-machine/release gates.
+
+## 21:10 UTC continuation: verified filtering and raw Overture experiment
+
+Commit `f5b381f` freezes the base preparation work. Global filtering started at 20:50:20 UTC: preparer PID 20360/native Osmium PID 16036, record `test-data/download-logs/base-osm-run.json`. Capacity preflight charged 202,612,825,582 bytes against 261,327,708,160 free, including 30,814,133,742 pending catalog bytes. Filtering is still running; completion/reference checks are not yet established. Do not edit its pinned files while it runs.
+
+Both filtered Tokyo controls now match **all 968 tile bytes**, including feature sequence. The corrected `tokyo-base-controlled-4g` run used a 4 GB heap, took 149.11 seconds, Java peak working set 4,567,384,064 bytes and sampled run-directory peak 2,407,596,046 bytes. Full scan: 14,325,289 features, zero errors, same five explicitly diagnosed source omissions. Reports: `test-output/comparisons/data/tokyo-base-controlled-4g.json`, `test-output/validation/tokyo-base-controlled-4g.json`. Earlier 8 GB control also matches all bytes. These concurrent runs do not establish an end-to-end speedup; native preparation costs are additional. The comparator now avoids redundant path hashing for identical tile bytes while still decoding/validating schema; its three CLI regressions pass.
+
+A new optional source mode reads frozen downloaded Overture GeoParquet directly, avoiding a second geometry dataset. `prepare-overture-inputs.py` creates only a manifest and per-file verification caches: full SHA on first verification, then unchanged size/nanosecond mtime/download-manifest identity permits cache reuse. Locks, catalog/code pins, complete-member checks, safe output locations and atomic publication apply. Interrupted verification can resume from independently verified files. Java checks every file/catalog/manifest at registration and again after generation; this is drift detection, not protection against deliberately restored timestamps. Global scope requires all 512 frozen objects; regional scope must cover requested bounds. It never enables automatic source deletion.
+
+```powershell
+.tools\geo\python.exe scripts/prepare-overture-inputs.py --region rotterdam `
+  --output test-data/prepared/overture-inputs/rotterdam-v2/manifest.json
+# Add these arguments to a fresh normal regional build:
+# --buildings-mode=raw --building-area=proj
+# --buildings-manifest=test-data/prepared/overture-inputs/rotterdam-v2/manifest.json
+# Global preparation defaults to all catalog building objects:
+.tools\geo\python.exe scripts/prepare-overture-inputs.py
+```
+
+Raw mode remains experimental; prepared sources remain the default. The first raw Rotterdam control found 46 extra boundary features and 17 changed area attributes among roughly three million tile features. Exact geometric intersection with processing bounds now matches the regional DuckDB selection. The SDK includes Java GeographicLib 1.49; tiny double differences near x.5 changed integer rounding. A global library upgrade was avoided: only opt-in raw building areas can use the pinned native PROJ calculation. PROJ C API and DuckDB both use the geodesic polygon accumulator. See the [pinned API](https://github.com/OSGeo/PROJ/blob/9.9.0/src/geodesic.h) and [DuckDB implementation](https://github.com/duckdb/duckdb-spatial/blob/main/src/spatial/modules/proj/proj_module.cpp); the latter moving source is explanatory, while retained fixture oracles identify actual local versions.
+
+`--building-area=proj` uses Java's foreign-function API, one shared read-only WGS84 geodesic object and bounded per-feature native coordinate buffers; no Python subprocess or duplicate global prepared geometries. [Native ABI configuration](../config/native-geodesic-windows.json) pins the Windows x86_64 DLL/header SHA and the exact 408-byte structure. Unsupported platforms/changed binaries fail before use. Two-million-vertex geometry bound; coordinates are validated; arenas close after each feature and library closes after all workers. DLL/header/config drift is checked after generation. Only this Windows ABI has been implemented and tested. Other layers retain their existing area behavior.
+
+All 16 retained near-half cases reproduce DuckDB double values exactly via the native binding, including six-worker concurrency. Current Java suite: **117 passing locally**, including two optional GIS integration tests; without their pinned environments those tests explicitly skip. All eight offline Python tests pass together; 17 Node tests and repository/generated-source checks also pass.
+
+Actual `rotterdam-buildings-raw-proj-4g` completes in 56.12 seconds with Java peak working set 2,281,320,448 bytes and whole scan **896 tiles/3,059,548 features/zero errors**. Its complete control against `rotterdam-buildings-prepared-4g` matches every attribute, ID and canonical path of all 3,059,548 features. **48 tiles still differ in feature sequence; 848/896 tile bytes match.** Thus `--require-sequence` correctly exits 1. Geometry/attribute equivalence is established for this control; rendering-order equivalence remains open. Keep the raw mode optional until broader regions, order/overlap controls and renders are checked. Prepared control generation alone took 22.10 seconds, excluding its source preparation; these are neither isolated nor end-to-end benchmarks.
+
+Continue with full Washington/Tokyo raw-source controls and all-layer renders, diagnose stable polygon ordering, finish catalog verification, then assess global contexts/capacity. The viewer at `http://127.0.0.1:8081` has been restored to normal `stockholm-source-audit-4g`; the original reference remains at port 8080.
+
+At 21:14 UTC the full Washington building control is complete: **all 1,243 tile bytes match**, including feature sequence. Whole scan: 3,052,420 features, zero errors. Download snapshot: 493/535 complete, 262,922,593,401 bytes; sixteen active transfers. Global base filtering remains active with about 24 GB written; complete member checks have not started.
+
+Building-only generation now skips OSM PBF passes, source-exception hashing and river-context hashing, since its sole data source is Overture. The manifest explicitly records `osmPbfSourceRead=false`. The existing PBF argument remains an identified/protected local path; it is not parsed for such builds. This optimization still needs a real rerun/control before its resource savings are stated. All-layer builds retain their OSM passes and guards.
+
+A monolithic high-zoom planet is still not capacity-approved. Direct reading removes duplicated building input geometry, but feature sorting and final output must coexist. The next storage experiment should use owned tile shards for the independent building layer: aligned ownership at z4, a source halo sufficient for z11 buffer/rounding, exact unique tile ownership at z11-13, and a transactionally resumed combined archive. Prove equality against a same-input unsplit regional run before production. Include a building wholly outside an ownership edge but inside its tile buffer; dateline-wrapped halos, pole limits, overlapping multipart buildings and empty ocean ownership cells are mandatory tests. Whole-MBTiles tile ownership can merge independent building shards, whereas later merging building and other base layers requires decoding/reencoding MVT layers. Avoid creating all 512 full prepared geometry copies, and do not delete original reference/planet assets to obtain space. Dam/forest/water global contexts remain a separate unresolved requirement.

@@ -88,6 +88,18 @@ public final class RbtProfile implements Profile {
   private final com.onthegomap.planetiler.geo.PolygonIndex<Boolean> usa = com.onthegomap.planetiler.geo.PolygonIndex.create();
   private final java.util.concurrent.ConcurrentLinkedQueue<org.locationtech.jts.geom.Geometry> pendingUsa = new java.util.concurrent.ConcurrentLinkedQueue<>();
   private record RoadRoute(long id, String network) implements OsmRelationInfo {}
+  private org.locationtech.jts.geom.Geometry buildingSelectionBounds;
+  private org.releasablebasemaptiles.rbt.geometry.NativeGeodesicArea nativeBuildingArea;
+  private java.util.function.ToDoubleFunction<org.locationtech.jts.geom.Geometry> buildingAreaCalculator=BuildingRules::groundArea;
+  public void enableNativeBuildingArea() throws Exception {
+    if(nativeBuildingArea!=null)throw new IllegalStateException("Native building area is already initialized");
+    nativeBuildingArea=new org.releasablebasemaptiles.rbt.geometry.NativeGeodesicArea();buildingAreaCalculator=nativeBuildingArea::area;
+  }
+  public void verifyNativeBuildingArea() throws Exception {if(nativeBuildingArea!=null)nativeBuildingArea.verifyUnchanged();}
+  public Map<String,Object> nativeBuildingAreaProvenance(){return nativeBuildingArea==null?Map.of("mode","java"):nativeBuildingArea.provenance();}
+  public void setBuildingSelectionBounds(org.locationtech.jts.geom.Envelope bounds) {
+    buildingSelectionBounds=bounds==null?null:com.onthegomap.planetiler.geo.GeoUtils.JTS_FACTORY.toGeometry(bounds);
+  }
 
   public RbtProfile(LayerContract contract, OsmMappings mappings, Set<String> enabled) {
     this.contract = contract; this.mappings = mappings; this.enabled = Set.copyOf(enabled);
@@ -135,7 +147,7 @@ public final class RbtProfile implements Profile {
     return false;
   }
   public void setPlaces(PlaceLayers places) { this.places = places; }
-  public void closeLookups() throws Exception { places.close(); }
+  public void closeLookups() throws Exception { try {places.close();} finally {if(nativeBuildingArea!=null)nativeBuildingArea.close();} }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
     maximumTileRepairVertices=maxClusterVertices;
@@ -253,7 +265,7 @@ public final class RbtProfile implements Profile {
 
   private void processAuxiliary(SourceFeature source, FeatureCollector features) {
     if (source.getSource().equals("overture")) {
-      Map<String, Object> attrs = BuildingRules.attributes(source);
+      Map<String, Object> attrs = BuildingRules.attributes(source,buildingSelectionBounds,buildingAreaCalculator);
       if (attrs != null) emit("building_polygon", source, features, attrs);
       return;
     }

@@ -9,6 +9,15 @@ import org.locationtech.jts.io.WKTReader;
 import org.releasablebasemaptiles.rbt.layers.BuildingRules;
 
 class BuildingRulesTest {
+  @Test void exactSelectionExcludesBoundingBoxOnlyOverlapsAndKeepsTouches() throws Exception {
+    var shape=new WKTReader().read("POLYGON((0 0,3 0,3 1,1 1,1 3,0 3,0 0))");
+    var source=SimpleFeature.create(shape,Map.of("area",10),"overture","",1);
+    var outside=GeoUtils.JTS_FACTORY.toGeometry(new org.locationtech.jts.geom.Envelope(2,2.5,2,2.5));
+    assertTrue(shape.getEnvelopeInternal().intersects(outside.getEnvelopeInternal()));
+    assertNull(BuildingRules.attributes(source,outside));
+    var touching=GeoUtils.JTS_FACTORY.toGeometry(new org.locationtech.jts.geom.Envelope(3,4,0,1));
+    assertNotNull(BuildingRules.attributes(source,touching));
+  }
   @Test void computesEllipsoidalAreaAndSubtractsHoles() throws Exception {
     // WGS84 geodesic 1-degree equatorial square, independently tabulated GeographicLib reference value.
     var polygon = new WKTReader().read("POLYGON ((0 0,1 0,1 1,0 1,0 0))");

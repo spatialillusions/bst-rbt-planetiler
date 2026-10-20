@@ -46,14 +46,29 @@ try {
   const queries=Object.fromEntries(Object.entries(databases).map(([side,db])=>[side,db.prepare('SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?')]));
   for(const {z,x,t} of presentCoordinates()) {
     report.tiles++;const decoded={},tileBytes={},xyz=[z,x,2**z-t-1];
+    for(const side of ['reference','candidate'])tileBytes[side]=queries[side].get(z,x,t)?.tile_data;
+    const identical=tileBytes.reference&&tileBytes.candidate&&Buffer.from(tileBytes.reference).equals(Buffer.from(tileBytes.candidate));
+    let referenceErrors;
     for(const side of ['reference','candidate']) {
-      const data=queries[side].get(z,x,t)?.tile_data;tileBytes[side]=data;
+      const data=tileBytes[side];
       if(!data)report.missingTiles[side]++;
-      decoded[side]=data?decodeTile(data,{geometry:true}).filter(l=>!contract.excludedLayers.includes(l.name)):[];
-      const errors=validateLayers(decoded[side],contract,z);report.schemaErrors[side]+=errors.length;
+      decoded[side]=identical&&side==='candidate'?decoded.reference:data?decodeTile(data,{geometry:true}).filter(l=>!contract.excludedLayers.includes(l.name)):[];
+      const errors=identical&&side==='candidate'?referenceErrors:validateLayers(decoded[side],contract,z);report.schemaErrors[side]+=errors.length;
+      if(side==='reference')referenceErrors=errors;
       if(errors.length && report.examples.length<30)report.examples.push({xyz,side,schemaErrors:errors.slice(0,3)});
     }
-    if(tileBytes.reference&&tileBytes.candidate&&Buffer.from(tileBytes.reference).equals(Buffer.from(tileBytes.candidate)))report.byteIdenticalTiles++;
+    if(identical) {
+      report.byteIdenticalTiles++;
+      // Schema still runs above, even for identical corrupt tiles. Byte identity
+      // itself proves every path/attribute/order; avoid hashing millions of
+      // redundant canonical vertices in same-input controls.
+      for(const layer of decoded.reference) {
+        const summary=report.layers[layer.name]??={reference:0,candidate:0,equivalentFeatures:0,extraReference:0,extraCandidate:0,tilesWithSequenceChanges:0};
+        summary.reference+=layer.features.length;summary.candidate+=layer.features.length;summary.equivalentFeatures+=layer.features.length;
+      }
+      if(report.tiles%1000===0)console.log(JSON.stringify({progress:{tiles:report.tiles}}));
+      continue;
+    }
     for(const id of [...new Set(Object.values(decoded).flat().map(l=>l.name))].sort()) {
       const difference=new Map(),sequences={},summary=report.layers[id]??={reference:0,candidate:0,equivalentFeatures:0,extraReference:0,extraCandidate:0,tilesWithSequenceChanges:0};
       for(const side of ['reference','candidate']) {

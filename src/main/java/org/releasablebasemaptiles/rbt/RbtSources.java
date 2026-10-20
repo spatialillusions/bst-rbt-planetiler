@@ -90,12 +90,18 @@ public final class RbtSources {
       if (enabled.stream().anyMatch(id -> id.matches("adm[012]_(line|label)") && !found.contains(id))) throw new IllegalArgumentException("Administrative layer absent from manifest");
     }
     if (enabled.contains("building_polygon")) {
+      String mode=args.getString("buildings_mode","Building source: prepared or experimental raw","prepared");
+      if(mode.equals("raw")) {
+        if(args.getBoolean("free_overture_after_read","Delete building inputs after reading",false))throw new IllegalArgumentException("Raw Overture inputs must be retained for provenance and reuse");
+        var raw=RawBuildingInputs.load(args);builder.addParquetSource("overture",raw.paths());inputs.add(raw.provenance());
+      } else if(mode.equals("prepared")) {
       String region = args.getString("region", "Prepared regional source name", "stockholm");
       Path path = Path.of(args.getString("buildings_path", "Prepared building GeoParquet", "test-data/prepared/regions/" + region + "/overture-buildings.parquet"));
       Path manifest = path.resolveSibling("overture-buildings.source.json");
       if (!Files.isRegularFile(path) || !Files.isRegularFile(manifest) || !"complete".equals(new ObjectMapper().readValue(manifest.toFile(), Map.class).get("status"))) throw new IllegalArgumentException("Prepare bounded Overture sources first: " + path);
       builder.addParquetSource("overture", List.of(path));
       inputs.add(describe("overture_buildings", path, manifest));
+      } else throw new IllegalArgumentException("Unknown building source mode: "+mode);
     }
     return List.copyOf(inputs);
   }

@@ -15,10 +15,19 @@ public final class BuildingRules {
   private static final Geodesic WGS84_SPHERE = new Geodesic(6371008.77141506, 0);
 
   public static Map<String, Object> attributes(SourceFeature source) {
+    return attributes(source,null);
+  }
+  public static Map<String, Object> attributes(SourceFeature source,Geometry selectionBounds) {
+    return attributes(source,selectionBounds,BuildingRules::groundArea);
+  }
+  public static Map<String, Object> attributes(SourceFeature source,Geometry selectionBounds,java.util.function.ToDoubleFunction<Geometry> calculator) {
     Map<String, Object> tags = source.tags();
     Object prepared = tags.get("area");
     double area;
-    try { area = prepared instanceof Number number ? number.doubleValue() : groundArea(source.latLonGeometry()); }
+    try {
+      if(selectionBounds!=null && !selectionBounds.intersects(source.latLonGeometry()))return null;
+      area = prepared instanceof Number number ? number.doubleValue() : calculator.applyAsDouble(source.latLonGeometry());
+    }
     catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read building footprint", e); }
     if (!Double.isFinite(area) || area < 1) return null;
     Map<String, Object> result = new LinkedHashMap<>();

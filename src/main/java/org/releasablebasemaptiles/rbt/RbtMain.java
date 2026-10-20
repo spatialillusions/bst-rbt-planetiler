@@ -47,7 +47,8 @@ public final class RbtMain {
       if (!Files.exists(stateFile) || !"complete".equals(new ObjectMapper().readValue(stateFile.toFile(), Map.class).get("status"))) throw new IllegalArgumentException("Extract has no completed provenance: " + input);
     }
     Set<String> enabled = Arrays.stream(args.getString("layers", "Explicit development layer subset", String.join(",", RbtProfile.IMPLEMENTED.stream().sorted().toList())).split(",")).map(String::trim).collect(Collectors.toSet());
-    if(!fixtureMode && Files.isRegularFile(Path.of(input+".source.json"))) {
+    boolean readOsm=!fixtureMode && !enabled.equals(Set.of("building_polygon"));
+    if(readOsm && Files.isRegularFile(Path.of(input+".source.json"))) {
       var sourceState=new ObjectMapper().readTree(Path.of(input+".source.json").toFile());
       validateSourceSelection(sourceState,enabled,args.getInteger("maxzoom","Maximum output zoom",13));
       if(sourceState.has("sourceSelection") && !sha256(input).equals(sourceState.path("sha256").asText()))throw new IllegalArgumentException("Selected-source extract changed since preparation");
@@ -55,11 +56,15 @@ public final class RbtMain {
     var contract = new LayerContract(Path.of(args.getString("contract", "Layer contract", "config/layer-contract.json")));
     var mappings = new OsmMappings(Path.of(args.getString("osm_mapping", "Pinned OSM mapping folder", "vendor/rbt-schema/import/osm")), args.getString("tag_compatibility", "Imposm tag retention: reference-2026-09 or upstream", "reference-2026-09"));
     var profile = new RbtProfile(contract, mappings, enabled);
+    String buildingArea=args.getString("building_area","Raw building area calculator: java or optional pinned proj","java");
+    if(!Set.of("java","proj").contains(buildingArea))throw new IllegalArgumentException("Unknown building area calculator: "+buildingArea);
+    if(buildingArea.equals("proj") && (!enabled.contains("building_polygon")||!args.getString("buildings_mode","Building source mode","prepared").equals("raw")))throw new IllegalArgumentException("PROJ area mode requires raw building inputs");
+    if(args.getString("buildings_mode","Building source mode","prepared").equals("raw"))profile.setBuildingSelectionBounds(args.bounds("bounds","Exact raw building selection bounds"));
     profile.setOutputZoomRange(args.getInteger("minzoom","Minimum output zoom",0),args.getInteger("maxzoom","Maximum output zoom",13));
     profile.setPointOrder(args.getString("point_order","Point ordering: tippecanoe or planetiler","tippecanoe"));
     profile.setLineOrder(args.getString("line_order","Line ordering: tippecanoe or planetiler","tippecanoe"));
     Path sourceExceptionFile = Path.of("config/source-geometry-exceptions.json");
-    if (!fixtureMode && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
+    if (readOsm && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
       var provenance = new ObjectMapper().readValue(Path.of(input + ".source.json").toFile(), Map.class);
       var exceptionConfig = new ObjectMapper().readTree(sourceExceptionFile.toFile());
       var allowed = new LinkedHashMap<Long,String>();
@@ -100,8 +105,11 @@ public final class RbtMain {
     profile.setStats(planetiler.stats());
     var auxiliaryInputs = fixtureMode ? java.util.List.<Map<String,Object>>of() : RbtSources.register(planetiler, enabled, args,contract);
     if (fixtureMode) planetiler.addGeoJsonSource("osm", input);
-    else planetiler.addOsmSource("osm", input);
-    try { planetiler.setOutput(output).run(); }
+    else if(readOsm)planetiler.addOsmSource("osm", input);
+    try {
+      if(buildingArea.equals("proj"))profile.enableNativeBuildingArea();
+      planetiler.setOutput(output).run();RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();
+    }
     finally { profile.closeLookups(); }
     Map<String, Object> manifest = new LinkedHashMap<>();
     var partialSourceGeometry=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot();
@@ -109,6 +117,8 @@ public final class RbtMain {
     manifest.put("status", profile.processingFailures() != 0 ? "rejected-processing-failures" : unreviewedPartial ? "rejected-partial-source-review" : "partial-development"); manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
     manifest.put("auxiliaryInputs", auxiliaryInputs);
+    manifest.put("osmPbfSourceRead",readOsm);
+    manifest.put("rawBuildingArea",args.getString("buildings_mode","Building source mode","prepared").equals("raw")?profile.nativeBuildingAreaProvenance():Map.of("mode",enabled.contains("building_polygon")?"prepared-source-attribute":"not-enabled"));
     manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
     manifest.put("tagCompatibility", mappings.compatibility());
@@ -140,7 +150,7 @@ public final class RbtMain {
     Path inputManifest = Path.of(input + ".source.json");
     if (Files.isRegularFile(inputManifest)) manifest.put("inputProvenance", new ObjectMapper().readValue(inputManifest.toFile(), Map.class));
     Path riverCheck = Path.of(input + ".river-check.json");
-    if (Files.isRegularFile(riverCheck)) {
+    if (readOsm && Files.isRegularFile(riverCheck)) {
       var context = new ObjectMapper().readValue(riverCheck.toFile(),Map.class);
       if (!sha256(input).equals(context.get("inputSha256"))) throw new IllegalArgumentException("River context check belongs to a different input: " + riverCheck);
       manifest.put("riverRelationContext",context);
