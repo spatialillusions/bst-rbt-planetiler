@@ -78,6 +78,16 @@ foreach ($file in $manifest.files) {
             new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
 '@
     } elseif ($file.path -like '*/GeoUtils.java') {
+        $text = Replace-ExactlyOnce $text @'
+    try {
+      Geometry naiveSnap = new PointwiseRounder(tilePrecision).transform(geom);
+'@ @'
+    try {
+      // Canonicalize a copy: tiled coordinate sequences can share source storage.
+      // Equivalent ring/component permutations must enter repair in one order.
+      if (Boolean.getBoolean("rbt.canonical_polygon_repair")) geom = geom.norm();
+      Geometry naiveSnap = new PointwiseRounder(tilePrecision).transform(geom);
+'@
         $text = Replace-ExactlyOnce $text '      if (naiveSnap.isValid()) {' @'
       // A collapsed exterior with a surviving inner ring can be a valid LINESTRING.
       // Polygon repair must retain its dimension; use the robust reducer otherwise.

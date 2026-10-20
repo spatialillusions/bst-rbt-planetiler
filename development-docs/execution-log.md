@@ -1,5 +1,7 @@
 # Implementation execution log
 
+20:49 UTC continuation: [base-input controls and optional geometry repair](planet-input-and-geometry-checkpoint.md) records the latest work after `105a74a`: 112 Java/17 Node/seven offline Python tests, complete regional source-audit scans, a smaller complete-tag Tokyo input, all-archive comparison tooling, optional canonical/GEOS experiments and exact commands. Full planet/high-zoom parity is still open.
+
 Updated 20 October 2026. Owner for work recorded here: Codex. This log records implemented behavior and measurements; the phase gates and per-layer acceptance remain in the other documents.
 
 ## Assessment and current result

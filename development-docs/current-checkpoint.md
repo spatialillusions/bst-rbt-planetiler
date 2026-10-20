@@ -1,5 +1,7 @@
 # Current implementation checkpoint
 
+Latest update: 20 October 2026, 20:49 UTC. Read the [input and geometry checkpoint](planet-input-and-geometry-checkpoint.md) first: it supersedes older test/capacity snapshots below and documents the base filter, whole-archive controls and optional geometry experiments. All 59 layers remain partial; phase exit gates remain open.
+
 Updated 20 October 2026, 19:32 UTC. Owner: Codex. This supplements the phased [implementation plan](implementation-plan.md); its unchecked tasks and review gates remain authoritative. All 59 layer implementations remain partial. Contours are excluded throughout.
 
 ## Results that can be reproduced now

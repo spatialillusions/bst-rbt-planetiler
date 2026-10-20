@@ -137,6 +137,26 @@ public final class OsmMappings {
     return List.copyOf(result);
   }
 
+  /** Conservative base-map superset; ordinary OSM buildings are not the visible building source. */
+  public List<String> baseExtractionFilters() {
+    var keys=new java.util.TreeMap<String,java.util.TreeSet<String>>();
+    for(var entry:tables.entrySet()) {
+      if(Set.of("building_polygon","building_relation").contains(entry.getKey()))continue;
+      for(var mapping:entry.getValue().mapping().entrySet())for(var value:mapping.getValue())keys.computeIfAbsent(mapping.getKey(),key->new java.util.TreeSet<>()).add(value.toString());
+    }
+    // Internal building paths depend on tags beyond the visible mapping keys.
+    keys.computeIfAbsent("man_made",key->new java.util.TreeSet<>()).addAll(org.releasablebasemaptiles.rbt.layers.UtilityRules.buildingTypes());
+    keys.computeIfAbsent("tower:type",key->new java.util.TreeSet<>()).add("radar");
+    var expressions=new java.util.TreeSet<String>();expressions.add("r/route=road");
+    for(var entry:keys.entrySet()) {
+      boolean any=entry.getValue().contains("__any__") || entry.getValue().stream().anyMatch(v->v.contains(","));
+      // Retain all geometry kinds conservatively, then let the profile apply
+      // geometry, name, reject/require and SQL eligibility rules unchanged.
+      expressions.add("nwr/"+entry.getKey()+(any?"":"="+String.join(",",entry.getValue())));
+    }
+    return List.copyOf(expressions);
+  }
+
   public static long imposmId(SourceFeature source) {
     return source instanceof com.onthegomap.planetiler.reader.osm.OsmSourceFeature<?> osm && osm.originalElement().type() == com.onthegomap.planetiler.reader.osm.OsmElement.Type.RELATION ? -source.id() : source.id();
   }

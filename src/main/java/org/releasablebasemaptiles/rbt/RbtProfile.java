@@ -423,7 +423,7 @@ public final class RbtProfile implements Profile {
   @Override public String version() { return "0.1.0"; }
   @Override public String attribution() { return credits.path("attribution").asText(); }
   @Override public Map<String, String> extraArchiveMetadata() {
-    return Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
+    var metadata=new LinkedHashMap<>(Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
       "rbt:tag_compatibility", mappings.compatibility(),
       "rbt:node_coordinates",System.getProperty("rbt.node_coordinates","planetiler"),
       "rbt:point_order",pointOrder,
@@ -431,6 +431,8 @@ public final class RbtProfile implements Profile {
       "rbt:pixel_tolerance",Double.toString(SIMPLIFICATION_PIXELS),
       "license", credits.path("license").toString(),
       "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
-      "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");
+      "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748"));
+    metadata.put("rbt:polygon_repair_order",Boolean.getBoolean("rbt.canonical_polygon_repair")?"canonical":"planetiler");
+    return Map.copyOf(metadata);
   }
 }

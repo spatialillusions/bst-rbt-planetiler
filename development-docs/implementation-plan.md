@@ -1,5 +1,7 @@
 # Planetiler RBT phased implementation plan
 
+20:49 UTC progress evidence: [base filtering, all-tile controls and geometry experiments](planet-input-and-geometry-checkpoint.md). P9-01/P9-03 now have implemented guarded input preparation and a Tokyo pilot; their global exit gates remain open. P8 repeatability improved only in an experimental mode with visual regressions, so the normal default is retained.
+
 Read the [handover](README.md) first. All unchecked tasks are planned work. Task IDs are stable references for issues, pull requests, and evidence folders. Current work is owned by Codex; future handover assignments remain open.
 
 Current owner: Codex for tasks in progress. See the [execution log](execution-log.md) for exact commands and measurements. Unchecked tasks may have partial implementations; phase exit gates remain open until every required behavior is verified.

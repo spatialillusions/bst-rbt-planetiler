@@ -20,6 +20,9 @@ function canonicalPath(path, closed) {
   }
   return choices.sort()[0];
 }
+export function geometrySignature(feature,extent) {
+  return feature.type+':'+feature.geometry.map(p=>canonicalPath(p.map(([x,y])=>[x*4096/extent,y*4096/extent]),feature.type===3)).sort().join('|');
+}
 function prepared(feature, extent, index) {
   const paths = feature.geometry.map(p => p.map(([x,y]) => [x*4096/extent,y*4096/extent]));
   const vertices = paths.flat();

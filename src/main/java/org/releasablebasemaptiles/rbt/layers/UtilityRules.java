@@ -11,6 +11,7 @@ public final class UtilityRules {
   private static final Set<String> BUILDING_TYPES = Set.of("storage_tank", "oil_well", "petroleum_well", "offshore_platform", "lighthouse", "communications_tower", "tower", "mast", "antenna", "utility_pole", "pole", "water_tower", "substation", "transmission", "silo", "telescope", "lock_gate");
   private static final Pattern HEIGHT = Pattern.compile("^[0-9]+([.,][0-9]+)?\\s*m?$", Pattern.CASE_INSENSITIVE);
   public static boolean buildingEligible(Map<String,Object> tags) { String value=string(tags,"man_made");return value!=null && BUILDING_TYPES.contains(value); }
+  public static Set<String> buildingTypes() { return BUILDING_TYPES; }
   public static String height(Object value) {
     String raw = value == null ? null : value.toString().trim();
     return raw != null && HEIGHT.matcher(raw).matches() ? raw.replaceAll("[^0-9.,]", "").replace(',', '.') : null;

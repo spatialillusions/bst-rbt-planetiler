@@ -29,7 +29,9 @@ public final class PolygonCoalescer {
       if(group.size()==1)encoded=group.getFirst().geometry().rescale(scale);
       else {
         var merger=VectorTile.newMerger(GeometryType.POLYGON,scale);
-        group.stream().sorted(Comparator.comparingInt(f->f.geometry().hilbertIndex())).map(VectorTile.Feature::geometry).forEachOrdered(merger);
+        Comparator<VectorTile.Feature> order=Comparator.comparingInt(f->f.geometry().hilbertIndex());
+        if(Boolean.getBoolean("rbt.canonical_polygon_repair"))order=order.thenComparing(f->f.geometry().commands(),java.util.Arrays::compare);
+        group.stream().sorted(order).map(VectorTile.Feature::geometry).forEachOrdered(merger);
         encoded=merger.finish();
       }
       try {
@@ -45,7 +47,13 @@ public final class PolygonCoalescer {
             // repeat on the same output grid; never skip the failed features.
             var fixed=org.locationtech.jts.geom.util.GeometryFixer.fix(geometry);
             if(fixed.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget after fixing: "+fixed.getNumPoints(),e);
-            united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(fixed,precision);
+            try { united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(fixed,precision); }
+            catch(org.locationtech.jts.geom.TopologyException gridFailure) {
+              if(!Boolean.getBoolean("rbt.native_polygon_repair"))throw gridFailure;
+              try {united=NativePolygonRepair.repair(geometry,precision,maximumRepairVertices,stats);}
+              catch(java.io.IOException ioFailure){throw new IllegalStateException("Native polygon repair failed",ioFailure);}
+              catch(InterruptedException interruptFailure){Thread.currentThread().interrupt();throw new IllegalStateException("Native polygon repair interrupted",interruptFailure);}
+            }
             stats.dataError("coalesce_union_topology_repair");
           }
           if(!united.isValid())united=org.locationtech.jts.geom.util.GeometryFixer.fix(united);
@@ -58,8 +66,25 @@ public final class PolygonCoalescer {
           stats.dataError("coalesce_union_repair");
         }
         if(!encoded.isEmpty())result.add(group.getFirst().copyWithNewGeometry(encoded));
-      } catch(com.onthegomap.planetiler.geo.GeometryException e){throw new IllegalArgumentException("Cannot decode/repair coalesced polygons",e);}
+      } catch(com.onthegomap.planetiler.geo.GeometryException | org.locationtech.jts.geom.TopologyException e){
+        String evidence="not captured";
+        try { evidence=captureFailure(group,zoom); } catch(java.io.IOException capture){e.addSuppressed(capture);}
+        throw new IllegalArgumentException("Cannot decode/repair coalesced polygons; reproducer="+evidence,e);
+      }
     }
     return result;
+  }
+  private static String captureFailure(List<VectorTile.Feature> group,int zoom) throws java.io.IOException {
+    long commands=group.stream().mapToLong(f->f.geometry().commands().length).sum();
+    if(commands>4_000_000)return "not captured: encoded-command evidence budget exceeded";
+    var generated=java.nio.file.Path.of("test-output").toAbsolutePath().normalize();
+    java.nio.file.Files.createDirectories(generated);
+    var directory=generated.resolve("geometry-failures");java.nio.file.Files.createDirectories(directory);
+    if(!directory.toRealPath().startsWith(generated.toRealPath()))throw new java.io.IOException("Geometry evidence directory escapes generated output");
+    var rows=group.stream().map(f->Map.<String,Object>of("layer",f.layer(),"id",f.id(),"geometryType",f.geometry().geomType().name(),"scale",f.geometry().scale(),"commands",f.geometry().commands(),"attributes",f.tags())).toList();
+    var report=Map.of("formatVersion",1,"zoom",zoom,"features",rows,"canonicalRepair",Boolean.getBoolean("rbt.canonical_polygon_repair"),"profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"),"attribution","Derived source geometry; retain candidate input source licenses and attribution.");
+    var file=directory.resolve("coalesce-z"+zoom+"-"+java.util.UUID.randomUUID()+".json.gz");
+    try(var gzip=new java.util.zip.GZIPOutputStream(java.nio.file.Files.newOutputStream(file,java.nio.file.StandardOpenOption.CREATE_NEW))){new com.fasterxml.jackson.databind.ObjectMapper().writeValue(gzip,report);}
+    return file.toString();
   }
 }

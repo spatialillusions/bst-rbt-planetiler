@@ -1,5 +1,9 @@
 # Small OSM regression fixtures
 
+The Tokyo coalescing fixtures are derived OpenStreetMap geometry under the ODbL attribution below. `tokyo-coalescing-topology.json.gz` captures the development builtup layer z8/x227/y100 after experimental canonical ordering: 34,053 feature command arrays, 34,393 polygon components and 370,086 commands at scale 0; attributes only `class=osm`. Tile feature IDs are not a source-identity oracle. SHA256: `482d9baddcf99ee6e3f504f3930c2a04ad2fbf58ba16531a182e267b08674919`.
+
+`tokyo-coalescing-expected.wkb.gz` is the independently decoded GEOS 3.14.1 result: normalized union then 1/16 screen-pixel precision reduction, GDAL 3.13.3. It has 22,374 parts and area 2120.833984375 square screen pixels. Compressed SHA256: `81769f6f8936b4cf83d561bc9cfbd51c191e1235bf828479582c74d8e4757bbd`; uncompressed WKB SHA256: `ff631ad4a57b5d018b463691e1fa9d2cd95b9649ebfcf7a694733c33ca7609b5`. Reproduce with `.tools\geo\python.exe scripts/oracle-tokyo-coalescing.py --output-directory test-output/oracles/NEW_ID`. The script independently decodes commands and verifies the golden without changing it. This establishes the selected GEOS operation, not equivalence to RBT or Tippecanoe Wagyu cleanup. The integration test requires pinned GIS Python and explicitly skips without it.
+
 The copied OSM fixtures contain small, complete object subgraphs from the supplied `planet-260921.osm.pbf`. Synthetic fixtures are identified separately below. They exercise extraction completeness, diagnosed invalid source relations, river context and coordinate precision. Data: © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
 
 - `complete-reserve.osm.pbf`: relation 1463795 with all member ways; expected to produce valid park polygons. The original smart extract omitted some boundary ways.

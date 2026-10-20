@@ -23,6 +23,18 @@ public final class RbtMain {
     String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
     if (!java.util.List.of("imposm","planetiler").contains(nodeCoordinates)) throw new IllegalArgumentException("Unknown OSM coordinate mode: " + nodeCoordinates);
     System.setProperty("rbt.node_coordinates",nodeCoordinates);
+    String polygonRepairOrder=args.getString("polygon_repair_order","Polygon repair ordering: planetiler or experimental canonical","planetiler");
+    if(!Set.of("planetiler","canonical").contains(polygonRepairOrder))throw new IllegalArgumentException("Unknown polygon repair order: "+polygonRepairOrder);
+    System.setProperty("rbt.canonical_polygon_repair",Boolean.toString(polygonRepairOrder.equals("canonical")));
+    boolean nativeRepair=args.getBoolean("native_polygon_repair","Enable experimental GEOS fallback after JTS grid-union failure",false);
+    System.setProperty("rbt.native_polygon_repair",Boolean.toString(nativeRepair));
+    System.setProperty("rbt.geometry_python",args.getString("geometry_python","Pinned GDAL Python interpreter for optional GEOS repair",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython()));
+    System.setProperty("rbt.geometry_repair_directory",args.getString("geometry_repair_directory","Generated optional native-repair evidence directory","test-output/geometry-repairs"));
+    org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.reset();
+    if(nativeRepair){
+      if(!Files.isRegularFile(Path.of(System.getProperty("rbt.geometry_python"))))throw new IllegalArgumentException("Initialize the pinned GIS environment before native polygon repair");
+      System.setProperty("rbt.native_repair_helper_sha256",sha256(Path.of("scripts/repair-coalesced.py")));
+    }else System.clearProperty("rbt.native_repair_helper_sha256");
     Path fixture = Path.of(args.getString("fixture", "Optional raw-tag GeoJSON fixture", ""));
     boolean fixtureMode = !fixture.toString().isEmpty();
     Path input = fixtureMode ? fixture : Path.of(args.getString("osm_path", "Local OSM PBF input", "test-data/extracts/stockholm.osm.pbf"));
@@ -101,6 +113,9 @@ public final class RbtMain {
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
     manifest.put("tagCompatibility", mappings.compatibility());
     manifest.put("nodeCoordinates",nodeCoordinates);
+    manifest.put("polygonRepairOrder",polygonRepairOrder);
+    manifest.put("nativePolygonRepair",nativeRepair);
+    manifest.put("nativePolygonRepairEvidence",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.records());
     manifest.put("pointOrder",profile.pointOrder());
     manifest.put("lineOrder",profile.lineOrder());
     manifest.put("tileSimplificationPixels",RbtProfile.SIMPLIFICATION_PIXELS);

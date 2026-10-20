@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Latest continuation: [planet input and geometry checkpoint](planet-input-and-geometry-checkpoint.md), including full base-filter operation, exact archive controls, resource limits and optional repair experiments. Use its latest test/capacity evidence alongside the still-open phased plan.
+
 Updated: 20 October 2026. This directory is the implementation plan and progress record for replacing the RBT tile-generation pipeline with Planetiler.
 
 The required result is a global Web Mercator MBTiles file as close as possible to the supplied RBT tiles, usable with the supplied TileServer GL styles, fonts, and terrain. Preserve RBT's 59 non-contour vector layers, classifications, attributes, label decisions, zoom behavior, and geometry detail. Contours will be provided separately later. Performance improvements must be measured after compatibility is established.

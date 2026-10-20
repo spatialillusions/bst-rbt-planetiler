@@ -1,5 +1,7 @@
 # RBT testing and verification guide
 
+The [latest checkpoint](planet-input-and-geometry-checkpoint.md) adds the all-tile generated-archive control, filtered-input lifecycle tests and independent GEOS oracle. Local suite: 112 Java, 17 Node, seven offline Python tests. One Java GIS integration test explicitly skips without pinned GIS Python. Optional canonical/native repair must not become default based on the focused regression alone.
+
 This is the required test design for the [implementation phases](implementation-plan.md). The portable build, rule tests, real GeoJSON/PBF archive tests, source preparation checks, MVT/schema inspector, and five-style renderer comparisons are implemented in part. See the [execution log](execution-log.md) for current commands and evidence. Complete regional coverage, numeric parity budgets, topology checks, matched resource benchmarks, and the planet gate remain open.
 
 Tests must answer three separate questions: are the source inputs valid, does the candidate preserve RBT behavior, and what resources does the complete build require? A successful Java exit code or an attractive screenshot does not answer all three.

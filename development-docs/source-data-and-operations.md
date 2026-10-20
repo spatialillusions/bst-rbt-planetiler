@@ -1,5 +1,7 @@
 # Source data and download operations
 
+For the newly implemented complete-tag base prefilter, disk budgets, locking/recovery and launcher commands, read the [planet input checkpoint](planet-input-and-geometry-checkpoint.md). The earlier place-only input remains independently scoped; do not use it for all-layer builds.
+
 This guide describes the source tools that already exist and the work needed to make them production-ready. See Phase 0/1 in the [implementation plan](implementation-plan.md) for the corresponding tasks.
 
 ## Data layout and source identity

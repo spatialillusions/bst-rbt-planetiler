@@ -1,0 +1,71 @@
+# Planet input and geometry checkpoint
+
+20 October 2026, 20:49 UTC. Owner: Codex. Working evidence for P3/P4/P8/P9 in the [phased plan](implementation-plan.md), not release acceptance. Default polygon repair order remains `planetiler`. All 59 layers remain partial.
+
+## Verified work
+
+- Repository checks: 112 Java tests, 17 Node tests, all PowerShell scripts parse, generated mappings/contract current and 175 vendored files verified. All Java tests passed locally; one integration test requires pinned GIS Python and skips without it. Seven offline Python tests pass, including native filtering, context and download lifecycle tests.
+- Four normal `*-source-audit-4g.mbtiles` rebuilds pass whole scans: Stockholm 2,036 tiles/1,612,897 features; Tokyo 968/14,325,289; Rotterdam 1,325/5,489,550; Washington 1,506/5,964,192. Zero scan errors or unknown processing failures. Stockholm retains one diagnosed source omission and Tokyo five.
+- Tokyo's control against `tokyo-valid-coalescing-4g` is byte-identical for all 968 tiles. Stockholm's control matches 2,035/2,036 tiles; z7/70/37 ocean geometry differs though both versions are valid. Default worker repeatability remains open.
+- The complete-tag base filter reduces Tokyo from 413,947,306 to 193,392,400 bytes (53.3%). `test-data/extracts/tokyo-base.osm.pbf` SHA256: `e06e92169fd657d897ea1b439da145f59381bb04a82f68e372f8982510c2f7fe`. Node, mapped-area member and waterway member references pass. **Full output equivalence is being checked; size reduction alone is insufficient.**
+- Five known defective Tokyo subgraphs remain exactly unchanged: 295 objects; equivalence SHA256 `d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3`. The additional exceptions apply only to the filtered input SHA. Local proof: `test-output/research/tokyo-base-defects-equivalence.json`.
+- `Start-BaseOsm.ps1` passed an actual asynchronous native smoke run. Output SHA256 `deb646396ae23d4c856d9e07cf3c311fd0df703aa6bd5e070632474b69ad1fda`; evidence under `test-output/base-wrapper-smoke/` and download logs.
+
+## Base filtering and safe operation
+
+The generated [base filter](../config/osm-base-filters.json) selects an OSM mapping superset across nodes/ways/relations. Ordinary OSM building-only rows are omitted because visible buildings come from Overture. Utility building types, radar towers, road relation context, all other mapped families and referenced objects remain. Auxiliary sources remain independent requirements. Regenerate through `ExportAreaRules` after mapping changes; repository checks verify all four generated files. Do not hand-edit expressions.
+
+`prepare-base-osm.py` runs native filtering, node checks, disk-backed relation-member checks, file information and full output hashing. The context checker merge-joins sorted ways against SQLite, with a 64 MiB page cache, a hard page budget and bounded examples; it does not collect all planet way IDs in memory. Missing members reject publication. Invalid source rings still require normal build diagnosis.
+
+Work/output locks and native PID records prevent duplicate writers. Input/config/code/environment identity is pinned and checked for drift. Existing output requires identical provenance and matching full SHA and is never silently replaced. Verified filtered staging can survive a validation-code change, but final provenance includes the full new signature. Publication recovery and corruption rejection are tested; preserve abandoned staging for inspection.
+
+```powershell
+# Build/test first. This launcher returns immediately.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-BaseOsm.ps1
+Get-Content test-data/download-logs/base-osm-run.json
+# Read BOTH recorded log/error paths; completion must say READY.
+Get-Content test-output/extraction/global-base/capacity.json
+Get-Content test-output/extraction/global-base/native-run.json
+```
+
+Defaults: output `test-data/extracts/global-base.osm.pbf`; scratch `test-output/extraction/global-base`; maximum output 64 GiB, reserved free space 80 GiB, context database 8 GiB plus 8 GiB sort headroom. Preflight also charges every pending catalog byte. Runtime stops on output-budget/reserved-free violations. These are disk guards, not proof of sufficient global generation memory. Do not launch a duplicate manager. Before changing budgets, stop the verified owned preparer/native worker, preserve evidence and resume explicitly. Do not edit pinned preparer/checker/filter/common files during a run: final drift validation rejects the output.
+
+At 20:48 UTC C: had approximately 264 GB free with downloads and Tokyo control active. Recheck capacity before larger work.
+
+## Prove the optimization preserves output
+
+Use identical frozen jar, parameters, auxiliary sources and bounds. Change only OSM input/output and use a fresh measurement ID. First filtered candidate: `tokyo-base-control-4g`; despite its name it used the default **8 GB heap**, because the initial environment variable was misspelled. Its whole scan passes 968 tiles/14,325,289 features and the all-tile control is running. The corrected `tokyo-base-controlled-4g` run sets `RBT_HEAP=4g` explicitly. Control: `tokyo-source-audit-4g`. Compare this optimization against identical source data, separately from older RBT-source differences. Read recorded heap limits instead of inferring them from filenames.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Archive.ps1 `
+  -Archive test-output/candidates/tokyo-base-control-4g.mbtiles `
+  -Report test-output/validation/tokyo-base-control-4g.json
+node --disable-warning=ExperimentalWarning scripts/compare-generated-archives.mjs `
+  --reference test-output/candidates/tokyo-source-audit-4g.mbtiles `
+  --candidate test-output/candidates/tokyo-base-control-4g.mbtiles `
+  --require-sequence --output test-output/comparisons/data/tokyo-base-control.json
+```
+
+The comparator streams all stored XYZ tiles, checks schema, exact numeric attributes/IDs and every canonical path vertex, and separately compares feature sequence and tile bytes. Sequence affects labels. Ring start/direction/multipart order can normalize in semantic signatures; byte equality is stronger. Missing/changed geometry fails; `--require-sequence` also rejects sequence changes. Tool/config hashes and archive size/mtime drift checks are recorded. Three Node CLI fixtures cover changed geometry/missing tiles, order/compression differences and invalid same-byte schema. Full Tokyo controls take several minutes. No render rerun is needed when every tile byte is identical.
+
+## Optional geometry experiments
+
+`--polygon-repair-order=canonical` normalizes before SDK snapping/repair and stabilizes coalescing ties. Stockholm one/six-worker builds are byte-identical across all 2,036 tiles. However z13 image differences rise to 1.9504% TOPO/1.5840% DARK from 1.847%/1.507%; other styles remain about 0.669%/0.687%/0.663%. Valid polygon order can move label anchors. Keep `planetiler` default. Consider normalizing only geometry actually requiring repair, then repeat all controls/renders.
+
+Canonical Tokyo fails builtup union at z8/227/100 after both JTS repairs. Bounded lossless failure capture now preserves commands/attributes without suppressing the failure. The [fixture attribution and independent oracle](../src/test/resources/fixtures/README.md) describe reproduction. Tippecanoe polygon cleanup uses Wagyu FillPositive; Clipper2 is used elsewhere in clipping. Tested Clipper2Java alternatives were invalid/different and were not integrated.
+
+Opt-in `--native-polygon-repair=true` invokes pinned GDAL/GEOS Python after both JTS attempts fail. It validates individual components, normalizes, cascaded-unions and reduces to the original 1/16 or 1/64 screen-pixel grid. Java checks valid area, grid and vertex budget before encoding; attributes remain. Limits: one worker, 120 seconds, two million vertices, 64 MiB decoded input/output, 2 GiB process memory (Windows Job Object committed-memory limit; Unix RLIMIT_AS). Worker SHA is checked before/after; evidence includes versions/hashes/native peak committed memory. This selected GEOS fallback is not proven Wagyu/reference equivalence.
+
+GDAL 3.13.3/GEOS 3.14.1 independently reproduce 22,374 components, area 2120.833984375 and WKB SHA `ff631ad4a57b5d018b463691e1fa9d2cd95b9649ebfcf7a694733c33ca7609b5`. The Java test verifies exact normalized geometry. Actual focused run `tokyo-canonical-builtup-native` passes four tiles/eight features in 31.63 seconds, with one native job at roughly 180 MB peak committed memory. Complete canonical/native Tokyo generation and rendering remain unverified.
+
+`Measure-Rbt.ps1` format 2 samples all discovered descendants, including native workers, verifies PID creation times and keeps repair evidence in the run directory. Two-second sampling can miss short workers; mapped/shared pages can double count. Historical format 1 omitted native descendants (none were used in those normal runs). Concurrent development timings do not establish speedup.
+
+## Ordered continuation
+
+- [ ] Finish filtered Tokyo all-tile control and full scan; record size/time/memory separately from historical parity.
+- [ ] Freeze preparation scripts and launch capacity-approved global base filtering; retain complete-reference/manifest evidence.
+- [ ] Finish/verify catalog downloads; implement bounded, resumable global Overture preparation with coverage tests.
+- [ ] Resolve planet-scale dam/forest/water dependencies with bounded contexts and region/shard/seam equivalence tests.
+- [ ] Investigate repair-only canonical normalization; keep optional until region/zoom controls pass.
+- [ ] Broaden RBT zoom/mosaic comparisons, resolve source/name differences and calibrate acceptance budgets.
+- [ ] Complete matched benchmarks, full global generation and fresh-machine/release gates.

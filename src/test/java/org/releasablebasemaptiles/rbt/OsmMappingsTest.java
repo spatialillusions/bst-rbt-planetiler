@@ -9,6 +9,14 @@ import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
 
 class OsmMappingsTest {
+  @Test void basePrefilterRetainsSelectedBuildingDependenciesAndRouteContextWithoutAllOrdinaryBuildings() throws Exception {
+    var filters=new OsmMappings(Path.of("vendor/rbt-schema/import/osm")).baseExtractionFilters();
+    assertTrue(filters.contains("r/route=road"));assertTrue(filters.contains("nwr/tower:type=radar"));
+    String building=filters.stream().filter(f->f.startsWith("nwr/building=")).findFirst().orElseThrow();
+    assertFalse(filters.contains("nwr/building"));assertFalse(java.util.Arrays.asList(building.split("=",2)[1].split(",")).contains("yes"));
+    String manMade=filters.stream().filter(f->f.startsWith("nwr/man_made=")).findFirst().orElseThrow();
+    assertTrue(java.util.Arrays.asList(manMade.split("=",2)[1].split(",")).containsAll(org.releasablebasemaptiles.rbt.layers.UtilityRules.buildingTypes()));
+  }
   @Test void closedOsmWaysUsePolygonAreaInsteadOfZeroLineArea() throws Exception {
     var ring = GeoUtils.JTS_FACTORY.createLineString(new Coordinate[]{new Coordinate(18,59), new Coordinate(18.01,59), new Coordinate(18.01,59.01), new Coordinate(18,59.01), new Coordinate(18,59)});
     var source = SimpleFeature.createFakeOsmFeature(ring, Map.of("landuse", "forest"), "osm", "", 1, java.util.List.of());
