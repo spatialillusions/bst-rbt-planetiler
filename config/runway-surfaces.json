@@ -1,0 +1,2212 @@
+{
+  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "sqlSha256": "23cd8525198d1592dab00135f5e1dd20cd3e3707b6102753a3cba785a6559476",
+  "patterns": [
+    {
+      "original": "ALUM%",
+      "code": "ALUM-DECK"
+    },
+    {
+      "original": "%asphalt%",
+      "code": "ASP"
+    },
+    {
+      "original": "%concrete%",
+      "code": "CON"
+    }
+  ],
+  "exact": [
+    {
+      "original": "APSH",
+      "code": "ASP"
+    },
+    {
+      "original": "asfalt",
+      "code": "ASP"
+    },
+    {
+      "original": "Asfalt",
+      "code": "ASP"
+    },
+    {
+      "original": "Asfalto",
+      "code": "ASP"
+    },
+    {
+      "original": "Ashpalt",
+      "code": "ASP"
+    },
+    {
+      "original": "asp",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP. Avgas available.",
+      "code": "ASP"
+    },
+    {
+      "original": "asph",
+      "code": "ASP"
+    },
+    {
+      "original": "Asph",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH 71/F/C/X/T",
+      "code": "ASP"
+    },
+    {
+      "original": "asphalt",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPHALT",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt. 131.615 Mhz",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP/CON",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP/CONC",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP/GRE",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP/GRS",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP/GVL",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt/Coccrete",
+      "code": "ASP"
+    },
+    {
+      "original": "asphalt concrete",
+      "code": "ASP"
+    },
+    {
+      "original": "asphalt/concrete",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt/Concrete",
+      "code": "ASP"
+    },
+    {
+      "original": "asphalt/dirt",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt/Dirt",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt/Grass",
+      "code": "ASP"
+    },
+    {
+      "original": "asphalt/gravel",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt/treated",
+      "code": "ASP"
+    },
+    {
+      "original": "Asphalt/Turf",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPHALT/TURF",
+      "code": "ASP"
+    },
+    {
+      "original": "Asph/Conc",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-CONC",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH/ CONC",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH/CONC",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-CONC-F",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-CONC-G",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-CONC-P",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-DIRT",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-DIRT-G",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-DIRT-P",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-E",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-F",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-G",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH/GRASS",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-GRVL",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH/GRVL",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-GRVL-F",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH/GRVL-F",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-GRVL-G",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-GRVL-P",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-L",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-P",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TRTD",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TRTD-F",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TRTD-G",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TRTD-P",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TURF",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TURF-E",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TURF-F",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TURF-G",
+      "code": "ASP"
+    },
+    {
+      "original": "ASPH-TURF-P",
+      "code": "ASP"
+    },
+    {
+      "original": "ASP/TURF",
+      "code": "ASP"
+    },
+    {
+      "original": "Grooved ASP",
+      "code": "ASP"
+    },
+    {
+      "original": "Blacktop on granite",
+      "code": "ASP"
+    },
+    {
+      "original": "UG",
+      "code": "U"
+    },
+    {
+      "original": "UNK",
+      "code": "U"
+    },
+    {
+      "original": "UNKNOWN",
+      "code": "U"
+    },
+    {
+      "original": "Unknown ? Aço(steel)",
+      "code": "U"
+    },
+    {
+      "original": "",
+      "code": "U"
+    },
+    {
+      "original": "Unpaved",
+      "code": "UNPAVED"
+    },
+    {
+      "original": "UnPaved",
+      "code": "UNPAVED"
+    },
+    {
+      "original": "UNPAVED",
+      "code": "UNPAVED"
+    },
+    {
+      "original": "Unpeved runway",
+      "code": "UNPAVED"
+    },
+    {
+      "original": "Not paved",
+      "code": "UNPAVED"
+    },
+    {
+      "original": "unsealed",
+      "code": "UNPAVED"
+    },
+    {
+      "original": "WAT",
+      "code": "WAT"
+    },
+    {
+      "original": "water",
+      "code": "WAT"
+    },
+    {
+      "original": "Water",
+      "code": "WAT"
+    },
+    {
+      "original": "WATER",
+      "code": "WAT"
+    },
+    {
+      "original": "WATER-E",
+      "code": "WAT"
+    },
+    {
+      "original": "WATER-G",
+      "code": "WAT"
+    },
+    {
+      "original": "Wood",
+      "code": "WOOD"
+    },
+    {
+      "original": "WOOD",
+      "code": "WOOD"
+    },
+    {
+      "original": "Tuef",
+      "code": "TURF"
+    },
+    {
+      "original": "turf",
+      "code": "TURF"
+    },
+    {
+      "original": "tURF",
+      "code": "TURF"
+    },
+    {
+      "original": "Turf",
+      "code": "TURF"
+    },
+    {
+      "original": "TURF",
+      "code": "TURF"
+    },
+    {
+      "original": "Torf",
+      "code": "TURF"
+    },
+    {
+      "original": "SAN",
+      "code": "SAN"
+    },
+    {
+      "original": "sand",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND",
+      "code": "SAN"
+    },
+    {
+      "original": "sand and grass",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand/clay",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand/Clay",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND/CLAY/GRAV",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND-F",
+      "code": "SAN"
+    },
+    {
+      "original": "sand/grass",
+      "code": "SAN"
+    },
+    {
+      "original": "SAN (Piçarra)",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand grass",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand/grass",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand/Grass",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND/GRASS",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND/GRAVEL",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND/GRAVEL/AS",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND/GRVL",
+      "code": "SAN"
+    },
+    {
+      "original": "Sand laterite",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND, TIDAL",
+      "code": "SAN"
+    },
+    {
+      "original": "SAND/TURF",
+      "code": "SAN"
+    },
+    {
+      "original": "Sandy gravel with clay",
+      "code": "SAN"
+    },
+    {
+      "original": "BITUM",
+      "code": "BIT"
+    },
+    {
+      "original": "Bitumen",
+      "code": "BIT"
+    },
+    {
+      "original": "bitumen/gravel",
+      "code": "BIT"
+    },
+    {
+      "original": "Bituminous",
+      "code": "BIT"
+    },
+    {
+      "original": "BITUMINOUS",
+      "code": "BIT"
+    },
+    {
+      "original": "Volcanic ash impregnated with bitumen",
+      "code": "BIT"
+    },
+    {
+      "original": "tar",
+      "code": "BIT"
+    },
+    {
+      "original": "Tar",
+      "code": "BIT"
+    },
+    {
+      "original": "Tar - lights 5 clicks on 124.8",
+      "code": "BIT"
+    },
+    {
+      "original": "tarmac",
+      "code": "BIT"
+    },
+    {
+      "original": "Tarmac",
+      "code": "BIT"
+    },
+    {
+      "original": "tar old",
+      "code": "BIT"
+    },
+    {
+      "original": "Tarred",
+      "code": "BIT"
+    },
+    {
+      "original": "sealed",
+      "code": "BIT"
+    },
+    {
+      "original": "Sealed",
+      "code": "BIT"
+    },
+    {
+      "original": "Sealed bitumen",
+      "code": "BIT"
+    },
+    {
+      "original": "Sealed, grooved.",
+      "code": "BIT"
+    },
+    {
+      "original": "BRI",
+      "code": "BRI"
+    },
+    {
+      "original": "Brick",
+      "code": "BRI"
+    },
+    {
+      "original": "BRICK",
+      "code": "BRI"
+    },
+    {
+      "original": "Ceramic Brick",
+      "code": "BRI"
+    },
+    {
+      "original": "compacted earth",
+      "code": "GRE"
+    },
+    {
+      "original": "Compacted Earth",
+      "code": "GRE"
+    },
+    {
+      "original": "Compacted sand",
+      "code": "GRE"
+    },
+    {
+      "original": "Graded Hardcore",
+      "code": "GRE"
+    },
+    {
+      "original": "Zahorra compactada",
+      "code": "GRE"
+    },
+    {
+      "original": "graded earth",
+      "code": "GRE"
+    },
+    {
+      "original": "Graded earth",
+      "code": "GRE"
+    },
+    {
+      "original": "Graded Earth",
+      "code": "GRE"
+    },
+    {
+      "original": "Grass/Graded Hardcore",
+      "code": "GRE"
+    },
+    {
+      "original": "GRASS/HARDCORE",
+      "code": "GRE"
+    },
+    {
+      "original": "Grass/rolled earth",
+      "code": "GRE"
+    },
+    {
+      "original": "Grass over gravel",
+      "code": "GRE"
+    },
+    {
+      "original": "Grass over hard gravel",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/ASP",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/ASPHALT",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/CHIPSEAL",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/CLAY",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf/Concrete",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf/dirt",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf/Dirt",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-DIRT",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-DIRT-F",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-DIRT-G",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-DIRT-P",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-E",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/EARTH",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/EARTH/GRA",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-F",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-G",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf / Grass",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf/Grass",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf / Gravel",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf/Gravel",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/GRAVEL",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/GRAVEL/AS",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/GRAVEL/CL",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/GRAVEL/SN",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-GRVL",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/GRVL",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-GRVL-F",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-GRVL-G",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-GRVL-P",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/OIL PACKE",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-P",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-SAND-F",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf / Snow",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf/Snow",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/SNOW",
+      "code": "GRE"
+    },
+    {
+      "original": "Turf, soft during spring thaw",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/SOIL",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF/TREATED G",
+      "code": "GRE"
+    },
+    {
+      "original": "TURF-TRTD-G",
+      "code": "GRE"
+    },
+    {
+      "original": "Paved/Compacted schist",
+      "code": "GRE"
+    },
+    {
+      "original": "packed dirt",
+      "code": "GRE"
+    },
+    {
+      "original": "PACKED GRAVEL",
+      "code": "GRE"
+    },
+    {
+      "original": "Brown clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Brown clay gravel",
+      "code": "CLA"
+    },
+    {
+      "original": "Brown gravel",
+      "code": "CLA"
+    },
+    {
+      "original": "Brown silt clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Brown Silt clay",
+      "code": "CLA"
+    },
+    {
+      "original": "CLA",
+      "code": "CLA"
+    },
+    {
+      "original": "Clay",
+      "code": "CLA"
+    },
+    {
+      "original": "CLAY",
+      "code": "CLA"
+    },
+    {
+      "original": "Clay/grass",
+      "code": "CLA"
+    },
+    {
+      "original": "Clay/Gravel",
+      "code": "CLA"
+    },
+    {
+      "original": "CLAY/GRAVEL",
+      "code": "CLA"
+    },
+    {
+      "original": "CLAY/GRAVEL/TU",
+      "code": "CLA"
+    },
+    {
+      "original": "CLAY/GRVL",
+      "code": "CLA"
+    },
+    {
+      "original": "Clay/Sand",
+      "code": "CLA"
+    },
+    {
+      "original": "CLAY/SAND",
+      "code": "CLA"
+    },
+    {
+      "original": "CLAY/TURF",
+      "code": "CLA"
+    },
+    {
+      "original": "Grey clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Grey gravel",
+      "code": "CLA"
+    },
+    {
+      "original": "Grey silt clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Red clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Red clay gravel",
+      "code": "CLA"
+    },
+    {
+      "original": "Red gravel",
+      "code": "CLA"
+    },
+    {
+      "original": "Red silt clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Rock/Gravel/Clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Shale/Clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Shaly Clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Black clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Black silt",
+      "code": "CLA"
+    },
+    {
+      "original": "Hard clay",
+      "code": "CLA"
+    },
+    {
+      "original": "Hard loam",
+      "code": "CLA"
+    },
+    {
+      "original": "Compacted coral and sand",
+      "code": "COR"
+    },
+    {
+      "original": "COR",
+      "code": "COR"
+    },
+    {
+      "original": "Coral",
+      "code": "COR"
+    },
+    {
+      "original": "CORAL",
+      "code": "COR"
+    },
+    {
+      "original": "Coral grass",
+      "code": "COR"
+    },
+    {
+      "original": "Coral penetration",
+      "code": "COR"
+    },
+    {
+      "original": "Coral sand",
+      "code": "COR"
+    },
+    {
+      "original": "Crushed coral",
+      "code": "COR"
+    },
+    {
+      "original": "CRUSHED ROCK",
+      "code": "GVL"
+    },
+    {
+      "original": "crushed rock and asphalt",
+      "code": "GVL"
+    },
+    {
+      "original": "grav",
+      "code": "GVL"
+    },
+    {
+      "original": "PIC",
+      "code": "GVL"
+    },
+    {
+      "original": "PIÇ",
+      "code": "GVL"
+    },
+    {
+      "original": "Piçarra",
+      "code": "GVL"
+    },
+    {
+      "original": "Yellow gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAV",
+      "code": "GVL"
+    },
+    {
+      "original": "gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/Asphalt mix",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL / CINDERS / CRUSHED ROCK / CORAL/SHELLS / SLAG",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/clay",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL/CLAY",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL/CLAY/SA",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel (covered with a tarp)",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel dirt",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/dirt",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/Dirt",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL-E",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL-F",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL-G",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/grass",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/Grass",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL/GRASS",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/grass, First 410m of RWY 23 paved",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL, GRASS / SOD",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL-P",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL/SAND",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL/SAND/CL",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/Snow",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/soil",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL, TRTD",
+      "code": "GVL"
+    },
+    {
+      "original": "Gravel/Turf",
+      "code": "GVL"
+    },
+    {
+      "original": "GRAVEL/TURF",
+      "code": "GVL"
+    },
+    {
+      "original": "GRV",
+      "code": "GVL"
+    },
+    {
+      "original": "GRV/ASP",
+      "code": "GVL"
+    },
+    {
+      "original": "GRV/GRASS",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL/ASP",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL/CLAY",
+      "code": "GVL"
+    },
+    {
+      "original": "Grvl/Dirt",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-DIRT",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-DIRT-E",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-DIRT-F",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-DIRT-G",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-DIRT-P",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-E",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-F",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-G",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-GRASS",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL/GRASS",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-P",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL/PIÇ",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TRTD",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TRTD-F",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TRTD-P",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TURF",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL/TURF",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TURF-F",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TURF-G",
+      "code": "GVL"
+    },
+    {
+      "original": "GRVL-TURF-P",
+      "code": "GVL"
+    },
+    {
+      "original": "GRV/MAICILLO",
+      "code": "GVL"
+    },
+    {
+      "original": "GRV/PAD",
+      "code": "GVL"
+    },
+    {
+      "original": "GVL",
+      "code": "GVL"
+    },
+    {
+      "original": "White gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "Paved/Gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "Rocky gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "Piçarra gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "Piçarra Gravel",
+      "code": "GVL"
+    },
+    {
+      "original": "dirt",
+      "code": "GRS"
+    },
+    {
+      "original": "Volcanic ash/soil",
+      "code": "GRS"
+    },
+    {
+      "original": "dirt?",
+      "code": "GRS"
+    },
+    {
+      "original": "lakebed",
+      "code": "GRS"
+    },
+    {
+      "original": "Dirt",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT(Caliche)",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-E",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-F",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-G",
+      "code": "GRS"
+    },
+    {
+      "original": "Dirt/grass",
+      "code": "GRS"
+    },
+    {
+      "original": "Dirt/Gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-GRVL",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-GRVL-F",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-GRVL-G",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-GRVL-P",
+      "code": "GRS"
+    },
+    {
+      "original": "dirt, No winter maint.",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-P",
+      "code": "GRS"
+    },
+    {
+      "original": "Dirt/rock",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-SAND",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-TRTD",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-TURF",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-TURF-F",
+      "code": "GRS"
+    },
+    {
+      "original": "DIRT-TURF-G",
+      "code": "GRS"
+    },
+    {
+      "original": "earth",
+      "code": "GRS"
+    },
+    {
+      "original": "Earth",
+      "code": "GRS"
+    },
+    {
+      "original": "EARTH",
+      "code": "GRS"
+    },
+    {
+      "original": "Earth/sand",
+      "code": "GRS"
+    },
+    {
+      "original": "EARTH/SNOW",
+      "code": "GRS"
+    },
+    {
+      "original": "EARTH/TURF",
+      "code": "GRS"
+    },
+    {
+      "original": "Erba",
+      "code": "GRS"
+    },
+    {
+      "original": "GOOD GRASS",
+      "code": "GRS"
+    },
+    {
+      "original": "Gr",
+      "code": "GRS"
+    },
+    {
+      "original": "GR",
+      "code": "GRS"
+    },
+    {
+      "original": "GRA",
+      "code": "GRS"
+    },
+    {
+      "original": "graas",
+      "code": "GRS"
+    },
+    {
+      "original": "GRAAS",
+      "code": "GRS"
+    },
+    {
+      "original": "gras",
+      "code": "GRS"
+    },
+    {
+      "original": "Gras",
+      "code": "GRS"
+    },
+    {
+      "original": "grass",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS",
+      "code": "GRS"
+    },
+    {
+      "original": "grass. 26 end has power lines 20ft from threshold. approx 50 ft",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS&amp;GRAVEL",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass and granite sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Asphalt Insert 1968X59 Feet",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS CAUTION: ATC do NOT apply wake turbulence separation!",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass - caution moles",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Clay",
+      "code": "GRS"
+    },
+    {
+      "original": "grass/concrete",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Concrete",
+      "code": "GRS"
+    },
+    {
+      "original": "grass coral",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/dirt",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass Dirt",
+      "code": "GRS"
+    },
+    {
+      "original": "grass/earth",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed blackclay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black clay sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black clay silt",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black silt",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black silt sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed black soil",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed Brown Clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown clay gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown loam",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown sandy clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown silt loam",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed brown silty clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed clay silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed grey clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed grey gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed grey sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed grey silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed grey silt sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed limestone gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed red clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed Red Clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed red clay gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed red silt",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed red silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed red silt sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed red silty clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed river gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed Sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed sand clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed sandy loam",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed white coronas",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed white gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed white lime stone",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed yellow clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed yellow gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassed yellow silt clay",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS-F",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass, first 500x6 meter on 25 is paved",
+      "code": "GRS"
+    },
+    {
+      "original": "grass/gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS/GRAVEL",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Helipads Concrete",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass - Herbe",
+      "code": "GRS"
+    },
+    {
+      "original": "grass - herbe  (avion)",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass - Herbe -> Avion - ULM",
+      "code": "GRS"
+    },
+    {
+      "original": "grass - herbe  (planeur)",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Moss",
+      "code": "GRS"
+    },
+    {
+      "original": "Grassnow taxiway only!!",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass on coral",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS OR EARTH NOT GRADED OR ROLLED",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass over clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass over rock",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS/PAD",
+      "code": "GRS"
+    },
+    {
+      "original": "grass paved with a plastic grille",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/red clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass red silty clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Grasss",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/sandy soil",
+      "code": "GRS"
+    },
+    {
+      "original": "Grass/Snow",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS/SNOW",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS / SOD",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS / SOD, GRAVEL",
+      "code": "GRS"
+    },
+    {
+      "original": "GRASS / SOD, NATURAL SOIL",
+      "code": "GRS"
+    },
+    {
+      "original": "grassy",
+      "code": "GRS"
+    },
+    {
+      "original": "ground",
+      "code": "GRS"
+    },
+    {
+      "original": "Ground",
+      "code": "GRS"
+    },
+    {
+      "original": "GRS",
+      "code": "GRS"
+    },
+    {
+      "original": "GRS Emergency Strip",
+      "code": "GRS"
+    },
+    {
+      "original": "GRS/GVL",
+      "code": "GRS"
+    },
+    {
+      "original": "SOD",
+      "code": "GRS"
+    },
+    {
+      "original": "Sod over hard clay",
+      "code": "GRS"
+    },
+    {
+      "original": "Sod with gravel & sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Soft",
+      "code": "GRS"
+    },
+    {
+      "original": "Soft Gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "SOFT SAND",
+      "code": "GRS"
+    },
+    {
+      "original": "Soil",
+      "code": "GRS"
+    },
+    {
+      "original": "Soil and Grass",
+      "code": "GRS"
+    },
+    {
+      "original": "Soil, rough gravel",
+      "code": "GRS"
+    },
+    {
+      "original": "Natural Soil",
+      "code": "GRS"
+    },
+    {
+      "original": "NATURAL SOIL",
+      "code": "GRS"
+    },
+    {
+      "original": "NATURAL SOIL, GRASS / SOD",
+      "code": "GRS"
+    },
+    {
+      "original": "LOOSE GRAVEL",
+      "code": "GRS"
+    },
+    {
+      "original": "Limestone/Grass",
+      "code": "GRS"
+    },
+    {
+      "original": "Hard mud",
+      "code": "GRS"
+    },
+    {
+      "original": "Hard Sand",
+      "code": "GRS"
+    },
+    {
+      "original": "Herba (grass)",
+      "code": "GRS"
+    },
+    {
+      "original": "CON",
+      "code": "CON"
+    },
+    {
+      "original": "CON/ASP",
+      "code": "CON"
+    },
+    {
+      "original": "conc",
+      "code": "CON"
+    },
+    {
+      "original": "Conc",
+      "code": "CON"
+    },
+    {
+      "original": "CONC",
+      "code": "CON"
+    },
+    {
+      "original": "CONC/ASPH",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-E",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-F",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-G",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-GRVD",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-GRVL",
+      "code": "CON"
+    },
+    {
+      "original": "CONC/GRVL",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-GRVL-G",
+      "code": "CON"
+    },
+    {
+      "original": "CONC/MTAL",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-P",
+      "code": "CON"
+    },
+    {
+      "original": "concrete",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete",
+      "code": "CON"
+    },
+    {
+      "original": "CONCRETE",
+      "code": "CON"
+    },
+    {
+      "original": "CONCRETE AND ASP",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete and turf.",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete/Asphalt",
+      "code": "CON"
+    },
+    {
+      "original": "concrete blocks",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete/Grass",
+      "code": "CON"
+    },
+    {
+      "original": "CONCRETE + GRASS. MTOM 2t",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete/Gravel",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete - Grooved",
+      "code": "CON"
+    },
+    {
+      "original": "Concrete/Turf",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-TRTD",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-TRTD-G",
+      "code": "CON"
+    },
+    {
+      "original": "Conc/Turf",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-TURF",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-TURF-F",
+      "code": "CON"
+    },
+    {
+      "original": "CONC-TURF-G",
+      "code": "CON"
+    },
+    {
+      "original": "CON/GRS",
+      "code": "CON"
+    },
+    {
+      "original": "CON/GVL",
+      "code": "CON"
+    },
+    {
+      "original": "CON/MET",
+      "code": "CON"
+    },
+    {
+      "original": "CON/PAD",
+      "code": "CON"
+    },
+    {
+      "original": "C0N",
+      "code": "CON"
+    },
+    {
+      "original": "Caliche",
+      "code": "CON"
+    },
+    {
+      "original": "CALICHE",
+      "code": "CON"
+    },
+    {
+      "original": "cement",
+      "code": "CON"
+    },
+    {
+      "original": "Cement",
+      "code": "CON"
+    },
+    {
+      "original": "SNO",
+      "code": "SNO"
+    },
+    {
+      "original": "Snow",
+      "code": "SNO"
+    },
+    {
+      "original": "SNOW",
+      "code": "SNO"
+    },
+    {
+      "original": "Snow/Ice",
+      "code": "SNO"
+    },
+    {
+      "original": "ice",
+      "code": "ICE"
+    },
+    {
+      "original": "Ice",
+      "code": "ICE"
+    },
+    {
+      "original": "ICE",
+      "code": "ICE"
+    },
+    {
+      "original": "Ice - frozen lake",
+      "code": "ICE"
+    },
+    {
+      "original": "COM",
+      "code": "COM"
+    },
+    {
+      "original": "COP",
+      "code": "COM"
+    },
+    {
+      "original": "Surface paved",
+      "code": "PER"
+    },
+    {
+      "original": "hard",
+      "code": "PER"
+    },
+    {
+      "original": "Hard",
+      "code": "PER"
+    },
+    {
+      "original": "Hard Surfaced",
+      "code": "PER"
+    },
+    {
+      "original": "paved",
+      "code": "PER"
+    },
+    {
+      "original": "Paved",
+      "code": "PER"
+    },
+    {
+      "original": "PAVED",
+      "code": "PER"
+    },
+    {
+      "original": "Pavement",
+      "code": "PER"
+    },
+    {
+      "original": "paving",
+      "code": "PER"
+    },
+    {
+      "original": "PER",
+      "code": "PER"
+    },
+    {
+      "original": "TER",
+      "code": "MAC"
+    },
+    {
+      "original": "TREATED",
+      "code": "MAC"
+    },
+    {
+      "original": "TREATED-E",
+      "code": "MAC"
+    },
+    {
+      "original": "TREATED-F",
+      "code": "MAC"
+    },
+    {
+      "original": "TREATED-G",
+      "code": "MAC"
+    },
+    {
+      "original": "TREATED GRAVEL",
+      "code": "MAC"
+    },
+    {
+      "original": "TREATED SAND",
+      "code": "MAC"
+    },
+    {
+      "original": "TRTD",
+      "code": "MAC"
+    },
+    {
+      "original": "TRTD-DIRT",
+      "code": "MAC"
+    },
+    {
+      "original": "TRTD-DIRT-F",
+      "code": "MAC"
+    },
+    {
+      "original": "TRTD-DIRT-P",
+      "code": "MAC"
+    },
+    {
+      "original": "TRTD GRVL",
+      "code": "MAC"
+    },
+    {
+      "original": "OIL&CHIP-T-G",
+      "code": "MAC"
+    },
+    {
+      "original": "OILED",
+      "code": "MAC"
+    },
+    {
+      "original": "OILED DIRT",
+      "code": "MAC"
+    },
+    {
+      "original": "OILED GRAVEL",
+      "code": "MAC"
+    },
+    {
+      "original": "OILED GRAVEL/T",
+      "code": "MAC"
+    },
+    {
+      "original": "Oilgravel",
+      "code": "MAC"
+    },
+    {
+      "original": "Oilgravel/sand",
+      "code": "MAC"
+    },
+    {
+      "original": "OLD ASP",
+      "code": "MAC"
+    },
+    {
+      "original": "Oligravel/GRVL",
+      "code": "MAC"
+    },
+    {
+      "original": "MAC",
+      "code": "MAC"
+    },
+    {
+      "original": "Macadam",
+      "code": "MAC"
+    },
+    {
+      "original": "Mats",
+      "code": "PSP"
+    },
+    {
+      "original": "MATS",
+      "code": "PSP"
+    },
+    {
+      "original": "MATS-G",
+      "code": "PSP"
+    },
+    {
+      "original": "MET",
+      "code": "PSP"
+    },
+    {
+      "original": "Metal",
+      "code": "PSP"
+    },
+    {
+      "original": "METAL",
+      "code": "PSP"
+    },
+    {
+      "original": "MET/CON",
+      "code": "PSP"
+    },
+    {
+      "original": "MTAL",
+      "code": "PSP"
+    },
+    {
+      "original": "Steel",
+      "code": "PSP"
+    },
+    {
+      "original": "STEEL",
+      "code": "PSP"
+    },
+    {
+      "original": "STEEL-CONC",
+      "code": "PSP"
+    },
+    {
+      "original": "PIERCED STEEL PLANKING / LANDING MATS / MEMBRANES",
+      "code": "PSP"
+    }
+  ]
+}

@@ -42,6 +42,8 @@ public final class RbtSources {
       Path data = preparedSource("osm_icesheet"); builder.addShapefileSource("osm_icesheet", data); inputs.add(describe("osm_icesheet", data, Path.of("test-data/prepared/auxiliary/osm_icesheet/prepared.json")));
     }
     if (enabled.contains("place_labels")) inputs.add(describe("nga_geonames_populated_places", preparedSource("nga_geonames_populated_places"), Path.of("test-data/prepared/auxiliary/nga_geonames_populated_places/prepared.json")));
+    if (enabled.contains("airport_label") || enabled.contains("heliport_point")) inputs.add(describe("ourairports_airports",preparedSource("ourairports_airports"),Path.of("test-data/prepared/auxiliary/ourairports_airports/prepared.json")));
+    if (enabled.contains("airport_label")) inputs.add(describe("ourairports_runways",preparedSource("ourairports_runways"),Path.of("test-data/prepared/auxiliary/ourairports_runways/prepared.json")));
     if (enabled.contains("building_polygon")) {
       String region = args.getString("region", "Prepared regional source name", "stockholm");
       Path path = Path.of(args.getString("buildings_path", "Prepared building GeoParquet", "test-data/prepared/regions/" + region + "/overture-buildings.parquet"));

@@ -35,7 +35,7 @@ public final class RbtProfile implements Profile {
     "rail_line", "road_line", "road_polygon", "stadium_label",
     "stadium_polygon", "transportation_station_label", "transportation_station_polygon", "us_military_installations_label",
     "us_military_installations_polygon", "utility_point", "water_line", "water_polygon",
-    "yard_label"
+    "yard_label", "airport_polygon", "airport_label", "heliport_point", "runway_line"
   );
   private final LayerContract contract;
   private final com.onthegomap.planetiler.geo.PolygonIndex<Boolean> land = com.onthegomap.planetiler.geo.PolygonIndex.create();
@@ -48,6 +48,7 @@ public final class RbtProfile implements Profile {
   private org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries deferredCemeteries;
   private org.releasablebasemaptiles.rbt.geometry.DeferredPorts deferredPorts;
   private org.releasablebasemaptiles.rbt.geometry.DeferredIslands deferredIslands;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredAirports deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(null);
   private Map<String,Object> deferredDiagnostics = Map.of();
   private com.onthegomap.planetiler.stats.Stats stats;
   private Map<Long, String> sourceExceptions = Map.of();
@@ -99,15 +100,17 @@ public final class RbtProfile implements Profile {
   public void setPlaces(PlaceLayers places) { this.places = places; }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
-    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels")::contains)) {
+    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices);
       if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
       if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore);
       if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore);
+      deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
+  public void setAirportData(org.releasablebasemaptiles.rbt.sources.AirportData data, org.releasablebasemaptiles.rbt.layers.AirportRules rules, int maxMatches) { deferredAirports.setData(data,rules,maxMatches); }
   public List<Map<String, Object>> failureExamples() { return List.copyOf(failureExamples); }
 
   private void processFeatureInternal(SourceFeature source, FeatureCollector features) {
@@ -119,6 +122,7 @@ public final class RbtProfile implements Profile {
     InfrastructureLayers.process(source, features, mappings, enabled, this::emit);
     if (enabled.contains("place_labels")) places.process(source, features, mappings, this::emit);
     if (deferredIslands != null) deferredIslands.process(source, features, mappings, this);
+    deferredAirports.process(source, features, mappings, enabled, this);
     if (enabled.contains("utility_point")) for (String table : new String[]{"utility_point", "building_polygon"}) {
       var utilityRow = mappings.row(table, source);
       if (utilityRow == null) continue;
@@ -270,6 +274,7 @@ public final class RbtProfile implements Profile {
         if (deferredCemeteries != null) diagnostics.put("cemeteries", deferredCemeteries.finish(this, collectors, next));
         if (deferredPorts != null) diagnostics.put("ports", deferredPorts.finish(this, collectors, next));
         if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, next));
+        if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", deferredAirports.finish(this, enabled, collectors, next));
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
         deferredDiagnostics = diagnostics;
       }
@@ -297,7 +302,7 @@ public final class RbtProfile implements Profile {
       Object value = attrs.get(field.getKey());
       if (value == null) continue;
       Object typed = switch (field.getValue()) {
-        case "string" -> value.toString();
+        case "string" -> Values.tileString(value);
         case "bool", "boolean" -> value instanceof Boolean ? value : OsmMappings.truth(value);
         case "int", "integer" -> value instanceof Number n ? n.longValue() : new java.math.BigDecimal(value.toString()).longValue();
         case "float", "double" -> value instanceof Number n ? n.doubleValue() : Double.parseDouble(value.toString());

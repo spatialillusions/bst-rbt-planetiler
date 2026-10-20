@@ -51,6 +51,10 @@ public final class RbtMain {
     Path joinRoot = Path.of(args.getString("tmpdir", "Temporary working directory", "test-output/tmp"));
     protectTemporaryDirectory(joinRoot, input, output);
     profile.enableGeometryJoins(joinRoot.resolve("rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite"), args.getInteger("max_join_records", "Water connectivity record budget (4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in one water union before partitioning is required", 2_000_000));
+    if (!fixtureMode && (enabled.contains("airport_label") || enabled.contains("heliport_point"))) {
+      var airports = org.releasablebasemaptiles.rbt.sources.AirportData.load(RbtSources.preparedSource("ourairports_airports"), enabled.contains("airport_label") ? RbtSources.preparedSource("ourairports_runways") : null);
+      profile.setAirportData(airports,new org.releasablebasemaptiles.rbt.layers.AirportRules(Path.of("config/runway-surfaces.json")),args.getInteger("max_airport_matches","Airport join tuple budget",1_000_000));
+    }
     var planetiler = Planetiler.create(args).setProfile(profile);
     profile.setStats(planetiler.stats());
     var auxiliaryInputs = fixtureMode ? java.util.List.<Map<String,Object>>of() : RbtSources.register(planetiler, enabled, args);

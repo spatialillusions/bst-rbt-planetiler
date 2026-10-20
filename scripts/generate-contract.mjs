@@ -57,6 +57,20 @@ export function verifyVendoredSchema() {
   return provenance.files.length;
 }
 
+export function createRunwaySurfaces() {
+  const sql = fs.readFileSync(path.join(root, 'vendor/rbt-schema/carto_sql/021_aeroway.sql'), 'utf8');
+  const catalogSection = sql.slice(0, sql.indexOf('-- aeroway.aerodrome_polygon'));
+  const patterns = [], exact = [], seen = new Set();
+  for (const match of catalogSection.matchAll(/\(\s*'((?:''|[^'])*)'\s*,\s*'((?:''|[^'])*)'(?:\s*,\s*(TRUE|FALSE))?\s*\)/g)) {
+    const original = match[1].replaceAll("''", "'"), code = match[2].replaceAll("''", "'");
+    if (seen.has(original)) continue;
+    seen.add(original); (match[3] === 'TRUE' ? patterns : exact).push({ original, code });
+  }
+  if (patterns.length !== 3 || exact.length < 200) throw new Error('Runway surface SQL extraction failed');
+  return { upstreamCommit: readJson(path.join(root, 'vendor/rbt-schema-provenance.json')).commit,
+    sqlSha256: createHash('sha256').update(fs.readFileSync(path.join(root, 'vendor/rbt-schema/carto_sql/021_aeroway.sql'))).digest('hex'), patterns, exact };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const count = verifyVendoredSchema();
   const contract = createContract();
@@ -65,5 +79,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (process.argv.includes('--check')) {
     if (fs.readFileSync(target, 'utf8') !== generated) throw new Error('Layer contract is stale; regenerate and review');
   } else fs.writeFileSync(target, generated);
+  const surfaceTarget = path.join(root, 'config/runway-surfaces.json');
+  const surfaces = JSON.stringify(createRunwaySurfaces(), null, 2) + '\n';
+  if (process.argv.includes('--check')) {
+    if (fs.readFileSync(surfaceTarget, 'utf8') !== surfaces) throw new Error('Runway surface catalog is stale');
+  } else fs.writeFileSync(surfaceTarget, surfaces);
   console.log(JSON.stringify({ verifiedSourceFiles: count, layers: contract.layers.length, target }));
 }

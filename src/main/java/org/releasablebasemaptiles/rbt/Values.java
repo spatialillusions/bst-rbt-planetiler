@@ -15,4 +15,13 @@ public final class Values {
   }
   public static boolean bool(Map<String, Object> row, String key) { return OsmMappings.truth(row.get(key)); }
   public static void put(Map<String, Object> row, String key, Object value) { if (value != null) row.put(key, value); }
+  /** Tippecanoe numeric-to-string coercion uses a decimal value without a trailing .0. */
+  public static String tileString(Object value) {
+    if (value instanceof Float || value instanceof Double) {
+      double number = ((Number) value).doubleValue();
+      if (!Double.isFinite(number)) throw new IllegalArgumentException("Non-finite numeric attribute");
+      return java.math.BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();
+    }
+    return value.toString();
+  }
 }
