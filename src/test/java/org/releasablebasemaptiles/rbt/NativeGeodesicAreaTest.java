@@ -25,7 +25,7 @@ class NativeGeodesicAreaTest {
       });
       for(var result:workers.invokeAll(tasks))assertTrue(result.get());
       assertEquals(12308778361.469452,calculator.area(new WKTReader().read("POLYGON((0 0,1 0,1 1,0 1,0 0))")),0.01);
-      assertThrows(IllegalArgumentException.class,()->calculator.area(new WKTReader().read("POINT(0 0)")));
+      assertEquals(0,calculator.area(new WKTReader().read("POINT(0 0)")));
       assertThrows(IllegalArgumentException.class,()->calculator.area(new WKTReader().read("POLYGON((0 91,1 91,1 92,0 91))")));
       calculator.verifyUnchanged();assertEquals("proj",calculator.provenance().get("mode"));
     }

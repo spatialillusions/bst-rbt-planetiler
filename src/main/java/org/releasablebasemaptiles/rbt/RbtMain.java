@@ -121,7 +121,9 @@ public final class RbtMain {
     Map<String, Object> manifest = new LinkedHashMap<>();
     var partialSourceGeometry=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot();
     boolean unreviewedPartial=partialSourceGeometry.stream().anyMatch(row->!Boolean.TRUE.equals(row.get("reviewed")));
-    manifest.put("status", profile.processingFailures() != 0 ? "rejected-processing-failures" : unreviewedPartial ? "rejected-partial-source-review" : "partial-development"); manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
+    var sdkGeometryLosses=SdkGeometryLosses.from(planetiler.stats().dataErrors());long sdkGeometryFailureCount=sdkGeometryLosses.values().stream().mapToLong(Long::longValue).sum();
+    String status=profile.processingFailures()!=0?"rejected-processing-failures":sdkGeometryFailureCount!=0?"rejected-sdk-geometry-failures":unreviewedPartial?"rejected-partial-source-review":"partial-development";
+    manifest.put("status",status);manifest.put("sdkGeometryFailures",sdkGeometryLosses);manifest.put("sdkGeometryFailureCount",sdkGeometryFailureCount);manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
     manifest.put("auxiliaryInputs", auxiliaryInputs);
     manifest.put("osmPbfSourceRead",readOsm);
@@ -165,6 +167,7 @@ public final class RbtMain {
     }
     new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(Path.of(output + ".build.json").toFile(), manifest);
     if (profile.processingFailures() != 0) throw new IllegalStateException("Candidate rejected: " + profile.processingFailures() + " feature processing failures; inspect build manifest");
+    if(sdkGeometryFailureCount!=0)throw new IllegalStateException("Candidate rejected: "+sdkGeometryFailureCount+" SDK geometry catch-and-omit failures; inspect sdkGeometryFailures");
     if(unreviewedPartial)throw new IllegalStateException("Candidate rejected: unreviewed partial source rings; inspect partialSourceGeometryAudit in build manifest");
   }
 

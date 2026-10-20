@@ -1,5 +1,7 @@
 # Source data and download operations
 
+Latest completed acquisition/preparation, 20 October 2026 at 22:34 UTC: all 535 catalog objects complete (283,839,016,801 bytes), including all 512 SHA-verified Overture building objects. Their metadata contains 2,533,842,612 source rows before eligibility/zoom expansion. The full base OSM prefilter is published at `test-data/extracts/global-base.osm.pbf`: 65,583,403,236 bytes, SHA256 `51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e`, completed 22:19:31 UTC. All node/member checks pass; no required or ignored area-way member is missing. The complete NGA REST recovery remains required in place of the original coverage-incomplete ZIPs. This supersedes historical download/capacity snapshots below. See [building operations](building-ownership-operations.md) for the guarded global stage.
+
 For the newly implemented complete-tag base prefilter, disk budgets, locking/recovery and launcher commands, read the [planet input checkpoint](planet-input-and-geometry-checkpoint.md). The earlier place-only input remains independently scoped; do not use it for all-layer builds.
 
 This guide describes the source tools that already exist and the work needed to make them production-ready. See Phase 0/1 in the [implementation plan](implementation-plan.md) for the corresponding tasks.

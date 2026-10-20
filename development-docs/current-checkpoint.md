@@ -1,5 +1,7 @@
 # Current implementation checkpoint
 
+22:34 UTC update: the complete base input is published (`global-base.osm.pbf`, 65,583,403,236 bytes), with zero missing node/required/ignored area/waterway references. It contains 6,880,339,308 nodes, 494,260,338 ways and 8,008,545 relations. The [owned-building operations](building-ownership-operations.md) now include the full 896-tile/3,059,548-feature Rotterdam control, file pruning, paint-order diagnostics and SDK loss rejection. Global building generation is the next guarded run; complete 59-layer global output remains open.
+
 21:55 UTC continuation: [owned building operations and tests](building-ownership-operations.md) documents the new transactional runner and three byte-identical unsplit/sharded controls. All 535 catalog entries are complete; all 512 Overture objects were SHA verified. Planet filtering completed at 65,583,403,236 bytes; node references pass and the relation-member audit is still active. Production/global parity remains open.
 
 Latest update: 20 October 2026, 21:22 UTC. Read the [input and geometry checkpoint](planet-input-and-geometry-checkpoint.md) first: it supersedes older test/capacity snapshots below and documents the verified base filter, direct Overture controls and optional geometry experiments. Latest code checkpoint: `bc07651`; 117 Java, 17 Node and eight offline Python tests pass locally. Global base filtering remains in progress. All 59 layers remain partial; phase exit gates remain open.

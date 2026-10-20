@@ -61,12 +61,24 @@ Reports: `test-output/comparisons/data/rotterdam-building-shard-pilot-control.js
 
 Before production:
 
-- [ ] Run a substantially larger real multi-owner control at all building zooms and inspect ordering/overlapping-fill differences.
+- [x] Run a substantially larger real multi-owner control at all building zooms and inspect ordering/overlapping-fill differences. The full Rotterdam nine-owner control preserves all 3,059,548 features/attributes/canonical paths; details below.
 - [ ] Compare internal-boundary and dateline mosaics against RBT, distinguishing SDK/reference differences from sharding changes.
 - [ ] Measure dense owner peak scratch/memory; refine ownership if the explicit budget is exceeded.
-- [ ] Avoid unnecessary mainland reads for disjoint wrapped source selections using verified source-file/predicate pruning.
+- [x] Avoid unnecessary mainland reads for disjoint wrapped source selections using verified source-file pruning. Row-level filtered counts are deliberately not used to exclude files; details below.
 - [ ] Exercise managed interruption after a committed real owner and pending final publication recovery; unit transaction recovery alone is narrower evidence.
 - [ ] Validate global source/object membership and resource capacity, then run and scan the complete global building stage.
 - [ ] Merge building and other base layers by decoding/reencoding MVT layers; copying whole tiles is valid only for unique ownership of this independent stage.
 
 Passing these small controls does not close the full-planet or release gates.
+
+## 20 October, 22:34 UTC continuation
+
+The complete 896-tile Rotterdam building archive was generated as nine z9 owners, using the exact same frozen jar for the unsplit control. All 3,059,548 features, attributes and canonical paths match. 850 tile bytes match; 46 tiles differ in sequence. All nine shard manifests have zero SDK catch-and-omit counters, and the assembled full scan has zero errors. Largest measured Java working set: 2,320,867,328 bytes; largest sampled per-job temporary directory: 1,431,672,338 bytes. The nine generation timings sum to 256.16 seconds, excluding validation/assembly and overlapping other machine workloads. This is a bounded-storage experiment, not a speedup benchmark.
+
+The supplied LIGHT/BROWN/GRAY styles vary building colours by education/medical/other subtype. `CompareBuildingPaintOrder` therefore checks reordered pairs with different paint groups using a spatial index and exact polygon intersection, counting touching conservatively. For the 46 changed tiles it finds **zero inverted different-paint contacts**. The tool locks all five original style hashes and rejects changed styles/new building fields; it does not waive raster/antialias, source-date or reference-parity checks. Reports: `rotterdam-building-sharded-full-control.json` and `rotterdam-building-shards-paint-order.json` under `test-output/comparisons/data/`. Unit fixtures cover overlapping different colours, identical colours, disjoint footprints, holes and semantic changes.
+
+`RawBuildingInputs` now applies the pinned SDK's file-bbox/empty-file test separately to each physical source rectangle. It retains the complete 512-file source identity in provenance while registering only potentially relevant data files. It does not trust a zero filtered row count as file exclusion. A real northern polar probe retains zero of 512 files, reads no OSM and produces an empty owned stage with no geometry diagnostics. The independent footer audit records zero null bbox coordinates and no missing null statistics in all 82,688 row groups for each bbox coordinate. This is a footer audit, not a comparison of every bbox with its geometry.
+
+An additional publication gate now counts the pinned SDK's geometry catch-and-omit paths (`feature_polygon_*`, slicing/writing failures and related collector failures). Successful snap/union repair counters remain diagnostics. A deliberately mismatched prepared point/area fixture exits 1 with `rejected-sdk-geometry-failures`, one `feature_polygon_feature_not_polygon`, and profile processing failures still zero. Empty-owned validation also requires zero SDK losses. Reproduce the negative input using `create-building-shard-fixture.py --case bad-geometry`; it must never become an accepted candidate. Raw non-polygon area contributions follow DuckDB's zero-area semantics, while a prepared area falsely declaring a non-polygon remains rejected on emission.
+
+Global source prerequisites are ready, but a global building archive is not yet complete. `Start-BuildingShards.ps1` provides a hidden background launcher; it records its PID/log/error paths in `test-data/download-logs/building-shards-run.json`. The worker, not the launcher, performs capacity/source/lock checks. Proposed global settings are 1,024 z5 owners, 12 workers, 4 GB Java heap, 16 GiB current scratch, 64 GiB maximum assembled output and 64 GiB reserved free space. Preflight must pass on the actual volume; the final full scan remains required.

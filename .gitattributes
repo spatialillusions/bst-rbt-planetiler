@@ -4,3 +4,4 @@
 # Upstream provenance hashes refer to the exact vendored bytes.
 vendor/** -text
 src/test/resources/fixtures/*.pbf -text
+src/test/resources/fixtures/*.parquet -text

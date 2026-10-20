@@ -22,10 +22,12 @@ class EmptyBuildingShardValidationTest {
     var selection=BuildingSelection.load(selectionFile);String artifact="a".repeat(64),previous=System.getProperty("rbt.profile.sha256");
     var proof=new java.util.LinkedHashMap<String,Object>(Map.of("status","partial-development","processingFailures",0,"osmPbfSourceRead",false,"profileArtifactSha256",artifact,"failureExamples",List.of(),"diagnosedSourceGeometryFailures",List.of(),"partialSourceGeometryAudit",List.of(),"buildingSelection",selection.provenance()));
     Path manifest=Path.of(archive+".build.json");json.writeValue(manifest.toFile(),proof);var contract=new LayerContract(Path.of("config/layer-contract.json"));
+    proof.put("sdkGeometryFailureCount",0);json.writeValue(manifest.toFile(),proof);
     try {
       System.setProperty("rbt.profile.sha256",artifact);
       assertEquals("fail",ValidateArchive.scan(archive,contract).get("status"));
       var accepted=ValidateArchive.scan(archive,contract,true);assertEquals("pass-empty-owned-building-shard",accepted.get("status"));assertEquals(true,accepted.get("emptyOwnedBuildingShard"));assertEquals(0L,accepted.get("tiles"));
+      proof.put("sdkGeometryFailureCount",1);json.writeValue(manifest.toFile(),proof);assertEquals("fail",ValidateArchive.scan(archive,contract,true).get("status"));proof.put("sdkGeometryFailureCount",0);
       proof.remove("partialSourceGeometryAudit");json.writeValue(manifest.toFile(),proof);assertEquals("fail",ValidateArchive.scan(archive,contract,true).get("status"));
       proof.put("partialSourceGeometryAudit",List.of());proof.put("profileArtifactSha256","b".repeat(64));json.writeValue(manifest.toFile(),proof);assertEquals("fail",ValidateArchive.scan(archive,contract,true).get("status"));
       proof.put("profileArtifactSha256",artifact);json.writeValue(manifest.toFile(),proof);Files.writeString(selectionFile,"{}");assertEquals("fail",ValidateArchive.scan(archive,contract,true).get("status"));

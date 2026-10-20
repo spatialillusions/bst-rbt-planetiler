@@ -73,8 +73,32 @@ public final class RawBuildingInputs {
     Envelope requested=args.bounds("bounds","Bounds covered by raw Overture selection");
     requested=requested==null?new Envelope(GeoUtils.WORLD_LAT_LON_BOUNDS):new Envelope(requested);
     String selection=args.getString("building_selection_file","Owned-building source rectangles","");
-    if(!selection.isEmpty())requested.expandToInclude(BuildingSelection.load(Path.of(selection)).geometry().getEnvelopeInternal());
-    return load(Path.of(value),requested,Path.of("").toAbsolutePath());
+    BuildingSelection exact=selection.isEmpty()?null:BuildingSelection.load(Path.of(selection));
+    if(exact!=null)requested.expandToInclude(exact.geometry().getEnvelopeInternal());
+    var verified=load(Path.of(value),requested,Path.of("").toAbsolutePath());
+    return exact==null?verified:pruneToSourceSelection(verified,exact);
+  }
+  /** Use the same SDK metadata predicates as the actual reader, separately for
+   * disjoint physical source rectangles. An envelope spanning the dateline
+   * otherwise reads every mainland object in its latitude band. False positives
+   * remain possible; only file-bbox-excluded or empty files can be omitted.
+   * Do not use zero filtered row counts: missing row-level bbox values must
+   * not be interpreted as proof that the whole file has no geometry. */
+  public static Selection pruneToSourceSelection(Selection verified,BuildingSelection selection) {
+    var retained=new ArrayList<Path>();long metadataTests=0;
+    for(var path:verified.paths()) {
+      boolean possible=false;
+      for(int part=0;part<selection.geometry().getNumGeometries();part++) {
+        var box=selection.geometry().getGeometryN(part).getEnvelopeInternal();metadataTests++;
+        var input=new com.onthegomap.planetiler.reader.parquet.ParquetInputFile("overture",null,path,null,new com.onthegomap.planetiler.config.Bounds(box),null,null);
+        if(input.getBlockCount()>0){possible=true;break;}
+      }
+      if(possible)retained.add(path);
+    }
+    var provenance=new LinkedHashMap<String,Object>(verified.provenance());
+    provenance.put("selectionPruning",Map.of("method","Pinned SDK GeoParquet file-bbox/empty-file test per physical source rectangle; row-level counts never prove exclusion","candidateFiles",verified.paths().size(),"retainedFiles",retained.size(),"metadataTests",metadataTests,"selectionSha256",selection.sha256(),"retainedPaths",retained.stream().map(Path::toString).toList()));
+    // Keep ALL verified members in provenance for complete-source/drift checks.
+    return new Selection(List.copyOf(retained),provenance);
   }
   @SuppressWarnings("unchecked")
   public static void verifyUnchanged(List<Map<String,Object>> inputs) throws Exception {

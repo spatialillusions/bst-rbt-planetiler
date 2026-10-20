@@ -53,7 +53,7 @@ public final class BuildingRules {
     double result = 0;
     for (int i = 0; i < geometry.getNumGeometries(); i++) {
       Geometry part = geometry.getGeometryN(i);
-      if (part == geometry) throw new IllegalArgumentException("Expected polygon building geometry");
+      if (part == geometry) return 0;
       result += area(part, geodesic);
     }
     return result;

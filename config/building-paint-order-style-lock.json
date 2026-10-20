@@ -1,0 +1,10 @@
+{
+  "styles": {
+    "RBT-TOPO": "6d7de1ef6403a8bdcab1ee9f716019814df02cd5ee7169942ee4f998971346ac",
+    "RBT-DARK": "383bf15ba49c4d448c0c908815753154746d5fcea2838bea55532c8ecc6bd07c",
+    "RBT-LIGHT": "6f6f04e4f691bbea1fd31e3e675a8f462a98167ac7af11223472b1a8e2d42019",
+    "RBT-BROWN": "52b123f3af1f1c3f0549f878d4a923032b93de0cfa782d0d7dd450345d95cb7b",
+    "RBT-GRAY": "f96e45d3d6e4220be45c33a117d2f59390898292e2da25c9c169556ac0a21c96"
+  },
+  "grouping": "Current building fill/outline paints depend on subtype education/medical/other and zoom; class building:part is excluded. Building label text uses names, which is absent from the output contract. Raster antialias effects require separate rendering."
+}

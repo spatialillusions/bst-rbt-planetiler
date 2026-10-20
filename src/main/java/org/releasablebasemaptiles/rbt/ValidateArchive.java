@@ -65,6 +65,7 @@ public final class ValidateArchive {
     String expected=System.getProperty("rbt.profile.sha256","");
     if(!expected.matches("[0-9a-f]{64}")||!expected.equals(state.path("profileArtifactSha256").asText())||!state.path("status").asText().equals("partial-development")||!state.path("processingFailures").isNumber()||state.path("processingFailures").asLong()!=0||!state.path("osmPbfSourceRead").isBoolean()||state.path("osmPbfSourceRead").asBoolean())throw new IllegalArgumentException("Empty shard needs successful building-only generation from the frozen validator artifact");
     for(String field:java.util.List.of("failureExamples","diagnosedSourceGeometryFailures","partialSourceGeometryAudit"))if(!state.path(field).isArray()||!state.path(field).isEmpty())throw new IllegalArgumentException("Empty shard has missing/nonempty source diagnostics: "+field);
+    if(!state.path("sdkGeometryFailureCount").isNumber()||state.path("sdkGeometryFailureCount").asLong()!=0)throw new IllegalArgumentException("Empty shard needs zero SDK geometry losses");
     var selected=state.path("buildingSelection");var selection=BuildingSelection.load(Path.of(selected.path("path").asText()));
     if(!selection.sha256().equals(selected.path("sha256").asText()))throw new IllegalArgumentException("Empty shard selection changed");
     var properties=new java.util.Properties();properties.setProperty("open_mode","1");

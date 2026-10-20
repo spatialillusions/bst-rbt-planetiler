@@ -70,7 +70,8 @@ public final class NativeGeodesicArea implements AutoCloseable {
     double result=0;
     for(int i=0;i<geometry.getNumGeometries();i++) {
       var child=geometry.getGeometryN(i);
-      if(child==geometry)throw new IllegalArgumentException("Expected polygon building geometry");
+      // DuckDB ST_Area_Spheroid contributes zero for non-polygon parts.
+      if(child==geometry)return 0;
       result+=area(child,arena);
     }
     return result;
