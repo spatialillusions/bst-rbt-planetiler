@@ -1,0 +1,3495 @@
+{
+  "formatVersion": 1,
+  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "excludedLayers": [
+    "contours"
+  ],
+  "tileFormat": "mvt",
+  "archive": "mbtiles",
+  "projection": "EPSG:3857",
+  "minzoom": 0,
+  "maxzoom": 13,
+  "precision": {
+    "observedReferenceExtent": {
+      "0": 4096,
+      "1": 4096,
+      "2": 4096,
+      "3": 4096,
+      "4": 4096,
+      "5": 4096,
+      "6": 4096,
+      "7": 4096,
+      "8": 4096,
+      "9": 4096,
+      "10": 4096,
+      "11": 4096,
+      "12": 4096,
+      "13": 16384
+    },
+    "sampleCount": 51
+  },
+  "layers": [
+    {
+      "id": "adm0_label",
+      "geometry": "point",
+      "minzoom": 0,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "iso_3",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "iso_2",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "status_cd",
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "gns_full_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "gns_short_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "adm0_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "nga_short_name",
+          "type": "string",
+          "description": "NGA abbreviation with possession parenthetical for territories (e.g. Grnld. (DEN.), St. Barth. (FR.))"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/adm0_labels.json",
+        "sql": "carto_sql/027_admin.sql"
+      }
+    },
+    {
+      "id": "adm0_line",
+      "geometry": "linestring",
+      "minzoom": 0,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "DOS boundary status: International Boundary, Other Line of International Separation, Special Line"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Named designation for the boundary line (e.g. 1972 Line of Control, 1949 Armistice Line)"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "description": "Additional boundary notes from Fieldmaps"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms -pS",
+      "upstream": {
+        "export": "export/adm0_lines.json",
+        "sql": "carto_sql/027_admin.sql"
+      }
+    },
+    {
+      "id": "adm1_label",
+      "geometry": "point",
+      "minzoom": 3,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "iso_3",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "adm1_name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/adm1_labels.json",
+        "sql": "carto_sql/027_admin.sql"
+      }
+    },
+    {
+      "id": "adm1_line",
+      "geometry": "linestring",
+      "minzoom": 3,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "iso_2",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "iso_3",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "adm0_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "status_cd",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms -pS",
+      "upstream": {
+        "export": "export/adm1_lines.json",
+        "sql": "carto_sql/027_admin.sql"
+      }
+    },
+    {
+      "id": "adm2_label",
+      "geometry": "point",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "iso_3",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "adm2_name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/adm2_labels.json",
+        "sql": "carto_sql/027_admin.sql"
+      }
+    },
+    {
+      "id": "adm2_line",
+      "geometry": "linestring",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "iso_2",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "iso_3",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "adm0_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "adm1_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "status_cd",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms -pS",
+      "upstream": {
+        "export": "export/adm2_lines.json",
+        "sql": "carto_sql/027_admin.sql"
+      }
+    },
+    {
+      "id": "airport_label",
+      "geometry": "point",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "category",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "elevation_ft",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "iata",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "icao",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "local_code",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "osm_aerodrome_area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "rank",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "runway_length_ft",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "runway_surface",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/airport_label.json",
+        "sql": "carto_sql/021_aeroway.sql"
+      }
+    },
+    {
+      "id": "airport_polygon",
+      "geometry": "polygon",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "surface",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/airport_polygon.json",
+        "sql": "carto_sql/021_aeroway.sql"
+      }
+    },
+    {
+      "id": "building_polygon",
+      "geometry": "polygon",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "int"
+        },
+        {
+          "name": "subtype",
+          "type": "string"
+        },
+        {
+          "name": "class",
+          "type": "string"
+        },
+        {
+          "name": "has_parts",
+          "type": "bool"
+        },
+        {
+          "name": "height",
+          "type": "int"
+        }
+      ],
+      "sourceEligibility": {
+        "minimumGroundAreaM2": 1
+      },
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            ">=",
+            "area",
+            40000
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            ">=",
+            "area",
+            6400
+          ]
+        ],
+        [
+          ">=",
+          "$zoom",
+          13
+        ]
+      ],
+      "upstream": {
+        "prepare": "scripts/overture/shard.sh",
+        "tile": "scripts/overture/tile.sh"
+      }
+    },
+    {
+      "id": "builtup_polygon",
+      "geometry": "polygon",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "class",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            "<=",
+            "$zoom",
+            8
+          ],
+          [
+            "==",
+            "class",
+            "ne"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "==",
+            "class",
+            "osm"
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound",
+      "upstream": {
+        "export": "export/builtup_polygon.json",
+        "sql": "carto_sql/007_builtup_area.sql"
+      }
+    },
+    {
+      "id": "cemetery_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "area_part",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "contained",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "rank",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "religion",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/cemetery_label.json",
+        "sql": "carto_sql/024_cemetery.sql"
+      }
+    },
+    {
+      "id": "cemetery_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/cemetery_polygon.json",
+        "sql": "carto_sql/024_cemetery.sql"
+      }
+    },
+    {
+      "id": "culvert_point",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/culvert_point.json",
+        "sql": "carto_sql/033_culvert.sql"
+      }
+    },
+    {
+      "id": "dam_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "dam_srf_crv_intersect",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "surface",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "water_intersect",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/dam_label.json",
+        "sql": "carto_sql/022_dam.sql"
+      }
+    },
+    {
+      "id": "dam_line",
+      "geometry": "linestring",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "length",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "surface",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/dam_line.json",
+        "sql": "carto_sql/022_dam.sql"
+      }
+    },
+    {
+      "id": "dam_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "surface",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/dam_polygon.json",
+        "sql": "carto_sql/022_dam.sql"
+      }
+    },
+    {
+      "id": "energy_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "substance",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "resource",
+          "type": "string",
+          "description": "resource= tag (mineshaft)"
+        },
+        {
+          "name": "mineshaft_type",
+          "type": "string",
+          "description": "mineshaft:type= tag"
+        },
+        {
+          "name": "disused",
+          "type": "bool",
+          "description": "true if disused=yes"
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": "area in m² (polygon features only)"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/energy_label.json",
+        "sql": "carto_sql/014_energy.sql"
+      }
+    },
+    {
+      "id": "energy_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "substance",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": "area in m² (web mercator)"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/energy_polygon.json",
+        "sql": "carto_sql/014_energy.sql"
+      }
+    },
+    {
+      "id": "ferry_line",
+      "geometry": "linestring",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/ferry_line.json",
+        "sql": "carto_sql/028_ferry.sql"
+      }
+    },
+    {
+      "id": "glacier_polygon",
+      "geometry": "polygon",
+      "minzoom": 0,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            "<=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "source",
+            "ne"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "source",
+            "osm"
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound",
+      "upstream": {
+        "export": "export/glacier_polygon.json",
+        "sql": "carto_sql/008_glacier.sql"
+      }
+    },
+    {
+      "id": "grain_point",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/grain_point.json",
+        "sql": "carto_sql/015_grain_storage.sql"
+      }
+    },
+    {
+      "id": "grain_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/grain_polygon.json",
+        "sql": "carto_sql/015_grain_storage.sql"
+      }
+    },
+    {
+      "id": "heliport_point",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "elevation_ft",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "hospital",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "iata",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "icao",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "local_code",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "rank",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/heliport_point.json",
+        "sql": "carto_sql/021_aeroway.sql"
+      }
+    },
+    {
+      "id": "hydrographic_label",
+      "geometry": "point",
+      "minzoom": 0,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "class",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "desig_cd",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "scalerank",
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "min_label",
+          "type": "float",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            0
+          ],
+          [
+            "<=",
+            "min_label",
+            1
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            2
+          ],
+          [
+            "<=",
+            "min_label",
+            2
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            3
+          ],
+          [
+            "<=",
+            "min_label",
+            3
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            4
+          ],
+          [
+            "<=",
+            "min_label",
+            4
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "<=",
+            "min_label",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "<=",
+            "min_label",
+            6
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "<=",
+            "min_label",
+            7
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "<=",
+            "min_label",
+            8
+          ]
+        ],
+        [
+          ">=",
+          "$zoom",
+          9
+        ]
+      ],
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/hydrographic_label.json",
+        "sql": "carto_sql/006_geonames_hydrographic.sql"
+      }
+    },
+    {
+      "id": "inland_water_intermittent_polygon",
+      "geometry": "polygon",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "attributes": [],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound",
+      "upstream": {
+        "export": "export/inland_water_intermittent_polygon.json",
+        "sql": "carto_sql/005a_water_polygon.sql"
+      }
+    },
+    {
+      "id": "landcover_label",
+      "geometry": "point",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "leaf_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "leaf_cycle",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "intermittent",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "z_level",
+          "type": "int",
+          "description": "Minimum zoom for this label point, derived from feature area."
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            4
+          ],
+          [
+            "==",
+            "z_level",
+            4
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "==",
+            "z_level",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "==",
+            "z_level",
+            8
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            9
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            10
+          ],
+          [
+            "==",
+            "z_level",
+            10
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "==",
+            "z_level",
+            11
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            12
+          ]
+        ]
+      ],
+      "tileFlags": "--base-zoom=5 --no-feature-limit",
+      "upstream": {
+        "export": "export/landcover_label.json",
+        "sql": "carto_sql/009_land_cover.sql"
+      }
+    },
+    {
+      "id": "landcover_polygon",
+      "geometry": "polygon",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "leaf_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "leaf_cycle",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "intermittent",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "z_level",
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            4
+          ],
+          [
+            "==",
+            "z_level",
+            4
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            5
+          ],
+          [
+            "==",
+            "z_level",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            6
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            8
+          ],
+          [
+            "==",
+            "z_level",
+            8
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            9
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            10
+          ],
+          [
+            "==",
+            "z_level",
+            10
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            11
+          ],
+          [
+            "==",
+            "z_level",
+            11
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            12
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            13
+          ],
+          [
+            "==",
+            "z_level",
+            13
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound --no-feature-limit --no-tile-size-limit",
+      "upstream": {
+        "export": "export/landcover_polygon.json",
+        "sql": "carto_sql/009_land_cover.sql"
+      }
+    },
+    {
+      "id": "lock_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/lock_label.json",
+        "sql": "carto_sql/011_lock.sql"
+      }
+    },
+    {
+      "id": "lock_line",
+      "geometry": "linestring",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/lock_line.json",
+        "sql": "carto_sql/011_lock.sql"
+      }
+    },
+    {
+      "id": "ocean_polygon",
+      "geometry": "polygon",
+      "minzoom": 0,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "z_level",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            0
+          ],
+          [
+            "<=",
+            "$zoom",
+            4
+          ],
+          [
+            "==",
+            "z_level",
+            0
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "==",
+            "z_level",
+            1
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound --no-feature-limit --no-tile-size-limit",
+      "upstream": {
+        "export": "export/ocean_polygon.json",
+        "sql": "carto_sql/005a_water_polygon.sql"
+      }
+    },
+    {
+      "id": "park_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "protect_class",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/park_polygon.json",
+        "sql": "carto_sql/010_park.sql"
+      }
+    },
+    {
+      "id": "physical_labels",
+      "geometry": "linestring",
+      "minzoom": 3,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "featurecla",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "max_label",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "min_label",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "scalerank",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            3
+          ],
+          [
+            "<=",
+            "min_label",
+            3
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "<=",
+            "min_label",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "<=",
+            "min_label",
+            7
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "<=",
+            "min_label",
+            9
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "has",
+            "min_label"
+          ]
+        ]
+      ],
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/physical_labels.json",
+        "sql": "carto_sql/029_physical_labels.sql"
+      }
+    },
+    {
+      "id": "pier_line",
+      "geometry": "linestring",
+      "minzoom": 12,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "description": "OSM key: man_made or highway"
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": "pier, breakwater, or groyne"
+        },
+        {
+          "name": "is_floating",
+          "type": "bool",
+          "description": "true if floating=yes"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/pier_line.json",
+        "sql": "carto_sql/030_pier.sql"
+      }
+    },
+    {
+      "id": "pier_polygon",
+      "geometry": "polygon",
+      "minzoom": 12,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "description": "OSM key: man_made"
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": "pier, breakwater, or groyne"
+        },
+        {
+          "name": "is_floating",
+          "type": "bool",
+          "description": "true if floating=yes"
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": "area in m² (web mercator)"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/pier_polygon.json",
+        "sql": "carto_sql/030_pier.sql"
+      }
+    },
+    {
+      "id": "pipeline_line",
+      "geometry": "linestring",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "substance",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/pipeline_line.json",
+        "sql": "carto_sql/013_pipeline.sql"
+      }
+    },
+    {
+      "id": "place_labels",
+      "geometry": "point",
+      "minzoom": 3,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "class",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "class_rank",
+          "type": "int",
+          "description": "Numeric priority within the same rank: 1=city, 2=town, 3=village, 4=suburb, 5=neighbourhood, 6=hamlet"
+        },
+        {
+          "name": "capital",
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "rank",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            3
+          ],
+          [
+            "<=",
+            "rank",
+            4
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "<=",
+            "rank",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "<=",
+            "rank",
+            7
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "rank",
+            8
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "rank",
+            9
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "==",
+            "rank",
+            10
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            ">=",
+            "rank",
+            11
+          ]
+        ]
+      ],
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/place_labels.json",
+        "sql": "carto_sql/026_places.sql"
+      }
+    },
+    {
+      "id": "poi_point",
+      "geometry": "point",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "religion",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/poi_point.json",
+        "sql": "carto_sql/032_poi.sql"
+      }
+    },
+    {
+      "id": "port_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "area_part",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "rank",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "contained",
+          "type": "float",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/port_label.json",
+        "sql": "carto_sql/012_port.sql"
+      }
+    },
+    {
+      "id": "port_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "contained",
+          "type": "int",
+          "description": "1 = feature lies >=95% within a larger port feature; style/tiling can suppress to avoid doubled outlines"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/port_polygon.json",
+        "sql": "carto_sql/012_port.sql"
+      }
+    },
+    {
+      "id": "power_station_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "generator_source",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "plant_source",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/power_station_label.json",
+        "sql": "carto_sql/019_power_station.sql"
+      }
+    },
+    {
+      "id": "power_station_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/power_station_polygon.json",
+        "sql": "carto_sql/019_power_station.sql"
+      }
+    },
+    {
+      "id": "powerline_line",
+      "geometry": "linestring",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "usage",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "lifecycle_type",
+          "type": "string",
+          "description": "intact, construction, proposed, disused, abandoned, demolished, razed, or removed"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/powerline_line.json",
+        "sql": "carto_sql/018_powerline.sql"
+      }
+    },
+    {
+      "id": "pumping_station_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "pumping_station",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "substance",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/pumping_station_label.json",
+        "sql": "carto_sql/020_pumping_station.sql"
+      }
+    },
+    {
+      "id": "pumping_station_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/pumping_station_polygon.json",
+        "sql": "carto_sql/020_pumping_station.sql"
+      }
+    },
+    {
+      "id": "radar_label",
+      "geometry": "point",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "description",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "seamark_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "tower_type",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/radar_label.json",
+        "sql": "carto_sql/023_military.sql"
+      }
+    },
+    {
+      "id": "rail_line",
+      "geometry": "linestring",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "brunnel",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "dps_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "lifecycle_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "service",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "tracks",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "!=",
+            "service",
+            "yard"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            13
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/rail_line.json",
+        "sql": "carto_sql/004_railway.sql"
+      }
+    },
+    {
+      "id": "road_line",
+      "geometry": "linestring",
+      "minzoom": 6,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "brunnel",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "brunnel_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "lifecycle_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "ref_len",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "ref_number",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "ref_number_len",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "route_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "surface",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            4
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "trunk",
+            "construction_trunk",
+            "construction_motorway"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "trunk",
+            "primary",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "motorway_link",
+            "trunk",
+            "primary",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "motorway_link",
+            "trunk",
+            "trunk_link",
+            "primary",
+            "secondary",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary",
+            "construction_secondary"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "motorway_link",
+            "trunk",
+            "trunk_link",
+            "primary",
+            "primary_link",
+            "secondary",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary",
+            "construction_secondary"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            10
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "motorway_link",
+            "trunk",
+            "trunk_link",
+            "primary",
+            "primary_link",
+            "secondary",
+            "tertiary",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary",
+            "construction_secondary",
+            "construction_tertiary",
+            "construction",
+            "construction_unclassified",
+            "construction_road"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "motorway_link",
+            "trunk",
+            "trunk_link",
+            "primary",
+            "primary_link",
+            "secondary",
+            "secondary_link",
+            "tertiary",
+            "tertiary_link",
+            "unclassified",
+            "road",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary",
+            "construction_secondary",
+            "construction_tertiary",
+            "construction_unclassified",
+            "construction_road",
+            "construction"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            "in",
+            "subclass",
+            "motorway",
+            "motorway_link",
+            "trunk",
+            "trunk_link",
+            "primary",
+            "primary_link",
+            "secondary",
+            "secondary_link",
+            "tertiary",
+            "tertiary_link",
+            "unclassified",
+            "proposed",
+            "road",
+            "living_street",
+            "residential",
+            "tertiary_link",
+            "unclassified",
+            "road",
+            "construction_trunk",
+            "construction_motorway",
+            "construction_primary",
+            "construction_secondary",
+            "construction",
+            "construction_tertiary",
+            "construction_unclassified",
+            "construction_road",
+            "construction_residential",
+            "construction_living_street"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            13
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/road_line.json",
+        "sql": "carto_sql/003_road.sql"
+      }
+    },
+    {
+      "id": "road_polygon",
+      "geometry": "polygon",
+      "minzoom": 12,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": "pedestrian, footway, steps, path, cycleway, bridleway, corridor, platform"
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": "area in m² (web mercator)"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/road_polygon.json",
+        "sql": "carto_sql/003_road.sql"
+      }
+    },
+    {
+      "id": "runway_line",
+      "geometry": "linestring",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "class",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "surface",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "-pS",
+      "upstream": {
+        "export": "export/runway_line.json",
+        "sql": "carto_sql/021_aeroway.sql"
+      }
+    },
+    {
+      "id": "stadium_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/stadium_label.json",
+        "sql": "carto_sql/025_sports.sql"
+      }
+    },
+    {
+      "id": "stadium_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/stadium_polygon.json",
+        "sql": "carto_sql/025_sports.sql"
+      }
+    },
+    {
+      "id": "transportation_station_label",
+      "geometry": "point",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "station",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "service",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "platforms",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/transportation_station_label.json",
+        "sql": "carto_sql/004_railway.sql"
+      }
+    },
+    {
+      "id": "transportation_station_polygon",
+      "geometry": "polygon",
+      "minzoom": 11,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "station",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "service",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "platforms",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "<=",
+            "$zoom",
+            12
+          ],
+          [
+            "in",
+            "subclass",
+            "bus_station",
+            "ferry_terminal",
+            "rest_area",
+            "services",
+            "station"
+          ],
+          [
+            ">=",
+            "area",
+            625
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            13
+          ],
+          [
+            "in",
+            "subclass",
+            "bus_station",
+            "ferry_terminal",
+            "rest_area",
+            "services",
+            "station",
+            "platform"
+          ]
+        ]
+      ],
+      "tileFlags": "--drop-rate=1 --hilbert",
+      "upstream": {
+        "export": "export/transportation_station_polygon.json",
+        "sql": "carto_sql/004_railway.sql"
+      }
+    },
+    {
+      "id": "us_military_installations_label",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "area",
+          "type": "float",
+          "description": ""
+        },
+        {
+          "name": "sitename",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "-r1",
+      "upstream": {
+        "export": "export/us_military_installations_label.json",
+        "sql": "carto_sql/023_military.sql"
+      }
+    },
+    {
+      "id": "us_military_installations_polygon",
+      "geometry": "polygon",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [],
+      "zoomFilter": null,
+      "tileFlags": "--coalesce",
+      "upstream": {
+        "export": "export/us_military_installations_polygon.json",
+        "sql": "carto_sql/023_military.sql"
+      }
+    },
+    {
+      "id": "utility_point",
+      "geometry": "point",
+      "minzoom": 9,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "class",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "generator_source",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "mast_type",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "pumping_station",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "seamark_platform_category",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "shore",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "substance",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "substation",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "tower_type",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "!in",
+            "subclass",
+            "utility_pole",
+            "pole",
+            "tower"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "subclass",
+            "tower"
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            13
+          ],
+          [
+            "in",
+            "subclass",
+            "utility_pole",
+            "pole"
+          ]
+        ]
+      ],
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/utility_point.json",
+        "sql": "carto_sql/017_utility_point.sql"
+      }
+    },
+    {
+      "id": "water_line",
+      "geometry": "linestring",
+      "minzoom": 6,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "brunnel",
+          "type": "string",
+          "description": "bridge or tunnel"
+        },
+        {
+          "name": "culvert",
+          "type": "bool",
+          "description": "true if tunnel=culvert"
+        },
+        {
+          "name": "intermittent",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "z_level",
+          "type": "int",
+          "description": ""
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "<=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "<=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "<=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            8
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "<=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            9
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            10
+          ],
+          [
+            "==",
+            "z_level",
+            10
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "==",
+            "z_level",
+            11
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            12
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            13
+          ],
+          [
+            "==",
+            "z_level",
+            13
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/water_line.json",
+        "sql": "carto_sql/005b_water_line.sql"
+      }
+    },
+    {
+      "id": "water_polygon",
+      "geometry": "polygon",
+      "minzoom": 0,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "z_level",
+          "type": "int",
+          "description": ""
+        },
+        {
+          "name": "capped",
+          "type": "bool",
+          "description": "true only for touching-cluster member features below z12 (see carto_sql/005a_water_polygon.sql); stops them from rendering at z12+, where the merged z_level=12 replacement takes over instead. Filter-only, not styled."
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            0
+          ],
+          [
+            "<=",
+            "$zoom",
+            4
+          ],
+          [
+            "==",
+            "z_level",
+            1
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "==",
+            "z_level",
+            5
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            5
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "==",
+            "z_level",
+            8
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            8
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            8
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "==",
+            "z_level",
+            9
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            9
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            9
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            10
+          ],
+          [
+            "==",
+            "z_level",
+            10
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            10
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            10
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "==",
+            "z_level",
+            11
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            11
+          ],
+          [
+            "<",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            11
+          ],
+          [
+            "==",
+            "capped",
+            true
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            12
+          ],
+          [
+            "==",
+            "z_level",
+            12
+          ],
+          [
+            "==",
+            "capped",
+            false
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound",
+      "upstream": {
+        "export": "export/water_polygon.json",
+        "sql": "carto_sql/005a_water_polygon.sql"
+      }
+    },
+    {
+      "id": "yard_label",
+      "geometry": "point",
+      "minzoom": 10,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "yard_size",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/yard_label.json",
+        "sql": "carto_sql/004_railway.sql"
+      }
+    }
+  ]
+}

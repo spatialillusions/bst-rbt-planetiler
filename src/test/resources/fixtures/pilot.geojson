@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "id": 1, "properties": { "highway": "motorway", "name": "Local name", "name:en": "Fixture motorway", "ref": "E 20", "bridge": "yes", "surface": "asphalt" }, "geometry": { "type": "LineString", "coordinates": [[18.04,59.32],[18.08,59.34],[18.13,59.33]] } },
+    { "type": "Feature", "id": 2, "properties": { "highway": "residential", "name": "Fixture street", "surface": "gravel" }, "geometry": { "type": "LineString", "coordinates": [[18.065,59.315],[18.065,59.35]] } },
+    { "type": "Feature", "id": 3, "properties": { "natural": "water", "water": "lake", "name": "Fixture lake" }, "geometry": { "type": "Polygon", "coordinates": [[[18.07,59.30],[18.11,59.30],[18.11,59.325],[18.07,59.325],[18.07,59.30]],[[18.085,59.305],[18.085,59.31],[18.09,59.31],[18.09,59.305],[18.085,59.305]]] } },
+    { "type": "Feature", "id": 4, "properties": { "waterway": "stream", "name": "Fixture stream", "tunnel": "culvert", "intermittent": "yes" }, "geometry": { "type": "LineString", "coordinates": [[18.04,59.31],[18.065,59.32],[18.08,59.31]] } },
+    { "type": "Feature", "id": 5, "properties": { "natural": "water", "intermittent": "yes" }, "geometry": { "type": "Polygon", "coordinates": [[[18.025,59.30],[18.04,59.30],[18.04,59.31],[18.025,59.31],[18.025,59.30]]] } },
+    { "type": "Feature", "id": 6, "properties": { "highway": "pedestrian", "area": "yes", "name": "Fixture square" }, "geometry": { "type": "Polygon", "coordinates": [[[18.05,59.33],[18.06,59.33],[18.06,59.335],[18.05,59.335],[18.05,59.33]]] } }
+  ]
+}

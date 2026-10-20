@@ -1,0 +1,134 @@
+package org.releasablebasemaptiles.rbt.layers;
+
+import static org.releasablebasemaptiles.rbt.Values.*;
+import com.onthegomap.planetiler.FeatureCollector;
+import com.onthegomap.planetiler.reader.SourceFeature;
+import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import mil.nga.geopackage.geom.GeoPackageGeometryData;
+import org.releasablebasemaptiles.rbt.OsmMappings;
+import org.releasablebasemaptiles.rbt.TabularReader;
+
+/** 026_places city/town/village ranking and polygon island labels. */
+public final class PlaceLayers {
+  public record Nga(String ufi, String designation, Integer display, String nameType, int ordinal, double lon, double lat) {}
+  public record NaturalEarth(String name, String ascii, int rank, long population, double lon, double lat) {}
+  private final Map<String, List<Nga>> variants = new HashMap<>();
+  private final Map<String, Nga> preferred = new HashMap<>();
+  private final List<NaturalEarth> naturalEarth = new ArrayList<>();
+  private final Map<String, List<NaturalEarth>> neNames = new HashMap<>();
+  private static final Set<Long> SECONDARY = Set.of(235857686L,266478791L,1046100133L,2872238032L,26576175L,313764484L,32675806L,26938845L,301351574L,50794342L,4415037938L);
+  public static PlaceLayers load(Path nga, Path ne) throws Exception {
+    var result = new PlaceLayers();
+    int[] ordinal = {0};
+    TabularReader.read(nga, '\t', Set.of("ufi", "full_nm_nd", "lat_dd", "long_dd", "display", "desig_cd", "name_rank", "nt", "term_dt_f"), row -> {
+      String display = string(row, "display"); String last = display.substring(display.lastIndexOf(',') + 1);
+      Integer maximum = last.isEmpty() ? null : Integer.valueOf(last);
+      var entry = new Nga(string(row, "ufi"), string(row, "desig_cd"), maximum, string(row, "nt"), ordinal[0]++, Double.parseDouble(string(row, "long_dd")), Double.parseDouble(string(row, "lat_dd")));
+      if (nonempty(string(row, "term_dt_f")) == null) result.variants.computeIfAbsent(fold(string(row, "full_nm_nd")), key -> new ArrayList<>()).add(entry);
+      if ("1".equals(string(row, "name_rank")) && Set.of("C", "N").contains(entry.nameType())) result.preferred.merge(entry.ufi(), entry, (a,b) -> preference(a) <= preference(b) ? a : b);
+    });
+    var properties = new java.util.Properties(); properties.setProperty("open_mode", "1");
+    try (var connection = DriverManager.getConnection("jdbc:sqlite:" + ne, properties); var query = connection.createStatement(); var rows = query.executeQuery("SELECT name,nameascii,rank_max,pop_max,geom FROM ne_10m_populated_places")) {
+      while (rows.next()) {
+        var geometry = GeoPackageGeometryData.create(rows.getBytes(5)).getGeometry();
+        if (!(geometry instanceof mil.nga.sf.Point point)) throw new IllegalArgumentException("NE place is not a point");
+        result.addNe(new NaturalEarth(rows.getString(1), rows.getString(2), rows.getInt(3), rows.getLong(4), point.getX(), point.getY()));
+      }
+    }
+    return result;
+  }
+  public void addNe(NaturalEarth entry) {
+    naturalEarth.add(entry);
+    var keys = new java.util.HashSet<String>();
+    for (String value : List.of(fold(entry.name()), fold(entry.ascii()))) {
+      keys.add(value);
+      for (int i = value.indexOf(','); i >= 0; i = value.indexOf(',', i + 1)) keys.add(value.substring(0, i));
+    }
+    keys.add(fold(entry.ascii()).replace("ft. ", "fort "));
+    keys.add(fold(entry.ascii()).replace("st. ", "saint "));
+    keys.add(fold(entry.ascii()).replace("-e-", " "));
+    for (String key : keys) neNames.computeIfAbsent(key, unused -> new ArrayList<>()).add(entry);
+  }
+  private static int preference(Nga n) {
+    int designation = switch (n.designation()) { case "PPLC" -> 1; case "PPLCD" -> 2; case "PPL" -> 3; case "PPLA" -> 4; case "PPLA2" -> 5; case "PPLA3" -> 6; default -> 7; };
+    return (n.nameType().equals("C") ? 0 : 10) + designation;
+  }
+  private static String fold(String s) { return s == null ? "" : s.toLowerCase(Locale.ROOT); }
+  private static double distance(double x, double y, double a, double b) { return Math.hypot(x-a, y-b); }
+  public Nga matchNga(String local, String english, double lon, double lat) {
+    Nga best = null; double bestDistance = Double.POSITIVE_INFINITY;
+    for (String name : fold(local).equals(fold(english)) ? List.of(fold(local)) : List.of(fold(local), fold(english))) {
+      for (Nga candidate : variants.getOrDefault(name, List.of())) {
+        double d = distance(lon, lat, candidate.lon(), candidate.lat());
+        if (d <= 0.5 && (d < bestDistance || d == bestDistance && best != null && candidate.ordinal() < best.ordinal())) { best = candidate; bestDistance = d; }
+      }
+    }
+    return best == null ? null : preferred.get(best.ufi());
+  }
+  public NaturalEarth matchNe(String local, String english, double lon, double lat) {
+    boolean wildcard = java.util.stream.Stream.of(local, english).anyMatch(s -> s != null && (s.contains("%") || s.contains("_") || s.contains("\\")));
+    var candidates = wildcard ? naturalEarth.stream() : java.util.stream.Stream.concat(neNames.getOrDefault(fold(local), List.of()).stream(), neNames.getOrDefault(fold(english), List.of()).stream()).distinct();
+    return candidates.filter(n -> distance(lon, lat, n.lon(), n.lat()) <= 0.1 && neMatch(n, local, english))
+      .min(Comparator.comparingInt((NaturalEarth n) -> exact(n, local, english) ? 0 : 1).thenComparing(Comparator.comparingInt(NaturalEarth::rank).reversed()).thenComparingDouble(n -> distance(lon, lat, n.lon(), n.lat()))).orElse(null);
+  }
+  private static boolean exact(NaturalEarth n, String local, String english) {
+    return fold(local).equals(fold(n.name())) || fold(local).equals(fold(n.ascii())) || fold(english).equals(fold(n.name())) || fold(english).equals(fold(n.ascii()));
+  }
+  private static boolean neMatch(NaturalEarth n, String local, String english) {
+    if (exact(n, local, english)) return true;
+    for (String value : List.of(fold(local), fold(english))) {
+      if (org.releasablebasemaptiles.rbt.SqlText.like(fold(n.name()), value + ",%") || org.releasablebasemaptiles.rbt.SqlText.like(fold(n.ascii()), value + ",%")) return true;
+      for (String expanded : List.of(fold(n.ascii()).replace("ft. ", "fort "), fold(n.ascii()).replace("st. ", "saint "), fold(n.ascii()).replace("-e-", " "))) if (expanded.equals(value)) return true;
+    }
+    return false;
+  }
+  public static Integer capital(long id, String english, String raw, boolean major) {
+    if ("Taipei".equals(english)) return null;
+    if (major && id == 60715062L) return 2;
+    if (major && SECONDARY.contains(id)) return 3;
+    if ("yes".equals(raw)) return 2;
+    if (raw != null && Set.of("2", "3", "5", "6").contains(raw)) return Integer.valueOf(raw);
+    return "4".equals(raw) ? 3 : null;
+  }
+  public static int rank(String kind, String english, String rawCapital, Nga nga, NaturalEarth ne) {
+    int r = ne == null ? -1 : ne.rank(); long population = ne == null ? -1 : ne.population();
+    if ("Taipei".equals(english) || r >= 14 || nga != null && nga.designation().equals("PPLC") && r >= 13) return 1;
+    if (r == 13 || nga != null && nga.designation().equals("PPLC") || "yes".equals(rawCapital) || "Brussels".equalsIgnoreCase(english)) return 2;
+    if ("3".equals(rawCapital) && r >= 11) return 3;
+    if (r == 12 && !"Irvine".equalsIgnoreCase(english)) { if (population >= 3000000) return 2; if (population >= 1500000) return 3; }
+    if (r == 12) return 4;
+    if (r == 10 || r == 11) return kind.equals("city") || population >= 400000 ? 5 : 6;
+    if (r == 8 || r == 9) return 6;
+    if (r == 6 || r == 7) return 7;
+    if (r == 5) return 8;
+    if (nga != null && nga.display() != null && nga.display() >= 7) return kind.equals("city") ? 8 : 9;
+    if (nga != null && nga.display() != null && nga.display() >= 5) return kind.equals("city") ? 8 : 10;
+    return kind.equals("city") ? 8 : kind.equals("town") ? 10 : 12;
+  }
+  public void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, DirectLayers.Emitter emit) {
+    var row = mappings.row("city_point", source);
+    if (row != null) {
+      String kind = string(row, "place"); boolean major = Set.of("city", "town").contains(kind);
+      if (major && source.id() == 12350920517L) return;
+      if (major || Set.of("village", "hamlet", "suburb", "neighbourhood").contains(kind)) {
+        var attrs = new LinkedHashMap<String,Object>(); put(attrs, "name", name(row)); attrs.put("class", kind);
+        attrs.put("class_rank", switch (kind) { case "city" -> 1; case "town" -> 2; case "village" -> 3; case "suburb" -> 4; case "neighbourhood" -> 5; default -> 6; });
+        put(attrs, "capital", capital(source.id(), string(row, "name_en"), string(row, "capital"), major));
+        try {
+          var point = source.latLonGeometry().getCoordinate();
+          attrs.put("rank", major ? rank(kind, string(row, "name_en"), string(row, "capital"), matchNga(string(row, "name"), string(row, "name_en"), point.x, point.y), matchNe(string(row, "name"), string(row, "name_en"), point.x, point.y)) : 11);
+        } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException(e); }
+        emit.emit("place_labels", source, features, attrs);
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+# Planetiler RBT implementation handover
+
+Updated: 20 October 2026. This directory is the implementation plan and progress record for replacing the RBT tile-generation pipeline with Planetiler.
+
+The required result is a global Web Mercator MBTiles file as close as possible to the supplied RBT tiles, usable with the supplied TileServer GL styles, fonts, and terrain. Preserve RBT's 59 non-contour vector layers, classifications, attributes, label decisions, zoom behavior, and geometry detail. Contours will be provided separately later. Performance improvements must be measured after compatibility is established.
+
+## Read in this order
+
+| Document | Purpose |
+|---|---|
+| [Implementation plan](implementation-plan.md) | Ordered phases, task checkboxes, dependencies, deliverables, and exit gates |
+| [Layer porting register](layer-porting-register.md) | All 59 required layers, upstream rule locations, and per-layer completion records |
+| [Testing and verification](testing-and-verification.md) | Test fixtures, schema checks, geometry checks, visual comparisons, performance measurements, and release gates |
+| [Source data and operations](source-data-and-operations.md) | Existing commands, download recovery, input provenance, storage planning, and operational limitations |
+| [Execution log](execution-log.md) | Current implementation, working commands, measured results, and unresolved defects |
+
+## Verified starting state
+
+These are observations from this workspace, not claims that an implementation is complete.
+
+- [x] Inspected the RBT pipeline and Planetiler source at the revisions below.
+- [x] Read reference MBTiles metadata and decoded 51 sample tiles across all zooms and several regions.
+- [x] Identified 60 reference layers: 58 active RBT exports, Overture buildings, and contours.
+- [x] Identified the supplied five style directories, fonts, reference tiles, and terrain tiles.
+- [x] Created a catalog with 23 auxiliary inputs and 512 Overture building objects.
+- [x] Added PowerShell catalog, download, background-launch, and verification scripts.
+- [x] Started background downloads and verified hashes for completed files during initial setup.
+- [ ] Finish downloading and semantically validating all inputs.
+- [x] Build a partial Java profile with 43 development layer processors, pinned dependencies, and 47 passing Java tests.
+- [x] Implement reproducible TileServer GL reference/candidate comparisons for all five supplied styles.
+- [ ] Demonstrate regional parity, benchmark resource usage, and build the planet.
+
+The download status checked at `2026-10-20T14:49:51Z` was **109 complete out of 535 catalog entries**, about 56.460 GB complete. All 23 non-Overture auxiliary inputs are downloaded and deeply prepared. The downloader was confirmed alive, with four pinned Overture objects transferring. This is a historical snapshot; use the verification command for current status. A catalog entry is a file, not a complete source family. Do not equate a running process or a `.part` file with a completed download.
+
+A working `pom.xml`, portable PowerShell toolchain/build entry points, Java profile, regional candidates, MVT inspector, and rendering harness now exist. Implementation is partial and no layer has final parity approval. See the execution log for commands and current evidence. The local research clones and large evidence are ignored by Git; reviewed upstream rules and encoder patch inputs are vendored with checksums and attribution.
+
+## Inputs and evidence
+
+| Item | Location or value |
+|---|---|
+| Repository | `C:\Users\BlackMoon\Documents\GitHub\bst-rbt` |
+| OSM planet | `test-data/openstreetmap/planet-260921.osm.pbf`, 94,983,340,321 bytes |
+| Reference tiles | `test-data/tileserver-gl/data/RBT.mbtiles`, 169,306,779,648 bytes |
+| Terrain | `test-data/tileserver-gl/data/TERRAIN.mbtiles` |
+| Reference metadata | RBT 2.0.0; production timestamp `2026-09-07T03:02:05.442000Z`; global zooms 0–13 |
+| Source catalog | [config/auxiliary-sources.json](../config/auxiliary-sources.json) |
+| Overture pin | `2026-09-23.1`, 512 building objects, 276,863,520,053 bytes |
+| RBT research revision | `7117cab284c90e975eacc3908c583587b3024748` |
+| Planetiler research revision | `d88cf89f88b7feed75f2e5c9c87d6e7793c4e614` |
+| Local research clones | `test-output/research/abt/` and `test-output/research/planetiler/` |
+| Local inspection evidence | `test-output/research/reference-inspection.json` and `source-inventory.json` |
+
+The OSM planet and current auxiliary inputs are newer than the reference production timestamp. Matching the data sources does not establish identical historical snapshots. Classify reference differences by cause; use controlled fixtures and, where needed, an RBT build from identical inputs to isolate implementation behavior.
+
+## Constraints and decisions already established
+
+1. Keep the supplied reference MBTiles and original style/font assets unchanged. Write candidates and comparison copies elsewhere.
+2. Generate 59 non-contour layers. Remove contour styling from both sides of visual comparisons. Future contour integration must not require reimplementing terrain or base-map layers.
+3. Use the same RBT auxiliary datasets, including FieldMaps, LSIB, NGA names, and Overture buildings. Do not replace their decisions with a generic OSM-only basemap.
+4. Prefer a Java profile using Planetiler as a dependency. Only introduce a core patch when a measured compatibility gap requires it.
+5. Preserve maximum-zoom detail. The 51-tile inspection found extent 4,096 at zooms 0–12 and 16,384 at zoom 13 for the base layers. A small, reproducible Planetiler overlay now preserves this schedule through polygon repair, feature rendering, encoding, and decoding. Precision tests include tiny polygons; future merge/generalization code must retain the same precision.
+6. Keep cross-feature work bounded by partitions or carefully sized indexes. Retaining the full planet's geometries in heap would defeat the resource objective.
+7. Treat rendering parity as the first objective. Do not claim a speedup from unrelated OpenMapTiles benchmarks, a lower feature count, reduced detail, or omitted inputs.
+
+## Immediate next work
+
+Start with Phase 0 and Phase 1 in the [implementation plan](implementation-plan.md). Before starting another downloader, check the active run using the [operations guide](source-data-and-operations.md).
+
+```powershell
+# Run from the repository root. Exit code 1 means some catalog entries are not complete.
+.\scripts\Test-AuxiliarySources.ps1
+```
+
+The current TileServer configuration includes an `RBT-OVERLAY` style entry, but the corresponding directory is absent. Create a validated comparison configuration containing the available styles; do not silently modify the supplied reference configuration.
+
+The C: volume had approximately 552 GB free at the latest handover check, with most Overture downloads still outstanding. The full raw Overture set needs roughly 277 GB. This does not establish enough room for planet-scale intermediate files and candidate output. Regional work can proceed; Phase 9 requires an explicit storage-capacity check.
+
+## Progress and handover rules
+
+- The task checkboxes in the implementation plan are the authoritative task status. The layer register tracks implementation/test coverage for each layer.
+- Check an item only after its stated verification passes. Record the commit, command, result, and evidence location in that phase's evidence record.
+- Assign an owner before starting a task. Keep small pull requests scoped to one task or closely related layer batch.
+- A developer may implement and run checks; a reviewer confirms phase exit gates. Geometry, projection, ranking, and boundary-policy changes need a reviewer familiar with the corresponding upstream rule.
+- Update documentation in the same pull request as implementation changes. Proposed file names and command interfaces below are not existing tools unless explicitly marked as available.
+- Place large inputs and generated results under ignored `test-data/` and `test-output/`. Keep small synthetic fixtures, contracts, source pins, scripts, and test code in Git.
+- Do not mark exceptions as passes. Record their cause, affected layers/regions, evidence, owner, and resolution.
+
+## Upstream references
+
+Use the pinned research revisions for the initial port. Refreshing upstream rules is a separate, documented change.
+
+- [RBT source at the inspected revision](https://github.com/ReleasableBasemapTiles/abt/tree/7117cab284c90e975eacc3908c583587b3024748)
+- [RBT architecture](https://github.com/ReleasableBasemapTiles/abt/blob/7117cab284c90e975eacc3908c583587b3024748/docs/overview/architecture.md)
+- [Planetiler source at the inspected revision](https://github.com/onthegomap/planetiler/tree/d88cf89f88b7feed75f2e5c9c87d6e7793c4e614)
+- [Planetiler architecture](https://github.com/onthegomap/planetiler/blob/d88cf89f88b7feed75f2e5c9c87d6e7793c4e614/ARCHITECTURE.md)

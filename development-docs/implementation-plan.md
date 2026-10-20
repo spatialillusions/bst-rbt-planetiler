@@ -1,0 +1,262 @@
+# Planetiler RBT phased implementation plan
+
+Read the [handover](README.md) first. All unchecked tasks are planned work. Task IDs are stable references for issues, pull requests, and evidence folders. Each task's owner is initially unassigned.
+
+Current owner: Codex for tasks in progress. See the [execution log](execution-log.md) for exact commands and measurements. Unchecked tasks may have partial implementations; phase exit gates remain open until every required behavior is verified.
+
+## Phase overview
+
+| Phase | Outcome | Starting status | Depends on |
+|---|---|---|---|
+| 0 | Reproducible toolchain and safe workspace | In progress: portable pinned toolchain builds and tests | Existing workspace inventory |
+| 1 | Complete, validated, pinned source inputs | In progress: download tooling exists | 0 for toolchain fixes; downloads can continue now |
+| 2 | Executable output contract and reference comparison harness | In progress: contract, inspector and five-style rendering work | 0; local reference assets |
+| 3 | Working profile skeleton and precision/geometry feasibility decisions | In progress: archive integration and 16K precision pass; union strategy open | 0, initial contract from 2; tiny fixtures |
+| 4 | Source adapters, extraction, normalization, and bounded lookup data | In progress: NE/ocean/icesheet and regional Overture readers | 1 for required sources; 3 |
+| 5 | Direct and moderately enriched layer families | In progress: per-row processors; final parity open | 2, 3, required adapters from 4 |
+| 6 | Production-quality water, ocean, land-cover, and cross-feature geometry | In progress: water and land-cover cascade; cross-feature work open | Early spikes in 3; 4; relevant 5 work |
+| 7 | Enriched labels, airports, and administrative rules | In progress: populated-place enrichment and physical labels | 4; relevant geometry from 5/6 |
+| 8 | Complete regional parity and reproducible regression suite | Not started | 5, 6, 7 |
+| 9 | Measured planet build and release handover | Not started | 8; adequate build storage and hardware |
+
+Do not wait for every global download to finish before writing synthetic tests or building the skeleton. A regional milestone can use the required subset, clearly labeled incomplete. The final regional and planet gates require all source families and all 59 layers.
+
+## First developer work packages
+
+Start with these small, reviewable packages. They do not require global downloads to complete.
+
+| Package | Tasks | Concrete first deliverable | What should not be claimed yet |
+|---|---|---|---|
+| A | P0-01, P0-03, P0-04 | Toolchain/setup notes and a preflight command that verifies tools, source revisions, paths, and capacity | A working tile profile |
+| B | P0-02 | Download lifecycle tests using a tiny local HTTP fixture server, with safe stop/restart and diagnosed recovery behavior | Complete global data acquisition |
+| C | P2-01, P2-02 | Machine-readable 59-layer contract and a read-only inspector that reproduces the known reference observations | Correct rendering or full semantic parity |
+| D | P2-03, P2-04 | One reproducible contour-free reference render and a small relation-complete regional fixture | A validated candidate |
+| E | P3-01 through P3-04 | Tiny candidate plus precision and union experiment results, ready for architecture review | Planet-scale speed or fidelity |
+
+For each package, open a branch, assign an owner, read the relevant pinned upstream rules, and write down expected test results before implementation. Keep changes limited to that package. A junior developer should bring a failing reproducer and the exact upstream rule to the reviewer when geometry or policy semantics are unclear; do not invent fallback behavior to get a green test.
+
+## Proposed repository layout
+
+Most core paths below now exist. The actual package is `org.releasablebasemaptiles.rbt`; `Build.ps1` and `Run-Rbt.ps1` are the portable build/runner entry points. Join infrastructure and some adapters remain planned. Use the execution log as the current command reference.
+
+```text
+config/
+  auxiliary-sources.json          existing pinned download catalog
+  layer-contract.json            proposed output contract, Phase 2
+  comparison-cases.json           proposed rendering/geometry cases, Phase 2
+  build-config.example.properties proposed profile options, Phase 3
+src/main/java/<chosen-package>/
+  RbtMain.java                    entry point and source ordering
+  RbtProfile.java                 profile dispatch and lifecycle
+  layers/                         layer-family processors
+  sources/                        parsers and source normalization
+  joins/                          bounded spatial/name matching
+  geometry/                       generalization and union logic
+src/test/
+  java/                           unit, profile, and archive tests
+  resources/fixtures/             small synthetic test data
+scripts/
+  New-SourceCatalog.ps1            existing; bootstrap/portability work needed
+  Get-AuxiliarySources.ps1         existing foreground downloader
+  Start-AuxiliaryDownloads.ps1     existing background launcher
+  Test-AuxiliarySources.ps1        existing source-status/hash check
+  ...                             new wrappers must be documented when added
+test-data/                        ignored, downloaded/reference inputs
+test-output/                      ignored, build and comparison artifacts
+development-docs/                 tracked plan, contracts explanation, decisions
+```
+
+The proposed architecture is a starting structure. Select the Java package and exact command names in Phase 3 and document them before other developers depend on them.
+
+## Phase 0 — Establish a reproducible workspace
+
+**Outcome:** a second developer can obtain the pinned source rules, build the chosen Planetiler dependency, and run the available source tools without relying on the original developer's PATH or REPL session.
+
+- [x] **P0-01 — Record and provision the toolchain.** Choose the supported development/build environment and pin the JDK, Maven entry point, GDAL, osmium, TileServer GL runtime/image, and test renderer versions. The inspected Planetiler parent POM sets Java release 25 and revision `0.10.3-SNAPSHOT`; do not assume older Java guidance applies. Verify `java -version`, `javac -version`, Maven, GDAL, osmium, and container/runtime commands actually execute. The initial PATH lacked the required tools; the portable toolchain now supplies Java, Maven, Node, Python, GDAL and osmium. Docker is not required for the supported native Windows development path. Git was accessed through `C:\Program Files\Git\cmd\git.exe`.
+- [ ] **P0-02 — Harden downloader lifecycle and recovery.** Review the existing scripts before treating them as production tooling. Add an explicit graceful stop/restart path that tracks and stops only its own curl children, releases its lock, and preserves partial data. Make launch success confirm child startup/lock acquisition; PID existence alone is insufficient. Test the cases in the operations guide. Leave the active transfer alone while implementing isolated tests.
+- [x] **P0-03 — Make research inputs reproducible.** Add a setup command that obtains both upstream revisions and required submodules, or vendors the reviewed rule/config subset with attribution. The research clones and inspection JSON live in ignored directories; reviewed rules and core overlay inputs are now vendored with provenance. `New-SourceCatalog.ps1` now reads the vendored rule directory and its provenance; normal builds do not regenerate the catalog. Make these dependencies explicit or configurable. Never regenerate the catalog during a normal build.
+- [ ] **P0-04 — Establish storage and output conventions.** Keep reference files read-only during all build/test commands. Reserve separate candidate, temporary, extracted-source, and comparison directories. Make input, temp, and output paths configurable; allow a separate build volume. Preserve `.gitignore` exclusions for raw/generated data.
+- [ ] **P0-05 — Commit a clean starting checkpoint.** Review and commit the current small config/scripts/docs after checks. Add CI that validates JSON and PowerShell syntax and checks documentation links; later phases extend it with Java/tests. Do not add downloaded data or nested research repositories.
+
+**Verification:** a fresh checkout can reproduce the small tooling setup; source-status reporting works even while files are incomplete; a downloader lifecycle test leaves no child transfers or falsely complete sidecars. Tool versions and a clean working-tree check are saved.
+
+**Exit gate:** P0 tasks pass and the supported environment is documented. Downloads may remain in progress.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 1 — Finish and validate source acquisition
+
+**Outcome:** all required datasets are locally available, identifiable, and readable by their intended adapters. See [source operations](source-data-and-operations.md) for the current commands and source inventory.
+
+- [x] **P1-01 — Initial source inventory and download tooling.** Catalog generated from the pinned RBT auxiliary configs; Overture building release/object list pinned; physical centerline archive copied; four PowerShell scripts added. Evidence: `config/auxiliary-sources.json` and `scripts/`. This does not close the hardening or full-validation tasks.
+- [ ] **P1-02 — Finish all 535 catalog entries.** Inspect the current run before launching a replacement. Resolve failed/invalid files explicitly. On a complete pass, `Test-AuxiliarySources.ps1 -VerifyHashes` must exit 0 with every entry complete. Record the catalog hash and completed source manifests. Do not switch release IDs to repair a single missing object.
+- [ ] **P1-03 — Validate actual data content.** Safely extract ZIPs to source-specific directories; inspect member paths before extraction. Test decompression/CRC and expected members, not just the ZIP central directory. Read expected GeoPackage layers and geometries; read all required Parquet columns and row groups; validate CSV/text headers, encodings, delimiters, coordinate columns, and sample records. Reject HTML or an error page returned as HTTP 200.
+- [ ] **P1-04 — Normalize source preparation.** Create restartable conversion/extraction jobs with input checksums, tool versions, CRS, row counts, output checksums, and failure states. Convert DISDI FileGDB and bundled FlatGeobuf only if the selected reader requires it. Read Overture GeoParquet directly where possible; avoid a global FlatGeobuf copy just to match RBT's implementation path.
+- [ ] **P1-05 — Freeze source provenance for a build.** Create a small build-input manifest that references each raw/prepared input's hash, the RBT rule revision, Overture release, and OSM header timestamp/size/hash when available. Record attribution/license metadata from upstream inputs. Separate a documented source refresh from a normal build. Never mix Overture releases in one directory.
+
+**Verification:** all download checks pass, adapters can open the expected logical layers, and prepared outputs reproduce from the same inputs. A deliberately truncated archive/Parquet and an HTML response are rejected without becoming `complete`.
+
+**Exit gate:** every required source passes content validation. A partial subset is allowed only for explicitly labeled early development runs.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 2 — Define the output contract and reference harness
+
+**Outcome:** developers can determine whether a change preserves RBT semantics and appearance before optimizing it.
+
+- [ ] **P2-01 — Generate and review the layer contract.** Combine reference metadata, decoded features, active `export/*.json`, OSM mappings, SQL transformations, and style expressions. Record all 59 layer IDs, geometry types, fields/types/null behavior, class vocabularies, effective zoom predicates, area units, naming rules, and attribute omission. Use the layer ID inside each export JSON; filenames such as `adm0_labels.json` do not equal the emitted singular layer name. Record effective minzoom after both the layer range and feature filter are applied.
+- [x] **P2-02 — Turn inspection into a committed tool.** Implement a read-only MBTiles/MVT inspector that handles gzip, TMS storage, flat or normalized MBTiles schemas, per-layer extents, geometry commands, field types, and feature counts. The committed inspector reproduces the initial research and extends it to 51 samples across z0?13. Select tiles through the `tiles` interface when possible; avoid depending on physical table layout.
+- [x] **P2-03 — Establish reference rendering.** Pin TileServer GL and its rendering dependencies. Validate that all configured styles/assets exist. Generate a comparison configuration for the five supplied styles; handle the missing `RBT-OVERLAY` directory explicitly. Produce comparison style copies that remove contour layers on both sides and retain the identical terrain source and font/sprite assets. See the rendering protocol in the test guide.
+- [ ] **P2-04 — Create geographic and synthetic fixtures.** Commit tiny deterministic PBF/auxiliary fixtures covering each rule family. Generate regional extracts from the local planet using complete multipolygon relations and a processing margin. Version the extraction command and input manifest. Add the geographic cases and adjacent-tile checks from the test guide to `comparison-cases.json`.
+- [ ] **P2-05 — Build difference reporting.** Compare schema, attributes, geometries, labels, rendered pixels, and tile sizes. Label differences `implementation`, `source-date`, `precision`, `renderer`, or `unresolved`; attach evidence. For critical ambiguous cases, build controlled RBT oracle outputs from identical fixtures/inputs rather than attributing everything to source age. Save before/after/difference images and machine-readable results.
+
+**Verification:** deliberately wrong field types, an XYZ/TMS inversion, a missing layer, mismatched extents, and a visible seam each fail a targeted harness check. The reference/reference render comparison passes under a fixed environment.
+
+**Exit gate:** the contract is reviewed, baseline renders are reproducible, and the harness can detect injected errors. Numeric visual/geometry budgets are recorded per case before a parity gate can pass.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 3 — Build the engine skeleton and resolve high-risk feasibility
+
+**Outcome:** a small fixture produces a valid MBTiles archive, with explicit solutions for precision and cross-feature generalization.
+
+- [x] **P3-01 — Create the Java project and runner.** Add portable Maven build files, `RbtMain`, profile dispatch, source registration, configuration validation, logging, and tests. Choose a fixed Planetiler artifact or build from the pinned revision. A mutable `SNAPSHOT` label alone does not pin dependency bytes; preserve the resolved artifact/transitive dependency identities. Initialize required upstream submodules when building the upstream reactor.
+- [x] **P3-02 — Emit the first test layers.** Implement a minimal road and water fixture path with zooms 0–13, configurable inputs/temp/output, profile metadata, and MBTiles output. Refuse to overwrite any configured input/reference path. Read the output through the inspector and TileServer GL. Partial-profile development output must be marked incomplete in its build manifest.
+- [x] **P3-03 — Resolve the output-extent gap.** Inspect actual reference extents across every relevant zoom and layer family. Test stock Planetiler's 4,096 output against the reference's observed 16,384 at zoom 13, including overzoomed views. The preferred compatibility target preserves reference detail. If a core change is required, isolate it and cover scaling, clipping, encoding/decoding, repair, and postprocessing in tests. Merely changing an extent header or multiplying already-rounded coordinates cannot recover precision. Record the decision and any explicitly accepted remaining difference.
+- [ ] **P3-04 — Spike water and land-cover generalization early.** On tiny connected polygons and a challenging real extract, compare buffered tile-local union against RBT's pre-tiling unions and cascaded simplification. Measure seams, holes, class/label preservation, tile size, time, and memory. If tile-local behavior fails, choose partitioned pre-tiling processing with boundary reconciliation. Do not implement dozens of layers around an unverified geometry assumption.
+- [ ] **P3-05 — Define the lifecycle and memory contract.** Specify source order, when lookup indexes are ready, how deferred OSM-to-OSM joins are processed, and when state is released. Register only required OSM relation metadata. Define deterministic IDs/tie-breaks where needed and thread-safe read-only indexes. Establish per-stage counts and error reporting; geometry exceptions must appear in reports rather than silently passing the gate.
+
+**Verification:** clean build/test on the chosen environment; deterministic semantic output for the tiny fixture; precision tests at all output extents; an adjacent-tile union fixture passes; no archive is mistaken for complete while layers are missing.
+
+**Exit gate:** a reviewer confirms the precision and geometry strategies can meet the fidelity target. If not, record the blocking experiment and resolve it before committing to the full architecture.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 4 — Implement source adapters and enrichment infrastructure
+
+**Outcome:** source differences are normalized consistently, and joins have explicit units, selection rules, memory costs, and deterministic behavior.
+
+- [ ] **P4-01 — Add GeoPackage/shapefile adapters.** Select exact logical source layers and column names from the catalog. Handle CRS/axis order, multipart geometries, empty/null geometry, and dateline/polar cases. Validate prepared vs raw counts and spatial bounds. Do not use every table in the Natural Earth package as an output source.
+- [ ] **P4-02 — Add NGA, USGS, and OurAirports parsers.** Implement source-specific headers, encoding/BOM handling, quoting, null/empty values, coordinates, identifiers, retired records, and duplicate-name rows. Keep leading zeros in codes. Load airport/runway joins by source identifiers; validate duplicate and missing identifiers explicitly.
+- [ ] **P4-03 — Add Overture buildings.** Map `class`, `subtype`, `has_parts`, `height`, and ground area; use building footprints, not a second parts layer. Preserve RBT's source geometry/eligibility and integer/boolean conversions. Test 1 m² eligibility plus 40,000 m² at z11, 6,400 m² at z12, and remaining eligible buildings at z13, including exact thresholds. Compare geodesic area calculations against RBT's `ST_Area_Spheroid` behavior.
+- [ ] **P4-04 — Add bounded matching utilities.** Implement deterministic spatial/name lookups with explicit distance units and source precedence. Reproduce SQL degree-distance tests as degree-distance tests when that is the upstream rule; use geodesic calculations for upstream geography/metre operations. Preserve tie-breaks and matching fallbacks. Test near-threshold and equal-distance cases.
+- [ ] **P4-05 — Retain internal OSM dependencies.** Continue reading OSM building/built-up/water/transport features required by utility, radar, dam, and other joins even though the visible building layer is Overture-derived. Make internal helper data separate from output layers. Stream or partition large OSM-to-OSM joins; do not put all planet building polygons into heap.
+
+**Verification:** reader tests cover real source samples plus malformed records; joins have independently stated expected matches; high-latitude area/distance fixtures pass; internal helper layers never leak into MBTiles. Memory is measured on a representative regional source subset.
+
+**Exit gate:** every source family needed by Phases 5–7 is readable and matching utilities have stable, reviewed semantics.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 5 — Port direct and moderately enriched layer families
+
+**Outcome:** ordinary feature mapping is complete, with compatibility tested one family at a time. Use the complete [layer register](layer-porting-register.md); a family is not finished when only its most visible layer renders.
+
+- [ ] **P5-01 — Transportation.** Port roads, road polygons, rail, ferries, runways, piers, station polygons/labels, and yards. Preserve construction/lifecycle classes, bridge/tunnel attributes, surface/ref formatting, ranking, and effective zoom thresholds. Road and rail enrichment can require geographic/name rules; do not label the entire family a tag-copy operation.
+- [ ] **P5-02 — Infrastructure and utilities.** Port energy, pipelines, power lines/stations, pumping stations, grain storage, utility points, and radar. Include polygon-derived point features and the offshore/onshore lookup where used. Reproduce relevant fuzzy/name matching rather than substituting plain equality without tests.
+- [ ] **P5-03 — Land use, recreation, and POIs.** Port parks, built-up areas, glaciers, cemeteries, ports, stadiums, POIs, and military installation polygons/labels. Preserve deduplication, containment, area-part fields, and label ranking. Move a complex subtask into the appropriate geometry/enrichment phase if needed, keeping its layer-register row open.
+- [ ] **P5-04 — Complete each family's contract tests.** For each layer, record mapping YAML, SQL, export predicate, style dependencies, positive/negative fixtures, null/type tests, zoom boundaries, and a rendered comparison. Update only the verified columns in the layer register.
+
+**Verification:** unit/profile/archive tests pass for each family; no unintended classes or attribute-type changes; paired line/polygon and polygon/label outputs are tested; shared global settings do not drop small features or labels that RBT retains.
+
+**Exit gate:** Phase 5 layer families have reviewed mapping and automated test coverage. Any deferred cross-feature behavior remains an explicit open item and blocks that layer's final completion.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 6 — Port geometry generalization and cross-feature rules
+
+**Outcome:** water, ocean, land cover, dams, locks, and other spatially dependent output preserve coverage, hierarchy, and continuity across tiles and processing partitions.
+
+- [ ] **P6-01 — Water and ocean.** Port `005a_water_polygon.sql`, `005b_water_line.sql`, their classification/area/zoom rules, intermittent layers, and auxiliary ocean/small-scale sources. Reproduce touching-cluster `capped` members and merged z12+ replacements. Validate that the intended source replaces another at the correct zoom rather than drawing both. Coalescing or assembling a MultiPolygon is not a union.
+- [ ] **P6-02 — Land-cover cascade.** Port class/leaf/wetland normalization, projected area calculations, per-level filtering, z13→z4 simplification, dissolve keys, and label retention. Preserve original area/ranking inputs where SQL requires them; do not derive eligibility from a clipped tile fragment. An optimized algorithm must be compared against the cascade, not assumed equivalent.
+- [ ] **P6-03 — Dams, locks, and culverts.** Reproduce water-surface/waterway/dam relationships, geography buffers, length/intersection selection, point suppression/deduplication, and line/polygon/label combinations. Process joins with enough source context beyond tile/extract boundaries. Port any remaining containment joins from Phase 5.
+- [ ] **P6-04 — Partition reconciliation and geometry robustness.** Verify union groups, snapping precision, invalid-geometry repair, holes/islands, dateline wrapping, and polar coverage. Add halo/boundary reconciliation for partitioned processing. Configure tile buffers independently from the processing margin; they solve different problems. Keep merger attribute/group selection aligned with SQL, so unrelated names/classes are not merged.
+- [ ] **P6-05 — Profile resource use.** Record the expensive steps and their peak memory/temp disk on larger extracts. Apply bounded queues and spill/restart behavior where needed. Preserve fidelity checks while tuning worker counts, simplification, or union strategy.
+
+**Verification:** synthetic topology cases and adjacent-tile mosaics pass; connected lakes/rivers retain real channels; no lost islands/holes or duplicated surface replacements; edge-of-extract results agree with a larger-context run in the comparison interior. Failed repairs are recorded and investigated.
+
+**Exit gate:** all geometry families pass the reviewed geometry budgets and regional seam checks. No unresolved coverage or topology defects remain.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 7 — Port labels, airports, and administrative policy
+
+**Outcome:** the same intended names, priorities, locations, and administrative representations reach the existing styles.
+
+- [ ] **P7-01 — Place labels.** Port OSM/NGA/Natural Earth matching, source priorities, variant names, retirement/name-rank filters, capital handling, explicit overrides, numeric ranks, class ranks, and zoom predicates from `026_places.sql` and the export config. Exercise multiple candidates and ties. Keep small-place fallback behavior separate from city/town enrichment.
+- [ ] **P7-02 — Hydrographic and physical labels.** Port NGA/USGS/Natural Earth selection and physical centerline geometry. Preserve designation codes, scale/min/max-label fields, naming precedence, and duplicate suppression. Verify text placement and geometry type with the existing styles.
+- [ ] **P7-03 — Airports and heliports.** Port OurAirports/OSM matching, runway selection/aggregation, surface normalization, category/rank fields, hospital flags, and source priorities. Test international/local codes, absent codes, multiple runways, and overlapping OSM point/polygon representations. Preserve fields intentionally encoded as strings, including rank/elevation/runway values where specified.
+- [ ] **P7-04 — Administrative layers.** Port all ADM0/1/2 line/label sources, enrichment, status fields, LSIB-related inclusion/exclusion, country-name formatting, and explicit geographic exceptions from `027_admin.sql`. Include the upstream supplement/QA rules and distinguish their warnings from hard failures. Do not replace FieldMaps geometry with raw OSM boundaries.
+- [ ] **P7-05 — Review label output and sorting.** Test eligibility/rank attributes separately from renderer collision behavior. Maintain deterministic ordering/tie-breaks when it affects label priority. Finalize source attribution and non-contour metadata, including removal of a false `contours` entry from candidate metadata.
+
+**Verification:** independently reviewed golden records for capital/rank/boundary exceptions; source matching tests pass; every label layer passes schema tests; reference/candidate renders use identical fonts, dimensions, terrain, renderer version, and camera settings.
+
+**Exit gate:** all 59 layer implementations and their automated checks are complete in the layer register. No known administrative or naming-rule substitution is hidden as a rendering tolerance.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 8 — Complete regional parity and regression coverage
+
+**Outcome:** complete regional candidates are demonstrably compatible before spending planet-scale resources.
+
+- [ ] **P8-01 — Build the fixed regional suite.** Use pinned source manifests and cached prepared inputs for Stockholm, Rotterdam, Tokyo, Washington, connected Great Lakes water, disputed-boundary cases, antimeridian cases, and polar cases. Select/add feature-specific locations until all layers are exercised. Save processing bounds separately from comparison bounds.
+- [ ] **P8-02 — Run complete structural and geometry validation.** Require every expected layer to be exercised across fixtures/cases; a sparse individual tile may legitimately omit layers. Validate metadata, TMS addressing, extents, schema/types, zoom transitions, numeric fields, polygon validity, tile-edge continuity, feature counts, and error summaries.
+- [ ] **P8-03 — Compare all supplied styles.** Render each fixed case with the five styles at relevant low/mid/high zooms and overzoom. Use contour-free comparison copies. Produce overlays/difference images and case results; inspect geography and labels as well as global pixel metrics. Record all unexplained differences as failures.
+- [ ] **P8-04 — Resolve differences by cause.** Use input IDs/timestamps and same-input oracle fixtures for source-date cases. Do not grant a blanket source-age exemption. Add a regression test for each implementation defect fixed. If a remaining algorithm difference is accepted, record the specific region/layers, measurable impact, and reviewer decision.
+- [ ] **P8-05 — Exercise repeatability and failure recovery.** Repeat a small build with different worker counts; compare canonical decoded semantics. Interrupt/restart source preparation and generation as supported; confirm no incomplete final archive is labeled successful and references stay unchanged. Separate nondeterministic archive compression/order from semantic changes.
+
+**Verification:** the acceptance matrix in the test guide passes, no unresolved differences remain, and a second developer can reproduce a regional comparison using the documented commands.
+
+**Exit gate:** reviewer accepts regional parity and all 59 layer-register rows have complete evidence. Record any finite, explicit remaining compatibility exception before moving on.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Phase 9 — Benchmark, build the planet, and prepare release
+
+**Outcome:** the complete global output has verified compatibility and measured resource requirements, and another developer can rebuild and operate it.
+
+- [ ] **P9-01 — Confirm capacity before the planet run.** Measure regional temporary/output growth and account separately for OSM, auxiliary data, Overture, prepared files, node map, sort intermediates, final output, and comparison artifacts. Select a build volume that fits the measured estimate plus headroom. The current roughly 1 TB C: volume is not proven sufficient. Do not remove the user's reference assets to make space.
+- [ ] **P9-02 — Run comparable benchmarks.** Use the same source snapshots, geographic area, zoom range, layers, precision, contours exclusion, and cache policy for RBT and Planetiler wherever possible. Include Overture and all required preprocessing in end-to-end timings. Record stage timings, CPU, total peak memory including child processes/off-heap/mmap effects, temp disk high-water mark, and archive size. Label historical/unmatched baselines clearly.
+- [ ] **P9-03 — Choose production defaults from measurements.** Evaluate a practical memory-mapped node-map configuration and bounded enrichment settings. Treat 16–32 CPU threads and 64–128 GB RAM as an experimental starting budget, not a validated requirement. Do not reduce precision, layer coverage, or feature eligibility to make benchmark numbers look better.
+- [ ] **P9-04 — Generate the full candidate.** Freeze a build manifest and output path; use a fresh final candidate name. Retain logs, stage metrics, data hashes, tool versions, profile/core revisions, error counts, and output checksum. Resume only at documented stage boundaries. Verify global low-zoom coverage and stratified high-zoom cases, including empty/ocean tiles.
+- [ ] **P9-05 — Run final release checks.** Open the candidate with TileServer GL, rerun the regional/schema/topology/visual suite, inspect reported errors, and confirm correct non-contour metadata/attribution. Document that future contours must be merged by decoding/reencoding affected tiles/layers where necessary, not by replacing whole base tiles. Preserve the existing terrain source.
+- [ ] **P9-06 — Complete operations and developer handover.** Add exact supported setup/build/test/serve commands, reproducible environment pins, source-refresh procedure, stop/recovery behavior, resource figures, limitations, and a small smoke dataset. Test a fresh checkout on a second machine/environment. Mark tasks complete only with evidence and reviewer sign-off.
+
+**Verification:** a full global archive passes the checks; performance claims have matched or explicitly qualified baselines; source inputs and toolchain reproduce the build; no required layer is missing; output is ready for later contour integration.
+
+**Exit gate:** complete global candidate and final evidence package accepted. Future contour generation/integration, non-Web-Mercator projections, and Esri cache conversion remain separate scopes.
+
+**Evidence record:** owner `Codex` for work in progress; implementation commit `pending`; commands/results and local artifacts: [execution log](execution-log.md); reviewer/phase acceptance `pending`.
+
+## Decision record template
+
+Add an entry here or link a dedicated document when a task changes the agreed design. An unresolved decision is not a phase pass.
+
+| Field | Required content |
+|---|---|
+| Decision ID and task | Stable ID, related phase/task |
+| Problem | Specific compatibility or operational gap |
+| Options tested | Inputs, algorithms/configurations, and alternatives |
+| Evidence | Commands, semantic/visual results, memory/time/disk |
+| Chosen behavior | Exact output behavior and reason |
+| Compatibility impact | Layers, zooms, regions, retained precision, any exception |
+| Reproduction | Input hashes, source/code revisions, test case |
+| Owner and reviewer | Names, review date, implementation commit |
+
+## Task completion evidence template
+
+Copy this into the task's pull request and replace the phase's evidence record with its link or summary.
+
+```text
+Task ID:
+Owner:
+Implementation commit:
+Input manifest / fixture revision:
+Command(s):
+Exit code and result:
+Expected behavior checked:
+Artifact path(s):
+Differences or limitations:
+Reviewer and review date:
+Documentation / layer register updated:
+```

@@ -1,0 +1,106 @@
+package org.releasablebasemaptiles.rbt;
+
+import com.onthegomap.planetiler.reader.SourceFeature;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.snakeyaml.engine.v2.api.Load;
+import org.snakeyaml.engine.v2.api.LoadSettings;
+
+/** Reviewed mapping substrate; individual layer processors implement the subsequent cartographic SQL. */
+public final class OsmMappings {
+  public static final double EARTH_CIRCUMFERENCE = 40075016.6855785;
+  private record Table(String type, Map<String, List<Object>> mapping, List<Map<String, Object>> columns,
+                       Map<String, Map<String, List<Object>>> filters) {}
+  private final Map<String, Table> tables = new LinkedHashMap<>();
+
+  @SuppressWarnings("unchecked")
+  public OsmMappings(Path folder) throws IOException {
+    var loader = new Load(LoadSettings.builder().build());
+    try (var paths = Files.list(folder)) {
+      for (Path file : paths.filter(p -> p.toString().endsWith(".yml")).sorted().toList()) {
+        var root = (Map<String, Map<String, Object>>) loader.loadFromString(Files.readString(file));
+        for (var entry : root.entrySet()) {
+          Map<String, Object> row = entry.getValue();
+          if (row.get("mapping") instanceof Map<?, ?>) tables.put(entry.getKey(), new Table(
+            row.get("type").toString(), (Map<String, List<Object>>) row.get("mapping"),
+            (List<Map<String, Object>>) row.get("columns"),
+            (Map<String, Map<String, List<Object>>>) row.getOrDefault("filters", Map.of())));
+        }
+      }
+    }
+  }
+
+  public static boolean truth(Object value) {
+    return com.onthegomap.planetiler.util.Imposm3Parsers.bool(value);
+  }
+
+  private static boolean matches(Object value, List<Object> choices) {
+    return value != null && choices.stream().anyMatch(choice -> "__any__".equals(choice.toString()) || choice.toString().equals(value.toString()));
+  }
+
+  public Map<String, Object> row(String tableName, SourceFeature source) {
+    Table table = tables.get(tableName);
+    if (table == null) throw new IllegalArgumentException("Unknown OSM mapping table " + tableName);
+    if (!(switch (table.type()) {
+      case "point" -> source.isPoint();
+      case "linestring" -> source.canBeLine();
+      case "polygon" -> source.canBePolygon();
+      default -> false;
+    })) return null;
+    Map<String, Object> tags = source.tags();
+    for (var filter : table.filters().entrySet()) {
+      boolean any = filter.getValue().entrySet().stream().anyMatch(e -> matches(tags.get(e.getKey()), e.getValue()));
+      if (filter.getKey().equals("reject") && any || filter.getKey().equals("require") && !any) return null;
+    }
+    String key = null, value = null;
+    for (var entry : table.mapping().entrySet()) {
+      if (matches(tags.get(entry.getKey()), entry.getValue())) { key = entry.getKey(); value = tags.get(key).toString(); break; }
+    }
+    if (key == null) return null;
+    Map<String, Object> result = new LinkedHashMap<>();
+    for (Map<String, Object> column : table.columns()) {
+      String name = column.get("name").toString(), type = column.get("type").toString();
+      Object raw = tags.get(String.valueOf(column.get("key")));
+      Object converted = switch (type) {
+        case "mapping_key" -> key;
+        case "mapping_value" -> value;
+        case "id" -> source.id();
+        case "hstore_tags" -> tags;
+        case "bool" -> truth(raw);
+        case "string" -> raw == null ? "" : raw.toString();
+        case "integer" -> integer(raw);
+        case "direction" -> com.onthegomap.planetiler.util.Imposm3Parsers.direction(raw);
+        case "area" -> projectedArea(source);
+        case "geometry", "validated_geometry", "wayzorder", "member_role", "member_id" -> null;
+        default -> throw new IllegalArgumentException("Unhandled mapping column type " + type);
+      };
+      if (converted != null) result.put(name, converted);
+    }
+    return result;
+  }
+
+  private static Long integer(Object raw) {
+    if (raw == null) return null;
+    try { return (long) Integer.parseInt(raw.toString()); } catch (NumberFormatException ignored) { return null; }
+  }
+
+  public List<Map<String,Object>> areaRules() {
+    return tables.entrySet().stream().filter(e -> e.getValue().type().equals("polygon"))
+      .map(e -> Map.<String,Object>of("table", e.getKey(), "mapping", e.getValue().mapping(), "filters", e.getValue().filters())).toList();
+  }
+
+  public static double projectedArea(SourceFeature source) {
+    try { return source.polygon().getArea() * EARTH_CIRCUMFERENCE * EARTH_CIRCUMFERENCE; }
+    catch (Exception e) { throw new IllegalArgumentException("Cannot calculate projected source area", e); }
+  }
+
+  public static double projectedLength(SourceFeature source) {
+    try { return source.line().getLength() * EARTH_CIRCUMFERENCE; }
+    catch (Exception e) { throw new IllegalArgumentException("Cannot calculate projected source length", e); }
+  }
+}

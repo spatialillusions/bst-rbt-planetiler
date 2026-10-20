@@ -1,0 +1,26 @@
+name: Verify profile and tooling
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned
+        with:
+          persist-credentials: false
+      - name: Provision pinned portable Java, Maven, Node and Planetiler
+        shell: pwsh
+        run: ./scripts/Initialize-Toolchain.ps1 -Only jdk,node,maven,planetiler
+      - name: Install JavaScript tooling without native rendering setup
+        shell: pwsh
+        run: |
+          . ./scripts/Use-Toolchain.ps1
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE) { throw 'npm install failed' }
+      - name: Verify repository, contracts, tooling and fixture archives
+        shell: pwsh
+        run: ./scripts/Test-Repository.ps1

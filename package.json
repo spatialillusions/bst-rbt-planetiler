@@ -1,0 +1,14 @@
+{
+  "name": "planetiler-rbt-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "test": "node --test test/tooling/*.test.mjs",
+    "contract:check": "node scripts/generate-contract.mjs --check",
+    "inspect:reference": "node scripts/inspect-mbtiles.mjs --mbtiles test-data/tileserver-gl/data/RBT.mbtiles --output test-output/reference-inspection/full-zoom-inspection.json"
+  },
+  "dependencies": { "tileserver-gl": "5.6.0" },
+  "devDependencies": { "@playwright/test": "1.64.1", "pngjs": "7.0.0", "pixelmatch": "7.1.0" }
+}

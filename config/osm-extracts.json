@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "input": "test-data/openstreetmap/planet-260921.osm.pbf",
+  "strategy": "smart",
+  "strategyOptions": ["types=multipolygon,boundary"],
+  "extracts": [
+    { "id": "stockholm", "processingBounds": [17.4, 58.9, 18.9, 59.8], "comparisonBounds": [17.85, 59.20, 18.35, 59.45] },
+    { "id": "rotterdam", "processingBounds": [3.6, 51.5, 5.0, 52.25], "comparisonBounds": [4.1, 51.75, 4.65, 52.02] },
+    { "id": "tokyo", "processingBounds": [139.2, 35.2, 140.25, 36.15], "comparisonBounds": [139.55, 35.55, 139.9, 35.85] },
+    { "id": "washington", "processingBounds": [-77.7, 38.4, -76.3, 39.5], "comparisonBounds": [-77.2, 38.75, -76.85, 39.05] }
+  ]
+}

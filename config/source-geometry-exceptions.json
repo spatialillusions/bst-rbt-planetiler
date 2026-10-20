@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "exceptions": [
+    {
+      "inputSha256": "c539400a64462c6b3e19147eeb45a1f3e905a18302f260381b09da69ced6e51d",
+      "source": "osm",
+      "type": "relation",
+      "id": 10626307,
+      "errorContains": "error building multipolygon 10626307: no rings to process after fixing",
+      "reason": "Source relation has overlapping member ways 766510473 and 766510476 and does not close into a usable outer ring. All member ways are present. Independent osmium export also reports Could not build area geometry.",
+      "evidence": "development-docs/execution-log.md",
+      "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build."
+    }
+  ]
+}

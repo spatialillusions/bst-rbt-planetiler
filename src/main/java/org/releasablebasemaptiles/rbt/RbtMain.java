@@ -1,0 +1,113 @@
+package org.releasablebasemaptiles.rbt;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.onthegomap.planetiler.Planetiler;
+import com.onthegomap.planetiler.config.Arguments;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public final class RbtMain {
+  private RbtMain() {}
+
+  public static void main(String[] argv) throws Exception {
+    Instant started = Instant.now();
+    Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
+      .withDefault("tile_format", "mvt");
+    Path fixture = Path.of(args.getString("fixture", "Optional raw-tag GeoJSON fixture", ""));
+    boolean fixtureMode = !fixture.toString().isEmpty();
+    Path input = fixtureMode ? fixture : Path.of(args.getString("osm_path", "Local OSM PBF input", "test-data/extracts/stockholm.osm.pbf"));
+    Path output = Path.of(args.getString("output", "Candidate MBTiles output", "test-output/candidates/stockholm-pilot.mbtiles"));
+    args = args.withDefault("tmpdir", Path.of("test-output/tmp", output.getFileName() + ".work-" + java.util.UUID.randomUUID()).toString());
+    protectInputs(input, output);
+    if (!Files.isRegularFile(input)) throw new IllegalArgumentException("Input is missing/not finalized: " + input);
+    if (!fixtureMode && input.toString().replace('\\', '/').contains("test-data/extracts/")) {
+      var stateFile = Path.of(input + ".source.json");
+      if (!Files.exists(stateFile) || !"complete".equals(new ObjectMapper().readValue(stateFile.toFile(), Map.class).get("status"))) throw new IllegalArgumentException("Extract has no completed provenance: " + input);
+    }
+    Set<String> enabled = Arrays.stream(args.getString("layers", "Explicit development layer subset", String.join(",", RbtProfile.IMPLEMENTED.stream().sorted().toList())).split(",")).map(String::trim).collect(Collectors.toSet());
+    var contract = new LayerContract(Path.of(args.getString("contract", "Layer contract", "config/layer-contract.json")));
+    var mappings = new OsmMappings(Path.of(args.getString("osm_mapping", "Pinned OSM mapping folder", "vendor/rbt-schema/import/osm")));
+    var profile = new RbtProfile(contract, mappings, enabled);
+    Path sourceExceptionFile = Path.of("config/source-geometry-exceptions.json");
+    if (!fixtureMode && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
+      var provenance = new ObjectMapper().readValue(Path.of(input + ".source.json").toFile(), Map.class);
+      var exceptionConfig = new ObjectMapper().readTree(sourceExceptionFile.toFile());
+      var allowed = new LinkedHashMap<Long,String>();
+      for (var exception : exceptionConfig.path("exceptions")) {
+        if (exception.path("inputSha256").asText().equals(provenance.get("sha256")) && "osm".equals(exception.path("source").asText()) && "relation".equals(exception.path("type").asText())) {
+          if (!exception.path("inputSha256").asText().equals(sha256(input))) throw new IllegalArgumentException("Input changed since diagnosed source exception");
+          allowed.put(exception.path("id").asLong(), exception.path("errorContains").asText());
+        }
+      }
+      profile.setSourceExceptions(allowed);
+    }
+    if (!fixtureMode && enabled.contains("place_labels")) profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.load(RbtSources.preparedSource("nga_geonames_populated_places"), RbtSources.selectedSource("natural_earth_10m")));
+    Path joinRoot = Path.of(args.getString("tmpdir", "Temporary working directory", "test-output/tmp"));
+    protectTemporaryDirectory(joinRoot, input, output);
+    profile.enableDeferredWater(joinRoot.resolve("rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite"), args.getInteger("max_join_records", "Water connectivity record budget (4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in one water union before partitioning is required", 2_000_000));
+    var planetiler = Planetiler.create(args).setProfile(profile);
+    profile.setStats(planetiler.stats());
+    var auxiliaryInputs = fixtureMode ? java.util.List.<Map<String,Object>>of() : RbtSources.register(planetiler, enabled, args);
+    if (fixtureMode) planetiler.addGeoJsonSource("osm", input);
+    else planetiler.addOsmSource("osm", input);
+    planetiler.setOutput(output).run();
+    Map<String, Object> manifest = new LinkedHashMap<>();
+    manifest.put("status", profile.processingFailures() == 0 ? "partial-development" : "rejected-processing-failures"); manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
+    manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
+    manifest.put("auxiliaryInputs", auxiliaryInputs);
+    manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));
+    manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
+    manifest.put("processingFailures", profile.processingFailures()); manifest.put("failureExamples", profile.failureExamples());
+    manifest.put("diagnosedSourceGeometryFailures", profile.diagnosedSourceFailures());
+    manifest.put("deferredGeometry", profile.deferredDiagnostics());
+    manifest.put("sourceExceptionConfigSha256", sha256(sourceExceptionFile));
+    manifest.put("geometryDiagnostics", new java.util.TreeMap<>(planetiler.stats().dataErrors()));
+    manifest.put("javaVersion", System.getProperty("java.version")); manifest.put("maximumHeapBytes", Runtime.getRuntime().maxMemory());
+    manifest.put("commandArguments", Arrays.asList(argv));
+    manifest.put("toolchainLockSha256", sha256(Path.of("config/toolchain-lock.json")));
+    manifest.put("contractSha256", sha256(Path.of("config/layer-contract.json")));
+    manifest.put("rbtRuleProvenanceSha256", sha256(Path.of("vendor/rbt-schema-provenance.json")));
+    Path inputManifest = Path.of(input + ".source.json");
+    if (Files.isRegularFile(inputManifest)) manifest.put("inputProvenance", new ObjectMapper().readValue(inputManifest.toFile(), Map.class));
+    new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(Path.of(output + ".build.json").toFile(), manifest);
+    if (profile.processingFailures() != 0) throw new IllegalStateException("Candidate rejected: " + profile.processingFailures() + " feature processing failures; inspect build manifest");
+  }
+
+  private static String sha256(Path file) throws Exception {
+    var digest = java.security.MessageDigest.getInstance("SHA-256");
+    try (var stream = Files.newInputStream(file)) { byte[] buffer = new byte[1024 * 1024]; int n; while ((n = stream.read(buffer)) >= 0) digest.update(buffer, 0, n); }
+    return java.util.HexFormat.of().formatHex(digest.digest());
+  }
+
+  static void protectInputs(Path input, Path output) throws Exception {
+    Path target = canonicalDestination(output);
+    Path data = canonicalDestination(Path.of("test-data"));
+    if (target.startsWith(data)) throw new IllegalArgumentException("Candidate output must not overwrite test-data/reference assets");
+    if (Files.exists(target) && Files.exists(input) && Files.isSameFile(target, input)) throw new IllegalArgumentException("Output is an input file");
+    for (String protectedFile : new String[]{"test-data/tileserver-gl/data/RBT.mbtiles", "test-data/tileserver-gl/data/TERRAIN.mbtiles"}) {
+      Path reference = Path.of(protectedFile);
+      if (Files.exists(target) && Files.exists(reference) && Files.isSameFile(target, reference)) throw new IllegalArgumentException("Output aliases a reference file");
+    }
+    if (!target.toString().endsWith(".mbtiles")) throw new IllegalArgumentException("Only MBTiles output is supported by the current precision overlay");
+  }
+
+  private static Path canonicalDestination(Path path) throws Exception {
+    Path absolute = path.toAbsolutePath().normalize(), existing = absolute;
+    var suffix = new java.util.ArrayDeque<Path>();
+    while (!Files.exists(existing)) { suffix.addFirst(existing.getFileName()); existing = existing.getParent(); }
+    Path result = existing.toRealPath();
+    for (Path component : suffix) result = result.resolve(component);
+    return result;
+  }
+
+  static void protectTemporaryDirectory(Path temporary, Path input, Path output) throws Exception {
+    Path root = canonicalDestination(temporary);
+    if (root.startsWith(canonicalDestination(Path.of("test-data"))) || canonicalDestination(input).startsWith(root) || canonicalDestination(output).startsWith(root)) throw new IllegalArgumentException("Temporary directory overlaps input/reference/output paths");
+  }
+}

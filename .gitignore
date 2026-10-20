@@ -1,2 +1,7 @@
 test-data/
 test-output/
+.tools/
+target/
+node_modules/
+__pycache__/
+*.pyc

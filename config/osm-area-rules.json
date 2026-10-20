@@ -1,0 +1,146 @@
+[ {
+  "mapping" : {
+    "aeroway" : [ "aerodrome", "heliport", "helipad", "runway", "taxiway", "apron", "taxilane", "tower", "highway_strip", "spaceport", "launch_complex", "launchpad", "landingpad", "airstrip", "stopway", "holding_position", "parking_position" ],
+    "area:aeroway" : [ "aerodrome", "heliport", "helipad", "runway", "taxiway", "apron", "taxilane", "tower", "highway_strip", "spaceport", "launch_complex", "launchpad", "landingpad", "airstrip", "stopway", "holding_position", "parking_position" ]
+  },
+  "table" : "aeroway_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "building" : [ "__any__" ],
+    "building:part" : [ "__any__" ],
+    "aeroway" : [ "terminal", "hangar" ]
+  },
+  "table" : "building_polygon",
+  "filters" : {
+    "reject" : {
+      "building" : [ "no", "none", "No" ],
+      "building:part" : [ "no", "none", "No" ],
+      "location" : [ "underground" ],
+      "man_made" : [ "bridge" ]
+    }
+  }
+}, {
+  "mapping" : {
+    "landuse" : [ "railway", "quarry", "brownfield", "depot", "port", "greenfield", "residential", "commercial", "industrial", "garages", "retail", "construction", "education", "fairground", "institutional", "civic_admin", "landfill" ],
+    "amenity" : [ "bus_station", "place_of_worship", "school", "university", "kindergarten", "college", "library", "hospital", "clinic", "fuel", "ferry_terminal", "police", "fire_station", "post_office", "townhall", "embassy", "consulate", "prison", "courthouse", "crematorium" ],
+    "tourism" : [ "theme_park", "zoo" ],
+    "leisure" : [ "stadium", "pitch", "playground", "track", "sports_centre" ],
+    "place" : [ "suburb", "quarter", "neighbourhood", "city", "borough", "city_block", "plot", "town", "village", "hamlet", "isolated_dwelling", "farm", "allotments" ]
+  },
+  "table" : "builtup_area",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "highway" : [ "path", "cycleway", "bridleway", "footway", "corridor", "pedestrian", "steps" ],
+    "man_made" : [ "bridge", "pier", "breakwater", "groyne" ],
+    "public_transport" : [ "platform" ]
+  },
+  "table" : "highway_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "place" : [ "island", "islet" ]
+  },
+  "table" : "island_polygon",
+  "filters" : {
+    "require" : {
+      "name" : [ "__any__" ]
+    }
+  }
+}, {
+  "mapping" : {
+    "landuse" : [ "allotments", "farm", "farmland", "orchard", "vineyard", "grass", "grassland", "meadow", "plant_nursery", "paddy", "forest", "village_green", "recreation_ground", "wetland", "sand", "scree", "scrub", "tree", "heath", "bare_rock" ],
+    "natural" : [ "wood", "forest", "wetland", "fell", "grassland", "grass", "heath", "scrub", "shrubbery", "tundra", "bare_rock", "glacier", "blockfield", "shingle", "scree", "arete", "cliff", "earth_bank", "rock", "sinkhole", "beach", "sand", "dune", "reef", "shoal", "mud", "dry_lake", "moor", "tree", "tree_row", "marsh" ],
+    "landcover" : [ "trees", "wetland", "grass", "mostly_rock", "scrub", "fell", "shrubbery", "sand", "dry_swamp" ],
+    "crop" : [ "rice", "grass" ],
+    "landform" : [ "beach", "dune_system" ],
+    "wetland" : [ "bog", "fen", "dambo", "wet_meadow", "marsh", "reedbed", "saltern", "tidalflat", "saltmarsh", "mangrove", "mud", "swamp", "string_bog" ],
+    "geological" : [ "inselberg", "pingo", "limestone_pavement", "sinkhole", "cone", "tor", "monocline", "dyke", "meteor_crater", "rock_glacier", "glacial_erratic", "volcanic_vent", "volcanic_lava_field", "volcanic_caldera_rim", "moraine" ],
+    "boundary" : [ "forest" ]
+  },
+  "table" : "landcover_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "landuse" : [ "railway", "cemetery", "religious", "military", "landfill", "quarry", "brownfield", "depot", "port", "greenfield", "residential", "commercial", "industrial", "garages", "retail", "construction", "education", "fairground", "institutional", "civic_admin", "hospital", "university", "school" ],
+    "amenity" : [ "bus_station", "place_of_worship", "school", "university", "kindergarten", "college", "library", "hospital", "clinic", "fuel", "ferry_terminal", "grave_yard", "police", "fire_station", "post_office", "townhall", "embassy", "consulate", "prison", "courthouse", "crematorium" ],
+    "cemetery" : [ "__any__" ],
+    "memorial" : [ "graveyard" ],
+    "leisure" : [ "stadium", "pitch", "playground", "track", "sports_centre" ],
+    "place" : [ "suburb", "quarter", "neighbourhood", "city", "borough", "city_block", "plot", "town", "village", "hamlet", "isolated_dwelling", "farm", "allotments" ],
+    "man_made" : [ "works" ],
+    "seamark:type" : [ "harbour", "anchorage", "radar_station" ],
+    "tourism" : [ "theme_park", "zoo" ],
+    "waterway" : [ "dam" ]
+  },
+  "table" : "landuse_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "leisure" : [ "nature_reserve", "park", "golf_course", "dog_park", "recreation_ground", "garden" ],
+    "boundary" : [ "national_park", "protected_area", "aboriginal_lands" ],
+    "landuse" : [ "recreation_ground" ],
+    "golf" : [ "bunker", "green", "fairway" ],
+    "park:type" : [ "__any__" ]
+  },
+  "table" : "park_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "man_made" : [ "pier", "breakwater", "groyne" ]
+  },
+  "table" : "pier_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "amenity" : [ "arts_centre", "atm", "bank", "bar", "bbq", "bicycle_parking", "bicycle_rental", "biergarten", "cafe", "cinema", "clinic", "college", "community_centre", "courthouse", "dentist", "doctors", "drinking_water", "fast_food", "fire_station", "food_court", "fuel", "grave_yard", "hospital", "ice_cream", "kindergarten", "library", "marketplace", "motorcycle_parking", "nightclub", "nursing_home", "parking", "pharmacy", "place_of_worship", "police", "parcel_locker", "post_box", "post_office", "prison", "pub", "public_building", "recycling", "restaurant", "school", "shelter", "swimming_pool", "taxi", "telephone", "theatre", "toilets", "townhall", "university", "veterinary", "waste_basket" ],
+    "building" : [ "dormitory" ],
+    "historic" : [ "monument", "castle", "ruins" ],
+    "landuse" : [ "basin", "brownfield", "cemetery", "reservoir", "winter_sports" ],
+    "leisure" : [ "dog_park", "escape_game", "garden", "golf_course", "ice_rink", "hackerspace", "marina", "miniature_golf", "park", "pitch", "playground", "sports_centre", "stadium", "swimming_area", "swimming_pool", "water_park" ],
+    "office" : [ "diplomatic" ],
+    "shop" : [ "accessories", "alcohol", "antiques", "art", "bag", "bakery", "beauty", "bed", "beverages", "bicycle", "books", "boutique", "butcher", "camera", "car", "car_repair", "car_parts", "carpet", "charity", "chemist", "chocolate", "clothes", "coffee", "computer", "confectionery", "convenience", "copyshop", "cosmetics", "deli", "delicatessen", "department_store", "doityourself", "dry_cleaning", "electronics", "erotic", "fabric", "florist", "frozen_food", "furniture", "garden_centre", "general", "gift", "greengrocer", "hairdresser", "hardware", "hearing_aids", "hifi", "ice_cream", "interior_decoration", "jewelry", "kiosk", "lamps", "laundry", "locksmith", "mall", "massage", "mobile_phone", "motorcycle", "music", "musical_instrument", "newsagent", "optician", "outdoor", "perfume", "perfumery", "pet", "photo", "second_hand", "shoes", "sports", "stationery", "supermarket", "tailor", "tattoo", "ticket", "tobacco", "toys", "travel_agency", "video", "video_games", "watches", "weapons", "wholesale", "wine" ],
+    "sport" : [ "american_football", "archery", "athletics", "australian_football", "badminton", "baseball", "basketball", "beachvolleyball", "billiards", "bmx", "boules", "bowls", "boxing", "canadian_football", "canoe", "chess", "climbing", "climbing_adventure", "cricket", "cricket_nets", "croquet", "curling", "cycling", "disc_golf", "diving", "dog_racing", "equestrian", "fatsal", "field_hockey", "free_flying", "gaelic_games", "golf", "gymnastics", "handball", "hockey", "horse_racing", "horseshoes", "ice_hockey", "ice_stock", "judo", "karting", "korfball", "long_jump", "model_aerodrome", "motocross", "motor", "multi", "netball", "orienteering", "paddle_tennis", "paintball", "paragliding", "pelota", "racquet", "rc_car", "rowing", "rugby", "rugby_league", "rugby_union", "running", "sailing", "scuba_diving", "shooting", "shooting_range", "skateboard", "skating", "skiing", "soccer", "surfing", "swimming", "table_soccer", "table_tennis", "team_handball", "tennis", "toboggan", "volleyball", "water_ski", "yoga" ],
+    "tourism" : [ "alpine_hut", "aquarium", "artwork", "attraction", "bed_and_breakfast", "camp_site", "caravan_site", "chalet", "gallery", "guest_house", "hostel", "hotel", "information", "motel", "museum", "picnic_site", "theme_park", "viewpoint", "zoo" ],
+    "waterway" : [ "dock" ]
+  },
+  "table" : "poi_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "railway" : [ "platform", "yard", "facility", "turntable", "station", "halt" ],
+    "highway" : [ "platform", "rest_area", "services" ],
+    "amenity" : [ "bus_station", "ferry_terminal" ],
+    "aerialway" : [ "station" ],
+    "public_transport" : [ "platform", "station" ]
+  },
+  "table" : "transportation_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "man_made" : [ "pumping_station", "silo", "wastewater_plant", "water_works", "storage_tank" ],
+    "power" : [ "station", "substation", "plant", "plant_part", "generator" ],
+    "building" : [ "silo", "water_tower", "storage_tank" ],
+    "seamark:type" : [ "__any__" ],
+    "utility" : [ "__any__" ],
+    "pipeline" : [ "substation" ]
+  },
+  "table" : "utility_polygon",
+  "filters" : { }
+}, {
+  "mapping" : {
+    "landuse" : [ "reservoir", "basin", "salt_pond" ],
+    "leisure" : [ "swimming_pool" ],
+    "natural" : [ "water", "bay", "spring", "strait" ],
+    "waterway" : [ "__any__" ],
+    "water" : [ "__any__" ],
+    "place" : [ "sea", "ocean" ]
+  },
+  "table" : "water_polygon",
+  "filters" : {
+    "reject" : {
+      "covered" : [ "yes" ]
+    }
+  }
+} ]

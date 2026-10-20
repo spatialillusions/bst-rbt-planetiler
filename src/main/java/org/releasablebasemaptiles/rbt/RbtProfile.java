@@ -1,0 +1,321 @@
+package org.releasablebasemaptiles.rbt;
+
+import static org.releasablebasemaptiles.rbt.Values.*;
+import com.onthegomap.planetiler.FeatureCollector;
+import com.onthegomap.planetiler.Profile;
+import com.onthegomap.planetiler.reader.SourceFeature;
+import com.onthegomap.planetiler.reader.osm.OsmElement;
+import com.onthegomap.planetiler.reader.osm.OsmRelationInfo;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.releasablebasemaptiles.rbt.layers.RoadRules;
+import org.releasablebasemaptiles.rbt.layers.DirectLayers;
+import org.releasablebasemaptiles.rbt.layers.BuildingRules;
+import org.releasablebasemaptiles.rbt.layers.RailLayers;
+import org.releasablebasemaptiles.rbt.layers.LandcoverLayers;
+import org.releasablebasemaptiles.rbt.layers.InfrastructureLayers;
+import org.releasablebasemaptiles.rbt.layers.PlaceLayers;
+import org.releasablebasemaptiles.rbt.layers.UtilityRules;
+
+/** Development profile. Missing source enrichments/generalization are explicitly reported in metadata. */
+public final class RbtProfile implements Profile {
+  public static final Set<String> IMPLEMENTED = Set.of("road_line", "road_polygon", "water_line", "water_polygon", "inland_water_intermittent_polygon", "builtup_polygon", "glacier_polygon", "park_polygon", "ferry_line", "pier_line", "pier_polygon", "culvert_point", "ocean_polygon", "building_polygon", "rail_line", "yard_label", "transportation_station_polygon", "transportation_station_label", "landcover_polygon", "landcover_label", "pipeline_line", "powerline_line", "grain_point", "grain_polygon", "lock_line", "lock_label", "poi_point", "stadium_polygon", "stadium_label", "power_station_polygon", "power_station_label", "pumping_station_polygon", "pumping_station_label", "radar_label", "physical_labels", "us_military_installations_polygon", "us_military_installations_label", "place_labels", "utility_point", "cemetery_polygon", "cemetery_label", "energy_polygon", "energy_label");
+  private final LayerContract contract;
+  private final com.onthegomap.planetiler.geo.PolygonIndex<Boolean> land = com.onthegomap.planetiler.geo.PolygonIndex.create();
+  private final java.util.concurrent.ConcurrentLinkedQueue<org.locationtech.jts.geom.Geometry> pendingLand = new java.util.concurrent.ConcurrentLinkedQueue<>();
+  private final OsmMappings mappings;
+  private final Set<String> enabled;
+  private PlaceLayers places = new PlaceLayers();
+  private org.releasablebasemaptiles.rbt.geometry.SpatialStore geometryStore;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredWater deferredWater;
+  private org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries deferredCemeteries;
+  private Map<String,Object> deferredDiagnostics = Map.of();
+  private com.onthegomap.planetiler.stats.Stats stats;
+  private Map<Long, String> sourceExceptions = Map.of();
+  private final java.util.concurrent.ConcurrentLinkedQueue<Map<String,Object>> diagnosedSourceFailures = new java.util.concurrent.ConcurrentLinkedQueue<>();
+  private final java.util.concurrent.atomic.LongAdder processingFailures = new java.util.concurrent.atomic.LongAdder();
+  private final java.util.concurrent.ConcurrentLinkedQueue<Map<String, Object>> failureExamples = new java.util.concurrent.ConcurrentLinkedQueue<>();
+  private final com.onthegomap.planetiler.geo.PolygonIndex<Boolean> usa = com.onthegomap.planetiler.geo.PolygonIndex.create();
+  private final java.util.concurrent.ConcurrentLinkedQueue<org.locationtech.jts.geom.Geometry> pendingUsa = new java.util.concurrent.ConcurrentLinkedQueue<>();
+  private record RoadRoute(long id, String network) implements OsmRelationInfo {}
+
+  public RbtProfile(LayerContract contract, OsmMappings mappings, Set<String> enabled) {
+    this.contract = contract; this.mappings = mappings; this.enabled = Set.copyOf(enabled);
+    for (String layer : enabled) {
+      contract.layer(layer);
+      if (!IMPLEMENTED.contains(layer)) throw new IllegalArgumentException("Layer is not implemented yet: " + layer);
+    }
+  }
+
+  @Override public List<OsmRelationInfo> preprocessOsmRelation(OsmElement.Relation relation) {
+    String network = relation.getString("network");
+    return relation.hasTag("route", "road") && network != null && !network.isBlank() && !network.contains(":Historic")
+      ? List.of(new RoadRoute(relation.id(), network)) : null;
+  }
+
+  @Override public void processFeature(SourceFeature source, FeatureCollector features) {
+    try { processFeatureInternal(source, features); }
+    catch (RuntimeException e) {
+      if ("osm".equals(source.getSource()) && matchesDiagnosedSourceFailure(source.id(), e, sourceExceptions)) {
+        diagnosedSourceFailures.add(Map.of("source", "osm", "id", source.id(), "error", e.toString(), "diagnosis", sourceExceptions.get(source.id())));
+        return;
+      }
+      processingFailures.increment();
+      if (failureExamples.size() < 100) failureExamples.add(Map.of("source", source.getSource(), "id", source.id(), "error", e.toString()));
+      throw e;
+    }
+  }
+
+  public long processingFailures() { return processingFailures.sum(); }
+  public void setSourceExceptions(Map<Long,String> exceptions) { sourceExceptions = Map.copyOf(exceptions); }
+  public List<Map<String,Object>> diagnosedSourceFailures() { return List.copyOf(diagnosedSourceFailures); }
+  public static boolean matchesDiagnosedSourceFailure(long id, Throwable error, Map<Long,String> exceptions) {
+    String expected = exceptions.get(id);
+    if (expected == null) return false;
+    for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+      if (cause instanceof com.onthegomap.planetiler.geo.GeometryException && cause.getMessage() != null && cause.getMessage().contains(expected)) return true;
+    }
+    return false;
+  }
+  public void setPlaces(PlaceLayers places) { this.places = places; }
+  public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
+  public void enableDeferredWater(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
+    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label")::contains)) {
+      geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
+      if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices);
+      if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
+    }
+  }
+  public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
+  public List<Map<String, Object>> failureExamples() { return List.copyOf(failureExamples); }
+
+  private void processFeatureInternal(SourceFeature source, FeatureCollector features) {
+    if (!source.getSource().equals("osm")) { processAuxiliary(source, features); return; }
+    DirectLayers.process(source, features, mappings, enabled, this::emit);
+    RailLayers.process(source, features, mappings, enabled, this::emit);
+    LandcoverLayers.process(source, features, mappings, enabled, this::emitGeometry);
+    InfrastructureLayers.process(source, features, mappings, enabled, this::emit);
+    if (enabled.contains("place_labels")) places.process(source, features, mappings, this::emit);
+    if (enabled.contains("utility_point")) for (String table : new String[]{"utility_point", "building_polygon"}) {
+      var utilityRow = mappings.row(table, source);
+      if (utilityRow == null) continue;
+      boolean onLand = false;
+      if (table.equals("utility_point") && "wind".equals(string(utilityRow, "generator_source"))) {
+        try { onLand = !land.getIntersecting(source.latLonGeometry()).isEmpty(); }
+        catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Wind shore lookup failed", e); }
+      }
+      var attrs = UtilityRules.attributes(utilityRow, source.tags(), table.equals("building_polygon"), onLand);
+      if (attrs != null) emit("utility_point", source, features, attrs);
+    }
+    Map<String, Object> row;
+    if (deferredCemeteries != null && (row = mappings.row("landuse_polygon", source)) != null) {
+      String type = string(row, "subclass").toLowerCase(Locale.ROOT);
+      if (type.contains("cemetery") || type.contains("graveyard") || Set.of("grave_yard", "grave", "gravesite", "burial_ground").contains(type)) {
+        var attrs = new LinkedHashMap<String,Object>(); put(attrs, "name", Values.name(row));
+        put(attrs, "class", nonempty(string(row, "class"))); put(attrs, "subclass", nonempty(string(row, "subclass")));
+        for (String field : new String[]{"religion", "denomination", "cemetery"}) put(attrs, field, nonempty(string(source.tags(), field)));
+        attrs.put("area", (float) OsmMappings.projectedArea(source)); deferredCemeteries.add(source, attrs);
+      }
+    }
+    if (enabled.contains("road_line") && (row = mappings.row("highway_linestring", source)) != null) {
+      String network = source.relationInfo(RoadRoute.class).stream().map(r -> r.relation())
+        .min(Comparator.comparingInt((RoadRoute r) -> RoadRules.networkPriority(r.network())).thenComparingLong(RoadRoute::id)).map(RoadRoute::network).orElse(null);
+      boolean inUsa = false;
+      if (trimmed(string(row, "ref")) != null && Set.of("motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link").contains(string(row, "subclass"))) {
+        try { inUsa = !usa.getIntersecting(source.latLonGeometry()).isEmpty(); }
+        catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Road country lookup failed", e); }
+      }
+      Map<String, Object> result = RoadRules.line(row, source.tags(), network, inUsa);
+      if (result != null) emit("road_line", source, features, result);
+    }
+    if (enabled.contains("road_polygon") && (row = mappings.row("highway_polygon", source)) != null) {
+      String kind = string(row, "class"), subclass = string(row, "subclass");
+      if (kind.equals("public_transport") && subclass.equals("platform") || kind.equals("highway") && Set.of("pedestrian", "footway", "steps", "path", "cycleway", "bridleway", "corridor").contains(subclass)) {
+        Map<String, Object> attrs = new LinkedHashMap<>();
+        attrs.put("subclass", kind.equals("public_transport") ? "platform" : subclass);
+        attrs.put("area", (float) OsmMappings.projectedArea(source)); put(attrs, "name", Values.name(row));
+        emit("road_polygon", source, features, attrs);
+      }
+    }
+    if ((enabled.contains("water_polygon") || enabled.contains("inland_water_intermittent_polygon")) && (row = mappings.row("water_polygon", source)) != null) {
+      boolean intermittent = bool(row, "intermittent") || Set.of("intermittent", "seasonal", "drystream").contains(string(row, "subclass"));
+      String mapped = classifyWater(string(row, "subclass"));
+      if (intermittent || enabled.contains("water_polygon") && org.releasablebasemaptiles.rbt.layers.WaterRules.permanent(mapped)) {
+        try {
+          var latLon = com.onthegomap.planetiler.geo.GeoUtils.worldToLatLonCoords(source.polygon());
+          var valid = org.locationtech.jts.geom.util.GeometryFixer.fix(latLon);
+          var simplified = org.locationtech.jts.simplify.TopologyPreservingSimplifier.simplify(valid, 0.000001);
+          if (intermittent) emitGeometry("inland_water_intermittent_polygon", source, features, Map.of(), com.onthegomap.planetiler.geo.GeoUtils.latLonToWorldCoords(simplified));
+          else {
+            String waterTag = nonempty(string(source.tags(), "water"));
+            String type = waterTag == null ? mapped : classifyWater(waterTag);
+            int z = org.releasablebasemaptiles.rbt.layers.WaterRules.minimumZoom(BuildingRules.sphericalArea(simplified), type);
+            if (deferredWater != null) deferredWater.add(source.id(), simplified, z);
+            else emitGeometry("water_polygon", source, features, Map.of("subclass", "water", "z_level", z, "capped", false), com.onthegomap.planetiler.geo.GeoUtils.latLonToWorldCoords(simplified));
+          }
+        } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read source water polygon", e); }
+      }
+    }
+    if (enabled.contains("water_line") && (row = mappings.row("waterway_linestring", source)) != null) {
+      String type = classifyWater(string(row, "subclass"));
+      if (Set.of("dam", "lock").contains(type)) return;
+      double length = OsmMappings.projectedLength(source);
+      int z = type.equals("river") || type.equals("canal") ? 10 : type.equals("stream") && length >= 10000 ? 11 : Set.of("stream", "drain", "ditch", "creek").contains(type) ? 12 : 13;
+      Map<String, Object> attrs = new LinkedHashMap<>();
+      attrs.put("subclass", type); attrs.put("z_level", z);
+      put(attrs, "name", nonempty(string(row, "name")));
+      put(attrs, "intermittent", bool(row, "is_intermittent") ? true : null);
+      put(attrs, "brunnel", bool(row, "is_bridge") ? "bridge" : bool(row, "is_tunnel") ? "tunnel" : null);
+      put(attrs, "culvert", "culvert".equals(string(row, "tunnel_type")) ? true : null);
+      emit("water_line", source, features, attrs);
+    }
+  }
+
+  private void processAuxiliary(SourceFeature source, FeatureCollector features) {
+    if (source.getSource().equals("overture")) {
+      Map<String, Object> attrs = BuildingRules.attributes(source);
+      if (attrs != null) emit("building_polygon", source, features, attrs);
+      return;
+    }
+    Map<String, Object> row = new LinkedHashMap<>();
+    source.tags().forEach((key, value) -> { if (value != null) row.put(key.toLowerCase(Locale.ROOT), value); });
+    String layer = source.getSourceLayer() == null ? "" : source.getSourceLayer().toLowerCase(Locale.ROOT);
+    if (source.getSource().equals("physical_centerlines")) {
+      if (nonempty(string(row, "name")) != null) {
+        var attrs = InfrastructureLayers.normal(row); put(attrs, "name", Values.name(row)); emit("physical_labels", source, features, attrs);
+      }
+      return;
+    }
+    if (source.getSource().equals("disdi")) {
+      if (layer.equals("mirtalocations_a")) {
+        var attrs = new LinkedHashMap<String, Object>(); attrs.put("area", (float) OsmMappings.projectedArea(source));
+        for (String[] field : new String[][]{{"sitereportingcomponent", "component"}, {"countryname", "country"}, {"isjointbase", "jointbase"}, {"siteoperationalstatus", "operstatus"}, {"sitename", "sitename"}, {"statenamecode", "state"}}) put(attrs, field[1], nonempty(string(row, field[0])));
+        emit("us_military_installations_polygon", source, features, attrs); emit("us_military_installations_label", source, features, attrs);
+      }
+      return;
+    }
+    if (source.getSource().equals("natural_earth")) {
+      if (enabled.contains("utility_point") && layer.equals("ne_10m_land")) {
+        try { pendingLand.add(org.locationtech.jts.geom.util.GeometryFixer.fix(source.latLonGeometry())); }
+        catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Land polygon read failed", e); }
+      }
+      if (layer.equals("ne_10m_geography_regions_polys") && "Island group".equals(string(row, "featurecla")) && nonempty(string(row, "name")) != null) {
+        var attrs = new LinkedHashMap<String,Object>(); put(attrs, "name", Values.name(row)); attrs.put("class", "island_group");
+        attrs.put("rank", ((Number) row.get("scalerank")).intValue() + 1); emit("place_labels", source, features, attrs);
+      }
+      if (layer.equals("ne_10m_admin_0_countries") && "USA".equals(string(row, "iso_a3"))) {
+        try { pendingUsa.add(org.locationtech.jts.geom.util.GeometryFixer.fix(source.latLonGeometry())); }
+        catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("USA polygon read failed", e); }
+      }
+      if (layer.equals("ne_10m_urban_areas")) emit("builtup_polygon", source, features, Map.of("class", "ne"));
+      if (layer.equals("ne_50m_ocean")) emit("ocean_polygon", source, features, Map.of("subclass", "ocean", "z_level", 0));
+      if (layer.equals("ne_50m_lakes")) emit("water_polygon", source, features, Map.of("subclass", "lake", "z_level", 1, "capped", false));
+      if (Set.of("ne_10m_antarctic_ice_shelves_polys", "ne_10m_glaciated_areas").contains(layer)) {
+        Map<String, Object> attrs = new LinkedHashMap<>(Map.of("source", "ne")); put(attrs, "name", nonempty(string(row, "name")));
+        emit("glacier_polygon", source, features, attrs);
+      }
+    } else if (source.getSource().equals("osm_ocean")) {
+      emit("ocean_polygon", source, features, Map.of("subclass", "ocean", "z_level", 1));
+    } else if (source.getSource().equals("osm_icesheet")) {
+      emit("glacier_polygon", source, features, Map.of("source", "osm", "name", "antarctica_icesheet"));
+    }
+  }
+
+  @Override public void finish(String sourceName, FeatureCollector.Factory collectors, java.util.function.Consumer<FeatureCollector.Feature> next) {
+    if (sourceName.equals("natural_earth")) {
+      for (var polygon : pendingUsa) usa.put(polygon, true);
+      pendingUsa.clear();
+      for (var polygon : pendingLand) land.put(polygon, true);
+      pendingLand.clear();
+    }
+    if (sourceName.equals("disdi") && enabled.contains("us_military_installations_label")) {
+      var point = com.onthegomap.planetiler.reader.SimpleFeature.fromLatLonGeometry(com.onthegomap.planetiler.geo.GeoUtils.JTS_FACTORY.createPoint(new org.locationtech.jts.geom.Coordinate(-75.16, 19.9175)));
+      var features = collectors.get(point);
+      emit("us_military_installations_label", point, features, Map.of("area", 116500000f, "country", "Cuba", "sitename", "US Naval Base Guantanamo Bay"));
+      for (var feature : features) next.accept(feature);
+    }
+    if (sourceName.equals("osm") && geometryStore != null) {
+      var stage = stats == null ? null : stats.startStage("rbt_joins");
+      try {
+        var diagnostics = new LinkedHashMap<String,Object>();
+        if (deferredWater != null) diagnostics.put("water", deferredWater.finish(this, collectors, next));
+        if (deferredCemeteries != null) diagnostics.put("cemeteries", deferredCemeteries.finish(this, collectors, next));
+        diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
+        deferredDiagnostics = diagnostics;
+      }
+      catch (Exception e) {
+        processingFailures.increment(); failureExamples.add(Map.of("source", "osm_finish", "id", -1, "error", e.toString()));
+        throw new IllegalStateException("Deferred geometry generation failed", e);
+      } finally {
+        if (stage != null) stage.stop();
+        try { geometryStore.close(); }
+        catch (Exception e) { processingFailures.increment(); throw new IllegalStateException("Cannot close geometry store", e); }
+      }
+    }
+  }
+
+  public void emit(String id, SourceFeature source, FeatureCollector features, Map<String, Object> attrs) {
+    emitGeometry(id, source, features, attrs, null);
+  }
+
+  public void emitGeometry(String id, SourceFeature source, FeatureCollector features, Map<String, Object> attrs, org.locationtech.jts.geom.Geometry worldGeometry) {
+    if (!enabled.contains(id)) return;
+    LayerContract.Layer layer = contract.layer(id);
+    if (worldGeometry == null && layer.geometry().equals("point") && !source.isPoint()) worldGeometry = RbtGeometry.pointOnSurface(source);
+    Map<String, Object> encoded = new LinkedHashMap<>();
+    for (var field : layer.attributes().entrySet()) {
+      Object value = attrs.get(field.getKey());
+      if (value == null) continue;
+      Object typed = switch (field.getValue()) {
+        case "string" -> value.toString();
+        case "bool", "boolean" -> value instanceof Boolean ? value : OsmMappings.truth(value);
+        case "int", "integer" -> value instanceof Number n ? n.longValue() : new java.math.BigDecimal(value.toString()).longValue();
+        case "float", "double" -> value instanceof Number n ? n.doubleValue() : Double.parseDouble(value.toString());
+        default -> throw new IllegalArgumentException("Unknown contract type " + field.getValue());
+      };
+      encoded.put(field.getKey(), typed);
+    }
+    for (int start = layer.minzoom(); start <= layer.maxzoom(); start++) {
+      if (!layer.visible(encoded, start)) continue;
+      int end = start;
+      while (end < layer.maxzoom() && layer.visible(encoded, end + 1)) end++;
+      FeatureCollector.Feature feature = worldGeometry != null ? features.geometry(id, worldGeometry) : switch (layer.geometry()) {
+        case "polygon" -> features.polygon(id);
+        case "linestring" -> features.line(id);
+        case "point" -> source.isPoint() ? features.point(id) : features.pointOnSurface(id);
+        default -> throw new IllegalArgumentException("Unsupported geometry " + layer.geometry());
+      };
+      feature.setId(0).setZoomRange(start, end).setBufferPixels(5)
+        .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(0.1).setPixelToleranceAtMaxZoom(0);
+      encoded.forEach(feature::setAttr);
+      start = end;
+    }
+  }
+
+  public static String classifyWater(String value) { return org.releasablebasemaptiles.rbt.layers.WaterRules.classify(value); }
+
+  @Override public List<com.onthegomap.planetiler.VectorTile.Feature> postProcessLayerFeatures(String id, int zoom, List<com.onthegomap.planetiler.VectorTile.Feature> features) {
+    var definition = contract.layer(id);
+    if (definition.geometry().equals("polygon") && java.util.Arrays.asList(definition.tileFlags().split("\\s+")).contains("--coalesce")) {
+      try { return org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(features, zoom); }
+      catch (RuntimeException e) {
+        processingFailures.increment(); if (failureExamples.size() < 100) failureExamples.add(Map.of("source", "postprocess:" + id, "id", -1, "error", e.toString()));
+        throw e;
+      }
+    }
+    return features;
+  }
+
+  @Override public String name() { return "Planetiler RBT development candidate"; }
+  @Override public String version() { return "0.1.0"; }
+  @Override public String attribution() { return "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a>"; }
+  @Override public Map<String, String> extraArchiveMetadata() {
+    return Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
+      "rbt:known_gaps", "Remaining auxiliary sources, touching-water unions, river relation unions, pre-tiling normalization, and other output layers pending",
+      "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");
+  }
+}

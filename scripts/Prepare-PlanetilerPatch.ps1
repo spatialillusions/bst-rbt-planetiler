@@ -1,0 +1,93 @@
+$ErrorActionPreference = 'Stop'
+$repo = [IO.Path]::GetFullPath("$PSScriptRoot/..")
+$manifest = Get-Content -LiteralPath "$repo/vendor/planetiler-provenance.json" -Raw | ConvertFrom-Json
+$base = "$repo/vendor/planetiler"
+$out = "$repo/target/generated-sources/planetiler-overlay"
+
+function Replace-ExactlyOnce([string]$Text, [string]$Old, [string]$New) {
+    if ([regex]::Matches($Text, [regex]::Escape($Old)).Count -ne 1) { throw "Patch context not unique/found: $Old" }
+    return $Text.Replace($Old, $New)
+}
+
+foreach ($file in $manifest.files) {
+    $source = Join-Path $base $file.path
+    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $file.sha256) { throw "Upstream source changed: $($file.path)" }
+    if ($file.path -notlike '*.java') { continue }
+    $text = [IO.File]::ReadAllText($source).Replace("`r`n", "`n")
+    if ($file.path -like '*/VectorTile.java') {
+        $text = Replace-ExactlyOnce $text '  private static final double SIZE = 256d;' @'
+  private static final double SIZE = 256d;
+  private final int outputScale;
+
+  public VectorTile() { this(0); }
+
+  public VectorTile(int outputScale) {
+    if (outputScale < 0 || outputScale > 4) throw new IllegalArgumentException("Invalid output scale");
+    this.outputScale = outputScale;
+  }
+'@
+        $text = Replace-ExactlyOnce $text '.setExtent(EXTENT)' '.setExtent(EXTENT << outputScale)'
+        $text = Replace-ExactlyOnce $text '        assert layer.getExtent() == 4096;' @'
+        int layerScale = Integer.numberOfTrailingZeros(layer.getExtent()) - 12;
+        if (layerScale < 0 || layer.getExtent() != (4096 << layerScale)) {
+          throw new IllegalArgumentException("Unsupported tile extent " + layer.getExtent());
+        }
+'@
+        $text = Replace-ExactlyOnce $text 'new VectorGeometry(Ints.toArray(feature.getGeometryList()), GeometryType.valueOf(feature.getType()), 0)' 'new VectorGeometry(Ints.toArray(feature.getGeometryList()), GeometryType.valueOf(feature.getType()), layerScale)'
+        $text = Replace-ExactlyOnce $text '        VectorTileProto.Tile.Feature.Builder featureBuilder = VectorTileProto.Tile.Feature.newBuilder()' @'
+        if (feature.geometry().scale() != outputScale) {
+          throw new IllegalStateException("Geometry scale differs from layer extent");
+        }
+        VectorTileProto.Tile.Feature.Builder featureBuilder = VectorTileProto.Tile.Feature.newBuilder()
+'@
+        $text = Replace-ExactlyOnce $text '    public VectorGeometry unscale() {' @'
+    /** Rescale commands without interpreting them as a different geographic extent. */
+    public VectorGeometry rescale(int targetScale) {
+      if (targetScale < 0 || targetScale > 17) throw new IllegalArgumentException("Invalid target scale");
+      return scale == targetScale ? this : new VectorGeometry(
+        VectorTile.unscale(commands, scale - targetScale, geomType), geomType, targetScale);
+    }
+
+    public VectorGeometry unscale() {
+'@
+        $text = Replace-ExactlyOnce $text '    return new VectorGeometryMerger(geometryType);' '    return new VectorGeometryMerger(geometryType, 0);'
+        $text = Replace-ExactlyOnce $text '  public static class VectorGeometryMerger implements Consumer<VectorGeometry> {' @'
+  /** Explicit precision for RBT coalescing; ordinary upstream callers retain scale zero. */
+  public static VectorGeometryMerger newMerger(GeometryType geometryType, int scale) {
+    return new VectorGeometryMerger(geometryType, scale);
+  }
+
+  public static class VectorGeometryMerger implements Consumer<VectorGeometry> {
+    private final int mergeScale;
+'@
+        $text = Replace-ExactlyOnce $text '    private VectorGeometryMerger(GeometryType geometryType) {' @'
+    private VectorGeometryMerger(GeometryType geometryType, int scale) {
+      if (scale < 0 || scale > 17) throw new IllegalArgumentException("Invalid merger scale");
+      this.mergeScale = scale;
+'@
+        $text = Replace-ExactlyOnce $text '      var commands = vectorGeometry.unscale().commands();' '      var commands = vectorGeometry.rescale(mergeScale).commands();'
+        $text = Replace-ExactlyOnce $text '      return new VectorGeometry(result.toArray(), geometryType, 0);' '      return new VectorGeometry(result.toArray(), geometryType, mergeScale);'
+    } elseif ($file.path -like '*/FeatureRenderer.java') {
+        $text = Replace-ExactlyOnce $text 'VectorTile.encodeGeometry(geom, scale),' 'VectorTile.encodeGeometry(geom, Math.max(scale, RbtPrecision.outputScale(tile.z()))),'
+    }
+    # FeatureRenderer has no Profile import: add the precision import next to VectorTile instead.
+    if ($file.path -like '*/FeatureRenderer.java') {
+        $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
+        $text = Replace-ExactlyOnce $text '          geom = GeoUtils.snapAndFixPolygon(geom, stats, "render");' @'
+          geom = GeoUtils.snapAndFixPolygon(geom,
+            new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
+'@
+    } elseif ($file.path -like '*/FeatureGroup.java') {
+        $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
+        $text = Replace-ExactlyOnce $text '        VectorTile tile = new VectorTile();' '        VectorTile tile = new VectorTile(RbtPrecision.outputScale(tileCoord.z()));'
+        $text = Replace-ExactlyOnce $text 'private static void unscaleAndRemovePointsOutsideBuffer(List<VectorTile.Feature> features, double maxPointBuffer)' 'private static void unscaleAndRemovePointsOutsideBuffer(List<VectorTile.Feature> features, double maxPointBuffer, int outputScale)'
+        $text = Replace-ExactlyOnce $text 'if (geometry.scale() != 0) {' 'if (geometry.scale() != outputScale) {'
+        $text = Replace-ExactlyOnce $text 'geometry = geometry.unscale();' 'geometry = geometry.rescale(outputScale);'
+        $text = Replace-ExactlyOnce $text 'unscaleAndRemovePointsOutsideBuffer(features, config.maxPointBuffer());' 'unscaleAndRemovePointsOutsideBuffer(features, config.maxPointBuffer(), RbtPrecision.outputScale(tileCoord.z()));'
+    }
+    $relative = ($file.path -split '/src/main/java/')[1]
+    $target = Join-Path $out $relative
+    New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+    [IO.File]::WriteAllText($target, $text, [Text.UTF8Encoding]::new($false))
+    Write-Output "PATCHED $relative"
+}

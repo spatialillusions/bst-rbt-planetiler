@@ -1,0 +1,232 @@
+# RBT testing and verification guide
+
+This is the required test design for the [implementation phases](implementation-plan.md). The portable build, rule tests, real GeoJSON/PBF archive tests, source preparation checks, MVT/schema inspector, and five-style renderer comparisons are implemented in part. See the [execution log](execution-log.md) for current commands and evidence. Complete regional coverage, numeric parity budgets, topology checks, matched resource benchmarks, and the planet gate remain open.
+
+Tests must answer three separate questions: are the source inputs valid, does the candidate preserve RBT behavior, and what resources does the complete build require? A successful Java exit code or an attractive screenshot does not answer all three.
+
+## Test levels and when to run them
+
+| Level | Inputs and checks | Run frequency | Evidence |
+|---|---|---|---|
+| L0 Tooling | Config/schema syntax, source-script behavior, documentation links | Every relevant PR | CI log |
+| L1 Rule/unit | Tiny synthetic tags, geometries, tabular records, matching candidates | Every profile/adapter PR | Test results and expected records |
+| L2 Archive integration | Tiny PBF plus auxiliary fixtures through the real runner into MBTiles | Every profile/core PR | Decoded schema/features, metadata, error summary |
+| L3 Regional parity | Real extracts and prepared source subsets, all required families | Family completion and Phase 8 | Schema/geometry reports and paired renders |
+| L4 Resource benchmark | Frozen regional inputs and a matched RBT baseline where available | Before/after meaningful optimization | Stage metrics, memory and disk high-water marks |
+| L5 Planet acceptance | Complete global archive and stratified sample suite | Release candidate | Global checks, parity reports, checksum and manifest |
+
+Keep L1/L2 small enough for ordinary CI. Do not download the planet or 277 GB of Overture buildings in a PR test. Cache approved fixtures with their provenance; keep large regional/planet checks as explicitly invoked jobs.
+
+## Test fixture contract
+
+Each fixture needs an ID, purpose, source/rule revision, input records, expected behavior, and the task/layer it covers. Expected results must be specified independently from the implementation under test.
+
+Use these categories:
+
+1. **Tag/classification fixtures:** positive and negative tag combinations, lifecycle states, bridge/tunnel combinations, missing/empty names, numeric-looking strings, invalid numbers, and explicit booleans.
+2. **Tabular/source fixtures:** quoted delimiters, Unicode/local and English names, UTF-8 BOM, null vs empty values, retired names, duplicate records, leading zeros, missing coordinates, and unexpected headers.
+3. **Spatial fixtures:** inside/outside, touching/overlapping polygons, holes/islands, multipart geometry, invalid rings, very small features, equal-distance matches, and near-threshold distances.
+4. **OSM fixtures:** a node, open way, closed way, multipolygon with hole, relation crossing the extract boundary, and the OSM building features needed by non-building output layers.
+5. **Zoom fixtures:** values just below, at, and above each eligibility threshold. Test lower zooms where a feature must be absent and higher zooms where its attributes/geometry change.
+6. **Precision fixtures:** nearby vertices and narrow channels distinguishable at extent 16,384 but not 4,096, near tile edges and tile corners as well as in tile interiors.
+
+For example, a building-area fixture must state the ground area, expected eligibility, and exact rounding rules. Do not calculate the expected result by calling the same area helper as the production implementation. Preserve source geometries and independently checked expected values, including high-latitude cases.
+
+### Required rule-specific examples
+
+| Feature/rule | Required positive and negative checks |
+|---|---|
+| Road zoom filter | Effective layer minimum applies even if a filter branch mentions an earlier zoom; motorway/primary/local/construction classes enter at their actual configured levels |
+| Road/rail references | Multiple refs, country/network-dependent values, lifecycle/brunnel fields, empty ref handling |
+| Overture buildings | Area below/at/above 1 m²; z11 at 40,000 m²; z12 at 6,400 m²; eligible smaller buildings at z13; booleans and integer conversions |
+| Water replacement | Touching members capped below the merged replacement range; exactly one intended representation at z12/z13; isolated water preserved |
+| Water topology | Connected lakes joined by a narrow river, island/hole, separate nearby basins, coast meeting inland water |
+| Land cover | Same-class touching polygons vs different-class touching polygons; leaf properties; wetland normalization; original vs clipped area; cascade levels |
+| Place names | NGA/NE/OSM priority, retired records, variant names, city/town vs minor-place fallback, equal matches, explicit capital overrides |
+| Administrative lines | FieldMaps inclusion/exclusion, LSIB pair attestation, supplement rules, disputed status, name formatting, QA warning behavior |
+| Airports | Missing/duplicate codes, multiple runways, surface mapping, OSM point/polygon match, heliport/hospital flags |
+| Dams/ports/cemeteries | Containment, geometry intersection length, geography buffer, deduplication and rank/area-part results |
+| Utility/radar | OSM polygon-derived features and land/offshore matching still work with Overture as the visible building source |
+
+## Source validation
+
+The existing downloader computes SHA-256 and performs initial signature/size/archive-directory checks. `Test-AuxiliarySources.ps1 -VerifyHashes` rechecks completed files against those recorded hashes. These checks establish local integrity relative to the saved download; they do not independently certify the publisher's content or prove a source reader can consume it.
+
+Phase 1 adds:
+
+- ZIP member-name safety, full decompression/CRC tests, and required-member checks.
+- GeoPackage SQLite integrity/layer/schema/CRS checks and sample geometry reads.
+- Shapefile companion-file checks, feature bounds, CRS, and sample attribute/geometry reads.
+- Parquet footer/schema and actual row-group decoding; `PAR1` alone is insufficient.
+- CSV/text content/header/delimiter/encoding checks and coordinate validity.
+- Prepared-output row counts, selected field types, geometry bounds, source hash, and preparation command/version.
+
+A zero-byte HEAD response is not proof of an empty GET download. Conversely, HTTP 200 is not proof of geospatial data. The initial LSIB HEAD probe returned 403 while its actual GET download succeeded; diagnose the actual file/GET result.
+
+Test source operations with a small local HTTP fixture server: normal download; range support; ignored range/exit 33 with full retry; changed ETag; 404/403; HTML 200; interrupted transfer; empty/truncated payload; mismatched expected size; stale status; concurrent launch; and graceful stop. Existing completed files must not be falsely skipped when their catalog identity is incompatible.
+
+## MBTiles and vector tile validation
+
+Implement these checks against both tiny generated archives and selected real tiles:
+
+1. Open SQLite read-only. Verify the logical `metadata` and `tiles` interfaces, metadata uniqueness/values, coordinate ranges, and final archive closure. Use targeted samples routinely; reserve expensive complete scans/integrity checks for explicit acceptance jobs.
+2. Convert XYZ viewer coordinates to MBTiles TMS rows correctly: `tmsY = (2^zoom - 1) - xyzY`. Test known locations at more than one zoom. The reference is normalized internally with `map` and `images`; use its `tiles` view instead of assuming a flat physical table.
+3. Decompress gzip when present and decode MVT using the extent stored on each layer. Compare geometries in a common coordinate system after reading that extent; integer coordinates from different extents cannot be compared directly.
+4. Validate actual feature geometry/type, property wire/value types, null/omitted behavior, allowed vocabularies, and duplicate/unknown keys. JSON metadata's `Number` category does not settle whether a style expects a string, boolean, or a particular numeric conversion in features.
+5. Validate effective zoom predicates at transition levels, including attribute changes and merged/generalized replacements. `z_level` may identify an upstream representation; do not assume it simply equals the current tile zoom.
+6. Confirm only intended non-contour layers are emitted. No internal helper layers, contour metadata, or duplicate OSM building output should appear. A layer may be absent from an individual empty/sparse tile; exercise every required layer across a fixture/case suite.
+7. Check deterministic semantic output across repeated runs and worker counts. Normalize feature/property ordering and compression before evaluating determinism. Do not require byte-identical SQLite files or identical gzip bytes.
+8. Count and report skipped/invalid features, failed repairs, uncaught processing errors, unexpected empty sources, and missing source layers. An archive that opens successfully can still be incomplete.
+
+Metadata checks include zoom range 0–13, global bounds for the final planet, appropriate regional bounds for test extracts, profile/build identity, source attribution, and accurate vector-layer definitions. Do not copy the reference's production date into a new build.
+
+## Geometry comparison protocol
+
+### Controlled fixtures and matched-source cases
+
+For simple exact-rule fixtures, require exact classification and expected geometry after the specified quantization. For union/generalization cases, compare intended coverage and topology as well as feature attributes; equivalent unions need not have identical feature counts or ring ordering.
+
+Measure:
+
+- Coverage difference using symmetric difference of polygons in a defined common CRS.
+- Boundary displacement using a suitable Hausdorff or sampled boundary-distance measure.
+- Holes/islands, connected components, preserved narrow channels, and invalid geometries.
+- Label anchors relative to their source geometry and expected placement rule.
+- Continuity of matching features in adjacent tile and partition mosaics.
+- Duplicate overlapping surfaces or missing replacements at zoom changes.
+
+Choose a comparison CRS and distance/area units per case. A degree tolerance, a Web Mercator metre, a geodesic metre, and a screen pixel are not interchangeable. Normalize extents and define the image scale before interpreting a pixel error.
+
+### Extract and partition boundaries
+
+Generate the processing extract with complete multipolygon relation dependencies and a margin beyond the displayed region. Select the margin based on the largest spatial join/buffer/generalization influence, not a universal hardcoded tile buffer. Some connectivity-based unions have nonlocal effects; a finite halo needs reconciliation or a source-wide preprocessing strategy.
+
+Run a larger-context build and compare only the common interior. A mismatch there indicates insufficient context or inconsistent partition processing. Buffering rendered geometry alone does not fix missing source neighbors.
+
+### Error budgets
+
+Phase 2 must version per-case tolerances in the comparison configuration. The following rules apply before numeric budgets are filled:
+
+| Check | Acceptance rule |
+|---|---|
+| Synthetic classification/types/eligibility | Exact expected values; no blanket percentage tolerance |
+| Administrative and naming exceptions | Exact reviewed intended behavior |
+| Required layers and inputs | All covered; no unexplained omission |
+| Invalid geometry, cracks, lost islands/channels | No unexplained defects accepted |
+| Real matched-source boundary displacement/coverage | Numeric per-case budget established from required detail and reviewed before candidate evaluation |
+| Historical reference differences | Explained with input evidence or a matched-input oracle; otherwise unresolved/failing |
+| Render pixel metrics | Budgets calibrated against renderer repeatability and reviewed case expectations; metrics supplement geographic review |
+
+An unset budget is an open task, not an automatic pass. Do not loosen a threshold in the same change merely to hide a regression. Record any deliberate finite compatibility exception and its reviewer decision.
+
+## Geographic regression matrix
+
+Coordinates below are initial case centers. Fix exact camera/bounds and choose feature-specific subcases during Phase 2. Do not assume every named location exercises every required layer.
+
+| Case | Initial center or selection | Zooms/views | Purpose |
+|---|---|---|---|
+| World | Global tile coverage | z0–4 | Small-scale ocean/land/glaciers/admin/name hierarchy |
+| Stockholm | 18.0686 E, 59.3293 N; archipelago subcase | z5, 9, 11–13; overzoom z15/17 | Islands, coastline, buildings, piers, ferries, land cover |
+| Rotterdam | 4.48 E, 51.92 N; port subcase | z8–13; overzoom | Ports, industrial areas, canals, utilities, transport |
+| Tokyo | 139.6917 E, 35.6895 N | z5, 9, 11–13; overzoom | Dense geometry/labels, tile size, building detail |
+| Washington | 77.0365 W, 38.8977 N; separate airport/military sites | z5, 9, 11–13 | US names, administrative/transport/installation features |
+| Great Lakes | Erie–Niagara–Ontario connection; pick fixed cases | z5–13 and adjacent-tile mosaics | Connected water generalization and real narrow channels |
+| Disputed/admin exceptions | Select from pinned `027_admin.sql` and place overrides | z0–13 as relevant | Boundary representation, status, labels and capital rules |
+| Antimeridian | Fiji case around 179.9 E, 16.5 S; include both longitude sides | z3, 5, 9, 13 | Wrapping, duplicated/missing coast geometry, seams |
+| Polar | Arctic coastline plus Antarctic ice shelf/ice sheet cases | z0–13 within Web Mercator limits | Ice sources, latitude handling, global coverage |
+| Feature-specific | Airports/heliports, dams, energy, grain, culverts, cemeteries, stadiums | Actual eligibility transitions | Cover rare layers and composite rules |
+| Empty/open ocean | Around 150 W, 0 N plus sparse land tile | z5, 9, 13 | Valid sparse output and ocean behavior |
+
+For each high-risk geometry case, render adjacent tiles and a combined mosaic. A centered screenshot can hide cracks at tile edges. Preserve both display bounds and larger processing bounds in the run manifest.
+
+## TileServer GL rendering protocol
+
+Use the supplied assets under `test-data/tileserver-gl/`. The existing configuration points to RBT, terrain, fonts, and styles. It also references `RBT-OVERLAY`, whose directory is absent in this workspace. Validate assets and use a generated comparison configuration for the five available directories: `RBT-TOPO`, `RBT-DARK`, `RBT-LIGHT`, `RBT-BROWN`, and `RBT-GRAY`.
+
+The harness must:
+
+1. Pin the TileServer GL/runtime/image version and renderer environment. Record container digest where applicable.
+2. Keep original assets unchanged. Generate reference and candidate configuration/style copies under `test-output/comparisons/<run-id>/`.
+3. Point each style copy at its own vector source, retaining identical style expressions, glyphs, sprites, terrain data, and raster encoding. Choose absolute/container-resolved paths explicitly; current relative paths must be resolved from the correct config location.
+4. Remove every contour-dependent style layer from both copies, using the referenced source-layer rather than a guessed style-layer ID. Verify the generated style has no remaining missing contour dependencies. Keep source-map changes and contour removal as the only intentional styling differences.
+5. Render fixed cameras with identical viewport dimensions, zoom, bearing, pitch, device scale, language/fonts, terrain configuration, and layer visibility. Overzoom the z13 archive without generating an extra candidate zoom just for the test.
+6. Wait for server readiness and loaded glyphs/sprites/tiles. Fail on startup errors, missing assets, HTTP errors, or a blank/uninitialized image. Do not score a failed render as an empty successful map.
+7. Save `reference.png`, `candidate.png`, an overlay, a difference image, camera/settings JSON, and per-case results. Annotate targeted areas for label/topology review.
+8. Establish a reference/reference repeatability baseline. If labels or raster output vary, stabilize the environment or characterize the variation before applying candidate thresholds.
+
+A one-file visual comparison CLI is planned in Phase 2; no working launch/render command is provided yet. When implemented, document exact start, ready-check, render, and stop commands here and test them from a fresh checkout. Never mount the reference dataset as a writable candidate output directory.
+
+## Difference triage
+
+Every difference record needs a case ID, layer, zoom/tile/camera, feature/source IDs if available, expected vs actual behavior, classification, evidence, owner, and resolution.
+
+| Classification | Required evidence |
+|---|---|
+| Implementation | A rule/fixture demonstrating incorrect mapping, matching, geometry, or encoding; add a regression test |
+| Source date/version | Identify changed source records or prove behavior with matched-input RBT/candidate outputs |
+| Precision/generalization | Quantify lost detail/topology/displacement and relate it to the reviewed precision decision |
+| Renderer/environment | Show the data agree and demonstrate environment/style/font/render behavior causing the difference |
+| Unresolved | Remains failing until investigated; do not relabel as acceptable noise |
+
+The reference was produced before the local OSM planet and pinned current Overture release. A raw count or pixel difference alone cannot determine which classification applies.
+
+## Performance and storage measurement protocol
+
+Benchmark after passing compatibility checks. Record a machine-readable run manifest with:
+
+- Code commit, Planetiler artifact/core revision, dependency and JDK/runtime identities.
+- Source catalog hash, OSM snapshot/header, all used raw/prepared input hashes, and Overture release.
+- Processing/comparison bounds, zooms, all enabled layers, precision, contour exclusion, worker counts, heap/mmap configuration, and temporary/output paths.
+- Machine CPU/thread count, total RAM, OS, storage type/volume/free space, and execution environment.
+- Cache policy: downloads, preparation, OS page cache, and repeated runs. Compare like with like and label cold/warm runs.
+- Separate download, prepare, OSM passes, enrichment/generalization, sort, archive, and validation times; include end-to-end time with a clearly defined start/end.
+- CPU utilization/time; peak total memory rather than JVM heap alone; page-cache/mmap pressure and child processes; temporary disk high-water mark and final archive size.
+- Input/output feature counts, per-layer/tile size summaries, skipped/error counts, and the parity result.
+
+Run paired regional benchmarks first. If feasible, run RBT with the same sources/area/precision and exclude contours equally. Include RBT's Overture preprocessing and candidate preparation in equivalent totals. If only the supplied historical global output and upstream sizing statements are available, report the Planetiler measurements without claiming a directly measured speedup.
+
+Define the desired runtime/RAM/disk targets in a reviewed Phase 9 decision before publishing success claims. No numeric improvement has been measured in this repository yet. Growing temporary disk beyond the available volume is a failed capacity gate, even if heap fits.
+
+## Evidence layout and test commands
+
+Proposed evidence layout:
+
+```text
+test-output/<run-id>/
+  manifest.json
+  logs/
+  metrics.json
+  validation/schema.json
+  validation/geometry.json
+  validation/differences.json
+  comparisons/<case>/<style>/
+    settings.json
+    reference.png
+    candidate.png
+    overlay.png
+    difference.png
+    result.json
+```
+
+Record paths and concise results in the tracked phase evidence record. Share/archive important artifacts outside a developer's ignored workspace before relying on them for release review.
+
+| Command/interface | Availability |
+|---|---|
+| `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-AuxiliarySources.ps1` | Exists; exits 1 while incomplete |
+| Same command with `-VerifyHashes` | Exists; hashes completed files and still exits 1 if other entries are incomplete |
+| `./mvnw -B verify` / `.\mvnw.cmd -B verify` | Planned after Phase 3 creates the wrapper/project; not runnable now |
+| Regional extract/build/inspect/compare/benchmark commands | Must be implemented and documented in Phases 2–9; no existing commands implied |
+
+## Final acceptance checklist
+
+- [ ] All 535 input files pass hash checks and all source families pass content validation.
+- [ ] The layer contract covers all 59 non-contour layers and the layer register has reviewed evidence for each.
+- [ ] Unit/profile/archive tests pass, including source priorities, zoom transitions, field types, and explicit exceptions.
+- [ ] Output precision is preserved or a specific reviewed compatibility exception is recorded.
+- [ ] Regional geometry/topology/partition/adjacent-tile checks pass with fixed budgets.
+- [ ] All five style comparisons pass without contours on either side; terrain/fonts/sprites match.
+- [ ] No unresolved difference or uninvestigated geometry/source-processing error remains.
+- [ ] Planet source identity, coverage, metadata, schema, and sampled high-zoom output pass.
+- [ ] Resource numbers include all required processing and have a clearly stated baseline/cache policy.
+- [ ] Output and evidence checksums/manifests are retained and another developer can reproduce the documented workflow.
+- [ ] The original reference assets remain unchanged; later contour integration has an explicit supported handoff.

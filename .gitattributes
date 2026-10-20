@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
+
+# Upstream provenance hashes refer to the exact vendored bytes.
+vendor/** -text
+src/test/resources/fixtures/*.pbf -text
