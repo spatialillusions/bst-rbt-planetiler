@@ -35,9 +35,12 @@ public final class RbtProfile implements Profile {
     "rail_line", "road_line", "road_polygon", "stadium_label",
     "stadium_polygon", "transportation_station_label", "transportation_station_polygon", "us_military_installations_label",
     "us_military_installations_polygon", "utility_point", "water_line", "water_polygon",
-    "yard_label", "airport_polygon", "airport_label", "heliport_point", "runway_line"
+    "yard_label", "airport_polygon", "airport_label", "heliport_point", "runway_line",
+    "dam_polygon", "dam_line", "dam_label", "hydrographic_label",
+    "adm0_line", "adm0_label", "adm1_line", "adm1_label", "adm2_line", "adm2_label"
   );
   private final LayerContract contract;
+  private final com.fasterxml.jackson.databind.JsonNode credits;
   private final com.onthegomap.planetiler.geo.PolygonIndex<Boolean> land = com.onthegomap.planetiler.geo.PolygonIndex.create();
   private final java.util.concurrent.ConcurrentLinkedQueue<org.locationtech.jts.geom.Geometry> pendingLand = new java.util.concurrent.ConcurrentLinkedQueue<>();
   private final OsmMappings mappings;
@@ -49,6 +52,7 @@ public final class RbtProfile implements Profile {
   private org.releasablebasemaptiles.rbt.geometry.DeferredPorts deferredPorts;
   private org.releasablebasemaptiles.rbt.geometry.DeferredIslands deferredIslands;
   private org.releasablebasemaptiles.rbt.geometry.DeferredAirports deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(null);
+  private org.releasablebasemaptiles.rbt.geometry.DeferredDams deferredDams;
   private Map<String,Object> deferredDiagnostics = Map.of();
   private com.onthegomap.planetiler.stats.Stats stats;
   private Map<Long, String> sourceExceptions = Map.of();
@@ -61,6 +65,8 @@ public final class RbtProfile implements Profile {
 
   public RbtProfile(LayerContract contract, OsmMappings mappings, Set<String> enabled) {
     this.contract = contract; this.mappings = mappings; this.enabled = Set.copyOf(enabled);
+    try { credits = new com.fasterxml.jackson.databind.ObjectMapper().readTree(java.nio.file.Path.of("config/source-credits.json").toFile()); }
+    catch (java.io.IOException e) { throw new java.io.UncheckedIOException("Cannot read source credits",e); }
     for (String layer : enabled) {
       contract.layer(layer);
       if (!IMPLEMENTED.contains(layer)) throw new IllegalArgumentException("Layer is not implemented yet: " + layer);
@@ -100,17 +106,19 @@ public final class RbtProfile implements Profile {
   public void setPlaces(PlaceLayers places) { this.places = places; }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
-    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point")::contains)) {
+    if (enabled.stream().anyMatch(Set.of("water_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices);
       if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
       if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore);
       if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore);
       deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
+      if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
   public void setAirportData(org.releasablebasemaptiles.rbt.sources.AirportData data, org.releasablebasemaptiles.rbt.layers.AirportRules rules, int maxMatches) { deferredAirports.setData(data,rules,maxMatches); }
+  public void setDamDependencyBudget(long maximumRecords) { if (deferredDams != null) deferredDams.setMaximumRecords(maximumRecords); }
   public List<Map<String, Object>> failureExamples() { return List.copyOf(failureExamples); }
 
   private void processFeatureInternal(SourceFeature source, FeatureCollector features) {
@@ -123,6 +131,7 @@ public final class RbtProfile implements Profile {
     if (enabled.contains("place_labels")) places.process(source, features, mappings, this::emit);
     if (deferredIslands != null) deferredIslands.process(source, features, mappings, this);
     deferredAirports.process(source, features, mappings, enabled, this);
+    if (deferredDams != null) deferredDams.process(source,mappings);
     if (enabled.contains("utility_point")) for (String table : new String[]{"utility_point", "building_polygon"}) {
       var utilityRow = mappings.row(table, source);
       if (utilityRow == null) continue;
@@ -212,6 +221,8 @@ public final class RbtProfile implements Profile {
     Map<String, Object> row = new LinkedHashMap<>();
     source.tags().forEach((key, value) -> { if (value != null) row.put(key.toLowerCase(Locale.ROOT), value); });
     String layer = source.getSourceLayer() == null ? "" : source.getSourceLayer().toLowerCase(Locale.ROOT);
+    if (source.getSource().startsWith("admin_")) { emit(source.getSource().substring(6),source,features,row); return; }
+    if (source.getSource().equals("hydrographic")) { emit("hydrographic_label",source,features,row); return; }
     if (source.getSource().equals("physical_centerlines")) {
       if (nonempty(string(row, "name")) != null) {
         var attrs = InfrastructureLayers.normal(row); put(attrs, "name", Values.name(row)); emit("physical_labels", source, features, attrs);
@@ -275,6 +286,7 @@ public final class RbtProfile implements Profile {
         if (deferredPorts != null) diagnostics.put("ports", deferredPorts.finish(this, collectors, next));
         if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, next));
         if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", deferredAirports.finish(this, enabled, collectors, next));
+        if (deferredDams != null) diagnostics.put("dams",deferredDams.finish(this,enabled,collectors,next));
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
         deferredDiagnostics = diagnostics;
       }
@@ -343,11 +355,12 @@ public final class RbtProfile implements Profile {
 
   @Override public String name() { return "Planetiler RBT development candidate"; }
   @Override public String version() { return "0.1.0"; }
-  @Override public String attribution() { return "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a>"; }
+  @Override public String attribution() { return credits.path("attribution").asText(); }
   @Override public Map<String, String> extraArchiveMetadata() {
     return Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
       "rbt:tag_compatibility", mappings.compatibility(),
-      "rbt:known_gaps", "Land-cover dissolves, river relation unions, aeroway/dam/admin/hydrographic families, and remaining normalization pending",
+      "license", credits.path("license").toString(),
+      "rbt:known_gaps", "Land-cover dissolves, river relation unions, remaining normalization, complete global NGA recovery, dam dependency partitioning, numerical LSIB audit parity, and regional/global acceptance pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748");
   }
 }

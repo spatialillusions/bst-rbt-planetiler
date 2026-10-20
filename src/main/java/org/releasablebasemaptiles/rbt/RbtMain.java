@@ -47,10 +47,15 @@ public final class RbtMain {
       }
       profile.setSourceExceptions(allowed);
     }
-    if (!fixtureMode && enabled.contains("place_labels")) profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.load(RbtSources.preparedSource("nga_geonames_populated_places"), RbtSources.selectedSource("natural_earth_10m")));
+    if (!fixtureMode && enabled.contains("place_labels")) {
+      var source = RbtSources.ngaSource("populated_places",args.getString("region","Prepared regional source name","stockholm"));
+      args = args.withDefault("nga_places_path",source.data().toString()).withDefault("nga_places_manifest",source.manifest().toString());
+      profile.setPlaces(org.releasablebasemaptiles.rbt.layers.PlaceLayers.load(Path.of(args.getString("nga_places_path","Frozen NGA populated-place records",null)),RbtSources.selectedSource("natural_earth_10m")));
+    }
     Path joinRoot = Path.of(args.getString("tmpdir", "Temporary working directory", "test-output/tmp"));
     protectTemporaryDirectory(joinRoot, input, output);
     profile.enableGeometryJoins(joinRoot.resolve("rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite"), args.getInteger("max_join_records", "Water connectivity record budget (4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in one water union before partitioning is required", 2_000_000));
+    profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     if (!fixtureMode && (enabled.contains("airport_label") || enabled.contains("heliport_point"))) {
       var airports = org.releasablebasemaptiles.rbt.sources.AirportData.load(RbtSources.preparedSource("ourairports_airports"), enabled.contains("airport_label") ? RbtSources.preparedSource("ourairports_runways") : null);
       profile.setAirportData(airports,new org.releasablebasemaptiles.rbt.layers.AirportRules(Path.of("config/runway-surfaces.json")),args.getInteger("max_airport_matches","Airport join tuple budget",1_000_000));
@@ -77,6 +82,7 @@ public final class RbtMain {
     manifest.put("commandArguments", Arrays.asList(argv));
     manifest.put("toolchainLockSha256", sha256(Path.of("config/toolchain-lock.json")));
     manifest.put("contractSha256", sha256(Path.of("config/layer-contract.json")));
+    manifest.put("sourceCreditsSha256", sha256(Path.of("config/source-credits.json")));
     manifest.put("rbtRuleProvenanceSha256", sha256(Path.of("vendor/rbt-schema-provenance.json")));
     Path inputManifest = Path.of(input + ".source.json");
     if (Files.isRegularFile(inputManifest)) manifest.put("inputProvenance", new ObjectMapper().readValue(inputManifest.toFile(), Map.class));

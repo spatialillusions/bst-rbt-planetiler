@@ -11,6 +11,17 @@ import java.util.Set;
 
 public final class RbtSources {
   private RbtSources() {}
+  public record NgaSource(Path data, Path manifest) {}
+  public static NgaSource ngaSource(String family, String region) throws Exception {
+    // Keep the bounded development lookup stable when a global download completes mid-session.
+    for (String scope : new String[]{region,"global"}) {
+      Path manifest = Path.of("test-data/auxiliary/nga-rest",scope,family,"records.source.json");
+      if (!Files.isRegularFile(manifest)) continue;
+      var state = new ObjectMapper().readValue(manifest.toFile(),Map.class); Path data = Path.of(state.get("path").toString());
+      if ("complete".equals(state.get("status")) && Files.isRegularFile(data) && Files.size(data) == ((Number)state.get("bytes")).longValue()) return new NgaSource(data,manifest);
+    }
+    throw new IllegalArgumentException("Acquire complete NGA REST " + family + " inputs first; original feature-class ZIP coverage is incomplete");
+  }
   @SuppressWarnings("unchecked")
   public static Path preparedSource(String id) throws Exception {
     Path report = Path.of("test-data/prepared/auxiliary", id, "prepared.json");
@@ -41,9 +52,39 @@ public final class RbtSources {
     if (enabled.contains("glacier_polygon")) {
       Path data = preparedSource("osm_icesheet"); builder.addShapefileSource("osm_icesheet", data); inputs.add(describe("osm_icesheet", data, Path.of("test-data/prepared/auxiliary/osm_icesheet/prepared.json")));
     }
-    if (enabled.contains("place_labels")) inputs.add(describe("nga_geonames_populated_places", preparedSource("nga_geonames_populated_places"), Path.of("test-data/prepared/auxiliary/nga_geonames_populated_places/prepared.json")));
+    if (enabled.contains("place_labels")) inputs.add(describe("nga_geonames_populated_places",Path.of(args.getString("nga_places_path","Frozen NGA populated-place records",null)),Path.of(args.getString("nga_places_manifest","Frozen NGA populated-place provenance",null))));
     if (enabled.contains("airport_label") || enabled.contains("heliport_point")) inputs.add(describe("ourairports_airports",preparedSource("ourairports_airports"),Path.of("test-data/prepared/auxiliary/ourairports_airports/prepared.json")));
     if (enabled.contains("airport_label")) inputs.add(describe("ourairports_runways",preparedSource("ourairports_runways"),Path.of("test-data/prepared/auxiliary/ourairports_runways/prepared.json")));
+    if (enabled.contains("hydrographic_label")) {
+      String region = args.getString("region","Prepared regional source name","stockholm");
+      Path regional = Path.of("test-data/prepared/regions",region,"hydrographic-label/labels.parquet");
+      // Use regional recovery until the complete global NGA source has been acquired/prepared.
+      Path data = Path.of(args.getString("hydrographic_path","Prepared hydrographic labels GeoParquet",regional.toString()));
+      Path manifest = data.resolveSibling("labels.source.json");
+      if (!Files.isRegularFile(data) || !Files.isRegularFile(manifest)) throw new IllegalArgumentException("Run scripts/prepare-hydrographic.py first");
+      var state = new ObjectMapper().readValue(manifest.toFile(),Map.class);
+      if (!"complete".equals(state.get("status")) || Files.size(data) != ((Number)state.get("bytes")).longValue()) throw new IllegalArgumentException("Hydrographic adapter is not finalized: " + data);
+      builder.addParquetSource("hydrographic",List.of(data)); inputs.add(describe("hydrographic_labels",data,manifest));
+    }
+    if (enabled.stream().anyMatch(id -> id.matches("adm[012]_(line|label)"))) {
+      Path directory = Path.of(args.getString("admin_path","Prepared administrative GeoParquet directory","test-data/prepared/adapters/admin"));
+      Path manifest = directory.resolve("admin.source.json");
+      if (!Files.isRegularFile(manifest)) throw new IllegalArgumentException("Run scripts/prepare-admin.py first");
+      var state = new ObjectMapper().readTree(manifest.toFile());
+      if (!"complete".equals(state.path("status").asText())) throw new IllegalArgumentException("Administrative adapter is not finalized");
+      var found = new java.util.HashSet<String>();
+      for (var item : state.path("outputs")) {
+        String id = item.path("layer").asText();
+        if (!enabled.contains(id)) continue;
+        Path data = directory.resolve(id + ".parquet");
+        if (!Files.isRegularFile(data) || Files.size(data) != item.path("bytes").asLong()) throw new IllegalArgumentException("Administrative adapter missing/changed: " + id);
+        builder.addParquetSource("admin_" + id,List.of(data));
+        var description = new java.util.LinkedHashMap<>(describe(id,data,manifest));
+        description.put("sha256",item.path("sha256").asText()); description.put("rows",item.path("rows").asLong()); description.put("lsibAuditSha256",state.path("lsibAuditSha256").asText());
+        inputs.add(description); found.add(id);
+      }
+      if (enabled.stream().anyMatch(id -> id.matches("adm[012]_(line|label)") && !found.contains(id))) throw new IllegalArgumentException("Administrative layer absent from manifest");
+    }
     if (enabled.contains("building_polygon")) {
       String region = args.getString("region", "Prepared regional source name", "stockholm");
       Path path = Path.of(args.getString("buildings_path", "Prepared building GeoParquet", "test-data/prepared/regions/" + region + "/overture-buildings.parquet"));

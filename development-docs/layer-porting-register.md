@@ -24,30 +24,30 @@ The zoom range is the configured export envelope, not the complete per-feature v
 
 | Output layer ID | Geometry | Zoom envelope | Upstream rules | Phase | State | Owner and evidence |
 |---|---|---|---|---|---|---|
-| `adm0_label` | point | 0–13 | `027_admin.sql` | 7 | Not started | — |
-| `adm0_line` | linestring | 0–13 | `027_admin.sql` | 7 | Not started | — |
-| `adm1_label` | point | 3–13 | `027_admin.sql` | 7 | Not started | — |
-| `adm1_line` | linestring | 3–13 | `027_admin.sql` | 7 | Not started | — |
-| `adm2_label` | point | 11–13 | `027_admin.sql` | 7 | Not started | — |
-| `adm2_line` | linestring | 11–13 | `027_admin.sql` | 7 | Not started | — |
-| `airport_label` | point | 8–13 | `021_aeroway.sql` | 7 | Not started | — |
-| `airport_polygon` | polygon | 11–13 | `021_aeroway.sql` | 5 | Not started | — |
+| `adm0_label` | point | 0–13 | `027_admin.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `adm0_line` | linestring | 0–13 | `027_admin.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `adm1_label` | point | 3–13 | `027_admin.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `adm1_line` | linestring | 3–13 | `027_admin.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `adm2_label` | point | 11–13 | `027_admin.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `adm2_line` | linestring | 11–13 | `027_admin.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `airport_label` | point | 8–13 | `021_aeroway.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `airport_polygon` | polygon | 11–13 | `021_aeroway.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `building_polygon` | polygon | 11–13 | `scripts/overture/shard.sh + tile.sh` | 4 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `builtup_polygon` | polygon | 4–13 | `007_builtup_area.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `cemetery_label` | point | 9–13 | `024_cemetery.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `cemetery_polygon` | polygon | 9–13 | `024_cemetery.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `culvert_point` | point | 9–13 | `033_culvert.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
-| `dam_label` | point | 9–13 | `022_dam.sql` | 6 | Not started | — |
-| `dam_line` | linestring | 9–13 | `022_dam.sql` | 6 | Not started | — |
-| `dam_polygon` | polygon | 9–13 | `022_dam.sql` | 6 | Not started | — |
+| `dam_label` | point | 9–13 | `022_dam.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `dam_line` | linestring | 9–13 | `022_dam.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `dam_polygon` | polygon | 9–13 | `022_dam.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `energy_label` | point | 9–13 | `014_energy.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `energy_polygon` | polygon | 9–13 | `014_energy.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `ferry_line` | linestring | 8–13 | `028_ferry.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `glacier_polygon` | polygon | 0–13 | `008_glacier.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `grain_point` | point | 9–13 | `015_grain_storage.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `grain_polygon` | polygon | 9–13 | `015_grain_storage.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
-| `heliport_point` | point | 9–13 | `021_aeroway.sql` | 7 | Not started | — |
-| `hydrographic_label` | point | 0–13 | `006_geonames_hydrographic.sql` | 7 | Not started | — |
+| `heliport_point` | point | 9–13 | `021_aeroway.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `hydrographic_label` | point | 0–13 | `006_geonames_hydrographic.sql` | 7 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `inland_water_intermittent_polygon` | polygon | 8–13 | `005a_water_polygon.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `landcover_label` | point | 4–13 | `009_land_cover.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `landcover_polygon` | polygon | 4–13 | `009_land_cover.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
@@ -72,7 +72,7 @@ The zoom range is the configured export envelope, not the complete per-feature v
 | `rail_line` | linestring | 8–13 | `004_railway.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `road_line` | linestring | 6–13 | `003_road.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `road_polygon` | polygon | 12–13 | `003_road.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
-| `runway_line` | linestring | 11–13 | `021_aeroway.sql` | 5 | Not started | — |
+| `runway_line` | linestring | 11–13 | `021_aeroway.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `stadium_label` | point | 9–13 | `025_sports.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `stadium_polygon` | polygon | 9–13 | `025_sports.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `transportation_station_label` | point | 11–13 | `004_railway.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |

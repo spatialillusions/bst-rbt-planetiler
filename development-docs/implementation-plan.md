@@ -12,11 +12,11 @@ Current owner: Codex for tasks in progress. See the [execution log](execution-lo
 | 1 | Complete, validated, pinned source inputs | In progress: download tooling exists | 0 for toolchain fixes; downloads can continue now |
 | 2 | Executable output contract and reference comparison harness | In progress: contract, inspector and five-style rendering work | 0; local reference assets |
 | 3 | Working profile skeleton and precision/geometry feasibility decisions | In progress: archive integration and 16K precision pass; union strategy open | 0, initial contract from 2; tiny fixtures |
-| 4 | Source adapters, extraction, normalization, and bounded lookup data | In progress: NE/ocean/icesheet and regional Overture readers | 1 for required sources; 3 |
+| 4 | Source adapters, extraction, normalization, and bounded lookup data | In progress: all source-family adapters; full NGA coverage recovery and bounded global lookups open | 1 for required sources; 3 |
 | 5 | Direct and moderately enriched layer families | In progress: per-row processors; final parity open | 2, 3, required adapters from 4 |
 | 6 | Production-quality water, ocean, land-cover, and cross-feature geometry | In progress: water and land-cover cascade; cross-feature work open | Early spikes in 3; 4; relevant 5 work |
-| 7 | Enriched labels, airports, and administrative rules | In progress: populated-place enrichment and physical labels | 4; relevant geometry from 5/6 |
-| 8 | Complete regional parity and reproducible regression suite | Not started | 5, 6, 7 |
+| 7 | Enriched labels, airports, and administrative rules | In progress: all label, airport and administrative families; policy/geometry acceptance open | 4; relevant geometry from 5/6 |
+| 8 | Complete regional parity and reproducible regression suite | In progress: first 59-family Stockholm candidate; parity open | 5, 6, 7 |
 | 9 | Measured planet build and release handover | Not started | 8; adequate build storage and hardware |
 
 Do not wait for every global download to finish before writing synthetic tests or building the skeleton. A regional milestone can use the required subset, clearly labeled incomplete. The final regional and planet gates require all source families and all 59 layers.

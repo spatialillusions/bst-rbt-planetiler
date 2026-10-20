@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "publisher": "National Geospatial-Intelligence Agency",
+  "service": "https://geonames.nga.mil/geon-ags/rest/services/visualizationNonScaled/GeoNamesFeatureClass/MapServer",
+  "reason": "The 20 October 2026 feature-class ZIPs and Sweden country ZIP do not contain the advertised complete geographic coverage. Preserve those originals and acquire the same publisher's full public feature records through its REST service.",
+  "fields": ["objectid", "ufi", "uni", "lat_dd", "long_dd", "full_name", "full_nm_nd", "nt", "desig_cd", "name_rank", "display", "cc_ft", "term_dt_f"],
+  "families": [
+    {"id": "administrative_regions", "layer": 0},
+    {"id": "hydrographic", "layer": 1},
+    {"id": "populated_places", "layer": 3}
+  ],
+  "pageSize": 3000,
+  "workers": 4
+}

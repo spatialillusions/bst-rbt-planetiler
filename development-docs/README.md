@@ -26,11 +26,11 @@ These are observations from this workspace, not claims that an implementation is
 - [x] Added PowerShell catalog, download, background-launch, and verification scripts.
 - [x] Started background downloads and verified hashes for completed files during initial setup.
 - [ ] Finish downloading and semantically validating all inputs.
-- [x] Build a partial Java profile with 49 development layer processors, pinned dependencies, and 58 passing Java tests.
+- [x] Build a partial Java profile with 59 development layer processors, pinned dependencies, and 69 passing Java tests.
 - [x] Implement reproducible TileServer GL reference/candidate comparisons for all five supplied styles.
 - [ ] Demonstrate regional parity, benchmark resource usage, and build the planet.
 
-The download status checked at `2026-10-20T14:49:51Z` was **109 complete out of 535 catalog entries**, about 56.460 GB complete. All 23 non-Overture auxiliary inputs are downloaded and deeply prepared. The downloader was confirmed alive, with four pinned Overture objects transferring. This is a historical snapshot; use the verification command for current status. A catalog entry is a file, not a complete source family. Do not equate a running process or a `.part` file with a completed download.
+The original-catalog download status checked at `2026-10-20T16:04:22.9660172Z` was **172 complete out of 535 catalog entries**, about 92.737 GB complete. All 23 non-Overture auxiliary inputs are structurally prepared; all three NGA feature-class ZIPs failed geographic-coverage acceptance and are being recovered separately through NGA's complete REST service. Global NGA administrative recovery and all four regional recovery subsets are complete. Full hydrographic/populated-place and Overture acquisition continue in the background. This is a historical snapshot. A catalog entry is a file, not a complete source family. Do not equate a running process or a `.part` file with a completed download.
 
 A working `pom.xml`, portable PowerShell toolchain/build entry points, Java profile, regional candidates, MVT inspector, and rendering harness now exist. Implementation is partial and no layer has final parity approval. See the execution log for commands and current evidence. The local research clones and large evidence are ignored by Git; reviewed upstream rules and encoder patch inputs are vendored with checksums and attribution.
 
@@ -64,7 +64,7 @@ The OSM planet and current auxiliary inputs are newer than the reference product
 
 ## Immediate next work
 
-Start with Phase 0 and Phase 1 in the [implementation plan](implementation-plan.md). Before starting another downloader, check the active run using the [operations guide](source-data-and-operations.md).
+All layer families now have development implementations. Continue the open source-recovery, geometry, regional parity and resource tasks in Phases 1, 4, 6, 8 and 9 of the [implementation plan](implementation-plan.md). Before starting another downloader, check the active run using the [operations guide](source-data-and-operations.md).
 
 ```powershell
 # Run from the repository root. Exit code 1 means some catalog entries are not complete.

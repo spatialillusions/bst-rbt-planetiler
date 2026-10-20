@@ -27,15 +27,20 @@ public final class PlaceLayers {
   private final Map<String, List<NaturalEarth>> neNames = new HashMap<>();
   private static final Set<Long> SECONDARY = Set.of(235857686L,266478791L,1046100133L,2872238032L,26576175L,313764484L,32675806L,26938845L,301351574L,50794342L,4415037938L);
   public static PlaceLayers load(Path nga, Path ne) throws Exception {
+    return load(nga,ne,1_000_000);
+  }
+  public static PlaceLayers load(Path nga, Path ne, int maximumNgaRows) throws Exception {
+    if (maximumNgaRows < 1) throw new IllegalArgumentException("NGA place lookup row budget must be positive");
     var result = new PlaceLayers();
     int[] ordinal = {0};
     TabularReader.read(nga, '\t', Set.of("ufi", "full_nm_nd", "lat_dd", "long_dd", "display", "desig_cd", "name_rank", "nt", "term_dt_f"), row -> {
+      if (ordinal[0] >= maximumNgaRows) throw new IllegalArgumentException("NGA place lookup row budget exceeded: " + maximumNgaRows + "; use a bounded regional input or implement a disk-backed global name index");
       String display = string(row, "display"); String last = display.substring(display.lastIndexOf(',') + 1);
       Integer maximum = last.isEmpty() ? null : Integer.valueOf(last);
       var entry = new Nga(string(row, "ufi"), string(row, "desig_cd"), maximum, string(row, "nt"), ordinal[0]++, Double.parseDouble(string(row, "long_dd")), Double.parseDouble(string(row, "lat_dd")));
       if (nonempty(string(row, "term_dt_f")) == null) result.variants.computeIfAbsent(fold(string(row, "full_nm_nd")), key -> new ArrayList<>()).add(entry);
       if ("1".equals(string(row, "name_rank")) && Set.of("C", "N").contains(entry.nameType())) result.preferred.merge(entry.ufi(), entry, (a,b) -> preference(a) <= preference(b) ? a : b);
-    });
+    },true);
     var properties = new java.util.Properties(); properties.setProperty("open_mode", "1");
     try (var connection = DriverManager.getConnection("jdbc:sqlite:" + ne, properties); var query = connection.createStatement(); var rows = query.executeQuery("SELECT name,nameascii,rank_max,pop_max,geom FROM ne_10m_populated_places")) {
       while (rows.next()) {

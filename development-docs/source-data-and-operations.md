@@ -187,3 +187,27 @@ Before a planet run, measure regional intermediate growth, account for phase ove
 Phase 1 should produce prepared-source records with raw input hash, logical source/layer, tool version, conversion command, CRS/axis-order convention, row count, selected columns/types, bounds, output hash, and completion status. Only finalized prepared outputs may be consumed by builds.
 
 Each build freezes those records plus OSM identity, the catalog checksum, the RBT rules revision, profile/core/dependency versions, source order, configuration, processing bounds, temp/output paths, and contour exclusion. A missing input is an explicit failure for a complete build; an intentionally partial development run must say which families/layers are disabled.
+
+
+## NGA coverage recovery and source acceptance
+
+The 20 October feature-class ZIPs passed structural checks but omit large parts of the advertised worldwide data. Preserve them as evidence. `audit-nga-coverage.py` reports the geographic failure. Use the same publisher's complete REST records, acquired through the separate [recovery catalog](../config/nga-rest-sources.json), rather than accepting these ZIPs as complete inputs.
+
+```powershell
+# Start once; the wrapper refuses to duplicate its recorded running process.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-NgaSources.ps1
+# A foreground regional recovery uses separate locks/directories.
+python scripts/get-nga-rest.py --region stockholm --families hydrographic populated_places
+python scripts/prepare-hydrographic.py --region stockholm
+# Run after global administrative recovery has a completed records.source.json.
+python scripts/prepare-admin.py
+# Repeat for rotterdam, tokyo and washington, using matching bounds/building inputs.
+```
+
+The background process and logs are recorded in `test-data/download-logs/nga-rest-run.json`. Fixed object-ID snapshots, raw compressed JSON pages, page hashes, source TSVs and final manifests are under `test-data/auxiliary/nga-rest/`. Rerunning the same family/scope resumes valid pages. A membership/count change rejects completion and requires investigation; do not silently refresh the snapshot. Do not run a second writer for a locked family/scope. Washington's regional NGA files contain their schema and zero records, which is correct for NGA's domestic-US exclusion.
+
+The Java regional runner freezes its selected NGA places path/manifest before reading. It prefers the completed regional subset to avoid accidentally loading eight million global place rows into heap. The current one-million-row in-memory budget fails explicitly; a disk-backed name index remains required for planet work. Dam dependencies have a separate five-million-record regional budget. These controls are guardrails, not proof that global processing is ready.
+
+`Initialize-Geo.ps1` also installs the SHA256-pinned GeographicLib wheel in [geo-python-requirements.txt](../config/geo-python-requirements.txt). Administrative preparation writes six global GeoParquet files, a source/outputs manifest and a measured LSIB supplement audit. The audit's numerical equivalence to PostGIS remains an acceptance task. Hydrographic preparation keeps the original SQL SELECT and its unresolved equal-priority coordinate ties.
+
+Full global NGA acquisition, original-catalog completion, accepted source coverage, and measured output/temp capacity are all separate gates. The historical free-space figure above is not current capacity. Check live free bytes and account for remaining raw downloads before a planet run.

@@ -1,0 +1,32 @@
+{
+  "attribution": "<a href='https://www.agc.army.mil'>Army Geospatial Center</a> <a href='https://www.openstreetmap.org/copyright'>© OpenStreetMap contributors</a> <a href='https://fieldmaps.io'>FieldMaps</a> <a href='https://www.naturalearthdata.com'>Natural Earth</a> <a href='https://overturemaps.org'>Overture Maps Foundation</a> <a href='https://www.usgs.gov'>USGS</a> <a href='https://www.nga.mil'>National Geospatial-Intelligence Agency</a> <a href='https://ourairports.com'>OurAirports</a>",
+  "license": [
+    {
+      "name": "OpenStreetMap",
+      "license": "ODbL 1.0",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "name": "FieldMaps",
+      "license": "ODbL 1.0",
+      "url": "https://fieldmaps.io/data/"
+    },
+    {
+      "name": "Overture Maps Foundation",
+      "license": "ODbL 1.0",
+      "url": "https://overturemaps.org/resources/license/"
+    },
+    {
+      "name": "Natural Earth",
+      "license": "Public Domain",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/"
+    },
+    {
+      "name": "OurAirports",
+      "license": "Public Domain",
+      "url": "https://ourairports.com/about.html"
+    }
+  ],
+  "upstream": "vendor/rbt-schema/tile-metadata/metadata.py",
+  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748"
+}

@@ -23,4 +23,11 @@ class TabularReaderTest {
     Files.writeString(input, "id\tname\n1\tname\textra\n");
     assertThrows(Exception.class, () -> TabularReader.read(input, '\t', Set.of("id", "name"), row -> {}));
   }
+  @Test void explicitlyEmptyRegionalSourcesStillRequireTheirHeaders() throws Exception {
+    Path input = temporary.resolve("empty.tsv"); Files.writeString(input,"id\tname\n");
+    assertEquals(0,TabularReader.read(input,'\t',Set.of("id","name"),row -> fail("No rows expected"),true));
+    assertThrows(IllegalArgumentException.class,() -> TabularReader.read(input,'\t',Set.of("id","name"),row -> {}));
+    Files.writeString(input,"id\n");
+    assertThrows(IllegalArgumentException.class,() -> TabularReader.read(input,'\t',Set.of("id","name"),row -> {},true));
+  }
 }

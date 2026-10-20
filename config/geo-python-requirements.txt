@@ -1,0 +1,2 @@
+# GeographicLib: spheroidal distance checks for LSIB supplement QA.
+geographiclib==2.1 --hash=sha256:e2a873b9b9e7fc38721ad73d5f4e6c9ed140d428a339970f505c07056997d40b

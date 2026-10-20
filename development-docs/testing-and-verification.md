@@ -240,3 +240,18 @@ Every format-2 comparison fetches the center PBF from each running server and ch
 ## Imposm compatibility modes
 
 Test both read-time tag retention modes when changing OSM mappings or SQL translations. The default `reference-2026-09` intentionally reproduces the pre-28-September tag filter of the supplied reference; `upstream` includes the pinned base tag-retention fix. Include the mode in every comparison/benchmark. Unknown or unconfigured values must fail. Fixtures cover mapped-value restrictions, different node/way/relation tag sets, column keys, explicit includes, lifecycle fallbacks, and the effect on a reject filter whose key was previously discarded.
+
+
+## Additional source and policy checks now available
+
+```powershell
+# Three offline stdlib tests for NGA page recovery, membership and empty US subsets.
+python -m unittest discover -s test/tooling -p test_nga_rest.py
+# GIS-environment tests of actual pinned SQL selections and geodesy.
+python scripts/prepare-hydrographic.py --self-test
+python scripts/prepare-admin.py --self-test
+# Independent geographic source check; original ZIP integrity is insufficient.
+python scripts/audit-nga-coverage.py
+```
+
+The first candidate enabling all 59 families is recorded in the execution log. Every layer remains partial. A locally absent layer may be legitimate; a globally present layer name alone is not evidence that its classifications, topology, label selection and zoom rules match. Inspect equal-priority NGA records at shared coordinates before interpreting a name difference as a classification defect. The global LSIB audit measured all seven supplements at 100% coincidence, but compare the numerical method against PostGIS before closing political-policy verification.
