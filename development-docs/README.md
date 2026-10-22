@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Before a complete global build, read the [22 October porting-gap assessment](pre-global-porting-assessment.md). Area/zoom filters are largely implemented; globally bounded context operations and exact geometry parity remain open. The active global job covers independent buildings only.
+
 New implemented stage: [independent building tile ownership](building-ownership-operations.md), including exact halo/ownership rules, frozen jobs, transactional resume, resource budgets, tests and remaining global gates.
 
 Latest continuation: [planet input and geometry checkpoint](planet-input-and-geometry-checkpoint.md), including full base-filter operation, exact archive controls, resource limits and optional repair experiments. Use its latest test/capacity evidence alongside the still-open phased plan.

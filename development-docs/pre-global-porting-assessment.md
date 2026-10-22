@@ -1,0 +1,50 @@
+# Porting gaps before a complete global build
+
+Assessed 22 October 2026 against RBT revision `7117cab284c90e975eacc3908c583587b3024748` and local implementation commit `42d8ee2`. This is a readiness assessment, not parity approval. All 59 non-contour layer rows remain partial in the [layer register](layer-porting-register.md).
+
+**A complete 59-layer planet run is not ready.** No reviewed requirement has been demonstrated fundamentally impossible with Planetiler plus bounded preprocessing, but several global algorithms and exact geometry behaviors remain unfinished or unproven. Raising resource limits or cropping inputs into independent regions would not resolve their semantics.
+
+## Area filtering already implemented
+
+Area predicates are not generally a Planetiler limitation: source-derived attributes and per-zoom predicates can be calculated before tile emission. We reproduce the layer export filters, projected versus ground-area conventions, integer export rounding, and per-zoom selection in the contract/profile. This does not establish exact parity for every geometry.
+
+- Overture eligibility drops ground areas below 1 square metre. Buildings require at least 40,000 square metres at z11 and 6,400 at z12; z13 retains eligible smaller buildings. The optional raw reader uses the pinned native PROJ geodesic accumulator, with actual near-half rounding fixtures checked against DuckDB. See upstream [shard.sh](../vendor/rbt-schema/scripts/overture/shard.sh) and [tile.sh](../vendor/rbt-schema/scripts/overture/tile.sh).
+- Land-cover processing includes area-based survival, successive Visvalingam-Whyatt simplification, the forest 300-vertex split, leaf/class grouping, 100 km grouping cells and 0.001 metre union precision. These have regional implementations; global execution and exact GEOS-equivalent repair remain open. See upstream [009_land_cover.sql](../vendor/rbt-schema/carto_sql/009_land_cover.sql) and [DeferredLandcover.java](../src/main/java/org/releasablebasemaptiles/rbt/geometry/DeferredLandcover.java).
+- River visibility has relation-length context. The filtered planet retains required relation members and passes the member audit; an arbitrary cropped PBF must not replace that context.
+
+An area predicate applied to the original feature is straightforward. An area predicate applied after a union, split, repair or previous zoom's simplification requires reproducing those earlier steps first. That distinction is the main remaining difficulty.
+
+## Outstanding porting and verification gaps
+
+| Item | Implemented now | Remaining work and observable risk | Exit evidence required |
+|---|---|---|---|
+| Global forest/land-cover generalization | Disk-backed two-pass grid dissolve, zoom cascades, grouping and bounded regional unions | Large cells or cross-cell connected clusters can exceed vertex limits. JTS repair is not proven equivalent to PostGIS/GEOS `ST_MakeValid`. Independent geographic crops can change merged shapes and subsequent area eligibility. | Bounded handling of oversized groups; same-input unsplit/partitioned controls across grid edges, holes and long connected forests; per-zoom area/geometry oracle checks. |
+| Connected inland water | Disk-backed neighbor lookup, dense water-only IDs, component membership and merged geometry | Planet-wide component indexing and very large unions remain capacity-limited. RBT adds real union geometry and changes original feature zoom caps; tile-local coalescing alone cannot reproduce this. | Global component preparation with explicit limits; matching component membership, zoom caps and union geometry; partition seam controls and oversized connected-water fixtures. |
+| Dams and related labels | Regional road-surface inference, water proximity, overlap suppression and label decisions | Current implementation stages road/water dependencies with a five-million-record limit. A selective global neighborhood preparation is missing. Missing context changes surfaces, duplicate suppression and labels. | Prepare globally complete dam neighborhoods; prove equivalence to the regional all-dependency control, including dependencies outside output bounds; hard budget and provenance checks. |
+| Global cemetery ranking | SQL-equivalent name-partitioned ranking and proper-containment checks over the supplied context | A regional rank is not the global rank. All unnamed parts share a null-name partition; repeated names also span distant regions. Independent shards would change ranks and potentially visibility. | Compute ranks from complete global context and reuse them unchanged in shards; named/unnamed, equal-area and containment fixtures; same-input control. |
+| Geometry cleanup and tile feature order | Detail, rounding, many ordering rules, polygon coalescing and bounded repair; four regional structural scans pass | PostGIS/GEOS and Tippecanoe/Wagyu are not exactly reproduced by JTS. Current coalescing groups equal attributes more broadly than the reference adjacency behavior we still need to verify. One default ocean tile changed between repeated worker runs. Canonical ordering and native GEOS fallback are experimental, not accepted defaults. | Resolve repeatability and coalescing behavior; compare complex holes, overlaps and invalid inputs with independent oracles and all five styles; retain full diagnostics rather than allowing SDK omissions. |
+| Geography distance/buffer behavior | Metre buffers using local UTM or polar LAEA with regional fixtures | Projection selection is not fully equivalent to PostGIS's geography adapter. Wide geometries are explicitly rejected; zone boundaries and dateline cases need broader controls. | PostGIS oracle fixtures for both hemispheres, polar/zone boundaries, dateline and wide geometries; implement a verified wide-feature path before claiming general support. |
+| Label/admin decisions and broad geography coverage | Layer rules, auxiliary adapters, regional enrichment and low-zoom world preview | No complete global oracle review of source priorities, equal-priority ties, policy-specific boundaries, label collisions or all zooms. Regional presence is insufficient. | Stratified global data and image comparisons; explicit source/tie decisions and accepted difference budgets; independent review. |
+| Full-planet resource behavior and final assembly | Complete filtered OSM input, verified auxiliary downloads, direct raw Overture reader, transactional independent building ownership | The complete OSM node map, sort data, dependency stores and final archive have not been demonstrated together within capacity. Independent building tile assembly does not yet solve merging buildings with other base layers. No matched end-to-end RBT benchmark exists. | Measured capacity plan covering all simultaneous files; bounded OSM/context execution; validated MVT layer merge; full archive QA, source diagnostics and matched preparation-plus-build benchmarks. |
+
+Primary rule references: [water SQL](../vendor/rbt-schema/carto_sql/005a_water_polygon.sql), [dam SQL](../vendor/rbt-schema/carto_sql/022_dam.sql), [cemetery SQL](../vendor/rbt-schema/carto_sql/024_cemetery.sql). Current implementation limits are explicit in [DeferredWater](../src/main/java/org/releasablebasemaptiles/rbt/geometry/DeferredWater.java), [DeferredDams](../src/main/java/org/releasablebasemaptiles/rbt/geometry/DeferredDams.java) and [GeographyBuffer](../src/main/java/org/releasablebasemaptiles/rbt/geometry/GeographyBuffer.java).
+
+## Separate source differences from missing ports
+
+The supplied reference was produced on 7 September 2026. Our planet is dated 21 September and Overture release 23 September; the audited schema revision is also later than the reference. Identical processing therefore cannot recreate every old feature. Known examples and object-specific evidence are in the [source difference register](source-difference-register.md). Source changes must not be hidden by changing otherwise correct classification rules. Conversely, source dates do not excuse unexplained geometry, ranking or seam differences.
+
+## Build decision and next work
+
+The independent `building_polygon` stage has stronger partitioning evidence than the context-dependent layers. A managed building-only global job started at `2026-10-22T19:47:47Z`, using frozen artifacts and bounded scratch/output budgets. It does not read the full OSM PBF and does not constitute a complete global basemap build. Its run record is `test-data/download-logs/building-shards-run.json`; plan is `test-output/building-shards/global-buildings/plan.json`. Startup succeeded and the first nonempty ownership cells committed; completion and final QA remain pending. See [building operations](building-ownership-operations.md) for controls and remaining gates.
+
+Continue in this order, updating the existing phase tasks rather than marking a layer complete on implementation alone:
+
+- [ ] P9-03/P9-04: implement selective dam context and demonstrate regional equivalence with out-of-bounds dependencies.
+- [ ] P9-03/P9-04: make forest/water global contexts bounded and consistent across partitions; prepare complete cemetery ranks.
+- [ ] Resolve geometry/coalescing repeatability and geography adapter gaps using independent SQL/geometry fixtures, with failed experiments kept optional.
+- [ ] Complete and validate the building-only global candidate; retain source, capacity and content proofs.
+- [ ] P9-01/P9-03: measure complete OSM node/sort/context requirements and implement the necessary bounded execution strategy.
+- [ ] P9-04/P9-05: prove base-layer assembly and run stratified data/render checks at low, middle and high zooms before the complete 59-layer planet run.
+- [ ] P9-02/P9-06: benchmark complete preparation/build costs and perform release/fresh-machine review.
+
+Regional evidence remains useful but limited: all-processor archives pass whole structural scans for Stockholm, Tokyo, Rotterdam and Washington. The published visual comparisons cover selected views, not all geography/zooms; no layer has final parity acceptance and no speedup over RBT has been established.

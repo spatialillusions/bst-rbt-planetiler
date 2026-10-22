@@ -1,5 +1,7 @@
 # Current implementation checkpoint
 
+22 October 2026: the [pre-global porting assessment](pre-global-porting-assessment.md) distinguishes implemented area filters from unfinished global context and geometry behavior. The managed building-only global job started at 19:47:47 UTC, PID 15736; initial nonempty ownership cells committed. This is an operating snapshot, not completion: inspect the run record/log and verify process identity before resuming. Full 59-layer planet generation remains gated on the assessment's unresolved items.
+
 22:34 UTC update: the complete base input is published (`global-base.osm.pbf`, 65,583,403,236 bytes), with zero missing node/required/ignored area/waterway references. It contains 6,880,339,308 nodes, 494,260,338 ways and 8,008,545 relations. The [owned-building operations](building-ownership-operations.md) now include the full 896-tile/3,059,548-feature Rotterdam control, file pruning, paint-order diagnostics and SDK loss rejection. Global building generation is the next guarded run; complete 59-layer global output remains open.
 
 21:55 UTC continuation: [owned building operations and tests](building-ownership-operations.md) documents the new transactional runner and three byte-identical unsplit/sharded controls. All 535 catalog entries are complete; all 512 Overture objects were SHA verified. Planet filtering completed at 65,583,403,236 bytes; node references pass and the relation-member audit is still active. Production/global parity remains open.
