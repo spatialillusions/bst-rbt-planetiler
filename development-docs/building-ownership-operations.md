@@ -1,5 +1,20 @@
 # Independent building tile ownership
 
+## User-requested overnight pause, 22 October 2026
+
+The global manager was stopped while waiting for its generation child; that child was allowed to finish before sleep. All associated manager/generation processes were observed absent. The partial assembly has 16/1,024 committed owners and 345 tiles. Read-only SQLite quick-check, every committed content digest and each durable evidence hash pass. Owner `z5_x0_y16` has a successful generation/measurement receipt with zero SDK geometry failures, but has not yet been validated or ingested. Preserve its candidate archive and the frozen jar. The local `work/pause.json` receipt records details. No files pinned by the job were changed.
+
+After the user asks to resume, check process identities and free space, then run the original launcher with the same parameters. Existing committed owners are verified/skipped; the pending candidate is validated and ingested before proceeding. Do not change pinned files, delete partial output, or regenerate the plan to resume this job.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-BuildingShards.ps1 `
+  -Plan test-output/building-shards/global-buildings/plan.json `
+  -Output test-output/candidates/global-buildings.mbtiles `
+  -WorkDirectory test-output/building-shards/global-buildings/work `
+  -RawManifest test-data/prepared/overture-inputs/global/manifest.json `
+  -Threads 12 -Heap 4g -ReserveFreeGiB 64 -MaximumScratchGiB 16 -MaximumOutputGiB 64
+```
+
 Owner: Codex. Development implementation for P9-01/P9-03/P9-04. It generates only `building_polygon`; it cannot replace the other 58 base layers or their global contexts. Contours remain excluded. The [phased plan](implementation-plan.md) and [current checkpoint](current-checkpoint.md) remain authoritative.
 
 ## Why this stage exists
