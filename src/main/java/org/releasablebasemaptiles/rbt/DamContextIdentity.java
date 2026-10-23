@@ -20,6 +20,7 @@ public final class DamContextIdentity {
     Path artifact=Path.of(RbtMain.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     Path sdk=Path.of(com.onthegomap.planetiler.Planetiler.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     if(!Files.isRegularFile(artifact) || !Files.isRegularFile(sdk))throw new IllegalArgumentException("Dam contexts require packaged profile/SDK artifacts");
-    return Map.of("version","dam-target-envelopes-v1","sourceSha256",sourceSha256,"mappingSha256",mappingSha,"tagCompatibility",compatibility,"nodeCoordinates",coordinates,"profileSha256",DamDependencyIndex.sha256(artifact),"sdkSha256",DamDependencyIndex.sha256(sdk));
+    String reviews=Files.isRegularFile(SourceGeometryReviews.CONFIG)?DamDependencyIndex.sha256(SourceGeometryReviews.CONFIG):"missing";
+    return Map.of("version","dam-target-envelopes-v1","sourceSha256",sourceSha256,"mappingSha256",mappingSha,"tagCompatibility",compatibility,"nodeCoordinates",coordinates,"profileSha256",DamDependencyIndex.sha256(artifact),"sdkSha256",DamDependencyIndex.sha256(sdk),"sourceReviewConfigSha256",reviews);
   }
 }

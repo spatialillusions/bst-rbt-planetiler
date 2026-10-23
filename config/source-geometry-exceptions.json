@@ -202,6 +202,26 @@
       "acceptance": "Diagnosed source defect for regional development only; final parity remains open. Unknown geometry failures still reject the build.",
       "previousInputSha256": "a1d1f444a59972d7f8fb62253f150a2a27a42f9e5493f54f419c45e25263cb42",
       "equivalentSubgraphSha256": "d8b7c777b9c6e7006ba96007d236a8a1c001332b223f6eea58caec7bac1d23b3"
+    },
+    {
+      "inputSha256": "51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e",
+      "source": "osm",
+      "type": "relation",
+      "id": 20572924,
+      "errorContains": "error building multipolygon 20572924: no rings to process after fixing",
+      "reason": "Rogers Dam boundary has only two two-node outer ways with four distinct degree-one endpoints; smallest endpoint gap 9.933130733 m. All references are complete. Independent Osmium export cannot build an area and pinned Imposm rejects when no complete rings remain. Retain the independently mapped member dam ways.",
+      "acceptance": "Object-specific invalid-source omission for this exact complete base input; no invented area and no blanket source waiver. Global/RBT parity remains open.",
+      "evidence": "development-docs/source-difference-register.md"
+    },
+    {
+      "inputSha256": "51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e",
+      "source": "osm",
+      "type": "relation",
+      "id": 19671106,
+      "errorContains": "error building multipolygon 19671106: 1 unclosed rings discarded while retaining 4 closed rings",
+      "reason": "Bogatici Dam has four complete closed outer member ways plus one unclosed three-node way 1434840839. Imposm ring.tryClose refuses fewer than four nodes, buildRings discards that fragment and retains complete rings, matching the SDK partial-ring policy. All nodes and ways are present.",
+      "acceptance": "Preserve four closed rings and the explicit reviewed partial-source diagnostic for this exact complete base input. This is not final geometry or RBT parity acceptance.",
+      "evidence": "development-docs/source-difference-register.md"
     }
   ]
 }

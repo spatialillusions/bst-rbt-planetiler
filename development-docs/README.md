@@ -1,6 +1,6 @@
 # Planetiler RBT implementation handover
 
-23 October continuation: [selective dam dependencies](dam-context-operations.md) preserve all Stockholm/Tokyo dam tile bytes while reducing stored records. The native Stockholm target filter also passes full controls. After the user changed Smart App Control, all 132 Java, 17 Node and 19 Python tests pass without exclusions. Global buildings and bounded global dam-target preparation are running. Additional storage/RAM is expected later today; current jobs retain their original budgets.
+23 October continuation: [selective dam dependencies](dam-context-operations.md) preserve all Stockholm/Tokyo dam tile bytes while reducing stored records. Native Stockholm target filtering passes full controls. The complete global target PBF and 78.7 MB index are prepared, with two precisely scoped source-geometry decisions recorded. All 133 Java, 17 Node and 19 Python tests pass without exclusions after the user's Smart App Control change. Global buildings continue; complete global dam emission/full basemap output remain capacity-gated. Additional storage/RAM is expected later today; current jobs retain their original budgets.
 
 Before a complete global build, read the [22 October porting-gap assessment](pre-global-porting-assessment.md). Area/zoom filters are largely implemented; globally bounded context operations and exact geometry parity remain open. The active global job covers independent buildings only.
 
