@@ -30,6 +30,9 @@ public final class RbtMain {
     if(!Set.of("off","cemeteries").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
     System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
     org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
+    String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts or experimental heap","jts");
+    if(!Set.of("jts","heap").contains(landcoverSimplifier))throw new IllegalArgumentException("Unknown land-cover simplifier");
+    System.setProperty("rbt.landcover_simplifier",landcoverSimplifier);
     boolean nativeRepair=args.getBoolean("native_polygon_repair","Enable experimental GEOS fallback after JTS grid-union failure",false);
     System.setProperty("rbt.native_polygon_repair",Boolean.toString(nativeRepair));
     System.setProperty("rbt.geometry_python",args.getString("geometry_python","Pinned GDAL Python interpreter for optional GEOS repair",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython()));
@@ -159,6 +162,7 @@ public final class RbtMain {
     manifest.put("nodeCoordinates",nodeCoordinates);
     manifest.put("polygonRepairOrder",polygonRepairOrder);
     manifest.put("tinyPolygonReduction",tinyPolygons);
+    manifest.put("landcoverSimplifier",landcoverSimplifier);
     manifest.put("tinyPolygonDiagnostics",org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.diagnostics());
     manifest.put("nativePolygonRepair",nativeRepair);
     manifest.put("landcoverCellPartition",landcoverCellPartition);

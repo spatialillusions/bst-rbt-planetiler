@@ -1,0 +1,2848 @@
+{
+  "formatVersion": 1,
+  "date": "2026-10-23",
+  "scope": "Selected complete raw relation subgraphs and independent libosmium assembly; no full ABT/Imposm run or source-defect waiver.",
+  "parityAccepted": false,
+  "sourceExceptionApproved": false,
+  "audit": {
+    "path": "test-output/source-audits/global-landcover-v1/audit.json",
+    "sha256": "fa1b2af68f75c45022e3b58bba992ded1bb602b27f0aded906af04e48f000b12",
+    "bytes": 162288
+  },
+  "sourceSha256": "cfeb4fffefaa4b3b7903e653068b38ee2596e50a8f62ae97379c82231ef79d94",
+  "pins": {
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-osm-relations.py": "f83ab5ae89939ae37e4921a14df6ed9baca562a1dd744cb9bce4b315c55d6b4c",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+    "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe": "455925087048db47c32ef1c9f20533f343dfc60f2aa7db8a0bfeca4851eb42e3",
+    "D:\\GitHub\\bst-rbt-planetiler\\test-output\\global-landcover-failed-relations-v1.txt": "97071bc2fa1c4e4a22d17557c0f851522364f168f3113a7ff9191e5c51f51f7d",
+    "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926"
+  },
+  "completeSubgraph": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\relations.osm.pbf",
+    "bytes": 1350419,
+    "sha256": "6c074c653544890ee318f89ba56701fb52863d6df8f9414da0ca5af6ee8052fb"
+  },
+  "counts": {
+    "nodes": 181457,
+    "ways": 2590,
+    "relations": 55,
+    "wayNodeReferences": 184021,
+    "missingReferences": 0
+  },
+  "nativeGeometryErrors": 54,
+  "requestedRelationAreaIdConvention": "libosmium area ID = 2*relation ID+1; type_id prefix a. Retain encoded IDs and native diagnostics; this does not establish original Imposm behavior.",
+  "requestedRelationIdsEmitted": [],
+  "stages": [
+    {
+      "status": "complete",
+      "stage": "extract",
+      "pid": 16760,
+      "arguments": [
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe",
+        "getid",
+        "-r",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\global-landcover-v1.osm.pbf",
+        "r1401146",
+        "r4504914",
+        "r6162390",
+        "r6162420",
+        "r6162481",
+        "r8757294",
+        "r8814782",
+        "r9396802",
+        "r10255808",
+        "r11078437",
+        "r11748556",
+        "r12214255",
+        "r12214260",
+        "r16079555",
+        "r16111967",
+        "r16111982",
+        "r16115405",
+        "r16116927",
+        "r16116948",
+        "r16171339",
+        "r16173993",
+        "r16263357",
+        "r16263367",
+        "r16263560",
+        "r16270207",
+        "r18397568",
+        "r18765106",
+        "r19257422",
+        "r19606995",
+        "r19855861",
+        "r21039485",
+        "r21222012",
+        "r21254445",
+        "r21291053",
+        "r21365033",
+        "r21369761",
+        "r21376614",
+        "r21377125",
+        "r21379441",
+        "r21387748",
+        "r21394662",
+        "r21394943",
+        "r21395000",
+        "r21395001",
+        "r21395002",
+        "r21396460",
+        "r21399719",
+        "r21400039",
+        "r21401549",
+        "r21401626",
+        "r21408825",
+        "r21409253",
+        "r21411721",
+        "r21411723",
+        "-o",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\relations.osm.pbf",
+        "--no-progress"
+      ],
+      "startedUtc": "2026-10-23T12:30:20.896168+00:00",
+      "exitCode": 0,
+      "error": null,
+      "completedUtc": "2026-10-23T12:32:23.051567+00:00"
+    },
+    {
+      "status": "complete",
+      "stage": "check-refs",
+      "pid": 15628,
+      "arguments": [
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe",
+        "check-refs",
+        "-r",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\relations.osm.pbf"
+      ],
+      "startedUtc": "2026-10-23T12:32:23.068632+00:00",
+      "exitCode": 0,
+      "error": null,
+      "completedUtc": "2026-10-23T12:32:24.070917+00:00"
+    },
+    {
+      "status": "complete",
+      "stage": "export",
+      "pid": 516,
+      "arguments": [
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe",
+        "export",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\relations.osm.pbf",
+        "--geometry-types=polygon",
+        "--add-unique-id=type_id",
+        "--show-errors",
+        "-o",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\areas.geojsonseq",
+        "-f",
+        "geojsonseq",
+        "--no-progress",
+        "--index-type=sparse_mem_array"
+      ],
+      "startedUtc": "2026-10-23T12:32:25.263201+00:00",
+      "exitCode": 0,
+      "error": null,
+      "completedUtc": "2026-10-23T12:32:26.266053+00:00"
+    }
+  ],
+  "diagnostics": {
+    "export.stdout.log": {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\export.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "export.stderr.log": {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\export.stderr.log",
+      "sha256": "7a14af7d135c8e164bd3f1d6fb97c1dedd17caa3b15751c67a0746f6787b87fa"
+    }
+  },
+  "cases": [
+    {
+      "relation": 1401146,
+      "version": 3,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          566924246,
+          566924252
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            566924246,
+            566924252
+          ],
+          "degreesEuclidean": 0.011878803988614649,
+          "coordinates": [
+            [
+              56.2108088,
+              57.9264569
+            ],
+            [
+              56.2068406,
+              57.9152605
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 4504914,
+      "version": 4,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 24,
+      "outer": {
+        "selectedMembers": 24,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          1985974781,
+          3302115803
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            1985974781,
+            3302115803
+          ],
+          "degreesEuclidean": 0.0025142807560061147,
+          "coordinates": [
+            [
+              103.1509939,
+              12.9551514
+            ],
+            [
+              103.1486453,
+              12.956049
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 6162390,
+      "version": 2,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          4142094649,
+          4142103719
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            4142094649,
+            4142103719
+          ],
+          "degreesEuclidean": 0.0012992721385455925,
+          "coordinates": [
+            [
+              6.610347,
+              62.5227495
+            ],
+            [
+              6.6116185,
+              62.5224823
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 6162420,
+      "version": 2,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 7,
+      "outer": {
+        "selectedMembers": 7,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          4142104545,
+          4142104600,
+          4142104687,
+          4142104846
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            4142104545,
+            4142104600
+          ],
+          "degreesEuclidean": 0.00030804845397895236,
+          "coordinates": [
+            [
+              6.6266003,
+              62.5235588
+            ],
+            [
+              6.6262987,
+              62.5236215
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 6162481,
+      "version": 2,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          4142104600,
+          4142104687
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            4142104600,
+            4142104687
+          ],
+          "degreesEuclidean": 0.002074254834874421,
+          "coordinates": [
+            [
+              6.6262987,
+              62.5236215
+            ],
+            [
+              6.6242283,
+              62.5237479
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 8757294,
+      "version": 1,
+      "tags": {
+        "landuse": "grass",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 8814782,
+      "version": 4,
+      "tags": {
+        "leaf_cycle": "deciduous",
+        "leaf_type": "mixed",
+        "natural": "scrub",
+        "type": "multipolygon"
+      },
+      "members": 11,
+      "outer": {
+        "selectedMembers": 11,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          5984645247,
+          7816214545
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            5984645247,
+            7816214545
+          ],
+          "degreesEuclidean": 0.9579977311256861,
+          "coordinates": [
+            [
+              -63.2672367,
+              -23.446055
+            ],
+            [
+              -62.3419767,
+              -23.6943564
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 9396802,
+      "version": 1,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          6338009875,
+          6338010785
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            6338009875,
+            6338010785
+          ],
+          "degreesEuclidean": 0.0014793080139050003,
+          "coordinates": [
+            [
+              19.6153813,
+              45.5857543
+            ],
+            [
+              19.6164919,
+              45.5867315
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 10255808,
+      "version": 5,
+      "tags": {
+        "IBGE:GEOCODIGO": "260680405009",
+        "admin_level": "10",
+        "boundary": "administrative",
+        "name": "Inham\u00e3",
+        "natural": "wood",
+        "source": "IBGE Setores Censit\u00e1rios",
+        "type": "boundary"
+      },
+      "members": 14,
+      "outer": {
+        "selectedMembers": 13,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          2474139812,
+          3527145734
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            2474139812,
+            3527145734
+          ],
+          "degreesEuclidean": 0.0004999443569057665,
+          "coordinates": [
+            [
+              -34.9061831,
+              -7.8739193
+            ],
+            [
+              -34.9058175,
+              -7.8742603
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 11078437,
+      "version": 5,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          364116291,
+          3488505244
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            364116291,
+            3488505244
+          ],
+          "degreesEuclidean": 0.006836284479162948,
+          "coordinates": [
+            [
+              6.7690359,
+              50.3249931
+            ],
+            [
+              6.7648667,
+              50.3195753
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 11748556,
+      "version": 8,
+      "tags": {
+        "landuse": "orchard",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          6617830584,
+          8001610924,
+          8913972886,
+          8913972892
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            6617830584,
+            8001610924
+          ],
+          "degreesEuclidean": 0.00035689361159908507,
+          "coordinates": [
+            [
+              -4.9783248,
+              7.7316381
+            ],
+            [
+              -4.97807,
+              7.731888
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 12214255,
+      "version": 1,
+      "tags": {
+        "landuse": "grass",
+        "type": "multipolygon"
+      },
+      "members": 5,
+      "outer": {
+        "selectedMembers": 5,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          5691776097,
+          5693374684
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            5691776097,
+            5693374684
+          ],
+          "degreesEuclidean": 0.0002316062607121594,
+          "coordinates": [
+            [
+              -43.4306425,
+              -20.3907532
+            ],
+            [
+              -43.430474,
+              -20.3909121
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 12214260,
+      "version": 2,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 6,
+      "outer": {
+        "selectedMembers": 6,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          5664762143,
+          5691776097
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            5664762143,
+            5691776097
+          ],
+          "degreesEuclidean": 0.012957416110087024,
+          "coordinates": [
+            [
+              -43.4232173,
+              -20.3801343
+            ],
+            [
+              -43.4306425,
+              -20.3907532
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16079555,
+      "version": 5,
+      "tags": {
+        "natural": "bare_rock",
+        "type": "multipolygon"
+      },
+      "members": 7,
+      "outer": {
+        "selectedMembers": 7,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11040185444,
+          11040223778
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11040185444,
+            11040223778
+          ],
+          "degreesEuclidean": 0.012817309228149679,
+          "coordinates": [
+            [
+              13.382745,
+              42.1897431
+            ],
+            [
+              13.3843222,
+              42.1770232
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16111967,
+      "version": 2,
+      "tags": {
+        "natural": "scree",
+        "type": "multipolygon"
+      },
+      "members": 15,
+      "outer": {
+        "selectedMembers": 15,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11056357196,
+          11056357234
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11056357196,
+            11056357234
+          ],
+          "degreesEuclidean": 0.007078309493799835,
+          "coordinates": [
+            [
+              13.4375882,
+              42.1646599
+            ],
+            [
+              13.4445834,
+              42.1657414
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16111982,
+      "version": 3,
+      "tags": {
+        "natural": "grassland",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11056357234,
+          11056357494
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11056357234,
+            11056357494
+          ],
+          "degreesEuclidean": 0.007597832823245682,
+          "coordinates": [
+            [
+              13.4445834,
+              42.1657414
+            ],
+            [
+              13.4509778,
+              42.1616379
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16115405,
+      "version": 4,
+      "tags": {
+        "natural": "bare_rock",
+        "type": "multipolygon"
+      },
+      "members": 5,
+      "outer": {
+        "selectedMembers": 5,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11059219920,
+          11150669187
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11059219920,
+            11150669187
+          ],
+          "degreesEuclidean": 0.0003715567789732204,
+          "coordinates": [
+            [
+              13.3978915,
+              42.1653876
+            ],
+            [
+              13.3982225,
+              42.1652188
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16116927,
+      "version": 3,
+      "tags": {
+        "natural": "scree",
+        "type": "multipolygon"
+      },
+      "members": 7,
+      "outer": {
+        "selectedMembers": 7,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11060439440,
+          11060439492
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11060439440,
+            11060439492
+          ],
+          "degreesEuclidean": 0.0014329378562941842,
+          "coordinates": [
+            [
+              13.401542,
+              42.1657474
+            ],
+            [
+              13.4029663,
+              42.1659045
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16116948,
+      "version": 4,
+      "tags": {
+        "natural": "bare_rock",
+        "type": "multipolygon"
+      },
+      "members": 11,
+      "outer": {
+        "selectedMembers": 11,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11060439492,
+          11060439534
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11060439492,
+            11060439534
+          ],
+          "degreesEuclidean": 0.018499624569706902,
+          "coordinates": [
+            [
+              13.4029663,
+              42.1659045
+            ],
+            [
+              13.4206742,
+              42.1605504
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16171339,
+      "version": 2,
+      "tags": {
+        "natural": "sand",
+        "type": "multipolygon"
+      },
+      "members": 10,
+      "outer": {
+        "selectedMembers": 10,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          5053133172,
+          8739039732
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            5053133172,
+            8739039732
+          ],
+          "degreesEuclidean": 0.0546442710202075,
+          "coordinates": [
+            [
+              43.2528455,
+              13.3024458
+            ],
+            [
+              43.2495153,
+              13.2479031
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16173993,
+      "version": 3,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          11098716447,
+          11098750266
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            11098716447,
+            11098750266
+          ],
+          "degreesEuclidean": 0.006931939874234058,
+          "coordinates": [
+            [
+              -96.9711696,
+              19.5879225
+            ],
+            [
+              -96.9742155,
+              19.5941494
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16263357,
+      "version": 2,
+      "tags": {
+        "natural": "scree",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          10094684957,
+          11159318818
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            10094684957,
+            11159318818
+          ],
+          "degreesEuclidean": 0.006630153848140939,
+          "coordinates": [
+            [
+              13.3758988,
+              42.2018781
+            ],
+            [
+              13.3818626,
+              42.1989812
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16263367,
+      "version": 2,
+      "tags": {
+        "natural": "scree",
+        "type": "multipolygon"
+      },
+      "members": 7,
+      "outer": {
+        "selectedMembers": 7,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          3213821995,
+          11159318916
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            3213821995,
+            11159318916
+          ],
+          "degreesEuclidean": 0.022711724991731203,
+          "coordinates": [
+            [
+              13.4108025,
+              42.1977156
+            ],
+            [
+              13.3885252,
+              42.2021365
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16263560,
+      "version": 3,
+      "tags": {
+        "natural": "grassland",
+        "type": "multipolygon"
+      },
+      "members": 6,
+      "outer": {
+        "selectedMembers": 6,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          10076388137,
+          11040185444
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            10076388137,
+            11040185444
+          ],
+          "degreesEuclidean": 0.01625360758108627,
+          "coordinates": [
+            [
+              13.3669848,
+              42.1937175
+            ],
+            [
+              13.382745,
+              42.1897431
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 16270207,
+      "version": 2,
+      "tags": {
+        "natural": "scrub",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          10076388109,
+          11162597007
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            10076388109,
+            11162597007
+          ],
+          "degreesEuclidean": 0.004810856261623582,
+          "coordinates": [
+            [
+              13.3683025,
+              42.1979552
+            ],
+            [
+              13.3694144,
+              42.2026358
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 18397568,
+      "version": 3,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          4040754075,
+          12409851212
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            4040754075,
+            12409851212
+          ],
+          "degreesEuclidean": 0.0055482873474567655,
+          "coordinates": [
+            [
+              -86.4966899,
+              34.5092252
+            ],
+            [
+              -86.5022359,
+              34.5093845
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 18765106,
+      "version": 1,
+      "tags": {
+        "natural": "grassland",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 19257422,
+      "version": 1,
+      "tags": {
+        "area": "yes",
+        "landcover": "trees",
+        "source": "cidi",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          9183803556,
+          9183803575
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            9183803556,
+            9183803575
+          ],
+          "degreesEuclidean": 0.00029479567499879523,
+          "coordinates": [
+            [
+              -57.4794904,
+              -25.4077565
+            ],
+            [
+              -57.4795984,
+              -25.4080308
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 19606995,
+      "version": 2,
+      "tags": {
+        "landuse": "forest",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          12337490902,
+          12338157981
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            12337490902,
+            12338157981
+          ],
+          "degreesEuclidean": 0.2292001531351192,
+          "coordinates": [
+            [
+              113.3077297,
+              24.655788
+            ],
+            [
+              113.5308943,
+              24.603536
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 19855861,
+      "version": 1,
+      "tags": {
+        "natural": "sand",
+        "type": "multipolygon"
+      },
+      "members": 4,
+      "outer": {
+        "selectedMembers": 4,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          3649193438,
+          8426769458
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            3649193438,
+            8426769458
+          ],
+          "degreesEuclidean": 0.015048696085044019,
+          "coordinates": [
+            [
+              81.7682683,
+              28.1173444
+            ],
+            [
+              81.7609298,
+              28.1304825
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21039485,
+      "version": 1,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          7429938422,
+          7429938465
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            7429938422,
+            7429938465
+          ],
+          "degreesEuclidean": 0.015512407418902108,
+          "coordinates": [
+            [
+              22.6583354,
+              52.9468188
+            ],
+            [
+              22.6738282,
+              52.9475985
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21222012,
+      "version": 1,
+      "tags": {
+        "landuse": "forest",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          13775100731,
+          13775100732
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            13775100731,
+            13775100732
+          ],
+          "degreesEuclidean": 0.03441248447468219,
+          "coordinates": [
+            [
+              -47.6469918,
+              -23.3951433
+            ],
+            [
+              -47.6158862,
+              -23.4098627
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21254445,
+      "version": 1,
+      "tags": {
+        "natural": "scrub",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          6652644045,
+          6652644082
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            6652644045,
+            6652644082
+          ],
+          "degreesEuclidean": 0.004195264456502634,
+          "coordinates": [
+            [
+              56.2812686,
+              57.8993229
+            ],
+            [
+              56.2771055,
+              57.8988044
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21291053,
+      "version": 1,
+      "tags": {
+        "crop": "rice",
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14016348226,
+          14016348231
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14016348226,
+            14016348231
+          ],
+          "degreesEuclidean": 0.0028514114189321497,
+          "coordinates": [
+            [
+              -52.2062947,
+              -31.5777375
+            ],
+            [
+              -52.2034489,
+              -31.5775587
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21365033,
+      "version": 3,
+      "tags": {
+        "landuse": "grass",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14159497115,
+          14159497117
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14159497115,
+            14159497117
+          ],
+          "degreesEuclidean": 1.8333030301562355e-05,
+          "coordinates": [
+            [
+              44.3470938,
+              33.3110558
+            ],
+            [
+              44.3470927,
+              33.3110375
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21369761,
+      "version": 2,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 7,
+      "outer": {
+        "selectedMembers": 7,
+        "duplicateWayReferences": {
+          "1557416807": 2
+        },
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21376614,
+      "version": 1,
+      "tags": {
+        "natural": "sand",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          7544983119,
+          14169104314
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            7544983119,
+            14169104314
+          ],
+          "degreesEuclidean": 0.00037435561969869523,
+          "coordinates": [
+            [
+              24.622778,
+              51.1764004
+            ],
+            [
+              24.6224293,
+              51.1765366
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21377125,
+      "version": 1,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          2694295711,
+          2862127616
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            2694295711,
+            2862127616
+          ],
+          "degreesEuclidean": 2.5904632791064456e-05,
+          "coordinates": [
+            [
+              -1.6858019,
+              54.0383815
+            ],
+            [
+              -1.6858263,
+              54.0383728
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21379441,
+      "version": 2,
+      "tags": {
+        "leaf_cycle": "evergreen",
+        "leaf_type": "broadleaved",
+        "natural": "wood",
+        "source": "GEOBASES 2015",
+        "type": "multipolygon"
+      },
+      "members": 7,
+      "outer": {
+        "selectedMembers": 7,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          6739385549,
+          6739385567,
+          14170945236,
+          14170945237
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            6739385567,
+            14170945236
+          ],
+          "degreesEuclidean": 1.8920095138005193e-05,
+          "coordinates": [
+            [
+              -40.2889573,
+              -20.1235004
+            ],
+            [
+              -40.2889459,
+              -20.1234853
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21387748,
+      "version": 1,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          6652744766,
+          6652744769
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            6652744766,
+            6652744769
+          ],
+          "degreesEuclidean": 0.0012154571567835433,
+          "coordinates": [
+            [
+              130.4043718,
+              33.50771
+            ],
+            [
+              130.4055645,
+              33.5074759
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21394662,
+      "version": 1,
+      "tags": {
+        "area": "yes",
+        "landuse": "orchard",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14091559527,
+          14091559536
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14091559527,
+            14091559536
+          ],
+          "degreesEuclidean": 0.002310696540006463,
+          "coordinates": [
+            [
+              -5.9290137,
+              37.2307798
+            ],
+            [
+              -5.9267384,
+              37.2311827
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21394943,
+      "version": 2,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14182196346,
+          14182302356
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14182196346,
+            14182302356
+          ],
+          "degreesEuclidean": 0.002662095238717937,
+          "coordinates": [
+            [
+              -5.9292261,
+              37.2285551
+            ],
+            [
+              -5.9311586,
+              37.230386
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21395000,
+      "version": 1,
+      "tags": {
+        "landuse": "orchard",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14173123702,
+          14173123704
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14173123702,
+            14173123704
+          ],
+          "degreesEuclidean": 0.000510993952997195,
+          "coordinates": [
+            [
+              -5.9354285,
+              37.2293119
+            ],
+            [
+              -5.9359284,
+              37.229206
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21395001,
+      "version": 1,
+      "tags": {
+        "landuse": "orchard",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14173123702,
+          14182393401
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14173123702,
+            14182393401
+          ],
+          "degreesEuclidean": 0.0018593898569167,
+          "coordinates": [
+            [
+              -5.9354285,
+              37.2293119
+            ],
+            [
+              -5.9348943,
+              37.2275309
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21395002,
+      "version": 1,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14182380605,
+          14182393401
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14182380605,
+            14182393401
+          ],
+          "degreesEuclidean": 0.0005125777989721638,
+          "coordinates": [
+            [
+              -5.9353975,
+              37.2274333
+            ],
+            [
+              -5.9348943,
+              37.2275309
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21396460,
+      "version": 3,
+      "tags": {
+        "natural": "glacier",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          996166393,
+          11162593217
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            996166393,
+            11162593217
+          ],
+          "degreesEuclidean": 0.04262292189246157,
+          "coordinates": [
+            [
+              -50.164805,
+              67.1072005
+            ],
+            [
+              -50.1345098,
+              67.0772186
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21399719,
+      "version": 1,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 3,
+      "outer": {
+        "selectedMembers": 3,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14173123704,
+          14183592131
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14173123704,
+            14183592131
+          ],
+          "degreesEuclidean": 4.0180841201177195e-05,
+          "coordinates": [
+            [
+              -5.9359284,
+              37.229206
+            ],
+            [
+              -5.9359169,
+              37.2291675
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21400039,
+      "version": 1,
+      "tags": {
+        "name": "Bosque Sur Milagro",
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14183717934,
+          14183717935
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14183717934,
+            14183717935
+          ],
+          "degreesEuclidean": 0.0016668522789977536,
+          "coordinates": [
+            [
+              -79.5944452,
+              -2.1468767
+            ],
+            [
+              -79.5945098,
+              -2.1485423
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21401549,
+      "version": 1,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14184527805,
+          14184527821
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14184527805,
+            14184527821
+          ],
+          "degreesEuclidean": 0.00856535836261259,
+          "coordinates": [
+            [
+              -5.9187918,
+              37.2380166
+            ],
+            [
+              -5.9148476,
+              37.2304134
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21401626,
+      "version": 1,
+      "tags": {
+        "landuse": "farmland",
+        "type": "multipolygon"
+      },
+      "members": 1,
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          14184632250,
+          14184632265
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            14184632250,
+            14184632265
+          ],
+          "degreesEuclidean": 0.005076362730341534,
+          "coordinates": [
+            [
+              -5.9178469,
+              37.2262761
+            ],
+            [
+              -5.9133278,
+              37.2285885
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21408825,
+      "version": 1,
+      "tags": {
+        "landuse": "grass",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          13509363185,
+          13509363202
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            13509363185,
+            13509363202
+          ],
+          "degreesEuclidean": 0.0011070523067965082,
+          "coordinates": [
+            [
+              108.7539033,
+              34.1475557
+            ],
+            [
+              108.7547642,
+              34.1468597
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21409253,
+      "version": 1,
+      "tags": {
+        "landuse": "orchard",
+        "type": "multipolygon"
+      },
+      "members": 9,
+      "outer": {
+        "selectedMembers": 9,
+        "duplicateWayReferences": {
+          "1560123808": 2
+        },
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21411721,
+      "version": 1,
+      "tags": {
+        "natural": "scrub",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          12198931184,
+          12201907153
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            12198931184,
+            12201907153
+          ],
+          "degreesEuclidean": 0.00028800725685502044,
+          "coordinates": [
+            [
+              -6.2255389,
+              54.7374481
+            ],
+            [
+              -6.2253982,
+              54.7371968
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    },
+    {
+      "relation": 21411723,
+      "version": 1,
+      "tags": {
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": 2,
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [
+          12201523145,
+          12201523151
+        ],
+        "nearestOddEndpointPair": {
+          "nodes": [
+            12201523145,
+            12201523151
+          ],
+          "degreesEuclidean": 0.0011527937282970772,
+          "coordinates": [
+            [
+              -6.2229487,
+              54.7378786
+            ],
+            [
+              -6.2241014,
+              54.7378639
+            ]
+          ]
+        },
+        "gapSearchSkipped": false
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "shortWays": [],
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false
+      }
+    }
+  ],
+  "evenDegreeDetails": [
+    {
+      "relation": 8757294,
+      "members": [
+        {
+          "id": 629112536,
+          "points": 2,
+          "endpoints": [
+            5939757189,
+            5939757186
+          ]
+        },
+        {
+          "id": 629112533,
+          "points": 2,
+          "endpoints": [
+            5939757189,
+            5939757186
+          ]
+        }
+      ],
+      "identicalOrReversedMemberPairs": [
+        [
+          629112536,
+          629112533
+        ]
+      ]
+    },
+    {
+      "relation": 18765106,
+      "members": [
+        {
+          "id": 1363612630,
+          "points": 2,
+          "endpoints": [
+            1357368029,
+            1357368597
+          ]
+        },
+        {
+          "id": 1363612632,
+          "points": 2,
+          "endpoints": [
+            1357368597,
+            1357368029
+          ]
+        }
+      ],
+      "identicalOrReversedMemberPairs": [
+        [
+          1363612630,
+          1363612632
+        ]
+      ]
+    },
+    {
+      "relation": 21369761,
+      "members": [
+        {
+          "id": 1557416807,
+          "points": 9,
+          "endpoints": [
+            14163458829,
+            14163458830
+          ]
+        },
+        {
+          "id": 1555333854,
+          "points": 35,
+          "endpoints": [
+            14163458830,
+            14152436342
+          ]
+        },
+        {
+          "id": 1557416815,
+          "points": 14,
+          "endpoints": [
+            14152436342,
+            14163458864
+          ]
+        },
+        {
+          "id": 1557416806,
+          "points": 23,
+          "endpoints": [
+            14163458864,
+            14163458828
+          ]
+        },
+        {
+          "id": 1557416809,
+          "points": 4,
+          "endpoints": [
+            14163458828,
+            14163458829
+          ]
+        },
+        {
+          "id": 1557416807,
+          "points": 9,
+          "endpoints": [
+            14163458829,
+            14163458830
+          ]
+        },
+        {
+          "id": 1557416805,
+          "points": 7,
+          "endpoints": [
+            14163458829,
+            14163458830
+          ]
+        }
+      ],
+      "identicalOrReversedMemberPairs": [
+        [
+          1557416807,
+          1557416807
+        ]
+      ]
+    },
+    {
+      "relation": 21409253,
+      "members": [
+        {
+          "id": 1560123808,
+          "points": 2,
+          "endpoints": [
+            14191395935,
+            14191395958
+          ]
+        },
+        {
+          "id": 1560123819,
+          "points": 3,
+          "endpoints": [
+            14191395958,
+            14191402639
+          ]
+        },
+        {
+          "id": 1560123807,
+          "points": 12,
+          "endpoints": [
+            14191402639,
+            14191395947
+          ]
+        },
+        {
+          "id": 1560123822,
+          "points": 11,
+          "endpoints": [
+            14191395947,
+            14191395957
+          ]
+        },
+        {
+          "id": 1560123820,
+          "points": 2,
+          "endpoints": [
+            14191395957,
+            14191395935
+          ]
+        },
+        {
+          "id": 1560123808,
+          "points": 2,
+          "endpoints": [
+            14191395935,
+            14191395958
+          ]
+        },
+        {
+          "id": 1560123812,
+          "points": 2,
+          "endpoints": [
+            14191395962,
+            14191395958
+          ]
+        },
+        {
+          "id": 1560123809,
+          "points": 2,
+          "endpoints": [
+            14191395961,
+            14191395962
+          ]
+        },
+        {
+          "id": 1560123810,
+          "points": 4,
+          "endpoints": [
+            14191395935,
+            14191395961
+          ]
+        }
+      ],
+      "identicalOrReversedMemberPairs": [
+        [
+          1560123808,
+          1560123808
+        ]
+      ]
+    }
+  ],
+  "duplicateEdgeFixture": {
+    "formatVersion": 1,
+    "fixture": {
+      "path": "src/test/resources/fixtures/landcover-duplicate-edges.osm.pbf",
+      "sha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544",
+      "bytes": 1354
+    },
+    "relationIds": [
+      21369761,
+      21409253
+    ],
+    "nodes": 114,
+    "ways": 14,
+    "relations": 2,
+    "missingReferences": 0,
+    "sourceSha256": "cfeb4fffefaa4b3b7903e653068b38ee2596e50a8f62ae97379c82231ef79d94",
+    "parentCompleteSubgraph": {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\relations.osm.pbf",
+      "bytes": 1350419,
+      "sha256": "6c074c653544890ee318f89ba56701fb52863d6df8f9414da0ca5af6ee8052fb"
+    },
+    "extractionCommand": [
+      "osmium",
+      "getid",
+      "-r",
+      "test-output/source-audits/global-landcover-v1/relations.osm.pbf",
+      "r21369761",
+      "r21409253",
+      "-o",
+      "src/test/resources/fixtures/landcover-duplicate-edges.osm.pbf"
+    ],
+    "osmiumSha256": "455925087048db47c32ef1c9f20533f343dfc60f2aa7db8a0bfeca4851eb42e3",
+    "purpose": "Raw duplicate-edge ambiguity fixture for original Imposm assembly. Native libosmium and current SDK reject these cases; no accepted Imposm result, repair or source waiver is asserted.",
+    "license": "OpenStreetMap contributors, ODbL; see config/source-credits.json",
+    "sourceExceptionApproved": false,
+    "parityAccepted": false
+  },
+  "limitations": [
+    "No actual ABT/Imposm executable ran. Native failure alone is not a source waiver.",
+    "Odd endpoint gaps are Euclidean degrees, not ground distance; no coordinate repair was performed.",
+    "Even degree does not prove a valid polygon. Two duplicate-edge cases require original Imposm merge/repair verification.",
+    "The source subset is selected from logged failures, not a whole-planet source validity audit."
+  ],
+  "globalAttemptSnapshot": {
+    "managerPid": 20768,
+    "javaPid": 15340,
+    "sourcePass2Completed": true,
+    "sourcePass2LoggedSeconds": 5698,
+    "state": "Live in deferred joins at evidence capture; no family publication or parity acceptance."
+  }
+}

@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+23 October latest: [land-cover source audit and VW controls](landcover-simplification-and-source-audit.md) records 54 independently rejected raw relation cases and an optional faster simplifier that preserves every Stockholm/Tokyo control tile byte. The active ordinary global attempt is in deferred joins and remains unaccepted while source/union gates are open. Tests pass 165 Java / 31 Node / 47 Python. Read the [current checkpoint](current-checkpoint.md) before using historical job/capacity snapshots below.
+
 Future independent verification: [real ABT pipeline under WSL and upstream regression tracking](abt-oracle-and-upstream-regression-plan.md) records the user's new direction, readiness gates, identical-input/context requirements and phased implementation checklist. A fixed ABT oracle and a separate newer-upstream detector will allow us to identify output changes without silently replacing accepted baselines. WSL execution awaits the pending restart and distribution setup.
 
 New context work: [complete land-cover family operations](landcover-family-operations.md) extends the tested family workflow to both land-cover layers, with every mapping inclusion retained, zooms 4–13, complete-parent control requirements and explicit global union/resource gates. All 38 Python tests pass. Source preparation is separate from the still-unproven global union/emission stage.
@@ -16,7 +18,7 @@ Latest 23 October work: [independent-family operations](independent-family-opera
 
 23 October continuation: [selective dam dependencies](dam-context-operations.md) preserve all Stockholm/Tokyo dam tile bytes while reducing stored records. Native Stockholm target filtering passes full controls. The complete global target PBF and 78.7 MB index are prepared, with two precisely scoped source-geometry decisions recorded. All 133 Java, 17 Node and 19 Python tests pass without exclusions after the user's Smart App Control change. Global buildings continue; complete global dam emission/full basemap output remain capacity-gated. Additional storage/RAM is expected later today; current jobs retain their original budgets.
 
-Before a complete global build, read the [22 October porting-gap assessment](pre-global-porting-assessment.md). Area/zoom filters are largely implemented; globally bounded context operations and exact geometry parity remain open. The active global job covers independent buildings only.
+Before a complete global build, read the [porting-gap assessment](pre-global-porting-assessment.md). Area/zoom filters are largely implemented; globally bounded context operations and exact geometry parity remain open. The original 22 October global launch covered buildings; later independent family attempts and their acceptance status are recorded in the current checkpoint.
 
 New implemented stage: [independent building tile ownership](building-ownership-operations.md), including exact halo/ownership rules, frozen jobs, transactional resume, resource budgets, tests and remaining global gates.
 

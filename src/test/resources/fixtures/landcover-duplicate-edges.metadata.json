@@ -1,0 +1,37 @@
+{
+  "formatVersion": 1,
+  "fixture": {
+    "path": "src/test/resources/fixtures/landcover-duplicate-edges.osm.pbf",
+    "sha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544",
+    "bytes": 1354
+  },
+  "relationIds": [
+    21369761,
+    21409253
+  ],
+  "nodes": 114,
+  "ways": 14,
+  "relations": 2,
+  "missingReferences": 0,
+  "sourceSha256": "cfeb4fffefaa4b3b7903e653068b38ee2596e50a8f62ae97379c82231ef79d94",
+  "parentCompleteSubgraph": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\source-audits\\global-landcover-v1\\relations.osm.pbf",
+    "bytes": 1350419,
+    "sha256": "6c074c653544890ee318f89ba56701fb52863d6df8f9414da0ca5af6ee8052fb"
+  },
+  "extractionCommand": [
+    "osmium",
+    "getid",
+    "-r",
+    "test-output/source-audits/global-landcover-v1/relations.osm.pbf",
+    "r21369761",
+    "r21409253",
+    "-o",
+    "src/test/resources/fixtures/landcover-duplicate-edges.osm.pbf"
+  ],
+  "osmiumSha256": "455925087048db47c32ef1c9f20533f343dfc60f2aa7db8a0bfeca4851eb42e3",
+  "purpose": "Raw duplicate-edge ambiguity fixture for original Imposm assembly. Native libosmium and current SDK reject these cases; no accepted Imposm result, repair or source waiver is asserted.",
+  "license": "OpenStreetMap contributors, ODbL; see config/source-credits.json",
+  "sourceExceptionApproved": false,
+  "parityAccepted": false
+}

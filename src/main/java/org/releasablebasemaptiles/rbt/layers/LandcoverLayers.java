@@ -56,6 +56,8 @@ public final class LandcoverLayers {
   }
   /** PostGIS simplifies first, then calls MakeValid; avoid JTS's implicit buffer(0) repair. */
   public static Geometry simplify(Geometry geometry, double distanceTolerance) {
+    if ("heap".equals(System.getProperty("rbt.landcover_simplifier","jts")))
+      return GeometryFixer.fix(org.locationtech.jts.simplify.RbtHeapVW.simplifyRaw(geometry,distanceTolerance));
     var simplifier = new VWSimplifier(geometry); simplifier.setDistanceTolerance(distanceTolerance); simplifier.setEnsureValid(false);
     return GeometryFixer.fix(simplifier.getResultGeometry());
   }
