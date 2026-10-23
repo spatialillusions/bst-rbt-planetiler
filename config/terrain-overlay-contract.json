@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "scope": "external-overlay-development",
+  "generation": "Provided by the user; generation and DEM provenance are separate from Planetiler.",
+  "minzoom": 9,
+  "maxzoom": 13,
+  "extentByLayer": { "contours": 4096, "peaks": 4096 },
+  "validation": { "coordinateBuffer": 80, "contourIndexDivisors": [800, 400, 200, 100, 50, 20], "peakClasses": ["peak", "volcano"], "peakElevationSources": ["osm", "dem"] },
+  "layers": {
+    "contours": {
+      "geometryType": 2,
+      "required": ["ele", "index", "is_ice"],
+      "properties": { "ele": "int", "index": "int", "is_ice": "int" }
+    },
+    "peaks": {
+      "geometryType": 1,
+      "required": ["class", "rank"],
+      "properties": { "name": "string", "name_en": "string", "ele": "int", "ele_source": "string", "class": "string", "rank": "int" }
+    }
+  },
+  "referenceRelationship": {
+    "contours": "Same fields as the RBT styles; visual equivalence requires separate testing.",
+    "peaks": "Additional optional display; excluded from contour parity comparisons."
+  },
+  "source": {
+    "filename": "contours.mbtiles",
+    "bytes": 52708900864,
+    "sha256": "059c0d2be95e55f448d18eda4d7baea75b912ea7f0ad9ee1e6336e5f20f4d3fb",
+    "observedAttribution": "© Mapterhorn; © OpenStreetMap contributors",
+    "fullArchiveValidation": "pending",
+    "generationManifest": "Historical producer evidence documented in the sibling repository; full-file hash linkage to its original receipt remains pending.",
+    "generatorRepository": "bst-rbt-vectorvector",
+    "inspectedGeneratorCommit": "189b6d3bbe05c1b8a5ffd702c85ae1411ef16de9",
+    "documentedFrozenProducerSha256": "a63912b42ac455699a0f958abf62a1a7ab337f3424999cbe2761156bcfe455f2",
+    "documentedPlanetTiles": 23455012,
+    "documentedPlanetCompletionUtc": "2026-10-19T20:54:49Z"
+  }
+}

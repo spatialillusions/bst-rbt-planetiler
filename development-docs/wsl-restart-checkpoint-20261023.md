@@ -1,0 +1,26 @@
+# Paused for Windows restart and WSL setup
+
+23 October 2026. The user explicitly requested pausing current work and restarting Windows. This supersedes the earlier **Keep current jobs running** choice. Preserve the original archives, frozen profiles and pending-owner evidence. No automatic build resume is configured.
+
+The former building manager PID 22224 had already exited after detecting changed pinned helper bytes from the shared account-wide Java migration, commit `89cd6f6`. Its safety gate prevented further ingestion. The database retains **526/1,024 committed owners**. Owner `z5_x16_y14` has successful generation, zero processing/SDK losses, and complete validation (**46,105 source shard tiles / 27,507,478 features / zero errors**); it is not committed to the assembly. Do not count it as owner 527.
+
+Before restart, the read-only recovery audit checks SQLite integrity, every committed owner tile digest, every retained evidence hash and all 19 frozen pins. Exact original bytes for changed helper pins are recovered from `31fb459` into `test-output/building-shards/global-buildings/work/wsl-restart-recovery-20261023`; current shared-Java changes remain preserved in Git. The terminal audit receipt is `work/pause-wsl-20261023.json`. Consult that receipt for the exact committed tile count and verification outcome; do not substitute the older live-readiness snapshot.
+
+**Terminal audit, 13:41:34 UTC:** SQLite quick-check, all committed content digests and all evidence hashes pass: **1,812,288 committed tiles**, partial archive **14,429,556,736 bytes**. Exact historical bytes for changed pinned helpers were recovered and verified. The pending archive SHA is `80ea61ed7a5a7e48e0c3f95dfae583c9bd279e319798b7b46864f233388b339e`. This verifies recoverable data; it does not waive the current-helper signature mismatch.
+
+**Building resume requires pin reconciliation.** Current HEAD cannot simply resume the old signature. Preserve commit `89cd6f6`, the original stored signature, frozen profile and all work paths. Use the checksum-verified originals or a deliberately reviewed migration with equivalence/recovery controls; do not rewrite the signature just to bypass the check. Validate and ingest the pending owner through the manager after reconciliation. Keep the original 4 GiB/12-worker settings unless separately capacity-tested.
+
+Land-cover Java PID 15340 was stopped after verifying its command, frozen artifact and creation time. The wrapper/manager exited through their failure path; no associated writers remain. Cancellation was requested during deferred joins, after source pass two. This attempt has **no mid-run resume**. Preserve `test-output/independent-families/global-landcover-v1`, `test-output/performance/ifamily_landcover_855107ee6f3d`, logs and the 54-relation audit. Its 4,096-byte output is incomplete and must not be consumed or published. A later generation attempt needs a fresh output/work pair and the complete validated source. The source itself remains reusable. Review the 54 source cases and join/union capacity before investing in another global attempt.
+
+All four comparison servers still active at the restart request (8080–8083) were stopped through their recorded PID/config identity checks. The experimental 8084/8085 candidates had already been stopped; final preview directories remain prepared. Existing core and external source files were preserved.
+
+## Resume order after Windows returns
+
+1. Recheck host WSL status, installed distributions and virtualization/optional-feature state. Before restart there was no distribution and WSL2 reported virtualization/platform unavailable; restarting may resolve pending features but is not proof of a usable installation.
+2. Complete a usable Linux distribution, then run a small shell/filesystem/resource test. Keep Linux scratch and databases on an appropriate filesystem with explicit storage/RAM budgets; do not launch a planet import as a setup check.
+3. Verify the frozen input bundle with [oracle staging](abt-oracle-input-staging.md), then run the original Imposm/ABT duplicate-edge fixture. Preserve source/runtime identities and distinguish kernel/source assembly from full tile output. Follow ORACLE-01–07 in the [upstream regression plan](abt-oracle-and-upstream-regression-plan.md).
+4. Reconcile building helper pins before resuming transactional ownership work. The validated pending shard should be reused after its receipts/hashes are rechecked; no need to regenerate committed owners.
+5. Resume external overlay work from [EXT-01–05](terrain-overlay-handover.md). Four strict regional compositions are complete and 39 Node tests pass; final circle-marker visual checks and whole-source/global integration remain pending. The sibling generator can be edited when necessary, with its own AGENTS/build rules.
+6. Reconsider a fresh global land-cover attempt only after the unresolved source/geometry and join-capacity gates. Do not restart the cancelled attempt in place.
+
+The code and handover are saved before scheduling a normal Windows restart without `/f`. A delayed helper records the restart request separately under `test-output`; successful scheduling is distinct from confirmation that the machine actually restarted. No WSL distribution installation or actual ABT execution is claimed by this checkpoint.

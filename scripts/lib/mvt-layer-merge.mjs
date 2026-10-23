@@ -59,8 +59,9 @@ function layerInfo(payload) {
   return {name,version,extent,features,payload};
 }
 
-export function extractLayerPayloads(input,{zoom,allowedLayers,maxBytes=DEFAULT_MAX_BYTES}={}) {
+export function extractLayerPayloads(input,{zoom,allowedLayers,extentByLayer={},maxBytes=DEFAULT_MAX_BYTES}={}) {
   if(!Number.isInteger(zoom) || zoom<0 || zoom>13 || !Number.isSafeInteger(maxBytes) || maxBytes<1)throw new Error('Invalid tile zoom/byte budget');
+  if(!extentByLayer || Array.isArray(extentByLayer) || Object.values(extentByLayer).some(n=>!Number.isSafeInteger(n) || n<1 || n>65536))throw new Error('Invalid per-layer extent policy');
   const compressed=view(input);if(compressed.length>maxBytes)throw new Error('Compressed tile exceeds byte budget');
   const bytes=compressed[0]===0x1f && compressed[1]===0x8b?gunzipSync(compressed,{maxOutputLength:maxBytes}):compressed;
   if(bytes.length>maxBytes)throw new Error('Tile exceeds byte budget');
@@ -70,7 +71,7 @@ export function extractLayerPayloads(input,{zoom,allowedLayers,maxBytes=DEFAULT_
     const layer=layerInfo(data.take(data.unsigned()));
     if(names.has(layer.name))throw new Error('Duplicate layer within source tile: '+layer.name);
     if(allowedLayers && !allowedLayers.has(layer.name))throw new Error('Undeclared/excluded source layer: '+layer.name);
-    if(layer.extent!==expectedExtent)throw new Error('Source extent differs from RBT precision: '+layer.name);
+    if(layer.extent!==(Object.hasOwn(extentByLayer,layer.name)?extentByLayer[layer.name]:expectedExtent))throw new Error('Source extent differs from RBT precision: '+layer.name);
     names.add(layer.name);result.push(layer);
   }
   if(!result.length)throw new Error('Source tile has no layers');
@@ -80,6 +81,14 @@ export function extractLayerPayloads(input,{zoom,allowedLayers,maxBytes=DEFAULT_
 function varint(value) {
   const bytes=[];do {const rest=value%128;value=Math.floor(value/128);bytes.push(rest+(value?128:0));}while(value);
   return Buffer.from(bytes);
+}
+
+/** Select whole Layer messages without decoding/re-encoding their features. */
+export function selectTileLayers(input,keep,options) {
+  const layers=extractLayerPayloads(input,options),selected=layers.filter(layer=>keep.has(layer.name));
+  if(!selected.length)return null;
+  if(selected.length===layers.length)return view(input);
+  return gzipSync(Buffer.concat(selected.flatMap(layer=>[Buffer.from([26]),varint(layer.payload.length),layer.payload])),{level:6});
 }
 
 /** Only disjoint layers can use this path. This never merges features within a layer. */

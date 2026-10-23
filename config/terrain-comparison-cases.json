@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "styles": ["RBT-TOPO", "RBT-DARK", "RBT-LIGHT", "RBT-BROWN", "RBT-GRAY"],
+  "viewport": { "width": 768, "height": 768, "scale": 1, "bearing": 0, "pitch": 0 },
+  "excludedSourceLayers": [],
+  "budgets": { "status": "diagnostic-not-parity-accepted", "schemaErrors": 0 },
+  "cases": [
+    { "id": "mont-blanc", "center": [6.865, 45.833], "zooms": [9, 11, 13], "overzoom": [15] },
+    { "id": "everest", "center": [86.925, 27.988], "zooms": [9, 11, 13], "overzoom": [15] },
+    { "id": "kebnekaise", "center": [18.516, 67.9], "zooms": [9, 11, 13], "overzoom": [15] },
+    { "id": "stockholm", "center": [18.0686, 59.3293], "zooms": [11, 13], "overzoom": [15] }
+  ]
+}

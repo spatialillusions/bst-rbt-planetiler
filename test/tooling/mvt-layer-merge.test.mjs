@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { decodeTile } from '../../scripts/lib/mvt.mjs';
-import { extractLayerPayloads, mergeDisjointTiles } from '../../scripts/lib/mvt-layer-merge.mjs';
+import { extractLayerPayloads, mergeDisjointTiles, selectTileLayers } from '../../scripts/lib/mvt-layer-merge.mjs';
 
 const v=value=>{let n=BigInt(value),a=[];do{const b=Number(n&127n);n>>=7n;a.push(b|(n?128:0));}while(n);return Buffer.from(a);};
 const scalar=(id,n)=>Buffer.concat([v(id*8),v(n)]);
@@ -39,4 +39,24 @@ test('rejects truncated containers and bounds decompression and combined payload
   assert.throws(()=>extractLayerPayloads(Buffer.from([8,1]),{zoom:0}),/top-level/);
   assert.throws(()=>extractLayerPayloads(gzipSync(Buffer.alloc(10000)),{zoom:0,maxBytes:1000}));
   const a=tile('a'),b=tile('b');assert.throws(()=>mergeDisjointTiles([a,b],{zoom:0,maxBytes:a.length+1}),/Combined/);
+});
+
+test('preserves mixed core/terrain extents and uint64 IDs at z13 with an explicit policy',()=>{
+  const options={zoom:13,extentByLayer:{contours:4096,peaks:4096}};
+  const inputs=[tile('buildings',16384),tile('contours'),tile('peaks')];
+  const merged=mergeDisjointTiles(inputs,options);
+  assert.deepEqual(merged.layers.map(l=>[l.name,l.extent]),[['buildings',16384],['contours',4096],['peaks',4096]]);
+  for(const input of inputs){const [original]=extractLayerPayloads(input,options);assert.deepEqual(extractLayerPayloads(merged.tileData,options).find(l=>l.name===original.name).payload,original.payload);}
+  assert.throws(()=>extractLayerPayloads(merged.tileData,{zoom:13}),/precision/);
+  assert.throws(()=>extractLayerPayloads(tile('buildings'),options),/precision/);
+  assert.throws(()=>extractLayerPayloads(tile('peaks'),{zoom:13,extentByLayer:{peaks:0}}),/policy/);
+});
+
+test('can remove reference contours without changing any retained layer payload',()=>{
+  const options={zoom:13,extentByLayer:{contours:4096}};
+  const input=Buffer.concat([tile('a',16384),tile('contours')]);
+  const filtered=selectTileLayers(input,new Set(['a']),options);
+  assert.deepEqual(extractLayerPayloads(filtered,options)[0].payload,extractLayerPayloads(input,options)[0].payload);
+  assert.equal(selectTileLayers(input,new Set(['missing']),options),null);
+  assert.deepEqual(selectTileLayers(input,new Set(['a','contours']),options),input);
 });
