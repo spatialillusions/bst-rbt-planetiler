@@ -1,5 +1,7 @@
 # Planetiler RBT phased implementation plan
 
+23 October user direction: [real ABT oracle and upstream regression plan](abt-oracle-and-upstream-regression-plan.md) expands P2-05, P8-01/P8-04/P8-05 and P9-02/P9-06 into executable work packages. Once the pending WSL restart/distribution setup is complete, run the actual ABT pipeline and Planetiler on identical frozen PBF/auxiliary inputs. Maintain a fixed regression baseline separately from newer-upstream detection/adoption. Existing phase/task IDs and open exit gates remain unchanged.
+
 20:49 UTC progress evidence: [base filtering, all-tile controls and geometry experiments](planet-input-and-geometry-checkpoint.md). P9-01/P9-03 now have implemented guarded input preparation and a Tokyo pilot; their global exit gates remain open. P8 repeatability improved only in an experimental mode with visual regressions, so the normal default is retained.
 
 Read the [handover](README.md) first. All unchecked tasks are planned work. Task IDs are stable references for issues, pull requests, and evidence folders. Current work is owned by Codex; future handover assignments remain open.

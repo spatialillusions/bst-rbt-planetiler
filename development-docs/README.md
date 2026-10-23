@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Future independent verification: [real ABT pipeline under WSL and upstream regression tracking](abt-oracle-and-upstream-regression-plan.md) records the user's new direction, readiness gates, identical-input/context requirements and phased implementation checklist. A fixed ABT oracle and a separate newer-upstream detector will allow us to identify output changes without silently replacing accepted baselines. WSL execution awaits the pending restart and distribution setup.
+
 New context work: [complete land-cover family operations](landcover-family-operations.md) extends the tested family workflow to both land-cover layers, with every mapping inclusion retained, zooms 4–13, complete-parent control requirements and explicit global union/resource gates. All 38 Python tests pass. Source preparation is separate from the still-unproven global union/emission stage.
 
 **Resumed after the hardware upgrade and move to `D:\GitHub\bst-rbt-planetiler`, 23 October.** Windows reports approximately 64 GiB RAM and a 4 TB NVMe D: volume. The [hardware relocation checkpoint](hardware-relocation-checkpoint.md) records the verified full backup, unchanged content hashes, path-only job-signature transition and compatibility junction for historical C: evidence. The pending cell is validated/committed; the manager reused 332 owners / 942,758 tiles and began the next cell at its original resource settings. Current live records supersede the historical pause/capacity snapshots below. Full-basemap and reference-parity gates remain open.

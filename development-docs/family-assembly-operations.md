@@ -1,5 +1,7 @@
 # Disjoint family archive assembly
 
+23 October land-cover extension: the supported family gate now accepts the exact `landcover_label`/`landcover_polygon` pair with complete-parent source/publication proofs. [The real mixed-coverage control](landcover-family-operations.md) combines global cemetery v3 with the byte-verified Stockholm land-cover family: **926,546 tiles / 7,797,822 features / zero QA errors**, 445 combined tiles and 926,101 unchanged single-source blobs. All four layer payload hashes/counts are conserved. Output is 510,377,984 bytes, SHA `91af51f8c2248f7edbc3e019995982eddd2cfa0a0535238e29f29d61caa57363`. Land cover remains regional in this control; global emission/reference acceptance is open.
+
 Latest control after [mapping/rank corrections](cemetery-reference-assessment.md): `cemeteries-stockholm-buildings-control-v4.mbtiles` uses global cemeteries v3 plus the same four-owner Stockholm building input. It passes full conservation/QA with **925,148 tiles / 7,624,119 features / zero errors**, nine combined tiles and 925,139 unchanged blobs. Output is 496,050,176 bytes, SHA `bc137a3b416ecfa9c97fa6a43c9385c2396657d9c1f38f6999e5a8385fdcd626`. Work is `test-output/family-assemblies/cemeteries-stockholm-control-v4`. Earlier v2/v3 controls below remain valid historical assembly evidence; use v4 for the latest source semantics. Its cemetery/building profile SHAs differ, as permitted by the common contract/provenance checks.
 
 This implements the assembly work in P6-04/P9 without changing the phase exit gates. Read [independent cemetery operations](independent-family-operations.md) and [owned building operations](building-ownership-operations.md) first. Family generation preserves its complete source context; assembly combines the resulting **different layer names**. It does not perform spatial source partitioning, rank recalculation, geometry unions, or feature merging within a layer.
@@ -8,7 +10,7 @@ This implements the assembly work in P6-04/P9 without changing the phase exit ga
 
 The supported entry point is [merge-independent-families.py](../scripts/merge-independent-families.py). It accepts 2–64 validated, disjoint input archives. Current accepted publications are:
 
-- Complete independent cemetery-family archives with `.family.json` receipts, zero processing/SDK losses, source-context receipts, frozen profile evidence, successful metrics and complete archive QA.
+- Complete independent cemetery or land-cover family archives with `.family.json` receipts, the exact supported layer pair, zero processing/SDK losses, source-context receipts, frozen profile evidence, successful metrics and complete archive QA.
 - Complete owned-building assemblies with `.build.json` receipts, all ownership cells committed, complete assembly QA and every owner's durable build/metrics/QA evidence. Owner generation may include halo tiles; only its owned coordinates enter the assembly. Each owner must have an explicit zero SDK loss counter.
 
 Legacy ordinary candidates without these proofs are rejected. Each source archive is opened read-only. Full archive and evidence SHA checks run before and after assembly. Source profiles may differ, but all sources must use the current layer contract/source credits and the required MVT extent (4096 through z12, 16384 at z13). Each family's frozen profile SHA remains in the final receipt.
