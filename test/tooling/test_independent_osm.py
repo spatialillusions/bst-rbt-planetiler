@@ -3,11 +3,13 @@ import copy
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('rbt_independent_osm',ROOT/'scripts/prepare-independent-osm.py')
@@ -52,8 +54,9 @@ class IndependentCemeteryFilteringTest(unittest.TestCase):
             self.assertEqual(0,state['areaMembers']['missingRequiredWayMembers']);self.assertEqual(0,state['areaMembers']['missingIgnoredWayMembers'])
             manifest.rename(work/'completed.source.json');Path(str(output)+'.area-check.json').unlink()
             recovered=run();self.assertEqual(0,recovered.returncode,recovered.stderr.decode());self.assertIn(b'CACHED',recovered.stdout);self.assertTrue(manifest.exists());self.assertTrue(Path(str(output)+'.area-check.json').exists())
-            blocked=run(['--output',str(root/'no-space.osm.pbf'),'--work-directory',str(root/'no-space'),'--reserve-free-gib','1024'])
-            self.assertNotEqual(0,blocked.returncode);self.assertFalse((root/'no-space.osm.pbf').exists())
+            with patch.object(sys,'argv',command[1:]+['--output',str(root/'no-space.osm.pbf'),'--work-directory',str(root/'no-space')]),patch.object(family.shutil,'disk_usage',return_value=shutil.disk_usage(root)._replace(free=0)):
+                with self.assertRaisesRegex(RuntimeError,'capacity preflight'):family.main()
+            self.assertFalse((root/'no-space.osm.pbf').exists())
             content=output.read_bytes();output.write_bytes(content[:-1]+bytes([content[-1]^1]))
             self.assertNotEqual(0,run().returncode)
 

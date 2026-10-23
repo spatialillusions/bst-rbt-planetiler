@@ -1,5 +1,7 @@
 # RBT testing and verification guide
 
+23 October post-upgrade verification: all **140 Java / 29 Node / 34 Python** checks pass on D:, without exclusions. Four new relocation regressions verify unchanged frozen content, namespace-only signatures and transactional metadata preservation. Capacity fixtures now simulate exhausted storage instead of assuming a 1 TB reserve exceeds every host's free space. The [hardware checkpoint](hardware-relocation-checkpoint.md) records full assembly/input verification, resumed owner commits and the unchanged reproducible JAR SHA. These checks do not establish reference parity.
+
 The [latest checkpoint](planet-input-and-geometry-checkpoint.md) adds the all-tile generated-archive control, filtered-input lifecycle tests and independent GEOS oracle. Local suite: 112 Java, 17 Node, seven offline Python tests. One Java GIS integration test explicitly skips without pinned GIS Python. Optional canonical/native repair must not become default based on the focused regression alone.
 
 This is the required test design for the [implementation phases](implementation-plan.md). The portable build, rule tests, real GeoJSON/PBF archive tests, source preparation checks, MVT/schema inspector, and five-style renderer comparisons are implemented in part. See the [execution log](execution-log.md) for current commands and evidence. Complete regional coverage, numeric parity budgets, topology checks, matched resource benchmarks, and the planet gate remain open.

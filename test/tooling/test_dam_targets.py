@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -61,6 +62,7 @@ class DamTargetNativeFilteringTest(unittest.TestCase):
             receipt=json.loads(Path(str(output)+'.source.json').read_text(encoding='utf-8-sig'))
             self.assertEqual('complete',receipt['areaMembers']['status']);self.assertEqual(0,receipt['areaMembers']['missingIgnoredWayMembers']);self.assertEqual([],receipt['sourceSelection']['completeLayers'])
             self.assertIn('CACHED',run())
-            with self.assertRaisesRegex(RuntimeError,'capacity preflight'):run(['--output',str(root/'no-space.osm.pbf'),'--work-directory',str(root/'no-space'),'--reserve-free-gib','1024'])
+            with patch.object(dam.shutil,'disk_usage',return_value=shutil.disk_usage(root)._replace(free=0)):
+                with self.assertRaisesRegex(RuntimeError,'capacity preflight'):run(['--output',str(root/'no-space.osm.pbf'),'--work-directory',str(root/'no-space')])
             self.assertFalse((root/'no-space.osm.pbf').exists())
 if __name__=='__main__':unittest.main()

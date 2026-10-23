@@ -2,11 +2,13 @@
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
 def load(name,file):
@@ -49,6 +51,10 @@ class BaseOsmFiltering(unittest.TestCase):
             area,river=bounded.check(missing,root/'checker-missing');self.assertEqual('incomplete',area['status']);self.assertEqual(1,area['missingRequiredWayMembers']);self.assertEqual(1,river['missingRequiredWayMembers']);self.assertEqual(1,river['missingRelationsCount'])
             self.assertEqual([{'relation':700,'way':500,'role':'outer'}],area['examples']);self.assertEqual([{'relation':600,'way':400,'role':'main_stream'}],river['examples'])
             corrupted=output.read_bytes();output.write_bytes(corrupted[:-1]+bytes([corrupted[-1]^1]));self.assertNotEqual(0,run().returncode)
-            blocked=run(['--output',str(root/'no-capacity.osm.pbf'),'--work-directory',str(root/'no-capacity'),'--maximum-output-gib','256','--reserve-free-gib','1024']);self.assertNotEqual(0,blocked.returncode);self.assertIn(b'Capacity preflight failed',blocked.stderr);self.assertFalse((root/'no-capacity.osm.pbf').exists())
+            # Simulate exhausted storage independently of the host's disk size.
+            base=load('base_capacity','prepare-base-osm.py')
+            with patch.object(sys,'argv',command[1:]+['--output',str(root/'no-capacity.osm.pbf'),'--work-directory',str(root/'no-capacity')]),patch.object(base.shutil,'disk_usage',return_value=shutil.disk_usage(root)._replace(free=0)):
+                with self.assertRaisesRegex(RuntimeError,'Capacity preflight failed'):base.main()
+            self.assertFalse((root/'no-capacity.osm.pbf').exists())
 
 if __name__=='__main__':unittest.main()

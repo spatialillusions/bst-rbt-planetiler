@@ -1,5 +1,9 @@
 # Independent building tile ownership
 
+## Resumed after hardware relocation, 23 October 2026
+
+The active checkout is `D:\GitHub\bst-rbt-planetiler`. Read the [hardware relocation checkpoint](hardware-relocation-checkpoint.md) before any recovery or path changes. All 19 frozen hashes and every committed content/evidence digest pass. A complete verified database backup precedes an audited path-only signature transition. The pending owner is validated/committed, bringing the assembly to 332 owners / 942,758 tiles before normal generation resumes. Manager PID 22224 started at 09:09:39 UTC; inspect its identity and the current manager/native records rather than treating that historical PID as live. Keep the original 4 GiB/12-worker building settings and the C: junction for historical evidence. The pause sections below are retained history.
+
 ## User-requested hardware-upgrade shutdown, 23 October 2026
 
 The manager was stopped while waiting for its generation child; the child completed normally before shutdown. No associated manager/generation processes remain, and all three local comparison servers were stopped by verified identity. The assembly has **331/1,024 committed owners, 932,615 tiles, 6,674,235,392 bytes**. Read-only SQLite quick-check, every committed tile-content digest, every durable evidence SHA and all 19 frozen job pins pass.
