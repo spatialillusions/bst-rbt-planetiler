@@ -10,21 +10,27 @@ import org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer;
 
 class PolygonCoalescerTest {
   @Test void tokyoDenseGridRepairMatchesIndependentGeosUnionAndPrecisionReduction() throws Exception {
+    checkGeosFixture("tokyo-coalescing",true);
+  }
+  @Test void correctedMappingDenseZ9DefaultOrderMatchesIndependentGeosWithoutLosingComponents() throws Exception {
+    checkGeosFixture("tokyo-mapping-order-z9",false);
+  }
+  private void checkGeosFixture(String stem,boolean canonical) throws Exception {
     org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isRegularFile(java.nio.file.Path.of(org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython())),"Optional native GEOS regression requires the pinned GIS environment");
     com.fasterxml.jackson.databind.JsonNode input;
     var json=new com.fasterxml.jackson.databind.ObjectMapper();
-    try(var gzip=new java.util.zip.GZIPInputStream(java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/test/resources/fixtures/tokyo-coalescing-topology.json.gz")))) {input=json.readTree(gzip);}
+    try(var gzip=new java.util.zip.GZIPInputStream(java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/test/resources/fixtures/"+stem+"-topology.json.gz")))) {input=json.readTree(gzip);}
     var features=new java.util.ArrayList<VectorTile.Feature>();
     for(var row:input.path("features")) {
       @SuppressWarnings("unchecked") Map<String,Object> attrs=json.convertValue(row.path("attributes"),Map.class);
       features.add(new VectorTile.Feature(row.path("layer").asText(),row.path("id").asLong(),new VectorTile.VectorGeometry(json.convertValue(row.path("commands"),int[].class),com.onthegomap.planetiler.geo.GeometryType.valueOf(row.path("geometryType").asText()),row.path("scale").asInt()),attrs));
     }
     org.locationtech.jts.geom.Geometry expected;
-    try(var gzip=new java.util.zip.GZIPInputStream(java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/test/resources/fixtures/tokyo-coalescing-expected.wkb.gz")))) {expected=new org.locationtech.jts.io.WKBReader().read(gzip.readAllBytes());}
+    try(var gzip=new java.util.zip.GZIPInputStream(java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/test/resources/fixtures/"+stem+"-expected.wkb.gz")))) {expected=new org.locationtech.jts.io.WKBReader().read(gzip.readAllBytes());}
     String previous=System.getProperty("rbt.canonical_polygon_repair");
     String previousNative=System.getProperty("rbt.native_polygon_repair");
     try {
-      System.setProperty("rbt.canonical_polygon_repair","true");
+      System.setProperty("rbt.canonical_polygon_repair",Boolean.toString(canonical));
       System.setProperty("rbt.native_polygon_repair","true");
       var output=PolygonCoalescer.coalesce(features,input.path("zoom").asInt());assertEquals(1,output.size());
       var actual=output.getFirst().geometry().decode();assertTrue(actual.isValid());assertEquals(Map.of("class","osm"),output.getFirst().tags());

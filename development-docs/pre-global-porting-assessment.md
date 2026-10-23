@@ -1,5 +1,9 @@
 # Porting gaps before a complete global build
 
+Corrected-mapping regional regression now confirms a **default Tokyo rejection** at built-up tile 9/454/201 (JTS missing ring edge). The explicit bounded GEOS fallback repairs it exactly to an independent native oracle and the entire 14.3-million-feature archive passes QA; five styles also render at z9/z13 with complete coverage checks. See [the assessed repair policy and evidence](cemetery-reference-assessment.md). Default-off native repair, unvalidated global cases and the remaining algorithmic differences still prevent claiming a ready default 59-layer planet build.
+
+Newly isolated fidelity issue: [the cemetery assessment](cemetery-reference-assessment.md) identifies missing Tippecanoe tiny-polygon area accumulation before simplification. Its tile-stream/hole/order behavior differs from source area filters and the current minimum-pixel policy. ABT's sorted emitted mapping priority and full-precision ranks have now been corrected and tested; fixed geographic controls improve, but exact reduction/clipping, global context and final reference gates remain open.
+
 The [disjoint-layer assembly path](family-assembly-operations.md) now preserves entire encoded layers and passes an actual 925,317-tile combined control plus whole-archive QA. Global building completion, other complete families and reference parity remain open; assembly alone does not supply missing layers or context.
 
 Further 23 October progress: [independent cemetery-family generation](independent-family-operations.md) now produces both layers from the complete planet family, preserving global name ranks and proper containment. Its entire 925,317-tile archive passes QA and Stockholm filtered/full-input controls are byte-identical. Global rank execution is no longer missing; final RBT comparison and composition remain open. The complete dam context is also prepared; the global emitting stage and other context/capacity gates remain open.

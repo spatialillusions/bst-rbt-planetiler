@@ -10,7 +10,8 @@ import { gunzipSync } from 'node:zlib';
 
 const args = process.argv.slice(2);
 const opt = (key, fallback) => { const i = args.indexOf(key); return i < 0 ? fallback : args[i + 1]; };
-const config = JSON.parse(fs.readFileSync('config/comparison-cases.json', 'utf8'));
+const casesPath=opt('--cases','config/comparison-cases.json'),casesBytes=fs.readFileSync(casesPath);
+const config = JSON.parse(casesBytes.toString('utf8'));
 const selectedCase = config.cases.find(c => c.id === opt('--case', 'stockholm'));
 if (!selectedCase?.center) throw new Error('Unknown rendering case');
 const zoom = Number(opt('--zoom', 13));
@@ -19,6 +20,7 @@ const root = generatedPath(opt('--output', `test-output/comparisons/renders/${se
 const referenceUrl = opt('--reference-url', 'http://127.0.0.1:8080');
 const candidateUrl = opt('--candidate-url', 'http://127.0.0.1:8081');
 const { width, height } = config.viewport;
+if(![width,height].every(value=>Number.isInteger(value) && value>=64 && value<=4096))throw new Error('Viewport dimensions must be integers between 64 and 4096');
 if (config.viewport.bearing !== 0 || config.viewport.pitch !== 0) throw new Error('Viewport coverage currently requires zero bearing and pitch');
 const rendererVersion = JSON.parse(fs.readFileSync('node_modules/tileserver-gl/package.json', 'utf8')).version;
 const requestZoom = staticRequestZoom(zoom, width, rendererVersion);
@@ -26,7 +28,7 @@ const prepared = JSON.parse(fs.readFileSync(opt('--manifest', 'test-output/compa
 if (prepared.formatVersion !== 2) throw new Error('Run prepare-comparison.mjs to refresh archive provenance');
 const viewBounds = viewportBounds(selectedCase.center, width, height, zoom);
 const report = { formatVersion: 2, case: selectedCase.id, zoom, zoomConvention: 'MapLibre style zoom', staticRequestZoom: requestZoom, rendererVersion,
-  settings: config.viewport, center: selectedCase.center, viewBounds, excludedLayers: config.excludedSourceLayers, budgetStatus: config.budgets.status, parityAccepted: false, sourceChecks: [], results: [] };
+  casesPath:path.resolve(casesPath),casesSha256:createHash('sha256').update(casesBytes).digest('hex'),settings: config.viewport, center: selectedCase.center, viewBounds, excludedLayers: config.excludedSourceLayers, budgetStatus: config.budgets.status, parityAccepted: false, sourceChecks: [], results: [] };
 const repeatability = args.includes('--require-identical') && referenceUrl === candidateUrl;
 for (const [side, base] of [['reference', referenceUrl], ['candidate', candidateUrl]]) {
   const source = prepared.sides.find(s => s.side === (repeatability ? 'reference' : side));

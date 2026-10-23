@@ -2,6 +2,8 @@
 
 Updated 23 October 2026. This implements part of P9-03/P9-04; the two cemetery layers remain partial until reference/data/render acceptance. Independent family archives are development components, not a complete 59-layer basemap.
 
+The latest preferred output is **global-cemeteries-v3.mbtiles**, after [ABT mapping priority/full-precision rank corrections and fixed reference comparisons](cemetery-reference-assessment.md). The unversioned/v2 artifacts and measurements below remain historical controls, not the latest candidate.
+
 ## Complete context before output bounds
 
 RBT [024_cemetery.sql](../vendor/rbt-schema/carto_sql/024_cemetery.sql) dumps polygon parts, ranks every part within its name group, then removes parts properly contained in another cemetery. Unnamed parts share one null-name group. Distant same-name/unnamed parts and parts subsequently hidden by containment still affect the ranks. Cropping input into local shards before this step changes the result.
@@ -16,6 +18,8 @@ The reviewed recipe is [independent-osm-families.json](../config/independent-osm
 - `OsmMappings.rowWithoutArea` allows classification without assembling geometry for irrelevant polygons. Mapping precedence and tag/column rules are unchanged. Eligible cemeteries still calculate the full projected area before polygon dumping.
 - Cemetery containment now binds SQLite store IDs as 64-bit integers. A regression places an inner part at FID 4,294,967,297 and an outer part at FID 1; truncating the inner FID would mistakenly exclude the actual outer candidate.
 - Independent input/source/parent selection fingerprints are recorded in the Java build manifest. A source scope for two cemetery layers cannot be used to claim roads or the full basemap.
+- ABT's combined YAML is sorted before Imposm reads it. Matching now uses that emitted priority, including `amenity=grave_yard` before `landuse=cemetery`; inclusion-only extraction filters remain unchanged.
+- SQL ranks use double-precision area even when exported Float32 areas tie. The private rank area is removed before emission; equal-area and false-Float32-tie regressions pass.
 
 ## Native preparation and guarded generation
 
@@ -67,6 +71,6 @@ Tests also cover null-name groups, equal-area ties and rank gaps caused by conta
 - [x] Implement and test exact cemetery eligibility, 64-bit containment IDs and global-context rank behavior.
 - [x] Prove whole-parent/filtered-family Stockholm equality, including feature sequence and complete QA.
 - [x] Prepare complete global cemetery input and generate/validate both global cemetery layers on the current machine.
-- [ ] Add stratified reference comparisons at low/middle/high zooms; isolate source-date changes from area, rank, geometry and label-placement differences.
+- [ ] Finish [fixed stratified reference comparisons](cemetery-reference-assessment.md): 250 location/zoom samples now execute across z9–13 and exposed/corrected mapping priority. Source-date/rank, polygon reduction and targeted cemetery-render diagnosis remain open.
 - [x] Implement [disjoint family assembly](family-assembly-operations.md): the actual global-cemetery/Stockholm-building control proves overlap handling, complete opaque payload conservation, duplicate-layer rejection, source provenance and final full-archive QA. Full global-building composition remains pending its managed run.
 - [ ] Incorporate the complete building family when its managed planet run finishes; finish the remaining 56 non-cemetery/non-building layers and full-basemap gates.

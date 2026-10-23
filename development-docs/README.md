@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Latest fidelity work: [cemetery reference assessment](cemetery-reference-assessment.md) records corrected ABT-emitted mapping priority, full-precision ranking, the preferred global v3 candidate, fixed 250-sample reference controls and the remaining tiny-polygon reduction/source-history work. All 140 Java, 29 Node and 30 Python tests pass. Complete Stockholm output and Tokyo's explicit bounded-GEOS candidate pass whole-archive QA and five-style controls; the Tokyo default correctly rejects a dense built-up union and remains unapproved. The global building stage continues with its original frozen profile.
+
 New assembly stage: [disjoint family archive operations](family-assembly-operations.md) explains supported provenance, streaming opaque-layer composition, payload conservation, full QA, capacity guards and failure recovery. The actual control combines global cemeteries with a small owned-building area; complete basemap/reference acceptance remains open.
 
 Latest 23 October work: [independent-family operations](independent-family-operations.md) records the complete global cemetery archive, exact Stockholm input-filter control, guarded runners, SQL case/64-bit-ID corrections and remaining composition/reference gates. Its global ranks/containment use the complete selected planet family; the full basemap is still unfinished.

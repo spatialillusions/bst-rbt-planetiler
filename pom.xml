@@ -7,6 +7,9 @@
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Stable ZIP timestamps keep exact-profile context fingerprints reusable
+         across identical rebuilds. Code/resource changes still change the SHA. -->
+    <project.build.outputTimestamp>2026-10-23T00:00:00Z</project.build.outputTimestamp>
     <planetiler.revision>d88cf89f88b7feed75f2e5c9c87d6e7793c4e614</planetiler.revision>
   </properties>
   <dependencies>

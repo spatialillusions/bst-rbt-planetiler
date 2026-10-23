@@ -1,5 +1,7 @@
 # Disjoint family archive assembly
 
+Latest control after [mapping/rank corrections](cemetery-reference-assessment.md): `cemeteries-stockholm-buildings-control-v4.mbtiles` uses global cemeteries v3 plus the same four-owner Stockholm building input. It passes full conservation/QA with **925,148 tiles / 7,624,119 features / zero errors**, nine combined tiles and 925,139 unchanged blobs. Output is 496,050,176 bytes, SHA `bc137a3b416ecfa9c97fa6a43c9385c2396657d9c1f38f6999e5a8385fdcd626`. Work is `test-output/family-assemblies/cemeteries-stockholm-control-v4`. Earlier v2/v3 controls below remain valid historical assembly evidence; use v4 for the latest source semantics. Its cemetery/building profile SHAs differ, as permitted by the common contract/provenance checks.
+
 This implements the assembly work in P6-04/P9 without changing the phase exit gates. Read [independent cemetery operations](independent-family-operations.md) and [owned building operations](building-ownership-operations.md) first. Family generation preserves its complete source context; assembly combines the resulting **different layer names**. It does not perform spatial source partitioning, rank recalculation, geometry unions, or feature merging within a layer.
 
 ## Implemented behavior

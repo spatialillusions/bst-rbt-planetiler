@@ -1,0 +1,21 @@
+{
+  "attribution": "Derived OSM/auxiliary geometry; retain candidate source licenses and attribution.",
+  "sourceReproducer": "test-output\\geometry-failures\\coalesce-z9-44472b2b-307f-443c-9c4b-95067be0b72e.json.gz",
+  "sourceReproducerSha256": "e3149afb5348c22823b2855f63d585b4dabff8c53c4ca007a46faed32c1a8401",
+  "profileArtifactSha256": "97d77d3fac477dc79bba17fd34c4283b5f08f85b8850248e726544cfd2cf0ddc",
+  "xyz": [
+    9,
+    454,
+    201
+  ],
+  "geosVersion": "3.14.1",
+  "inputFeatures": 35154,
+  "inputPolygons": 35514,
+  "unionArea": 5373.773482201372,
+  "gridArea": 5394.2421875,
+  "gridParts": 23283,
+  "valid": true,
+  "expectedWkbSha256": "4b4f40e4aeafe46404422c9451b14ebf65efa34f35bd4b2e4bb99a4cd4af89b4",
+  "expectedCompressedSha256": "238b1b7d196fb53997ff9b916903d5ea9e924a5b8357a5175a974c995fa4d405",
+  "oracle": "Independent decode of original MVT commands followed by OGR GEOS Normalize/UnionCascaded/SetPrecision(1/16); no production Java/native repair helper."
+}
