@@ -30,6 +30,18 @@ test('geometry distances use segments and do not mistake resampling or reversal 
   const shifted=compareGeometries(a,layer([feature([[[0,3],[10,3]]],{name:'river'})]));
   assert.equal(shifted.distance.maximum,3);
 });
+
+test('frequent rank differences cannot hide rare classification examples',()=>{
+  const a=layer([feature([[[0,0]]],{rank:1,subclass:'cemetery'},1),feature([[[10,10]]],{rank:2,subclass:'cemetery'},1)]);
+  const b=layer([feature([[[0,0]]],{rank:3,subclass:'cemetery'},1),feature([[[10,10]]],{rank:4,subclass:'grave_yard'},1)]);
+  const result=compareGeometries(a,b,{exampleLimit:1});
+  assert.equal(result.examples[0].referenceIndex,0);
+  assert.equal(result.equivalentPathAttributeExamples.rank.length,1);
+  const example=result.equivalentPathAttributeExamples.subclass[0];
+  assert.equal(example.referenceIndex,1);assert.equal(example.candidateAttributes.subclass,'grave_yard');
+  assert.deepEqual(example.referenceBounds,[10,10,10,10]);
+  assert.deepEqual(result.equivalentPathAttributeDifferences,{rank:2,subclass:1});
+});
 test('geometry matching leaves ties, changed classifications, distant features and excessive pairs unmatched',()=>{
   const a=layer([feature([[[0,0],[10,0]]],{class:'road'})]);
   const tie=compareGeometries(a,layer([feature([[[0,1],[10,1]]],{class:'road'}),feature([[[0,-1],[10,-1]]],{class:'road'})]));

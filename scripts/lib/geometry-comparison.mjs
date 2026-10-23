@@ -90,17 +90,21 @@ export function compareGeometries(reference, candidate, { maximumDistance=32, ma
     if (!edge.ambiguous && !reverse?.ambiguous && reverse?.a === edge.a) add(edge.a,edge.b,'mutual-nearest',edge.distance);
   }
   const distances=pairs.map(p=>p.distance).sort((a,b)=>a-b);
-  const examples=pairs.filter(p=>p.distance>0 || p.a.attributes!==p.b.attributes).sort((a,b)=>b.distance-a.distance).slice(0,exampleLimit).map(p=>({
+  const describe=p=>({
     referenceIndex:p.a.index,candidateIndex:p.b.index,method:p.method,distance:p.distance,
     referenceAttributes:p.a.feature.properties,candidateAttributes:p.b.feature.properties,
-    referenceVertices:p.a.vertices.length,candidateVertices:p.b.vertices.length
-  }));
-  const equivalentPathAttributeDifferences={},rankDifferences={named:0,unnamed:0};
+    referenceVertices:p.a.vertices.length,candidateVertices:p.b.vertices.length,
+    referenceBounds:p.a.bounds,candidateBounds:p.b.bounds
+  });
+  const examples=pairs.filter(p=>p.distance>0 || p.a.attributes!==p.b.attributes).sort((a,b)=>b.distance-a.distance).slice(0,exampleLimit).map(describe);
+  const equivalentPathAttributeDifferences={},equivalentPathAttributeExamples={},rankDifferences={named:0,unnamed:0};
   for(const pair of pairs.filter(p=>p.method==='equivalent-path')) {
     const a=pair.a.feature,b=pair.b.feature;
     for(const key of new Set([...Object.keys(a.properties),...Object.keys(b.properties)])) {
       if(attributeSignature({[key]:a.properties[key]},a.propertyTypes)!==attributeSignature({[key]:b.properties[key]},b.propertyTypes)) {
         equivalentPathAttributeDifferences[key]=(equivalentPathAttributeDifferences[key]??0)+1;
+        const fieldExamples=equivalentPathAttributeExamples[key]??=[];
+        if(fieldExamples.length<exampleLimit)fieldExamples.push(describe(pair));
         if(key==='rank')rankDifferences[a.properties.name || b.properties.name?'named':'unnamed']++;
       }
     }
@@ -110,7 +114,7 @@ export function compareGeometries(reference, candidate, { maximumDistance=32, ma
     paired:pairs.length, equivalentPaths:pairs.filter(p=>p.method==='equivalent-path').length,
     sameAttributes:pairs.filter(p=>p.a.attributes===p.b.attributes).length,
     equivalentPathsWithDifferentAttributes:pairs.filter(p=>p.method==='equivalent-path' && p.a.attributes!==p.b.attributes).length,
-    equivalentPathAttributeDifferences,rankDifferences,
+    equivalentPathAttributeDifferences,equivalentPathAttributeExamples,rankDifferences,
     unmatchedReference:left.length-usedLeft.size,unmatchedCandidate:right.length-usedRight.size,skippedLargePairs,
     distance:{maximum:distances.at(-1)??null,median:distances.length?distances[Math.floor((distances.length-1)*0.5)]:null,p95:distances.length?distances[Math.floor((distances.length-1)*0.95)]:null}, examples
   };

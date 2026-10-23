@@ -1,5 +1,20 @@
 # Concrete source-date and source-geometry differences
 
+## Tokyo cemetery subtypes: two identified historical source changes
+
+Investigated 23 October against preferred global cemetery v3 and its fixed 250-case reference sample. Improved diagnostics retain bounded equivalent-path examples separately for each attribute; rank differences previously filled the shared example list and hid rare subtype cases. The rerun keeps the same coordinates and all comparison totals. Its four label subtype differences and one polygon subtype difference concern two locations, not five distinct source objects.
+
+| Current OSM way | Historical source matching RBT | Current planet version | Independent area evidence |
+|---|---|---|---|
+| `752625532`, Mausoleum of the Tokugawa Shoguns | v1, 4 December 2019: `amenity=grave_yard`, five node references | v2, 1 September 2026 21:35:03 UTC: `landuse=cemetery`, six references | Historical node histories, Imposm geographic integer quantization, GDAL EPSG:3857 area and Float32 conversion yield **1693.390869140625**, exactly RBT's area. Current candidate exports **1203.11865234375** and `cemetery`. |
+| `1109182591`, unnamed cemetery near 139.459, 35.776 | v1, 2 November 2022: `landuse=cemetery`, fourteen references | v2, 8 September 2026 08:40:22 UTC: `amenity=grave_yard`, twenty references | The same independent reconstruction yields historical Float32 area **10242.6064453125**, exactly RBT's area. Current candidate exports **10798.296875** and `grave_yard`. |
+
+Primary histories: [mausoleum way](https://api.openstreetmap.org/api/0.6/way/752625532/history), [unnamed way](https://api.openstreetmap.org/api/0.6/way/1109182591/history). Local response SHAs are respectively `3d3b26b9772d9f6e383db1f72a453dc536c4c25670ed429668f1beaabe60561b` and `c70b4b2be462cbac4f22d91b1192b70fb79b741c872bfbdaf174f0d544b03b10`. The complete selected node-history responses, selected versions/coordinates, URLs and SHA evidence are in `test-output/research/cemetery-history-geometry/report.json` and its sibling XML files. The independent calculation must apply Imposm's unsigned geographic scale **11930464.7083 before projection**; raw longitude/latitude projection produces slightly different areas and is insufficient evidence.
+
+The unnamed edit is after reference production. The mausoleum edit is **before** 7 September production, so its old matching geometry/classification implies an older source snapshot; production time does not identify the input snapshot. Exact historical area and matching name/subtype support this object-specific explanation. Low-zoom equivalent quantized paths alone would not establish source identity. No source tags or processing rules are overridden. These cases do not explain other rank, area, religion, geometry or unmatched-feature differences.
+
+Reproduction scripts retained locally: `test-output/research/cemetery-subtype-probe.py` scans the complete cemetery PBF with node locations; `cemetery-source-history.py` acquires the two way histories; `cemetery-history-geometry.py` reconstructs historical coordinates and exports areas. The new diagnostic report is `test-output/comparisons/data/global-cemetery-strata-v3-attribute-examples.json`, generated with `--selection-from` the original v3 report. Its input-source/date and geometry-matching limitations remain unchanged.
+
 ## Global dam relation 20572924: confirmed open source geometry
 
 Investigated 23 October 2026 against complete base SHA `51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e` and verified dam-target SHA `b3a6e17a6a17c398d65569793a6882928b339bd77ad5d5aab7a28fadb75a4c51`.

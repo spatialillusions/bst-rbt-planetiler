@@ -1,5 +1,7 @@
 # Cemetery fidelity assessment and next work
 
+23 October continuation after hardware installation: all remaining subtype differences in the fixed v3 sample are now isolated to two Tokyo source locations. [Historical source reconstruction](source-difference-register.md) reproduces both older exported areas exactly and confirms their changed mapping tags. The mausoleum's edit predates RBT production, implying an older reference input snapshot rather than a post-production change. Rank/other attributes, unmatched features and tiny-polygon geometry remain unresolved. Comparison diagnostics now retain bounded examples by differing attribute, including normalized bounds, so numerous rank changes cannot hide rare subtype examples. All 30 Node tests pass (`test-output/geometry-attribute-examples-node-suite.log`); the fixed sample's totals and coordinates remain unchanged. Rotterdam/Washington complete-profile replays are running from D: using the frozen `97d77d...` profile; inspect terminal QA before claiming success.
+
 Updated 23 October 2026. Code checkpoint `8e6981d`; all 59 layer rows remain partial. The latest complete family is `test-output/candidates/global-cemeteries-v3.mbtiles`, not the earlier unversioned or v2 candidates. Read [family operations](independent-family-operations.md) for generation and [assembly operations](family-assembly-operations.md) for composition. This assessment supplements P3, P5-03, P6-04 and P8; it does not close their exit gates.
 
 ## Corrections found through reference comparison
