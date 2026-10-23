@@ -156,6 +156,10 @@ public final class RbtProfile implements Profile {
     enableGeometryJoins(path,maxRecords,maxClusterVertices,false);
   }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition) throws Exception {
+    enableGeometryJoins(path,maxRecords,maxClusterVertices,landcoverCellPartition,"jts");
+  }
+  public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition, String landcoverUnion) throws Exception {
+    if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
     maximumTileRepairVertices=maxClusterVertices;
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
@@ -166,7 +170,7 @@ public final class RbtProfile implements Profile {
       if(enabled.contains("airport_label") || enabled.contains("heliport_point"))deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
       if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore);
       if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices);
-      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices,landcoverCellPartition);
+      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }

@@ -100,4 +100,14 @@ class LandcoverDissolveTest {
     var error = assertThrows(IllegalStateException.class,() -> run(profile,List.of(source(1,rectangle(10000,0,11000,1000),"broadleaved"),source(2,rectangle(20000,0,21000,1000),"broadleaved"))));
     assertTrue(error.getCause().getMessage().contains("partition is disabled")); assertEquals(1,profile.processingFailures());
   }
+  @Test void nativeWholeGroupKernelAlsoReconcilesCrossCellWoods() throws Exception {
+    org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isRegularFile(Path.of(org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython())));
+    var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon","landcover_label"));
+    profile.enableGeometryJoins(Path.of("test-output/tests/native-landcover-profile",java.util.UUID.randomUUID()+".sqlite"),10000,100000,false,"geos");
+    var output = run(profile,List.of(source(1,rectangle(99000,0,100000.5,1000),"broadleaved"),source(2,rectangle(99999.5,0,101000,1000),"broadleaved")));
+    assertEquals(1,at(output,13).size()); assertEquals(2000000,at(output,13).getFirst().getGeometry().getArea()*CIRC*CIRC,0.1);
+    assertEquals(2,output.stream().filter(f -> f.getLayer().equals("landcover_label")).count());
+    var diagnostics = (Map<?,?>)profile.deferredDiagnostics().get("landcover"); assertEquals("geos",diagnostics.get("unionKernel"));
+    assertTrue(((Number)((Map<?,?>)diagnostics.get("nativeUnion")).get("completedCalls")).longValue()>2); assertEquals(0,profile.processingFailures());
+  }
 }

@@ -1,5 +1,7 @@
 # Planetiler RBT phased implementation plan
 
+23 October P6/P8/P9 continuation: [native whole-group GEOS controls](native-landcover-union-operations.md) now reproduce six independent kernel outputs, while leaving default JTS unchanged. Complete global land-cover source checks pass, and the [first guarded whole-family attempt](landcover-family-operations.md) is running with a sorted node-map capacity plan. Global union/source audits, actual ABT same-input comparison and complete basemap gates remain open.
+
 23 October P6/P8 follow-up: [land-cover partition diagnostics and exact controls](landcover-family-operations.md) implement a bounded experiment while retaining the default rejection limit. Ordinary real output is byte-identical; experimental whole-cell regrouping changes some polygon topology/areas and is deliberately unaccepted. The [six-cell GEOS kernel evidence](evidence/landcover-cell-kernel-control-20261023.json) supplies concrete cases for the actual ABT oracle work. Complete global source filtering has reached node/member verification; global emission and phase exit gates remain open.
 
 23 October user direction: [real ABT oracle and upstream regression plan](abt-oracle-and-upstream-regression-plan.md) expands P2-05, P8-01/P8-04/P8-05 and P9-02/P9-06 into executable work packages. Once the pending WSL restart/distribution setup is complete, run the actual ABT pipeline and Planetiler on identical frozen PBF/auxiliary inputs. Maintain a fixed regression baseline separately from newer-upstream detection/adoption. Existing phase/task IDs and open exit gates remain unchanged.
@@ -23,7 +25,7 @@ Current owner: Codex for tasks in progress. See the [execution log](execution-lo
 | 6 | Production-quality water, ocean, land-cover, and cross-feature geometry | In progress: water and land-cover cascade; cross-feature work open | Early spikes in 3; 4; relevant 5 work |
 | 7 | Enriched labels, airports, and administrative rules | In progress: all label, airport and administrative families; policy/geometry acceptance open | 4; relevant geometry from 5/6 |
 | 8 | Complete regional parity and reproducible regression suite | In progress: four regional candidates; latest Stockholm/Tokyo full scans pass; parity open | 5, 6, 7 |
-| 9 | Measured planet build and release handover | Capacity experiments started: world z0–3 preview passes; full high-zoom build and release not started | 8 for release; capacity experiments can run alongside 8 |
+| 9 | Measured planet build and release handover | Independent global families complete/running; complete 59-layer high-zoom build and release remain open | 8 for release; capacity experiments can run alongside 8 |
 
 Do not wait for every global download to finish before writing synthetic tests or building the skeleton. A regional milestone can use the required subset, clearly labeled incomplete. The final regional and planet gates require all source families and all 59 layers.
 

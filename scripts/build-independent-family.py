@@ -44,6 +44,7 @@ def main():
     parser.add_argument('--expected-parent-sha256')
     parser.add_argument('--bounds',default='world')
     parser.add_argument('--threads',type=int,default=4);parser.add_argument('--heap',default='2g')
+    parser.add_argument('--nodemap-type',choices=['sparsearray','sortedtable'],default='sparsearray')
     parser.add_argument('--maximum-output-gib',type=float,default=2);parser.add_argument('--maximum-scratch-gib',type=float,default=8)
     parser.add_argument('--reserve-free-gib',type=float,default=64);parser.add_argument('--additional-reserved-gib',type=float,default=80)
     args=parser.parse_args();source=args.input.resolve();output=generated(args.output);work=generated(args.work_directory)
@@ -66,7 +67,7 @@ def main():
         if not java:raise ValueError('Initialize the pinned JDK')
         pins=[Path(__file__),ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/source-geometry-exceptions.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
         identities={str(p):sha(p) for p in pins}
-        signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'bounds':args.bounds,'output':str(output),'workDirectory':str(work)}
+        signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'nodemapType':args.nodemap_type,'bounds':args.bounds,'output':str(output),'workDirectory':str(work)}
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();receipt=Path(str(output)+'.family.json')
         if output.exists():
             old=read(receipt) if receipt.exists() else {}
@@ -87,7 +88,7 @@ def main():
         def check_pins():
             if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns or any(sha(p)!=identities[str(p)] for p in pins):raise RuntimeError('Independent source/config/code identity changed')
         environment=os.environ.copy();environment['RBT_HEAP']=args.heap;environment['RBT_PROFILE_ARTIFACT']=str(profile)
-        arguments=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'scripts/Measure-Rbt.ps1','-RunId',run_id,'--layers='+','.join(recipe['completeLayers']),'--osm-path='+str(source),'--output='+str(output),'--bounds='+args.bounds,'--minzoom='+str(recipe.get('minzoom',9)),'--maxzoom='+str(recipe.get('maxzoom',13)),'--threads='+str(args.threads)]
+        arguments=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'scripts/Measure-Rbt.ps1','-RunId',run_id,'--layers='+','.join(recipe['completeLayers']),'--osm-path='+str(source),'--output='+str(output),'--bounds='+args.bounds,'--minzoom='+str(recipe.get('minzoom',9)),'--maxzoom='+str(recipe.get('maxzoom',13)),'--threads='+str(args.threads),'--nodemap-type='+args.nodemap_type,'--nodemap-storage=mmap']
         run(arguments,work,'generate',environment,guard,ROOT);check_pins()
         build=Path(str(output)+'.build.json');metrics=performance/'metrics.json';build_state=read(build)
         if build_state.get('status')!='partial-development' or build_state.get('processingFailures')!=0 or build_state.get('sdkGeometryFailureCount')!=0 or build_state.get('profileArtifactSha256')!=sha(profile) or build_state.get('osmSourceSha256')!=source_sha or build_state.get('osmParentSourceSha256')!=state['parentSourceSha256'] or set(build_state.get('enabledLayers',[]))!=set(recipe['completeLayers']) or read(metrics).get('exitCode')!=0:raise ValueError('Independent generation provenance/processing gate failed')

@@ -5,6 +5,7 @@ param(
     [string]$WorkDirectory='test-output/independent-families/global-cemeteries',
     [string]$ExpectedParentSha256='',
     [string]$Bounds='world',[int]$Threads=4,[string]$Heap='2g',
+    [ValidateSet('sparsearray','sortedtable')][string]$NodeMapType='sparsearray',
     [double]$MaximumOutputGiB=2,[double]$MaximumScratchGiB=8,
     [double]$ReserveFreeGiB=64,[double]$AdditionalReservedGiB=80
 )
@@ -24,6 +25,7 @@ if(Test-Path $rbtRecord){
 }
 $rbtStamp=[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ');$rbtLog="$rbtLogs/independent-family-$Family-$rbtStamp.log";$rbtErrors="$rbtLogs/independent-family-$Family-$rbtStamp.errors.log";$rbtCulture=[Globalization.CultureInfo]::InvariantCulture
 $rbtArgs=@("`"$PSScriptRoot/build-independent-family.py`"",'--family',$Family,'--input',"`"$InputFile`"",'--output',"`"$Output`"",'--work-directory',"`"$WorkDirectory`"",'--bounds',"`"$Bounds`"",'--threads',$Threads,'--heap',$Heap,'--maximum-output-gib',$MaximumOutputGiB.ToString($rbtCulture),'--maximum-scratch-gib',$MaximumScratchGiB.ToString($rbtCulture),'--reserve-free-gib',$ReserveFreeGiB.ToString($rbtCulture),'--additional-reserved-gib',$AdditionalReservedGiB.ToString($rbtCulture))
+$rbtArgs+=@('--nodemap-type',$NodeMapType)
 if($ExpectedParentSha256){$rbtArgs+=@('--expected-parent-sha256',$ExpectedParentSha256)}
 $rbtProcess=Start-Process -FilePath "$rbtRepoRoot/.tools/geo/python.exe" -ArgumentList $rbtArgs -WorkingDirectory $rbtRepoRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $rbtLog -RedirectStandardError $rbtErrors
 [ordered]@{pid=$rbtProcess.Id;startedUtc=[DateTime]::UtcNow.ToString('o');family=$Family;input=$InputFile;output=$Output;workDirectory=$WorkDirectory;log=$rbtLog;errors=$rbtErrors}|ConvertTo-Json|Set-Content $rbtRecord -Encoding UTF8

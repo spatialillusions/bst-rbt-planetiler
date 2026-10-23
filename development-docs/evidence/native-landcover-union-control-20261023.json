@@ -1,0 +1,1383 @@
+{
+  "formatVersion": 1,
+  "date": "2026-10-23",
+  "acceptedDefaultChange": false,
+  "profileArtifactSha256": "4694bb716297910b89d425b8f8e3507acef3b2e05fd7922310e4019d69320daa",
+  "sourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+  "kernelReplay": {
+    "scope": "Six complete converter-prepared cells versus independently recorded GEOSUnaryUnionPrec 0.001 results; not actual ABT pipeline verification",
+    "cases": [
+      {
+        "input": "test-output\\landcover-cell-replay-z13-1-input.json.gz",
+        "inputSha256": "ecd583ab1e61f7775021f6628baaacd1d8a8f365d513eb497b275b4c816250c8",
+        "sourceRows": 2962,
+        "expectedGeosSha256": "d6405675f1b0c979b122128c4b81a038bf0dfcefb872f5c8dfafe4901c2baa6c",
+        "workerOutputSha256": "d6405675f1b0c979b122128c4b81a038bf0dfcefb872f5c8dfafe4901c2baa6c",
+        "byteIdentical": true,
+        "exactCoordinates": true,
+        "valid": true,
+        "parts": 2777
+      },
+      {
+        "input": "test-output\\landcover-cell-replay-z13-2-input.json.gz",
+        "inputSha256": "be39ba069c16994251c80951586c4da0bf9ef2541970082dcfa99d8653e69d20",
+        "sourceRows": 1433,
+        "expectedGeosSha256": "7402a663d09e7971db9bae23e662dcfc0cfeaf9ea8c84a55b363d9dfdf132f1c",
+        "workerOutputSha256": "7402a663d09e7971db9bae23e662dcfc0cfeaf9ea8c84a55b363d9dfdf132f1c",
+        "byteIdentical": true,
+        "exactCoordinates": true,
+        "valid": true,
+        "parts": 1350
+      },
+      {
+        "input": "test-output\\landcover-cell-replay-z13-3-input.json.gz",
+        "inputSha256": "de1cb51fe4b0b78a791075a7331cb753541e6596556b7eb8df7bb48504d1af1e",
+        "sourceRows": 4699,
+        "expectedGeosSha256": "d11ec55d1aa747b2c3572231022e960ce168d4cbb23565166e8d8f5568ff6854",
+        "workerOutputSha256": "d11ec55d1aa747b2c3572231022e960ce168d4cbb23565166e8d8f5568ff6854",
+        "byteIdentical": true,
+        "exactCoordinates": true,
+        "valid": true,
+        "parts": 4347
+      },
+      {
+        "input": "test-output\\landcover-cell-replay-z13-4-input.json.gz",
+        "inputSha256": "d0574c7518f3164ef76db30f3c891acc1ebcc527d33137fedb3e78f9e0e8ca04",
+        "sourceRows": 1895,
+        "expectedGeosSha256": "4afbaed7f34bd282346ae9728751d638aa5ef5497897132219afee0c57fd2a66",
+        "workerOutputSha256": "4afbaed7f34bd282346ae9728751d638aa5ef5497897132219afee0c57fd2a66",
+        "byteIdentical": true,
+        "exactCoordinates": true,
+        "valid": true,
+        "parts": 1778
+      },
+      {
+        "input": "test-output\\landcover-cell-replay-z13-5-input.json.gz",
+        "inputSha256": "e406ddacadba9e830871b595e4afc8947744843a303295faa9ec0da6e7ddde55",
+        "sourceRows": 2252,
+        "expectedGeosSha256": "1f84bb2720231d23277bed04c705c6b6a583068c4bce008347ca60697dc3a7c1",
+        "workerOutputSha256": "1f84bb2720231d23277bed04c705c6b6a583068c4bce008347ca60697dc3a7c1",
+        "byteIdentical": true,
+        "exactCoordinates": true,
+        "valid": true,
+        "parts": 2177
+      },
+      {
+        "input": "test-output\\landcover-cell-replay-z13-6-input.json.gz",
+        "inputSha256": "38258fc815a16eb45d9fa22d259def5c006ba7e5ddaac0ce79f602fd5de19cf4",
+        "sourceRows": 3169,
+        "expectedGeosSha256": "b172df221bedf364457a2e53877cfa286c91a8dcc5a7670e9b6e17dcc378dd00",
+        "workerOutputSha256": "b172df221bedf364457a2e53877cfa286c91a8dcc5a7670e9b6e17dcc378dd00",
+        "byteIdentical": true,
+        "exactCoordinates": true,
+        "valid": true,
+        "parts": 3092
+      }
+    ],
+    "worker": {
+      "directory": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\native-landcover-six-cell-control-v2\\cfedbe4a-edb5-43dd-b381-128bc02232d7",
+      "memoryHelperSha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+      "worker": {
+        "status": "complete",
+        "formatVersion": 1,
+        "pid": 20584,
+        "calls": 6,
+        "gridSizeMetres": 0.001,
+        "maximumVertices": 2000000,
+        "maximumBytesPerRequest": 67108864,
+        "processMemoryLimitBytes": 2147483648,
+        "geosVersion": "3.14.1-CAPI-1.20.5",
+        "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+        "geosCoreLibrarySha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+        "environmentLockSha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+        "lastCall": {
+          "inputGeometries": 3169,
+          "inputVertices": 93836,
+          "outputVertices": 93365,
+          "inputBytes": 1543206,
+          "outputBytes": 1534617,
+          "inputSha256": "03f87fb9854aad7aa224990c88c1315277c36ceba0938ecd1f5b1e77188944bf",
+          "outputSha256": "b172df221bedf364457a2e53877cfa286c91a8dcc5a7670e9b6e17dcc378dd00",
+          "seconds": 4.65599999999904,
+          "call": 6
+        },
+        "peakCommittedMemoryBytes": 93294592
+      },
+      "callsSha256": "5c8f08de4a13692da58dd4a09dc77fa1401ced16fadf330ff5874401b0bc939d",
+      "helperSha256": "f21d0b80dadb50dda6d084686ec2b4ea9aac9cd61892d8687afea8dce91ee01a",
+      "completedCalls": 6
+    },
+    "status": "pass"
+  },
+  "regionalControls": [
+    {
+      "kernel": "geos",
+      "archive": {
+        "path": "test-output\\candidates\\stockholm-landcover-geos-sorted-v1.mbtiles",
+        "sha256": "3a5ba2fa2425da2b8bf809af15bc2a3cb21a1f0f6ce12b2cc68c714a0a6fdcec"
+      },
+      "bytes": 12771328,
+      "validation": {
+        "tiles": 1843,
+        "features": 178375,
+        "errors": 0
+      },
+      "oldOutputComparison": {
+        "tiles": 1843,
+        "byteIdenticalTiles": 159,
+        "canonicalEquivalent": false,
+        "featureSequenceEquivalent": false,
+        "layers": {
+          "landcover_label": {
+            "reference": 7300,
+            "candidate": 7300,
+            "equivalentFeatures": 7300,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 171087,
+            "candidate": 171075,
+            "equivalentFeatures": 170222,
+            "extraReference": 865,
+            "extraCandidate": 853,
+            "tilesWithSequenceChanges": 308
+          }
+        }
+      },
+      "measurement": {
+        "elapsedSeconds": 64.5477386,
+        "javaPeakWorkingSetBytes": 1652850688,
+        "observedNativePeakWorkingSetBytes": 100761600,
+        "sampledPeakProcessWorkingSetBytes": 1734115328,
+        "sampledPeakRunDirectoryBytes": 749167627
+      }
+    },
+    {
+      "kernel": "jts",
+      "archive": {
+        "path": "test-output\\candidates\\stockholm-landcover-jts-sorted-v1.mbtiles",
+        "sha256": "47335cf9462a6486c4e1cc46582518d608b0e1ee375840b5f76d81d31ff072f8"
+      },
+      "bytes": 12763136,
+      "validation": {
+        "tiles": 1843,
+        "features": 178387,
+        "errors": 0
+      },
+      "oldOutputComparison": {
+        "tiles": 1843,
+        "byteIdenticalTiles": 1843,
+        "canonicalEquivalent": true,
+        "featureSequenceEquivalent": true,
+        "layers": {
+          "landcover_label": {
+            "reference": 7300,
+            "candidate": 7300,
+            "equivalentFeatures": 7300,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 171087,
+            "candidate": 171087,
+            "equivalentFeatures": 171087,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          }
+        }
+      },
+      "measurement": {
+        "elapsedSeconds": 43.542382499999995,
+        "javaPeakWorkingSetBytes": 1833910272,
+        "observedNativePeakWorkingSetBytes": 10797056,
+        "sampledPeakProcessWorkingSetBytes": 1925685248,
+        "sampledPeakRunDirectoryBytes": 749166257
+      }
+    }
+  ],
+  "referenceTileProbes": [
+    {
+      "kernel": "geos",
+      "zoom": 9,
+      "xyz": [
+        9,
+        281,
+        150
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-geos-reference-z9-v1.json",
+        "sha256": "414ae12c5a81ddd9f620019581a941beaa2677a02598ad37687a17c08f9f8775"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 237,
+            "extent": 4096,
+            "uniqueAttributeSets": 237
+          },
+          "candidate": {
+            "features": 236,
+            "extent": 4096,
+            "uniqueAttributeSets": 236
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 236,
+            "equivalentPaths": 234,
+            "sameAttributes": 231,
+            "equivalentPathsWithDifferentAttributes": 4,
+            "equivalentPathAttributeDifferences": {
+              "area": 4
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 1,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 2,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 762,
+            "extent": 4096,
+            "uniqueAttributeSets": 762
+          },
+          "candidate": {
+            "features": 737,
+            "extent": 4096,
+            "uniqueAttributeSets": 737
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 646,
+            "equivalentPaths": 82,
+            "sameAttributes": 79,
+            "equivalentPathsWithDifferentAttributes": 12,
+            "equivalentPathAttributeDifferences": {
+              "area": 12
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 116,
+            "unmatchedCandidate": 91,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 31.324484773153124,
+              "median": 8.922373748933063,
+              "p95": 25.079872407968907
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "geos",
+      "zoom": 10,
+      "xyz": [
+        10,
+        563,
+        301
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-geos-reference-z10-v1.json",
+        "sha256": "bddb72c3c0924a267853bcdd3bc8672774cd85607333d3f0d5fcaf6bb85c63c0"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 229,
+            "extent": 4096,
+            "uniqueAttributeSets": 229
+          },
+          "candidate": {
+            "features": 228,
+            "extent": 4096,
+            "uniqueAttributeSets": 228
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 228,
+            "equivalentPaths": 228,
+            "sameAttributes": 226,
+            "equivalentPathsWithDifferentAttributes": 2,
+            "equivalentPathAttributeDifferences": {
+              "area": 2
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 1,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 0,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 822,
+            "extent": 4096,
+            "uniqueAttributeSets": 822
+          },
+          "candidate": {
+            "features": 807,
+            "extent": 4096,
+            "uniqueAttributeSets": 807
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 717,
+            "equivalentPaths": 119,
+            "sameAttributes": 118,
+            "equivalentPathsWithDifferentAttributes": 16,
+            "equivalentPathAttributeDifferences": {
+              "area": 16
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 105,
+            "unmatchedCandidate": 90,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 31.55728234442119,
+              "median": 7.9411164133421295,
+              "p95": 25.4911749434976
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "geos",
+      "zoom": 12,
+      "xyz": [
+        12,
+        2253,
+        1204
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-geos-reference-z12-v1.json",
+        "sha256": "922eda1f9027f41a4a5c95d32a8378ddf0a964ff7c9c740f4576b080caaed54e"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 28,
+            "extent": 4096,
+            "uniqueAttributeSets": 28
+          },
+          "candidate": {
+            "features": 28,
+            "extent": 4096,
+            "uniqueAttributeSets": 28
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 28,
+            "equivalentPaths": 26,
+            "sameAttributes": 26,
+            "equivalentPathsWithDifferentAttributes": 2,
+            "equivalentPathAttributeDifferences": {
+              "area": 2
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 0,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 1,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 177,
+            "extent": 4096,
+            "uniqueAttributeSets": 176
+          },
+          "candidate": {
+            "features": 174,
+            "extent": 4096,
+            "uniqueAttributeSets": 174
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 159,
+            "equivalentPaths": 47,
+            "sameAttributes": 57,
+            "equivalentPathsWithDifferentAttributes": 5,
+            "equivalentPathAttributeDifferences": {
+              "area": 5
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 18,
+            "unmatchedCandidate": 15,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 30.777338967903297,
+              "median": 3.780760821872123,
+              "p95": 20.615528128088304
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "geos",
+      "zoom": 13,
+      "xyz": [
+        13,
+        4507,
+        2409
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-geos-reference-z13-v1.json",
+        "sha256": "0b75c7b66f85238ca46d25e46aa24392698a1fdc9a94aee8c9caaa8af19e0805"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 7,
+            "extent": 16384,
+            "uniqueAttributeSets": 7
+          },
+          "candidate": {
+            "features": 7,
+            "extent": 16384,
+            "uniqueAttributeSets": 7
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 7,
+            "equivalentPaths": 7,
+            "sameAttributes": 7,
+            "equivalentPathsWithDifferentAttributes": 0,
+            "equivalentPathAttributeDifferences": {},
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 0,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 0,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 144,
+            "extent": 16384,
+            "uniqueAttributeSets": 140
+          },
+          "candidate": {
+            "features": 140,
+            "extent": 16384,
+            "uniqueAttributeSets": 140
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 136,
+            "equivalentPaths": 65,
+            "sameAttributes": 136,
+            "equivalentPathsWithDifferentAttributes": 0,
+            "equivalentPathAttributeDifferences": {},
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 8,
+            "unmatchedCandidate": 4,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 0.25,
+              "median": 0.034288264618835516,
+              "p95": 0.25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "jts",
+      "zoom": 9,
+      "xyz": [
+        9,
+        281,
+        150
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-jts-reference-z9-v1.json",
+        "sha256": "4b085f6741bba1473ec796414c15120ee098e328cb12916202ae654eefa40a0f"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 237,
+            "extent": 4096,
+            "uniqueAttributeSets": 237
+          },
+          "candidate": {
+            "features": 236,
+            "extent": 4096,
+            "uniqueAttributeSets": 236
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 236,
+            "equivalentPaths": 234,
+            "sameAttributes": 231,
+            "equivalentPathsWithDifferentAttributes": 4,
+            "equivalentPathAttributeDifferences": {
+              "area": 4
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 1,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 2,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 762,
+            "extent": 4096,
+            "uniqueAttributeSets": 762
+          },
+          "candidate": {
+            "features": 737,
+            "extent": 4096,
+            "uniqueAttributeSets": 737
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 646,
+            "equivalentPaths": 80,
+            "sameAttributes": 79,
+            "equivalentPathsWithDifferentAttributes": 10,
+            "equivalentPathAttributeDifferences": {
+              "area": 10
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 116,
+            "unmatchedCandidate": 91,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 31.324484773153124,
+              "median": 8.922373748933063,
+              "p95": 25.079872407968907
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "jts",
+      "zoom": 10,
+      "xyz": [
+        10,
+        563,
+        301
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-jts-reference-z10-v1.json",
+        "sha256": "46fdbe09ca6f38e32d1916bd362f7da120f07a4f03b8062b951438d78004c8a1"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 229,
+            "extent": 4096,
+            "uniqueAttributeSets": 229
+          },
+          "candidate": {
+            "features": 228,
+            "extent": 4096,
+            "uniqueAttributeSets": 228
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 228,
+            "equivalentPaths": 228,
+            "sameAttributes": 226,
+            "equivalentPathsWithDifferentAttributes": 2,
+            "equivalentPathAttributeDifferences": {
+              "area": 2
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 1,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 0,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 822,
+            "extent": 4096,
+            "uniqueAttributeSets": 822
+          },
+          "candidate": {
+            "features": 807,
+            "extent": 4096,
+            "uniqueAttributeSets": 807
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 717,
+            "equivalentPaths": 117,
+            "sameAttributes": 118,
+            "equivalentPathsWithDifferentAttributes": 14,
+            "equivalentPathAttributeDifferences": {
+              "area": 14
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 105,
+            "unmatchedCandidate": 90,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 31.55728234442119,
+              "median": 7.9411164133421295,
+              "p95": 25.4911749434976
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "jts",
+      "zoom": 12,
+      "xyz": [
+        12,
+        2253,
+        1204
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-jts-reference-z12-v1.json",
+        "sha256": "ccffda2c032b116e4bf5a47ea3e709295ae3002840af7e09ae7e4d0d665e1c8a"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 28,
+            "extent": 4096,
+            "uniqueAttributeSets": 28
+          },
+          "candidate": {
+            "features": 28,
+            "extent": 4096,
+            "uniqueAttributeSets": 28
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 28,
+            "equivalentPaths": 26,
+            "sameAttributes": 26,
+            "equivalentPathsWithDifferentAttributes": 2,
+            "equivalentPathAttributeDifferences": {
+              "area": 2
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 0,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 1,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 177,
+            "extent": 4096,
+            "uniqueAttributeSets": 176
+          },
+          "candidate": {
+            "features": 174,
+            "extent": 4096,
+            "uniqueAttributeSets": 174
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 159,
+            "equivalentPaths": 46,
+            "sameAttributes": 57,
+            "equivalentPathsWithDifferentAttributes": 4,
+            "equivalentPathAttributeDifferences": {
+              "area": 4
+            },
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 18,
+            "unmatchedCandidate": 15,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 30.777338967903297,
+              "median": 3.780760821872123,
+              "p95": 20.615528128088304
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kernel": "jts",
+      "zoom": 13,
+      "xyz": [
+        13,
+        4507,
+        2409
+      ],
+      "report": {
+        "path": "test-output\\comparisons\\data\\stockholm-landcover-jts-reference-z13-v1.json",
+        "sha256": "379438f748369565564168cf6a5cf2f1538fd98868ea51c383a10ba53bdabbd8"
+      },
+      "layers": [
+        {
+          "id": "landcover_label",
+          "reference": {
+            "features": 7,
+            "extent": 16384,
+            "uniqueAttributeSets": 7
+          },
+          "candidate": {
+            "features": 7,
+            "extent": 16384,
+            "uniqueAttributeSets": 7
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 7,
+            "equivalentPaths": 7,
+            "sameAttributes": 7,
+            "equivalentPathsWithDifferentAttributes": 0,
+            "equivalentPathAttributeDifferences": {},
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 0,
+            "unmatchedCandidate": 0,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 0,
+              "median": 0,
+              "p95": 0
+            }
+          }
+        },
+        {
+          "id": "landcover_polygon",
+          "reference": {
+            "features": 144,
+            "extent": 16384,
+            "uniqueAttributeSets": 140
+          },
+          "candidate": {
+            "features": 140,
+            "extent": 16384,
+            "uniqueAttributeSets": 140
+          },
+          "geometry": {
+            "units": "4096 units per tile edge",
+            "metric": "symmetric vertex-to-segment distance; not continuous Hausdorff or source identity",
+            "maximumDistance": 32,
+            "maximumPairVertices": 10000,
+            "paired": 136,
+            "equivalentPaths": 65,
+            "sameAttributes": 136,
+            "equivalentPathsWithDifferentAttributes": 0,
+            "equivalentPathAttributeDifferences": {},
+            "rankDifferences": {
+              "named": 0,
+              "unnamed": 0
+            },
+            "unmatchedReference": 8,
+            "unmatchedCandidate": 4,
+            "skippedLargePairs": 0,
+            "distance": {
+              "maximum": 0.25,
+              "median": 0.034288264618835516,
+              "p95": 0.25
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "visualControls": [
+    {
+      "kernel": "geos",
+      "sourceLayerScope": [
+        "landcover_polygon",
+        "landcover_label"
+      ],
+      "scopeManifest": {
+        "path": "test-output\\comparisons\\stockholm-landcover-geos-only-v2\\source-scope.json",
+        "sha256": "760cd65e3e51f2d8afa4b325fcaeb46215de70818da39be5ca6d9bb690e20dee"
+      },
+      "report": {
+        "path": "test-output\\comparisons\\renders\\stockholm-landcover-geos-only-z9-v2\\report.json",
+        "sha256": "667d8283744076ddc1f38412b08ca9f5ca037c11384defb705d77eaa9df0d313"
+      },
+      "zoom": 9,
+      "coverageComplete": true,
+      "sourceChecks": [
+        {
+          "side": "reference",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\tileserver-gl\\data\\RBT.mbtiles",
+          "centerTile": [
+            9,
+            281,
+            150
+          ],
+          "tileSha256": "c2279d90c04338ba6c7251ea658bcf223336e725467c6e812fbcfdfd5e60b7c9",
+          "viewportCovered": true,
+          "sourceBounds": [
+            -180,
+            -85.051129,
+            180,
+            85.051129
+          ]
+        },
+        {
+          "side": "candidate",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\stockholm-landcover-geos-sorted-v1.mbtiles",
+          "centerTile": [
+            9,
+            281,
+            150
+          ],
+          "tileSha256": "6c799aa9ba52d89faca5c31527817f4215acc7fb9d3141d13d33566a666f839b",
+          "viewportCovered": true,
+          "sourceBounds": [
+            17.4,
+            58.9,
+            18.9,
+            59.8
+          ]
+        }
+      ],
+      "results": [
+        {
+          "style": "RBT-TOPO",
+          "changedPixels": 53,
+          "pixels": 589824,
+          "changedFraction": 8.985731336805556e-05,
+          "referenceSha256": "3b33d3e8a620c2b74cc42c8c4a6d2acab9d5d0549a216d68a5d64adb1e8174de",
+          "candidateSha256": "a88620e776cc2a96dec554bcca68b63d927972858f80bc1f6c408e7695c25aae"
+        },
+        {
+          "style": "RBT-DARK",
+          "changedPixels": 10,
+          "pixels": 589824,
+          "changedFraction": 1.6954210069444445e-05,
+          "referenceSha256": "58053aefbecd312d9dfa9f4be389753a8698369d11afa6f03f476819270f8f91",
+          "candidateSha256": "e7f2225483975911e193f711499d9345c8e7051e4ed27be16f327ac53157e664"
+        },
+        {
+          "style": "RBT-LIGHT",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "0fdf3d9eb201829c5e1f30d00f3ece4823e7a497e7def151af804dde8bb610d7",
+          "candidateSha256": "9d1e89bb6cb3d704d7818617a80043c2e4659d825c6b3d7d230f1c012876b55c"
+        },
+        {
+          "style": "RBT-BROWN",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "b54bb141be4c5182d0378fdf8697d8e1fd3e737a70cdb2f920b1aac4693f6e48",
+          "candidateSha256": "2c876e4a1fe5cc33461da2d7dbfd9971a46072f7c41b6cef2230980c9d8ffa77"
+        },
+        {
+          "style": "RBT-GRAY",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "81ff0ef531f3b20d9f720746172cc2141d7218c2ed63b01a1b39a947e8443b12",
+          "candidateSha256": "9d1b52b4d36a248c18a291e6b6f2fdc0f2e6f10cda05df83f6ca6bb081cd6a3a"
+        }
+      ]
+    },
+    {
+      "kernel": "geos",
+      "sourceLayerScope": [
+        "landcover_polygon",
+        "landcover_label"
+      ],
+      "scopeManifest": {
+        "path": "test-output\\comparisons\\stockholm-landcover-geos-only-v2\\source-scope.json",
+        "sha256": "760cd65e3e51f2d8afa4b325fcaeb46215de70818da39be5ca6d9bb690e20dee"
+      },
+      "report": {
+        "path": "test-output\\comparisons\\renders\\stockholm-landcover-geos-only-z13-v2\\report.json",
+        "sha256": "7b82d2cf58365445769e08c47b7016e0e5c6aa01c970e09a45dcc0a585f148da"
+      },
+      "zoom": 13,
+      "coverageComplete": true,
+      "sourceChecks": [
+        {
+          "side": "reference",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\tileserver-gl\\data\\RBT.mbtiles",
+          "centerTile": [
+            13,
+            4507,
+            2409
+          ],
+          "tileSha256": "b72add65336df6c9dd55790be333d42489b27e93ff56e81ff6f6f40835ec4ddc",
+          "viewportCovered": true,
+          "sourceBounds": [
+            -180,
+            -85.051129,
+            180,
+            85.051129
+          ]
+        },
+        {
+          "side": "candidate",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\stockholm-landcover-geos-sorted-v1.mbtiles",
+          "centerTile": [
+            13,
+            4507,
+            2409
+          ],
+          "tileSha256": "1c9fb52468545cffe107387725b33768e21a625abd92eaddf68d5396db54352a",
+          "viewportCovered": true,
+          "sourceBounds": [
+            17.4,
+            58.9,
+            18.9,
+            59.8
+          ]
+        }
+      ],
+      "results": [
+        {
+          "style": "RBT-TOPO",
+          "changedPixels": 1,
+          "pixels": 589824,
+          "changedFraction": 1.6954210069444444e-06,
+          "referenceSha256": "7aaaf64579d8c2d74004e3f6efbde02a01c6313146e0ee66a0108c1f8016da34",
+          "candidateSha256": "c2009a6f343722732c73723a3abec63c3fbdd8793809cd131c78b98073f9f93a"
+        },
+        {
+          "style": "RBT-DARK",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "cd778a943487ccff15601b9fe0ef5a8ea6ed8ca5c654a6cd176558d4e553c0cf",
+          "candidateSha256": "703b7ad879bea37dbe198b67266c49b73175d257b08f9efc86f32a53021cf9a2"
+        },
+        {
+          "style": "RBT-LIGHT",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "c6514f584ee3b0ecb9d459c93581f41ab8de6ac64a2eab9b926585adb4097661",
+          "candidateSha256": "b884be3d00242998b2f7c0bd2efe514ef36973837c300897562ebfc8ed3f8cb2"
+        },
+        {
+          "style": "RBT-BROWN",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "d420b6ece6cf5d5c73e5ce75db921050c9945e7b7c1381f8d2e70494685c1619",
+          "candidateSha256": "4eed76a940f1c2a43cfe14ebd1f6944285cb840fc8d47afba2d7f8ef1367400a"
+        },
+        {
+          "style": "RBT-GRAY",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "e8debfc397912d17e52d0353081340ba014de3889ad38636bb5157ac41cd2dd3",
+          "candidateSha256": "2556a52fcd4d9681e2be5eb113352b27a248982e06be11aa47657818b8aaadbd"
+        }
+      ]
+    },
+    {
+      "kernel": "jts",
+      "sourceLayerScope": [
+        "landcover_polygon",
+        "landcover_label"
+      ],
+      "scopeManifest": {
+        "path": "test-output\\comparisons\\stockholm-landcover-jts-only-v2\\source-scope.json",
+        "sha256": "760cd65e3e51f2d8afa4b325fcaeb46215de70818da39be5ca6d9bb690e20dee"
+      },
+      "report": {
+        "path": "test-output\\comparisons\\renders\\stockholm-landcover-jts-only-z9-v2\\report.json",
+        "sha256": "5cad670984e9e696e334192d14be3616b7c8607ac528f6a2ddfd9d1a4f46af33"
+      },
+      "zoom": 9,
+      "coverageComplete": true,
+      "sourceChecks": [
+        {
+          "side": "reference",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\tileserver-gl\\data\\RBT.mbtiles",
+          "centerTile": [
+            9,
+            281,
+            150
+          ],
+          "tileSha256": "c2279d90c04338ba6c7251ea658bcf223336e725467c6e812fbcfdfd5e60b7c9",
+          "viewportCovered": true,
+          "sourceBounds": [
+            -180,
+            -85.051129,
+            180,
+            85.051129
+          ]
+        },
+        {
+          "side": "candidate",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\stockholm-landcover-jts-sorted-v1.mbtiles",
+          "centerTile": [
+            9,
+            281,
+            150
+          ],
+          "tileSha256": "4ae876b2c7e935ed902c13854cb4780835d22c29de5ffc81da02f4f3a85e6b2d",
+          "viewportCovered": true,
+          "sourceBounds": [
+            17.4,
+            58.9,
+            18.9,
+            59.8
+          ]
+        }
+      ],
+      "results": [
+        {
+          "style": "RBT-TOPO",
+          "changedPixels": 53,
+          "pixels": 589824,
+          "changedFraction": 8.985731336805556e-05,
+          "referenceSha256": "3b33d3e8a620c2b74cc42c8c4a6d2acab9d5d0549a216d68a5d64adb1e8174de",
+          "candidateSha256": "4df9b9c077084255f5cd6b05e1daec1bf5a04bda48dc0ae22608965810bfc658"
+        },
+        {
+          "style": "RBT-DARK",
+          "changedPixels": 10,
+          "pixels": 589824,
+          "changedFraction": 1.6954210069444445e-05,
+          "referenceSha256": "425203057bf55bc8e623780bf801ae11764866683328c4c10139b506105da913",
+          "candidateSha256": "e7f2225483975911e193f711499d9345c8e7051e4ed27be16f327ac53157e664"
+        },
+        {
+          "style": "RBT-LIGHT",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "0fdf3d9eb201829c5e1f30d00f3ece4823e7a497e7def151af804dde8bb610d7",
+          "candidateSha256": "9d1e89bb6cb3d704d7818617a80043c2e4659d825c6b3d7d230f1c012876b55c"
+        },
+        {
+          "style": "RBT-BROWN",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "b54bb141be4c5182d0378fdf8697d8e1fd3e737a70cdb2f920b1aac4693f6e48",
+          "candidateSha256": "2c876e4a1fe5cc33461da2d7dbfd9971a46072f7c41b6cef2230980c9d8ffa77"
+        },
+        {
+          "style": "RBT-GRAY",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "81ff0ef531f3b20d9f720746172cc2141d7218c2ed63b01a1b39a947e8443b12",
+          "candidateSha256": "9d1b52b4d36a248c18a291e6b6f2fdc0f2e6f10cda05df83f6ca6bb081cd6a3a"
+        }
+      ]
+    },
+    {
+      "kernel": "jts",
+      "sourceLayerScope": [
+        "landcover_polygon",
+        "landcover_label"
+      ],
+      "scopeManifest": {
+        "path": "test-output\\comparisons\\stockholm-landcover-jts-only-v2\\source-scope.json",
+        "sha256": "760cd65e3e51f2d8afa4b325fcaeb46215de70818da39be5ca6d9bb690e20dee"
+      },
+      "report": {
+        "path": "test-output\\comparisons\\renders\\stockholm-landcover-jts-only-z13-v2\\report.json",
+        "sha256": "d11eaf72f22ea5cf70ebc97db57599da48fcf86fd0905a3c92cdd8fc4b951c3e"
+      },
+      "zoom": 13,
+      "coverageComplete": true,
+      "sourceChecks": [
+        {
+          "side": "reference",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\tileserver-gl\\data\\RBT.mbtiles",
+          "centerTile": [
+            13,
+            4507,
+            2409
+          ],
+          "tileSha256": "b72add65336df6c9dd55790be333d42489b27e93ff56e81ff6f6f40835ec4ddc",
+          "viewportCovered": true,
+          "sourceBounds": [
+            -180,
+            -85.051129,
+            180,
+            85.051129
+          ]
+        },
+        {
+          "side": "candidate",
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\stockholm-landcover-jts-sorted-v1.mbtiles",
+          "centerTile": [
+            13,
+            4507,
+            2409
+          ],
+          "tileSha256": "f2cc36ae92d27da3530386a1da3ef46738846fc9b4ad1257b8d92f55b4ba3340",
+          "viewportCovered": true,
+          "sourceBounds": [
+            17.4,
+            58.9,
+            18.9,
+            59.8
+          ]
+        }
+      ],
+      "results": [
+        {
+          "style": "RBT-TOPO",
+          "changedPixels": 1,
+          "pixels": 589824,
+          "changedFraction": 1.6954210069444444e-06,
+          "referenceSha256": "7aaaf64579d8c2d74004e3f6efbde02a01c6313146e0ee66a0108c1f8016da34",
+          "candidateSha256": "9f58ea2ea6ae21b15feb44bf52465221b12fdaa411d5c278922b91e9ee333890"
+        },
+        {
+          "style": "RBT-DARK",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "cd778a943487ccff15601b9fe0ef5a8ea6ed8ca5c654a6cd176558d4e553c0cf",
+          "candidateSha256": "e405fc9d410adda8931d25eb9549defb2ddabf6878a4cd05b37cf7ac18a8cf59"
+        },
+        {
+          "style": "RBT-LIGHT",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "c6514f584ee3b0ecb9d459c93581f41ab8de6ac64a2eab9b926585adb4097661",
+          "candidateSha256": "a4ad2cf29347b7543bc1618fe60ae2207977e70aea210df6c25fef939610e78d"
+        },
+        {
+          "style": "RBT-BROWN",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "d420b6ece6cf5d5c73e5ce75db921050c9945e7b7c1381f8d2e70494685c1619",
+          "candidateSha256": "7efc62f8d934bcfb5b00557a553e915a822c0309ef7071969018d10f8f077560"
+        },
+        {
+          "style": "RBT-GRAY",
+          "changedPixels": 0,
+          "pixels": 589824,
+          "changedFraction": 0,
+          "referenceSha256": "e8debfc397912d17e52d0353081340ba014de3889ad38636bb5157ac41cd2dd3",
+          "candidateSha256": "d2d43a54f158f5175631a88f6cf7efa5326be384311f6f6efb9cc8bd62bdf61b"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "test-output\\candidates\\stockholm-landcover-geos-sorted-v1.mbtiles.build.json",
+      "sha256": "0e743f2e000b4774578111488c01a281c93e52f25f8ca221d65bbfd60a16623e"
+    },
+    {
+      "path": "test-output\\validation\\stockholm-landcover-geos-sorted-v1.json",
+      "sha256": "38e44726adc06ff5bec209c052a3a4f26cdd543ed1f32f1cd800f627ebd94b86"
+    },
+    {
+      "path": "test-output\\comparisons\\data\\stockholm-landcover-geos-sorted-v1.json",
+      "sha256": "65fff4d2cbf751a6b804c7dd9656a263b1e9e5986d436aef4ea0647432c547da"
+    },
+    {
+      "path": "test-output\\performance\\stockholm-landcover-geos-sorted-v1\\metrics.json",
+      "sha256": "64a96c6eeffee2399915ca04c55e50ba3bc8d5b1cbfa1b40bfc365147fe25023"
+    },
+    {
+      "path": "test-output\\comparisons\\stockholm-landcover-geos-only-v2\\source-scope.json",
+      "sha256": "760cd65e3e51f2d8afa4b325fcaeb46215de70818da39be5ca6d9bb690e20dee"
+    },
+    {
+      "path": "test-output\\candidates\\stockholm-landcover-jts-sorted-v1.mbtiles.build.json",
+      "sha256": "3857ec5daf3e32784a69cad8cb8aca28d146429e87d190ba037b41cdddbcc614"
+    },
+    {
+      "path": "test-output\\validation\\stockholm-landcover-jts-sorted-v1.json",
+      "sha256": "4b4da97e2f80ef9cc9783a49328ac97e0e35d7a56aeee4c85dffb7e6f968e9f7"
+    },
+    {
+      "path": "test-output\\comparisons\\data\\stockholm-landcover-jts-sorted-v1.json",
+      "sha256": "2e251f41173a740e37042ece4c09538017f226a0c1faeb53da4ec477fc262973"
+    },
+    {
+      "path": "test-output\\performance\\stockholm-landcover-jts-sorted-v1\\metrics.json",
+      "sha256": "ceebcfce4eefa128c25aa83c956f90723994b6b0a7448000160c80efb9314db4"
+    },
+    {
+      "path": "test-output\\comparisons\\stockholm-landcover-jts-only-v2\\source-scope.json",
+      "sha256": "760cd65e3e51f2d8afa4b325fcaeb46215de70818da39be5ca6d9bb690e20dee"
+    },
+    {
+      "path": "scripts\\landcover-union-worker.py",
+      "sha256": "f21d0b80dadb50dda6d084686ec2b4ea9aac9cd61892d8687afea8dce91ee01a"
+    },
+    {
+      "path": "scripts\\lib\\native_memory.py",
+      "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+    },
+    {
+      "path": "test-output\\ReplayNativeLandcoverV2.java",
+      "sha256": "e6d6e444549217a6be31f610cec87701116ea574c87c77d7032223f7bc38b769"
+    },
+    {
+      "path": "test-output\\native-landcover-six-cell-control-v2.json",
+      "sha256": "171bf9a6050377b767f55c3617393362114feaaa3b177be362c86f5e0601b426"
+    },
+    {
+      "path": "test-output\\landcover-geos-full-java-tests.log",
+      "sha256": "767128b3e41433e2aefef0ddd1f22c6912e9b6d783b7a36e5977a889a7dcd3b1"
+    },
+    {
+      "path": "test-output\\landcover-geos-full-python-tests.log",
+      "sha256": "8f6437c9498e20ffe68db73bd9bb151488477c3d7a50006b988133f98813e337"
+    },
+    {
+      "path": "test-output\\landcover-geos-protocol-final-tests.log",
+      "sha256": "f6e09bf6a61ac8c16c619dd074f882686332ff8407ef9ba6122d2dd339f0e908"
+    }
+  ],
+  "limitations": [
+    "Native mode matches the independent GEOS kernel controls; actual ABT import/SQL/export equivalence remains unproven.",
+    "Single/disjoint GEOS fast paths can preserve unsnapped source coordinates. No extra precision reduction is added.",
+    "Regional native generation predates adding core-DLL/environment-lock hashes to worker metadata; final metadata-only worker revision reproduces all six expected WKB digests.",
+    "Derived family-only styles retain original landcover expressions and background/terrain layers; these are not full-basemap visual comparisons.",
+    "Different source snapshots/global context and antialiasing limit production-reference interpretations. Concurrent measurements are not a benchmark."
+  ]
+}

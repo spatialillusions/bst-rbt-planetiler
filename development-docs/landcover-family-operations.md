@@ -2,6 +2,8 @@
 
 Started 23 October 2026 after the hardware upgrade. Related tasks: P5, P6-04 and P9-03/P9-04 in the [implementation plan](implementation-plan.md). This stage supplies `landcover_polygon` and `landcover_label` from the complete selected parent. It preserves the SQL cascade, per-cell dissolve and cross-cell reconciliation; it does not make independent source crops or replace union-derived area predicates with original-feature areas.
 
+**Latest update:** complete global source preparation is terminal/verified, and a guarded ordinary-JTS global family build is running. See [global source/launch evidence](evidence/global-landcover-source-20261023.json) and the commands below. A separate [whole-group native GEOS kernel](native-landcover-union-operations.md) now reproduces all six independent kernel controls; it remains optional and is not enabled in the global attempt. This supersedes earlier active-preparation snapshots later in this document.
+
 ## Implemented source and publication scope
 
 [independent-osm-families.json](../config/independent-osm-families.json) now includes the reviewed `landcover` family at zooms 4–13. [prepare-independent-osm.py](../scripts/prepare-independent-osm.py) derives **every inclusion filter** from `landcover_polygon` in the SHA-pinned [area rules](../config/osm-area-rules.json). This retains uncommon mapping keys such as `boundary`, `geological`, `crop` and `landform`, as well as the usual `natural`/`landuse` and `wetland`. Deriving the inclusion superset does not change sorted mapping priority or later SQL eligibility. Non-output classifications can still be retained as harmless input supersets.
@@ -21,8 +23,9 @@ The new launcher family option chooses distinct land-cover source/work/output de
 - [x] Prepare real Stockholm input and verify its source receipt/reference checks.
 - [x] Generate the two layers from that selected input and separately from the same complete Stockholm parent, using the same frozen profile/bounds/zooms and complete QA.
 - [x] Compare **every tile**, exact attributes, canonical coordinates, IDs and feature sequence: all 1,843 compressed tile blobs are byte-identical. Both complete scans pass 178,387 features and zero errors.
-- [ ] Prepare the complete global family input and measure its node/way/relation counts and size.
-- [ ] Calculate node map, SQLite context, feature sort, output, simultaneous-job and free-space budgets from actual counts; generate the complete family with failure diagnostics retained.
+- [x] Prepare the complete global family input and measure its node/way/relation counts and size; all node/member checks pass.
+- [x] Calculate actual-count node-map estimate and explicit scratch/output/concurrent/free-space caps; start the guarded complete family attempt.
+- [ ] Finish complete-family generation within its caps, retaining and resolving any failure diagnostics. Launch/preflight do not prove final capacity.
 - [ ] Handle any oversized union groups without cropping away context, dropping members, or changing cascade area eligibility. Prove the chosen strategy against unsplit regional/independent geometry controls.
 - [ ] Validate the entire global archive; compare stratified global data and all five actual styles against RBT.
 - [ ] Assemble with other completed families and retain payload conservation/full QA. Final parity and performance gates remain open.
@@ -51,6 +54,31 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Independen
 For the full-parent comparison, set `RBT_PROFILE_ARTIFACT` to that family's `frozen-profile.jar` and `RBT_HEAP=2g`, then invoke `Measure-Rbt.ps1` with `--layers=landcover_polygon,landcover_label`, the original `stockholm.osm.pbf`, the same bounds, `--minzoom=4 --maxzoom=13 --threads=4` and fresh output/run paths. Validate using that frozen jar's `ValidateArchive`. Run `compare-generated-archives.mjs --reference FULL_PARENT --candidate FILTERED --require-sequence --output REPORT.json`; a nonzero exit or `canonicalEquivalent=false` requires diagnosis.
 
 ## Global preparation and current limits
+
+### Terminal global source and first complete family attempt
+
+`test-data/extracts/global-landcover-v1.osm.pbf` is complete: **14,710,727,881 bytes**, SHA `cfeb4fffefaa4b3b7903e653068b38ee2596e50a8f62ae97379c82231ef79d94`, from the complete base parent SHA below. It contains **2,125,037,163 nodes / 82,170,603 ways / 4,525,661 relations**. Node checks report zero missing references. The member checker covers 4,525,177 area relations and 29,024,212 required way members, with zero missing required/ignored members; required waterway checks also pass. Checker scratch is 1,464,426,496 bytes, below its 8 GiB database cap. The source receipt completed **10:42:26 UTC**; preparer 18972 and checker 23500 are terminal, not live handles to restart.
+
+Including the initial parent hash, preparation runs from the manager's 09:48:35 UTC launch through that receipt (about 53m51s). The monitor's sampled aggregate working-set peak is 2,431,979,520 bytes; observed Osmium lifetime peak is 2,484,252,672 bytes. Different sampling scopes explain why the lifetime peak exceeds the sampled aggregate. Concurrent building/I/O and the delayed monitor start prevent isolated benchmark claims.
+
+The guarded family runner now accepts `--nodemap-type sparsearray|sortedtable`; its PowerShell launcher exposes `-NodeMapType`. Existing callers default to `sparsearray`. The selected type is signature-pinned, and both choices use mapped storage explicitly. For this filtered planet, sorted storage has a predictable **25,500,445,956-byte** node payload (12 bytes per stored node). The pinned SDK uses four-byte `SmallLongs` keys and eight-byte values, plus a separate heap index by ID/256; file segments/indexes/other stores are additional. Sparse storage's skipped-ID padding can differ with the subset's node density. The complete real Stockholm sorted/sparse control is byte-identical, including the entire archive SHA.
+
+First global attempt: manager **20768**, launched **2026-10-23T10:58:34.0596031Z**, source above, output `test-output/candidates/global-landcover-v1.mbtiles`, work `test-output/independent-families/global-landcover-v1`. It freezes profile `4694bb716297910b89d425b8f8e3507acef3b2e05fd7922310e4019d69320daa`, uses **8 GiB heap / eight workers / sortedtable+mmap**, world bounds and zooms 4–13. Its ordinary JTS kernel keeps the two-million-vertex cell/cross-cell cap and rejects unreviewed losses. No experimental partition/native kernel is enabled. These caps can expose a genuine global rejecting group; do not raise them or crop source merely to obtain an archive.
+
+Budgets are **48 GiB output / 112 GiB scratch / 64 GiB free reserve / 80 GiB simultaneous-building headroom**. Preflight requires 326,417,514,496 free bytes and records 2,303,063,887,872 available. These are operational ceilings, not proven final-size estimates. Actual launch assessment, capacity, source receipt and frozen-profile identities are in the evidence JSON. The measured run is `test-output/performance/ifamily_landcover_855107ee6f3d`; source rehash/identity checks precede generation. The actual Java logs confirm sorted mapped nodes and completed all 2.125 billion nodes in pass one, then began pass two. This does not prove completion of way/relation processing or unions.
+
+```powershell
+# The existing run is active: inspect it; do not launch this again into the same work/output.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-IndependentFamily.ps1 `
+  -Family landcover -InputFile test-data/extracts/global-landcover-v1.osm.pbf `
+  -Output test-output/candidates/global-landcover-v1.mbtiles `
+  -WorkDirectory test-output/independent-families/global-landcover-v1 `
+  -ExpectedParentSha256 51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e `
+  -Bounds world -Heap 8g -Threads 8 -NodeMapType sortedtable `
+  -MaximumOutputGiB 48 -MaximumScratchGiB 112 -ReserveFreeGiB 64 -AdditionalReservedGiB 80
+```
+
+Inspect `test-data/download-logs/independent-family-landcover-run.json`, the actual process creation time/command, work `native-run.json` and `capacity.json`, and the corresponding timestamped logs. While live, do not edit this runner, `owned_process.py`, its imported source/preflight helpers, `Run-Rbt.ps1`, `Measure-Rbt.ps1`, toolchain/config/source manifests, frozen jar or SDK pins. New Java source/docs can change independently because the active jar is frozen. On terminal failure, retain the complete failed database/diagnostics before choosing a fresh attempt. Only successful complete QA and a matching `.family.json` can publish this family.
 
 The complete base input is `test-data/extracts/global-base.osm.pbf`, SHA `51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e`. A proposed preparation budget is 32 GiB output plus 8 GiB member database (charged twice for database/sort), 64 GiB free reserve and 80 GiB additional simultaneous-job headroom. Verify actual free space and live building use before launching. The preparer enforces these limits and retains failures; these numbers are not measurements of final global requirements.
 

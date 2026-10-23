@@ -38,6 +38,7 @@ public final class DeferredLandcover {
   private final SpatialStore store;
   private final int maximumRecords, maximumVertices;
   private final boolean partitionEnabled;
+  private final boolean nativeUnionEnabled;
   private final AtomicLong sourceRows = new AtomicLong();
   private final ObjectMapper json = new ObjectMapper();
   private final WKBReader reader = new WKBReader();
@@ -45,7 +46,12 @@ public final class DeferredLandcover {
     this(store,maximumRecords,maximumVertices,false);
   }
   public DeferredLandcover(SpatialStore store, int maximumRecords, int maximumVertices, boolean partitionEnabled) {
+    this(store,maximumRecords,maximumVertices,partitionEnabled,"jts");
+  }
+  public DeferredLandcover(SpatialStore store, int maximumRecords, int maximumVertices, boolean partitionEnabled, String kernel) {
+    if (!List.of("jts","geos").contains(kernel) || partitionEnabled && kernel.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
     this.store = store; this.maximumRecords = maximumRecords; this.maximumVertices = maximumVertices; this.partitionEnabled = partitionEnabled;
+    this.nativeUnionEnabled = kernel.equals("geos");
   }
   public void add(long id, Geometry world, Map<String,Object> attributes, int currentZoom, int joinTop, int minimumZoom) {
     if (world.isEmpty()) return;
@@ -64,7 +70,8 @@ public final class DeferredLandcover {
     try (var sql = connection.createStatement()) {
       sql.execute("CREATE INDEX landcover_groups ON features(json_extract(attrs,'$._key'),json_extract(attrs,'$._cellx'),json_extract(attrs,'$._celly'),source_id,fid) WHERE family='landcover_source'");
     }
-    try (var partition = partitionEnabled ? new LandcoverCellPartition(connection,maximumRecords,maximumVertices) : null) {
+    var nativeUnion = nativeUnionEnabled && sourceRows.get()>0 ? new NativeLandcoverUnion(store.path.resolveSibling(store.path.getFileName()+".geos"),maximumVertices) : null;
+    try (nativeUnion; var partition = partitionEnabled ? new LandcoverCellPartition(connection,maximumRecords,maximumVertices) : null) {
       for (int zoom = 13; zoom >= 4; zoom--) {
         long eligible = 0;
         try (var query = connection.prepareStatement("SELECT fid,attrs,geom FROM features INDEXED BY features_family WHERE family='landcover_source' AND json_extract(attrs,'$._joinTop')>=? AND json_extract(attrs,'$._minimumZoom')<=? ORDER BY fid")) {
@@ -101,7 +108,7 @@ public final class DeferredLandcover {
             while (rows.next()) {
               var attrs = attributes(rows.getString(1)); String key = string(attrs,"_key"); int x = ((Number)attrs.get("_cellx")).intValue(), y = ((Number)attrs.get("_celly")).intValue();
               if (groupAttrs!=null && (!key.equals(previousKey) || x!=previousX || y!=previousY)) {
-                finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats);
+                finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion);
                 group.clear(); vertices = 0; oversized = false; groupAttrs = null;
               }
               groupAttrs = attrs; previousKey = key; previousX = x; previousY = y;
@@ -116,42 +123,43 @@ public final class DeferredLandcover {
             }
           }
         }
-        if (groupAttrs!=null) finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats);
+        if (groupAttrs!=null) finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion);
         connection.commit();
-        Map<String,Object> joined = reconcile(zoom,partCount[0],profile,collectors,next);
+        Map<String,Object> joined = reconcile(zoom,partCount[0],profile,collectors,next,nativeUnion);
         var record = new LinkedHashMap<>(joined); record.putAll(cellStats); record.put("zoom",zoom); record.put("sourceRows",eligible); record.put("cellPolygonParts",partCount[0]); levels.add(record);
         largestIndex = Math.max(largestIndex,((Number)joined.get("componentIndexBytes")).longValue());
         store.deleteFamily(PARTS);
       }
     }
     store.deleteFamily(RAW);
-    return Map.of("sourceRows",sourceRows.get(),"levels",levels,"maximumComponentIndexBytes",largestIndex,"precisionGridMetres",0.001,"cellWidthMetres",100000);
+    return Map.of("sourceRows",sourceRows.get(),"levels",levels,"maximumComponentIndexBytes",largestIndex,"precisionGridMetres",0.001,"cellWidthMetres",100000,
+      "unionKernel",nativeUnionEnabled?"geos":"jts","nativeUnion",nativeUnion==null?Map.of("completedCalls",0):nativeUnion.summary());
   }
   private void finishCell(List<Geometry> group, Map<String,Object> attrs, int[] count, boolean oversized, int zoom,
-      LandcoverCellPartition partition, Map<String,Long> stats) throws Exception {
+      LandcoverCellPartition partition, Map<String,Long> stats, NativeLandcoverUnion nativeUnion) throws Exception {
     stats.merge("cellGroups",1L,Long::sum);
     if (!oversized) {
       long vertices = group.stream().mapToLong(Geometry::getNumPoints).sum();
       stats.merge("maximumCellInputVertices",vertices,Math::max);
-      if (!group.isEmpty()) cellUnion(group,attrs,count); return;
+      if (!group.isEmpty()) cellUnion(group,attrs,count,nativeUnion,"z"+zoom+" cell "+attrs.get("_cellx")+","+attrs.get("_celly")+" key "+attrs.get("_key")); return;
     }
-    var result = partition.union(zoom,string(attrs,"_key"),((Number)attrs.get("_cellx")).intValue(),((Number)attrs.get("_celly")).intValue(),shapes -> cellUnion(shapes,attrs,count));
+    var result = partition.union(zoom,string(attrs,"_key"),((Number)attrs.get("_cellx")).intValue(),((Number)attrs.get("_celly")).intValue(),shapes -> cellUnion(shapes,attrs,count,null,"partitioned cell"));
     stats.merge("partitionedCells",1L,Long::sum); stats.merge("partitionedCellComponents",(long)result.components(),Long::sum);
     stats.merge("partitionedCellVertices",result.vertices(),Long::sum); stats.merge("cellEnvelopeAdjacencyPairs",result.adjacencyPairs(),Long::sum);
     stats.merge("cellComponentIndexBytes",result.indexBytes(),Math::max);
     stats.merge("maximumCellInputVertices",result.vertices(),Math::max); stats.merge("maximumCellComponentVertices",result.maximumComponentVertices(),Math::max);
   }
-  private void cellUnion(List<Geometry> group, Map<String,Object> attributes, int[] count) {
+  private void cellUnion(List<Geometry> group, Map<String,Object> attributes, int[] count, NativeLandcoverUnion nativeUnion, String context) throws Exception {
     // JTS's single-input fast path may return its input without applying GRID.
-    // PostGIS ST_Union(..., gridSize) guarantees grid-aligned result vertices.
-    Geometry merged = GeometryPrecisionReducer.reduce(UnaryUnionNG.union(group,GRID),GRID);
+    // The existing JTS mode forces grid alignment; native mode preserves the actual GEOS output.
+    Geometry merged = nativeUnion==null ? GeometryPrecisionReducer.reduce(UnaryUnionNG.union(group,GRID),GRID) : nativeUnion.union(group,context);
     var attrs = new LinkedHashMap<>(attributes); attrs.remove("_currentZoom"); attrs.remove("_joinTop"); attrs.remove("_minimumZoom");
     for (Polygon polygon : polygons(merged)) {
       if (count[0] >= maximumRecords) throw new IllegalStateException("Land-cover cell result record budget exceeded: " + maximumRecords);
       store.add(PARTS,++count[0],attrs,polygon);
     }
   }
-  private Map<String,Object> reconcile(int zoom, int count, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
+  private Map<String,Object> reconcile(int zoom, int count, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next, NativeLandcoverUnion nativeUnion) throws Exception {
     var connection = store.connection(); var components = new IntComponents(count); for (int id=1;id<=count;id++) components.add(id);
     var cache = new LinkedHashMap<Integer,Geometry>(128,0.75f,true); int[] cachedVertices = {0}; long pairs = 0;
     try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT source_id,attrs,geom FROM features WHERE family='landcover_pass1' ORDER BY source_id");
@@ -189,7 +197,8 @@ public final class DeferredLandcover {
             group.add(shape); if (attrs==null) attrs = attributes(rows.getString(1));
           }
         }
-        emit(UnaryUnionNG.union(group,GRID),attrs,zoom,profile,collectors,next,emitted); clusters++;
+        Geometry merged = nativeUnion==null ? UnaryUnionNG.union(group,GRID) : nativeUnion.union(group,"z"+zoom+" cross-cell root "+roots.getInt(1)+" key "+attrs.get("_key"));
+        emit(merged,attrs,zoom,profile,collectors,next,emitted); clusters++;
       }
     }
     try (var sql = connection.createStatement()) { sql.execute("DROP TABLE landcover_clusters"); }

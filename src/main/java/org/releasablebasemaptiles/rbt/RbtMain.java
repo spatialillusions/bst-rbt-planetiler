@@ -102,7 +102,13 @@ public final class RbtMain {
     // source-join database outside that managed directory on Windows and Unix alike.
     Path joinDatabase = joinRoot.resolveSibling(joinRoot.getFileName() + ".rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite");
     boolean landcoverCellPartition=args.getBoolean("landcover_cell_partition","Enable experimental envelope partition of oversized land-cover cells; geometry acceptance pending",false);
-    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition);
+    String landcoverUnion=args.getString("landcover_union","Land-cover whole-group union kernel: jts or experimental geos","jts");
+    if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
+    if (landcoverUnion.equals("geos")) {
+      System.setProperty("rbt.landcover_union_helper_sha256",sha256(Path.of("scripts/landcover-union-worker.py")));
+      System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
+    } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
+    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion);
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
     if(!damContext.isEmpty()) {
@@ -150,6 +156,7 @@ public final class RbtMain {
     manifest.put("polygonRepairOrder",polygonRepairOrder);
     manifest.put("nativePolygonRepair",nativeRepair);
     manifest.put("landcoverCellPartition",landcoverCellPartition);
+    manifest.put("landcoverUnion",landcoverUnion);
     manifest.put("nativePolygonRepairEvidence",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.records());
     manifest.put("pointOrder",profile.pointOrder());
     manifest.put("lineOrder",profile.lineOrder());

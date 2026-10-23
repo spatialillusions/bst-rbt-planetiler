@@ -1,0 +1,159 @@
+package org.releasablebasemaptiles.rbt.geometry;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.zip.GZIPOutputStream;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Polygonal;
+import org.locationtech.jts.geom.PrecisionModel;
+import org.locationtech.jts.io.WKBReader;
+import org.locationtech.jts.io.WKBWriter;
+
+/** Optional whole-group GEOS kernel, isolated in one persistent 2 GiB worker.
+ * The existing source/cell/cross-cell budgets still apply; a failed worker cannot fall back silently.
+ */
+public final class NativeLandcoverUnion implements AutoCloseable {
+  private static final int MAX_BYTES = 64 * 1024 * 1024;
+  private static final PrecisionModel GRID = new PrecisionModel(1000);
+  private final ObjectMapper json = new ObjectMapper();
+  private final ExecutorService io = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("landcover-geos-io").factory());
+  private final Path helper = Path.of("scripts/landcover-union-worker.py").toAbsolutePath();
+  private final Path memoryHelper = Path.of("scripts/lib/native_memory.py").toAbsolutePath();
+  private final Path directory;
+  private final String helperSha, memoryHelperSha;
+  private final int maximumVertices;
+  private final BufferedWriter calls;
+  private final DataInputStream input;
+  private final DataOutputStream output;
+  private final Process process;
+  private long completedCalls;
+  private boolean failed, closed;
+
+  public NativeLandcoverUnion(Path root, int maximumVertices) throws Exception {
+    this.maximumVertices = maximumVertices;
+    if (maximumVertices < 1 || maximumVertices > 100_000_000) throw new IllegalArgumentException("Invalid native land-cover vertex budget");
+    Path generated = Path.of("test-output").toAbsolutePath().normalize();
+    root = root.toAbsolutePath().normalize();
+    if (!root.startsWith(generated)) throw new IOException("Native union evidence escapes generated output");
+    Files.createDirectories(root);
+    if (!root.toRealPath().startsWith(generated.toRealPath())) throw new IOException("Native union evidence escapes generated output");
+    directory = Files.createDirectory(root.resolve(UUID.randomUUID().toString()));
+    helperSha = NativePolygonRepair.sha(helper); memoryHelperSha = NativePolygonRepair.sha(memoryHelper);
+    verifyHelpers();
+    calls = Files.newBufferedWriter(directory.resolve("calls.jsonl"),StandardOpenOption.CREATE_NEW);
+    try {
+      process = new ProcessBuilder(NativePolygonRepair.defaultPython(),helper.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--receipt",directory.resolve("worker.json").toString())
+        .redirectError(directory.resolve("stderr.log").toFile()).start();
+    } catch (IOException error) { calls.close(); io.shutdownNow(); throw error; }
+    input = new DataInputStream(new BufferedInputStream(process.getInputStream()));
+    output = new DataOutputStream(new BufferedOutputStream(process.getOutputStream()));
+    try {
+      Map<String,Object> greeting = exchange(() -> readJsonFrame(),15);
+      if (!Objects.equals(greeting.get("formatVersion"),1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || ((Number)greeting.get("processMemoryLimitBytes")).longValue()!=2L*1024*1024*1024) throw new IOException("Unexpected native union greeting");
+      session("running",null);
+    } catch (Exception error) { fail(error); throw error; }
+  }
+
+  public synchronized Geometry union(List<Geometry> shapes, String context) throws Exception {
+    if (closed || failed) throw new IOException("Native union worker is not available: "+directory);
+    long vertices = 0;
+    for (var shape : shapes) {
+      if (!(shape instanceof Polygonal)) throw new IllegalArgumentException("Native union input must be polygonal");
+      vertices += shape.getNumPoints();
+    }
+    if (shapes.isEmpty() || vertices > maximumVertices) throw new IllegalArgumentException("Native union input exceeds its vertex budget or is empty");
+    long expectedVertices = vertices;
+    try {
+      verifyHelpers();
+      Geometry result = exchange(() -> {
+        var digest = MessageDigest.getInstance("SHA-256"); var writer = new WKBWriter(); long bytes = 0;
+        output.writeInt(shapes.size());
+        for (var shape : shapes) {
+          byte[] raw = writer.write(shape); bytes += raw.length;
+          if (bytes > MAX_BYTES) throw new IOException("Native union input exceeds the byte budget");
+          output.writeInt(raw.length); output.write(raw);
+          digest.update(ByteBuffer.allocate(4).putInt(raw.length).array()); digest.update(raw);
+        }
+        output.flush();
+        byte[] raw = readFrame(MAX_BYTES); Map<String,Object> receipt = readJsonFrame();
+        String outputSha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));
+        if (((Number)receipt.get("call")).longValue()!=completedCalls+1 || ((Number)receipt.get("inputGeometries")).intValue()!=shapes.size() || ((Number)receipt.get("inputVertices")).longValue()!=expectedVertices || ((Number)receipt.get("inputBytes")).longValue()!=bytes || !HexFormat.of().formatHex(digest.digest()).equals(receipt.get("inputSha256")) || !outputSha.equals(receipt.get("outputSha256")) || ((Number)receipt.get("outputBytes")).intValue()!=raw.length) throw new IOException("Native union reply identity differs from the request");
+        Geometry geometry = new WKBReader().read(raw);
+        if (!geometry.isValid() || !geometry.isEmpty() && !(geometry instanceof Polygonal) || geometry.getNumPoints()>maximumVertices || ((Number)receipt.get("outputVertices")).intValue()!=geometry.getNumPoints()) throw new IOException("Native union violates output geometry/vertex requirements");
+        long nonGridValues = 0; double maximumGridDistance = 0;
+        for (var coordinate : geometry.getCoordinates()) for (double value : new double[]{coordinate.x,coordinate.y}) {
+          if (!Double.isFinite(value)) throw new IOException("Native union returned a nonfinite coordinate");
+          double distance = Math.abs(value-GRID.makePrecise(value)); maximumGridDistance = Math.max(maximumGridDistance,distance);
+          if (distance>2*Math.ulp(value)) nonGridValues++;
+        }
+        var record = new LinkedHashMap<>(receipt); record.put("context",context);
+        // GEOS's single/disjoint-input fast paths may preserve original vertices.
+        // Record this rather than adding a precision-reduction operation absent from ABT SQL.
+        record.put("nonGridCoordinateValues",nonGridValues); record.put("maximumGridDistanceMetres",maximumGridDistance);
+        calls.write(json.writeValueAsString(record)); calls.newLine(); calls.flush();
+        return geometry;
+      },120);
+      completedCalls++; verifyHelpers(); return result;
+    } catch (Exception error) {
+      fail(error);
+      try {
+        Geometry geometry = shapes.getFirst().getFactory().buildGeometry(shapes); byte[] raw = new WKBWriter().write(geometry);
+        if (raw.length <= MAX_BYTES) try (var gzip = new GZIPOutputStream(Files.newOutputStream(directory.resolve("failed-input.wkb.gz"),StandardOpenOption.CREATE_NEW))) { gzip.write(raw); }
+        json.writerWithDefaultPrettyPrinter().writeValue(directory.resolve("failed-request.json").toFile(),Map.of("context",context,"vertices",expectedVertices,"error",error.toString()));
+      } catch (Exception evidence) { error.addSuppressed(evidence); }
+      throw new IOException("Native land-cover union failed for "+context+"; inspect "+directory,error);
+    }
+  }
+
+  private byte[] readFrame(int maximum) throws IOException {
+    int length = input.readInt();
+    if (length <= 0 || length > maximum) throw new IOException("Native union returned an invalid frame length");
+    byte[] raw = input.readNBytes(length);
+    if (raw.length != length) throw new EOFException("Truncated native union response");
+    return raw;
+  }
+  @SuppressWarnings("unchecked") private Map<String,Object> readJsonFrame() throws IOException { return json.readValue(readFrame(65536),Map.class); }
+  private <T> T exchange(Callable<T> operation, int seconds) throws Exception {
+    Future<T> future = io.submit(operation);
+    try { return future.get(seconds,TimeUnit.SECONDS); }
+    catch (ExecutionException error) { if (error.getCause() instanceof Exception cause) throw cause; throw error; }
+    catch (TimeoutException | InterruptedException error) { process.destroyForcibly(); future.cancel(true); throw error; }
+  }
+  private void verifyHelpers() throws IOException {
+    if (!NativePolygonRepair.sha(helper).equals(System.getProperty("rbt.landcover_union_helper_sha256",helperSha)) || !NativePolygonRepair.sha(memoryHelper).equals(System.getProperty("rbt.landcover_memory_helper_sha256",memoryHelperSha))) throw new IOException("Native land-cover helper changed since startup");
+  }
+  private void session(String status, Exception error) throws IOException {
+    var state = new LinkedHashMap<String,Object>(); state.put("status",status); state.put("pid",process.pid()); state.put("directory",directory.toString());
+    state.put("helperSha256",helperSha); state.put("memoryHelperSha256",memoryHelperSha); state.put("completedCalls",completedCalls);
+    state.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));
+    if (error!=null) state.put("error",error.toString());
+    json.writerWithDefaultPrettyPrinter().writeValue(directory.resolve("session.json").toFile(),state);
+  }
+  private void fail(Exception error) {
+    failed = true; process.destroyForcibly();
+    try { process.waitFor(10,TimeUnit.SECONDS); session("failed",error); } catch (Exception evidence) { error.addSuppressed(evidence); }
+    io.shutdownNow();
+    try { calls.close(); } catch (IOException evidence) { error.addSuppressed(evidence); }
+    try { input.close(); output.close(); } catch (IOException evidence) { error.addSuppressed(evidence); }
+  }
+  public Path directory() { return directory; }
+  public Map<String,Object> summary() throws IOException {
+    return Map.of("directory",directory.toString(),"completedCalls",completedCalls,"helperSha256",helperSha,"memoryHelperSha256",memoryHelperSha,
+      "callsSha256",NativePolygonRepair.sha(directory.resolve("calls.jsonl")),"worker",json.readTree(directory.resolve("worker.json").toFile()));
+  }
+  @Override public synchronized void close() throws Exception {
+    if (closed) return; closed = true;
+    if (failed) return;
+    try {
+      exchange(() -> { output.writeInt(0); output.flush(); return true; },10);
+      if (!process.waitFor(10,TimeUnit.SECONDS) || process.exitValue()!=0) throw new IOException("Native union worker failed to close normally");
+      verifyHelpers(); calls.close(); input.close(); output.close(); session("complete",null);
+    } catch (Exception error) { fail(error); throw error; }
+    finally { io.shutdownNow(); }
+  }
+}
