@@ -5,3 +5,6 @@
 vendor/** -text
 src/test/resources/fixtures/*.pbf -text
 src/test/resources/fixtures/*.parquet -text
+
+# Preserve the original BSD license bytes, including its Markdown hard line break.
+src/main/resources/META-INF/licenses/tippecanoe-LICENSE.md -text whitespace=-blank-at-eol

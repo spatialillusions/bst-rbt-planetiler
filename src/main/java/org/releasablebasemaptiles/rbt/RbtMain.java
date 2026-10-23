@@ -26,6 +26,10 @@ public final class RbtMain {
     String polygonRepairOrder=args.getString("polygon_repair_order","Polygon repair ordering: planetiler or experimental canonical","planetiler");
     if(!Set.of("planetiler","canonical").contains(polygonRepairOrder))throw new IllegalArgumentException("Unknown polygon repair order: "+polygonRepairOrder);
     System.setProperty("rbt.canonical_polygon_repair",Boolean.toString(polygonRepairOrder.equals("canonical")));
+    String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off or experimental cemeteries","off");
+    if(!Set.of("off","cemeteries").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
+    System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
+    org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
     boolean nativeRepair=args.getBoolean("native_polygon_repair","Enable experimental GEOS fallback after JTS grid-union failure",false);
     System.setProperty("rbt.native_polygon_repair",Boolean.toString(nativeRepair));
     System.setProperty("rbt.geometry_python",args.getString("geometry_python","Pinned GDAL Python interpreter for optional GEOS repair",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython()));
@@ -154,6 +158,8 @@ public final class RbtMain {
     manifest.put("tagCompatibility", mappings.compatibility());
     manifest.put("nodeCoordinates",nodeCoordinates);
     manifest.put("polygonRepairOrder",polygonRepairOrder);
+    manifest.put("tinyPolygonReduction",tinyPolygons);
+    manifest.put("tinyPolygonDiagnostics",org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.diagnostics());
     manifest.put("nativePolygonRepair",nativeRepair);
     manifest.put("landcoverCellPartition",landcoverCellPartition);
     manifest.put("landcoverUnion",landcoverUnion);

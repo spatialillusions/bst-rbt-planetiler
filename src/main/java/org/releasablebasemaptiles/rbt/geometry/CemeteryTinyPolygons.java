@@ -1,0 +1,114 @@
+package org.releasablebasemaptiles.rbt.geometry;
+
+import com.onthegomap.planetiler.RbtPrecision;
+import com.onthegomap.planetiler.VectorTile;
+import com.onthegomap.planetiler.geo.GeoUtils;
+import com.onthegomap.planetiler.stats.Stats;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.LongAdder;
+import org.locationtech.jts.algorithm.Orientation;
+import org.locationtech.jts.geom.*;
+import org.locationtech.jts.simplify.DouglasPeuckerSimplifier;
+
+/** Gated cemetery-only renderer pilot. Native full-pipeline clipping/order parity is still open. */
+public final class CemeteryTinyPolygons {
+  private CemeteryTinyPolygons() {}
+  private static final LongAdder INPUTS=new LongAdder(), REDUCED=new LongAdder(), DROPPED=new LongAdder(), OUTPUTS=new LongAdder();
+  public static boolean enabled(String layer,int zoom) {
+    return "cemeteries".equals(System.getProperty("rbt.tiny_polygon_reduction","off")) && layer.equals("cemetery_polygon") && zoom>=9 && zoom<13;
+  }
+  public static void reset() { INPUTS.reset(); REDUCED.reset(); DROPPED.reset(); OUTPUTS.reset(); }
+  public static Map<String,Long> diagnostics() { return Map.of("inputTileFeatures",INPUTS.sum(),"featuresWithReducedRings",REDUCED.sum(),"droppedTileFeatures",DROPPED.sum(),"outputTileFeatures",OUTPUTS.sum()); }
+  public static int scale(int zoom) {
+    if (zoom<9 || zoom>=13) throw new IllegalArgumentException("Raw cemetery precision is supported only at z9–12");
+    return 32-zoom-12;
+  }
+  private static long round(double value) { return (long)(value<0?Math.ceil(value-.5):Math.floor(value+.5)); }
+  private static Geometry orient(Geometry geometry) {
+    if (geometry instanceof Polygon polygon) {
+      var shell=(LinearRing)polygon.getExteriorRing(); if (!Orientation.isCCW(shell.getCoordinateSequence())) shell=(LinearRing)shell.reverse();
+      var holes=new LinearRing[polygon.getNumInteriorRing()];
+      for(int i=0;i<holes.length;i++) { holes[i]=(LinearRing)polygon.getInteriorRingN(i); if(Orientation.isCCW(holes[i].getCoordinateSequence()))holes[i]=(LinearRing)holes[i].reverse(); }
+      return geometry.getFactory().createPolygon(shell,holes);
+    }
+    if (geometry instanceof MultiPolygon) {
+      var parts=new Polygon[geometry.getNumGeometries()]; for(int i=0;i<parts.length;i++)parts[i]=(Polygon)orient(geometry.getGeometryN(i));
+      return geometry.getFactory().createMultiPolygon(parts);
+    }
+    throw new IllegalArgumentException("Raw cemetery input must be polygonal");
+  }
+  private static Geometry snappedCopy(Geometry geometry,double factor) {
+    Geometry copy=orient(geometry).copy();
+    copy.apply(new CoordinateSequenceFilter() {
+      @Override public void filter(CoordinateSequence sequence,int index) { sequence.setOrdinate(index,0,round(sequence.getX(index)*factor)/factor);sequence.setOrdinate(index,1,round(sequence.getY(index)*factor)/factor); }
+      @Override public boolean isDone(){return false;}
+      @Override public boolean isGeometryChanged(){return true;}
+    });return copy;
+  }
+  /** Called in global tile units before slicing, preserving integer world32 vertices. */
+  public static Geometry sourceGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,1L<<(32-zoom)); }
+  /** Called on clipped geometry in local 256-pixel tile units, before encoding. */
+  public static Geometry intermediateGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,(1L<<(32-zoom))/256d); }
+  public static long orderingId(Geometry world,String layer,int zoom,long fallback) {
+    if(!enabled(layer,zoom))return fallback;
+    // Candidate order uses the oriented, uncut feature's arbitrary-vertex index.
+    // Input tie order and Tippecanoe's full serializer behavior need a CLI oracle.
+    var coordinates=orient(world).getCoordinates(); if(coordinates.length==0)return 0;
+    long total=0;for(var coordinate:coordinates)total+=round(coordinate.x*0x1.0p32)+round(coordinate.y*0x1.0p32);
+    var point=coordinates[(int)Long.remainderUnsigned(total,coordinates.length)];
+    return PointOrder.quadkey(round(point.x*0x1.0p32),round(point.y*0x1.0p32));
+  }
+  public static VectorTile.VectorGeometry fill(double buffer,String layer,int zoom) {
+    var geometry=VectorTile.encodeFill(buffer);return enabled(layer,zoom)?geometry.rescale(scale(zoom)):geometry;
+  }
+  private static void appendRing(LineString ring,double factor,List<TinyPolygonReducer.Command> output) {
+    var coordinates=ring.getCoordinateSequence();
+    for(int i=0;i<coordinates.size();i++)output.add(new TinyPolygonReducer.Command(i==0?1:2,round(coordinates.getX(i)*factor),round(coordinates.getY(i)*factor)));
+  }
+  private static void append(Geometry geometry,double factor,List<TinyPolygonReducer.Command> output) {
+    if(geometry instanceof Polygon polygon) {
+      appendRing(polygon.getExteriorRing(),factor,output);for(int i=0;i<polygon.getNumInteriorRing();i++)appendRing(polygon.getInteriorRingN(i),factor,output);
+    } else if(geometry instanceof MultiPolygon)for(int i=0;i<geometry.getNumGeometries();i++)append(geometry.getGeometryN(i),factor,output);
+    else throw new IllegalArgumentException("Decoded raw cemetery geometry is not polygonal");
+  }
+  private static Geometry geometry(List<TinyPolygonReducer.Command> commands,double factor) {
+    var factory=GeoUtils.JTS_FACTORY;var polygons=new ArrayList<Polygon>(); LinearRing shell=null;var holes=new ArrayList<LinearRing>();
+    for(int start=0;start<commands.size();) {
+      int end=start+1;while(end<commands.size() && commands.get(end).operation()==2)end++;
+      double area=TinyPolygonReducer.signedArea(commands,start,end);
+      if(area!=0) {
+        var coordinates=new Coordinate[end-start];for(int i=start;i<end;i++)coordinates[i-start]=new Coordinate(commands.get(i).x()/factor,commands.get(i).y()/factor);
+        if(coordinates.length<4 || !coordinates[0].equals2D(coordinates[coordinates.length-1]))throw new IllegalArgumentException("Reduced cemetery ring is not closed");
+        var ring=factory.createLinearRing(coordinates);
+        if(area>0) { if(shell!=null)polygons.add(factory.createPolygon(shell,holes.toArray(LinearRing[]::new)));shell=ring;holes.clear(); }
+        else { if(shell==null)throw new IllegalArgumentException("Reduced cemetery hole has no exterior");holes.add(ring); }
+      }
+      start=end;
+    }
+    if(shell!=null)polygons.add(factory.createPolygon(shell,holes.toArray(LinearRing[]::new)));
+    return factory.createMultiPolygon(polygons.toArray(Polygon[]::new));
+  }
+  public static List<VectorTile.Feature> process(List<VectorTile.Feature> features,int zoom,Stats stats,int maximumVertices,double tolerance) throws Exception {
+    var ordered=new ArrayList<>(features);ordered.sort((a,b)->Long.compareUnsigned(a.id(),b.id()));
+    var reducer=new TinyPolygonReducer(zoom,12,2,0);var output=new ArrayList<VectorTile.Feature>();double factor=(1L<<(32-zoom))/256d;
+    for(var feature:ordered) {
+      INPUTS.increment();if(feature.geometry().scale()!=scale(zoom))throw new IllegalArgumentException("Raw cemetery precision was lost before tile processing");
+      Geometry raw=feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
+      var commands=new ArrayList<TinyPolygonReducer.Command>();append(raw,factor,commands);var reduced=reducer.reduce(commands);
+      if(reduced.reducedAway())REDUCED.increment();
+      if(reduced.commands().isEmpty()){DROPPED.increment();continue;}
+      Geometry result=geometry(reduced.commands(),factor);
+      if(reduced.stillNeedsSimplification())result=DouglasPeuckerSimplifier.simplify(result,tolerance);
+      if(result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery feature exceeds vertex budget");
+      result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
+      if(result.isEmpty()){DROPPED.increment();continue;}
+      if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");
+      result=orient(result);
+      var encoded=VectorTile.encodeGeometry(result,RbtPrecision.outputScale(zoom));
+      if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(0,encoded));OUTPUTS.increment();}else DROPPED.increment();
+    }
+    return output;
+  }
+}

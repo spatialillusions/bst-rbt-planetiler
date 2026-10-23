@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "scope": "Original C++ reduction functions only; not a full Tippecanoe binary or complete ABT oracle",
+  "tippecanoeCommit": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "sourceFiles": [
+    {
+      "path": "clip.cpp",
+      "url": "https://raw.githubusercontent.com/felt/tippecanoe/4f2621186acfec33b63ddf636f665623c0fef2dd/clip.cpp",
+      "sha256": "9e5fd5513fdf994e37b8ce90775c8549ae92fffde4b5b774e48a52694dc8d43e"
+    },
+    {
+      "path": "geometry.hpp",
+      "url": "https://raw.githubusercontent.com/felt/tippecanoe/4f2621186acfec33b63ddf636f665623c0fef2dd/geometry.hpp",
+      "sha256": "a1e99ee67636a39fb024e6e681554a14d658e577610165ff34ff2ea00c0b6e17"
+    },
+    {
+      "path": "errors.hpp",
+      "url": "https://raw.githubusercontent.com/felt/tippecanoe/4f2621186acfec33b63ddf636f665623c0fef2dd/errors.hpp",
+      "sha256": "eec6f8488867d7e0c06aab3af52b424d4a2e3b996c8bee1e28095faf32113e79"
+    },
+    {
+      "path": "LICENSE.md",
+      "url": "https://raw.githubusercontent.com/felt/tippecanoe/4f2621186acfec33b63ddf636f665623c0fef2dd/LICENSE.md",
+      "sha256": "b2bf0673f687af82bd8b6b442fcf64631bcca7614f5ac7a752bb9676bf6b57c4"
+    }
+  ],
+  "extractedSha256": {
+    "get_area_scaled": "fe9eff818bb21a125d9d8b858b118d019e7405c6d9ff0d5ad42e2b1caaab17d4",
+    "get_area": "29a7f28959909207573bd43d6d775aa9339f20e43af1efde0057b2bd73ccacb2",
+    "reduce_tiny_poly": "9116476edcde154a0732030d97bff3b94bfd0abc4d4354aeaed3d925f7f8d54c",
+    "draw": "749c243f6201664628471ffce64580ad06246fdec34b977587d6c961713d5173"
+  },
+  "compiler": {
+    "name": "zig",
+    "version": "0.15.2",
+    "target": "x86_64-windows-gnu",
+    "archiveUrl": "https://ziglang.org/download/0.15.2/zig-x86_64-windows-0.15.2.zip",
+    "archiveSha256": "3a0ed1e8799a2f8ce2a6e6290a9ff22e6906f8227865911fb7ddedc3cc14cb0c",
+    "executable": ".tools/zig/0.15.2/zig-x86_64-windows-0.15.2/zig.exe",
+    "executableSha256": "d408dd38eed3e5204af841bcebf70502a4dbbb8399a3a3262be55059370bc018"
+  },
+  "oracleDirectory": ".tools/tiny-polygon-oracle",
+  "maximumInputVertices": 1000000
+}

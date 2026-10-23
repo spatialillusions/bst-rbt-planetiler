@@ -1,0 +1,18 @@
+{
+  "scope": "Original reduction functions only: no clipping, simplification, output quantization, maxzoom policy or full Tippecanoe pipeline.",
+  "upstreamCommit": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "oracleExecutableSha256": "3d90414ba498eac67deaba76b0367a7ca2fbff7186a75dcb6f892c2fb5286c23",
+  "originalExtractedSha256": {
+    "get_area_scaled": "fe9eff818bb21a125d9d8b858b118d019e7405c6d9ff0d5ad42e2b1caaab17d4",
+    "get_area": "29a7f28959909207573bd43d6d775aa9339f20e43af1efde0057b2bd73ccacb2",
+    "reduce_tiny_poly": "9116476edcde154a0732030d97bff3b94bfd0abc4d4354aeaed3d925f7f8d54c",
+    "draw": "749c243f6201664628471ffce64580ad06246fdec34b977587d6c961713d5173"
+  },
+  "caseCount": 280,
+  "literalBoundaryCases": 24,
+  "stressCases": 256,
+  "seed": "0x524254",
+  "fixtureSha256": "f0ec02ee9cae39be89981954748ffd0efcc7af6b9e9fa71121082bcbf85fe446",
+  "inputProtocolSha256": "ae74fc45d4ad0d807cfd36bc65a02c85955ca718649b80cf312d94a7acca479b",
+  "originalStdoutSha256": "af9eea176e36756315a9e77f68b05d754137ce811afa6bc662cbda702377e2ff"
+}

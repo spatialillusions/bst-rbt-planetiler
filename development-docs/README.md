@@ -35,6 +35,7 @@ The required result is a global Web Mercator MBTiles file as close as possible t
 | [Testing and verification](testing-and-verification.md) | Test fixtures, schema checks, geometry checks, visual comparisons, performance measurements, and release gates |
 | [Source data and operations](source-data-and-operations.md) | Existing commands, download recovery, input provenance, storage planning, and operational limitations |
 | [Execution log](execution-log.md) | Current implementation, working commands, measured results, and unresolved defects |
+| [Tiny polygon controls and pilot](tiny-polygon-reduction-operations.md) | Original C++ oracle, raw-precision cemetery experiment, full global diagnostic and remaining import/order gates |
 | [Current checkpoint and remaining gaps](current-checkpoint.md) | Latest validated outputs, reproduction commands, and ordered work for the next developer |
 | [Source difference register](source-difference-register.md) | Object-specific historical/source-geometry explanations and unresolved differences |
 

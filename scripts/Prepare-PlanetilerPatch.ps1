@@ -74,8 +74,32 @@ foreach ($file in $manifest.files) {
     if ($file.path -like '*/FeatureRenderer.java') {
         $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
         $text = Replace-ExactlyOnce $text '          geom = GeoUtils.snapAndFixPolygon(geom, stats, "render");' @'
-          geom = GeoUtils.snapAndFixPolygon(geom,
+          if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
+            geom = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom);
+            scale = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.scale(zoom);
+          } else geom = GeoUtils.snapAndFixPolygon(geom,
             new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
+'@
+        $text = Replace-ExactlyOnce $text '          geom = geom.reverse();' '          if (!org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) geom = geom.reverse();'
+        $text = Replace-ExactlyOnce $text '    if (pipeline != null) {' @'
+    if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
+      if (pipeline != null) throw new IllegalArgumentException("Custom geometry transforms are unsupported in the raw cemetery pilot");
+      geom = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.sourceGeometry(geom,zoom);
+    } else if (pipeline != null) {
+'@
+        $text = Replace-ExactlyOnce $text @'
+        id,
+        VectorTile.encodeGeometry
+'@ @'
+        org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.orderingId(feature.getGeometry(),feature.getLayer(),tile.z(),id),
+        VectorTile.encodeGeometry
+'@
+        $text = Replace-ExactlyOnce $text @'
+      id,
+      VectorTile.encodeFill(feature.getBufferPixelsAtZoom(zoom)),
+'@ @'
+      org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.orderingId(feature.getGeometry(),feature.getLayer(),zoom,id),
+      org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.fill(feature.getBufferPixelsAtZoom(zoom),feature.getLayer(),zoom),
 '@
     } elseif ($file.path -like '*/GeoUtils.java') {
         $text = Replace-ExactlyOnce $text @'
