@@ -22,6 +22,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from lib.owned_process import run, now
+from lib.oracle_resources import REGIONAL, require_regional_cgroup, cgroup_snapshot
 
 spec = importlib.util.spec_from_file_location('oracle_staging', ROOT / 'scripts/stage-abt-oracle.py')
 staging = importlib.util.module_from_spec(spec)
@@ -59,19 +60,26 @@ def main():
     parser.add_argument('--export-layers', default='landcover_polygon,landcover_label')
     parser.add_argument('--bundle', action='store_true', help='Run original bundling after selected-layer export')
     parser.add_argument('--capture-landcover-cascade', action='store_true', help='Also capture read-only original source-cascade component expectations')
+    parser.add_argument('--resource-tier',choices=['tiny','regional'],default='tiny')
     args = parser.parse_args()
     if sys.platform != 'linux' or os.getuid() == 0:
         raise ValueError('Run as the ordinary WSL Linux user, not root')
     if not 1 <= args.workers <= 4:
         raise ValueError('Tiny oracle supports one to four Imposm workers')
+    aggregate=None
+    if args.resource_tier=='regional':
+        if args.cartographic_sql!='landcover' or not args.export_runtime or not args.bundle or args.capture_landcover_cascade or set(args.export_layers.split(','))!={'landcover_polygon','landcover_label'}:
+            raise ValueError('Regional tier requires complete land-cover SQL/export/bundle and bounded summaries, without detailed cascade capture')
+        aggregate=require_regional_cgroup()
+    limits=REGIONAL if aggregate else {'inputBytes':16*1024**2,'seconds':600,'workBytes':2*1024**3,'reserveFreeBytes':10*1024**3}
     manifest_path = args.manifest.resolve()
     verification = staging.verify(manifest_path, args.case, args.staged.resolve())
     _, manifest, case = staging.load_case(manifest_path, args.case)
     targets = case['comparison']['relationIds']
     raw = args.staged.resolve() / case['inputs'][0]['staged']
-    if raw.stat().st_size > 16 * 1024**2:
+    if raw.stat().st_size > limits['inputBytes']:
         raise ValueError('Tiny import input exceeds 16 MiB')
-    if args.cartographic_sql != 'none' and raw.stat().st_size > 256 * 1024:
+    if not aggregate and args.cartographic_sql != 'none' and raw.stat().st_size > 256 * 1024:
         raise ValueError('Initial cartographic SQL control supports at most 256 KiB of frozen PBF')
     if args.bundle and not args.export_runtime:
         raise ValueError('Original bundling requires a verified export runtime')
@@ -87,6 +95,8 @@ def main():
     export_sources = []
     cascade_helper = ROOT / 'scripts/wsl/landcover-cascade-oracle.py'
     cascade_helper_sha = sha(cascade_helper) if args.capture_landcover_cascade else None
+    summary_helper=ROOT/'scripts/wsl/landcover-row-summary.py'
+    summary_helper_sha=sha(summary_helper) if aggregate else None
     if args.export_runtime:
         if args.cartographic_sql != 'landcover':
             raise ValueError('Original export requires actual land-cover SQL first')
@@ -138,6 +148,9 @@ def main():
               'cascadeComponentHelperSha256': cascade_helper_sha,
               'cartographicSql': args.cartographic_sql, 'cartographicSqlExecuted': False,
               'runnerSha256': sha(Path(__file__)),
+              'resourceTier':args.resource_tier,'resourceLimits':limits,'aggregateResourceProof':aggregate,
+              'resourceHelperSha256':sha(ROOT/'scripts/lib/oracle_resources.py'),
+              'rowSummaryHelperSha256':summary_helper_sha,
               'exportRuntime': str(args.export_runtime) if args.export_runtime else None,
               'exportRuntimeBuild': export_receipt, 'exportPins': export_pins,
               'exportLayerSources': export_sources,
@@ -158,13 +171,21 @@ def main():
         environment['PATH'] = str(args.export_runtime.resolve() / 'bin') + os.pathsep + environment['PATH']
         environment['TIPPECANOE_MAX_THREADS'] = str(args.workers)
 
+    last_capacity_check=[0.0]
     def guard():
-        if time.monotonic() - started > 600:
-            raise RuntimeError('Oracle exceeded its ten-minute wall-clock budget')
-        if shutil.disk_usage(work).free < 10 * 1024**3:
-            raise RuntimeError('Oracle reached the ten-GiB free-space reserve')
-        if sum(p.stat().st_size for p in work.rglob('*') if p.is_file()) > 2 * 1024**3:
-            raise RuntimeError('Oracle exceeded its two-GiB work budget')
+        elapsed=time.monotonic()
+        if elapsed - started > limits['seconds']:
+            raise RuntimeError('Oracle exceeded its tier wall-clock budget')
+        if elapsed-last_capacity_check[0]<1:return
+        last_capacity_check[0]=elapsed
+        if shutil.disk_usage(work).free < limits['reserveFreeBytes']:
+            raise RuntimeError('Oracle reached its tier free-space reserve')
+        size=0
+        for path in work.rglob('*'):
+            try:
+                if path.is_file():size+=path.stat().st_size
+            except FileNotFoundError:pass
+        if size>limits['workBytes']:raise RuntimeError('Oracle exceeded its tier work budget')
 
     def stage(name, command):
         directory = work / 'stages' / name
@@ -203,8 +224,12 @@ def main():
             config.write(f"\nlisten_addresses = ''\nport = 55432\nunix_socket_directories = '{socket}'\n"
                          f"shared_buffers = '64MB'\nwork_mem = '4MB'\nmax_connections = {maximum_connections}\n"
                          "max_parallel_workers = 0\nmax_worker_processes = 2\n"
-                         "statement_timeout = '60s'\nlock_timeout = '10s'\n")
+                         f"statement_timeout = '{600 if aggregate else 60}s'\nlock_timeout = '10s'\n")
         stage('start-private-postgres', [pg / 'pg_ctl', '-D', data, '-l', work / 'postgres.log', '-w', 'start'])
+        if aggregate:
+            postgres_pid=(data/'postmaster.pid').read_text().splitlines()[0]
+            if Path('/proc',postgres_pid,'cgroup').read_text()!=Path('/proc/self/cgroup').read_text():raise RuntimeError('Private PostgreSQL escaped the aggregate oracle cgroup')
+            report['privatePostgresInAggregateGroup']=True
         import psycopg2
         connection_args = {'host': str(socket), 'port': 55432, 'user': pwd.getpwuid(os.getuid()).pw_name, 'connect_timeout': 10}
         connection = psycopg2.connect(dbname='postgres', **connection_args)
@@ -244,7 +269,7 @@ def main():
             report['cartographicSqlSources'] = [{'path': str(p.relative_to(abt)), 'sha256': sha(p)} for p in scripts]
             report['cartographicSqlSettings'] = {'dissolveShards': 1, 'parallelWorkersPerGather': 0,
                                                 'originalSqlWorkMem': '2GB', 'originalSqlMaintenanceWorkMem': '16GB',
-                                                'hardTotalMemoryLimitMeasured': False}
+                                                'hardTotalMemoryLimitMeasured': bool(aggregate)}
             command = [pg / 'psql', '-X', '--set=ON_ERROR_STOP=1', '--dbname', uri.replace('postgis:', 'postgresql:'),
                        '--command', "SET abt.dissolve_shards=1; SET abt.parallel_workers_per_gather=0;"]
             for script in scripts:
@@ -256,7 +281,7 @@ def main():
                     report['landcoverPreprocessedRows'] = cursor.fetchone()[0]
                     results = {}
                     total_bytes = 0
-                    for table, prefix in [('landcover_polygon', ''), ('landcover_label', 'osm_id, name, ')]:
+                    for table, prefix in ([] if aggregate else [('landcover_polygon', ''), ('landcover_label', 'osm_id, name, ')]):
                         cursor.execute(f"SELECT {prefix}subclass,leaf_type,leaf_cycle,intermittent,z_level,area,encode(float4send(area),'hex'),"
                                        "ST_SRID(geometry),ST_IsValid(geometry),ST_IsEmpty(geometry),"
                                        "ST_GeometryType(geometry),ST_NPoints(geometry),encode(ST_AsEWKB(geometry),'hex') "
@@ -270,7 +295,12 @@ def main():
                                 raise ValueError('Cartographic result exceeds its 10,000-row / 64-MiB capture budget')
                             rows.append(result)
                         results[table] = rows
-                    report['cartographicRows'] = results
+                    if not aggregate:report['cartographicRows'] = results
+            if aggregate:
+                summary_spec=importlib.util.spec_from_file_location('landcover_row_summary',summary_helper)
+                summary=importlib.util.module_from_spec(summary_spec);summary_spec.loader.exec_module(summary)
+                with closing(psycopg2.connect(dbname='oracle',**connection_args)) as connection:
+                    report['cartographicSummary']=summary.capture(connection,guard,limits)
             report.update(scope='original-abt-imposm-and-landcover-sql', cartographicSqlExecuted=True)
             if args.capture_landcover_cascade:
                 component_spec = importlib.util.spec_from_file_location('cascade_component', cascade_helper)
@@ -301,6 +331,8 @@ def main():
             raise RuntimeError('Original export tool/library/adapter/definition changed during execution')
         if cascade_helper_sha and sha(cascade_helper) != cascade_helper_sha:
             raise RuntimeError('Cascade component helper changed during execution')
+        if summary_helper_sha and sha(summary_helper)!=summary_helper_sha:raise RuntimeError('SQL row summary helper changed during execution')
+        if sha(ROOT/'scripts/lib/oracle_resources.py')!=report['resourceHelperSha256']:raise RuntimeError('Oracle resource helper changed during execution')
         git_identity(abt, manifest['upstream']['abtCommit'])
         status = 'upstream-selected-layer-bundle-executed' if report['bundleExecuted'] else 'upstream-selected-layer-export-executed' if report['tileExportExecuted'] else 'upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed'
         report.update(status=status, executionPerformed=True, completedUtc=now())
@@ -329,6 +361,7 @@ def main():
         else:
             report['privateDatabaseStopped'] = True
         report['elapsedSeconds'] = time.monotonic() - started
+        if aggregate:report['aggregateResourceFinal']=cgroup_snapshot(Path(aggregate['path']))
         if not report['privateDatabaseStopped']:
             report['status'] = 'failed-private-database-cleanup'
         write(receipt, report)

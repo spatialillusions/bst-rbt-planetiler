@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "landcover-point-placement",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          3389063
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/landcover-point-placement.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 3779,
+          "sha256": "e5853d343b4a2e63e99ab6b52a20f52ebba4edf9f5fa2c7562b5ddbbc605dae3"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Four complete actual named way graphs implicated by regional label-placement differences, plus unchanged real relation 3389063 as an import/hole control. Source tags and coordinates are unchanged; complete dependencies from the frozen Stockholm parent are retained. Raw staging scope does not assert later SQL/export parity. Full input is used on both sides; this fixture diagnoses individual label points, not regional union closure."
+    }
+  ]
+}

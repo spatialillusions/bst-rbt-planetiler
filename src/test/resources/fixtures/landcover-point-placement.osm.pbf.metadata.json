@@ -1,0 +1,46 @@
+{
+  "scope": "unchanged-complete-graphs-of-three-differing-real-labels",
+  "parentSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+  "matches": [
+    {
+      "type": "w",
+      "id": 14884502,
+      "tags": {
+        "landuse": "forest",
+        "name": "Kilingholmen"
+      }
+    },
+    {
+      "type": "w",
+      "id": 205002922,
+      "tags": {
+        "name": "Kalvholmen",
+        "natural": "wood",
+        "place": "islet"
+      }
+    },
+    {
+      "type": "w",
+      "id": 363682912,
+      "tags": {
+        "landuse": "forest",
+        "name": "Kalvholmen",
+        "natural": "coastline",
+        "place": "islet"
+      }
+    },
+    {
+      "type": "w",
+      "id": 1247014374,
+      "tags": {
+        "landuse": "meadow",
+        "name": "Slåtterängen"
+      }
+    }
+  ],
+  "additionalControlRelation": 3389063,
+  "license": "OpenStreetMap contributors, ODbL 1.0; https://www.openstreetmap.org/copyright",
+  "sha256": "e5853d343b4a2e63e99ab6b52a20f52ebba4edf9f5fa2c7562b5ddbbc605dae3",
+  "bytes": 3779,
+  "peakOwnedProcessMemoryBytes": 184832000
+}

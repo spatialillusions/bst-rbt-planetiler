@@ -16,7 +16,7 @@ This extends the [seven-relation case](real-landcover-native-operations.md). It 
 | NLC-06 | [x] | Require one whole original execution's sequence in the 1,312-feature regression. Preserve both genuine native variants; never choose a different baseline per tile. |
 | NLC-07 | [x] | Complete no-loss/full-archive QA, 191/61/39 checks and byte-preserving ordinary regional controls. Validate the versioned source diagnostic independently against a frozen JAR. |
 | NLC-08 | [~] | Twenty five-style pairs rendered, covered and measured; inspect residual patterned-fill differences. Visual acceptance remains open. |
-| NLC-09 | [ ] | Add a bounded full-regional original execution tier and use the complete 13.6 MB parent on both sides. Prove aggregate resources and full union context before expanding input limits. |
+| NLC-09 | [~] | [Complete regional original execution](regional-landcover-oracle-operations.md) and aggregate limit controls pass. The full identical parent reveals remaining polygon/label differences; regional fidelity remains open. |
 | NLC-10 | [ ] | Exercise nested/near-gap/polar/large geometries and competing/tied labels. Preserve strict whole-execution comparisons and negative controls. |
 | NLC-11 | [x] | [Managed options](managed-landcover-mode-operations.md) forward/pin every exposed pilot, verify receipt values, cache drift rejection and default preservation. Global default adoption stays open. |
 | NLC-12 | [ ] | Measure equivalent complete workloads, adopt only accepted modes, review the 52 original rejected sources individually, then run a fresh guarded global family. |
@@ -156,7 +156,7 @@ The worst TOPO result is 532/262,144 pixels (~0.203%). This is the configured th
 
 ## Next implementation tasks and stop conditions
 
-For **NLC-09**, first add a separate regional resource tier; do not merely increase the 256 KiB SQL/capture limits. The full parent exceeds current 1,000-source/10,000-row diagnostic captures. Specify an aggregate cap covering private PostgreSQL workers, importer, exporters and native helpers; original SQL's `work_mem=2GB` and maintenance settings are not aggregate limits. Enforce owned process/cgroup identity, time, scratch, output, reserve and cleanup, with deliberate over-limit tests that stop only the private case. Stream bounded row hashes/counts instead of materializing unbounded JSON. Keep detailed captures optional and bounded. Use a fresh private cluster/case and compare the exact full parent on both sides; do not clip or replace its connected polygons. Require repeatability, full bundled QA and whole-archive geometry/sequence controls before claiming broader context.
+For **NLC-09**, the [aggregate resource tier and complete regional original executions](regional-landcover-oracle-operations.md) now pass their execution/cleanup controls. The full identical parent exposes remaining source-cascade, geometry, label and ordering differences. Continue those comparisons using retained complete original runs; keep the bounded server-cursor summary and kernel group limits. Do not restore unbounded JSON capture or weaken exact comparisons to close the fidelity gate.
 
 For **NLC-10**, add independent original executions for nested multipolygons, near-gap/duplicate segments, polar precision, holes and large cells; test zoom thresholds, final point buffer edges and tied label priorities. An actual native ordering variant needs its own full execution receipt, input/tool pins and bounded regression expectation. No generic order waiver is permitted.
 

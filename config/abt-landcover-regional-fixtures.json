@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "landcover-stockholm-regional",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          3389063,
+          5509732,
+          5735831,
+          7005443,
+          7760872,
+          7910750,
+          9960898,
+          9960899,
+          9960900,
+          11517611,
+          11517680,
+          11517681,
+          12867368,
+          12867464,
+          12867468,
+          14143351,
+          17848380,
+          19314691,
+          19314692,
+          19314694,
+          19318963,
+          19318964,
+          19318965,
+          19318966,
+          19318967,
+          19319053,
+          19324253,
+          19324254,
+          19324255,
+          19324256
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "test-data/extracts/stockholm-landcover-v1.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 13636782,
+          "sha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Complete frozen Stockholm land-cover family parent, with all 70,306 ways and 3,170 relations and complete raw dependencies; no new spatial crop or geometry/tag edits. The 30 named relation IDs are bounded import diagnostics only, not an input filter. Identical complete parent is required for converter/native comparison. Regional SQL/export requires the separate kernel-verified aggregate-resource tier; downstream complete selected-layer SQL/export/bundle and streaming summaries are asserted in execution receipts, separately from this raw staging contract. This regional parent does not include global outside neighbours or auxiliary ingestion."
+    }
+  ]
+}
