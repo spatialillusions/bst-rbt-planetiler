@@ -4,6 +4,8 @@ Updated 23 October 2026. Implements part of P9-03/P9-04 in the [phased plan](imp
 
 Latest status: native tools run again after the user's Smart App Control change. All 132 Java, 17 Node and 19 Python tests pass without exclusions. The native Stockholm filter and full-versus-filtered context/tile controls below pass. Global dam-target preparation has started with the current machine's budgets; the anticipated extra 4 TB storage/32 GB RAM is not yet assumed available.
 
+Global target filtering has now completed: `test-data/extracts/global-dam-targets.osm.pbf`, 32,511,269 bytes, SHA `b3a6e17a6a17c398d65569793a6882928b339bd77ad5d5aab7a28fadb75a4c51`, from the complete 65,583,403,236-byte base PBF. All node/member checks pass, with zero missing required or ignored area members; 3,708 area relations and 331,196 ways are retained. The subsequent global index uses frozen artifact `0933613b49fbcc7edc83d5ecc6f1a79d7e979ac068af7c27bef2fce80b39cce2`, 2 GiB heap/four workers, work `test-output/dam-context/global-v1`, intended output `test-data/prepared/dam-context/global-v1.sqlite`, log `test-output/global-dam-context-v1.log`. At the latest observation Java PID 5220 was processing the verified target input (2,111,430 nodes). Index completion and full global dependency generation remain pending.
+
 ## Behavior and reason
 
 The regional implementation of [022_dam.sql](../vendor/rbt-schema/carto_sql/022_dam.sql) stages all mapped water polygons, waterways and roads with recognized surfaces. That is unnecessarily expensive when only a small fraction can influence a dam. Its five-million-record limit remains enforced; increasing it does not establish planet capacity.
