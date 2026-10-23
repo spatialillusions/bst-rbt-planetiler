@@ -29,7 +29,8 @@ public final class TippecanoePolygonGrid {
   /** Input is in global tile units, immediately after scaling by 2^zoom. */
   public static Geometry sourceGeometry(Geometry input,int zoom) {
     if (zoom<0 || zoom>24) throw new IllegalArgumentException("Unsupported polygon grid zoom");
-    return snap(input,Math.scalb(1d,32-zoom));
+    double factor=Math.scalb(1d,32-zoom);
+    return input instanceof org.locationtech.jts.geom.Polygonal ? TippecanoePolygonImport.prepare(input,factor) : snap(input,factor);
   }
   /** Input is clipped tile-local pixels; quantize signed half ties before JTS repair. */
   public static Geometry tileGeometry(Geometry input,int zoom) {

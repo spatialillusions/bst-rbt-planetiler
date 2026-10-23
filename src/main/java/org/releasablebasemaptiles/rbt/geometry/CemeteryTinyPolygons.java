@@ -55,6 +55,8 @@ public final class CemeteryTinyPolygons {
   public static Geometry intermediateGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,(1L<<(32-zoom))/256d); }
   public static long orderingId(Geometry world,String layer,int zoom,long fallback) {
     boolean nativeOrder=TippecanoePolygonGrid.enabled()&&layer.equals("landcover_polygon");
+    // Native uncut import keys are assigned once by the profile, before clipping.
+    if(nativeOrder)return fallback;
     if(!enabled(layer,zoom)&&!nativeOrder)return fallback;
     // Candidate order uses the oriented, uncut feature's arbitrary-vertex index.
     // Input tie order and Tippecanoe's full serializer behavior need a CLI oracle.
@@ -62,15 +64,7 @@ public final class CemeteryTinyPolygons {
     long total=0;for(var coordinate:coordinates)total+=round(coordinate.x*0x1.0p32)+round(coordinate.y*0x1.0p32);
     var point=coordinates[(int)Long.remainderUnsigned(total,coordinates.length)];
     long x=round(point.x*0x1.0p32),y=round(point.y*0x1.0p32);
-    return nativeOrder?hilbert(x,y):PointOrder.quadkey(x,y);
-  }
-  private static long hilbert(long x,long y) {
-    x&=0xffffffffL;y&=0xffffffffL;long index=0;
-    for(long step=1L<<31;step>0;step>>=1) {
-      long rx=(x&step)==0?0:1,ry=(y&step)==0?0:1;index+=step*step*((3*rx)^ry);
-      if(ry==0){if(rx==1){x=(step-1-x)&0xffffffffL;y=(step-1-y)&0xffffffffL;}long temporary=x;x=y;y=temporary;}
-    }
-    return index;
+    return PointOrder.quadkey(x,y);
   }
   public static VectorTile.VectorGeometry fill(double buffer,String layer,int zoom) {
     var geometry=VectorTile.encodeFill(buffer);return enabled(layer,zoom)?geometry.rescale(scale(zoom)):geometry;

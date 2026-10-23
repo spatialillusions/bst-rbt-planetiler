@@ -37,7 +37,7 @@ class RealLandcoverExportTest {
     var values=new TreeMap<String,String>();attrs.forEach((name,value)->values.put(name,value instanceof Number number?Double.toHexString(number.doubleValue()):value.getClass().getName()+":"+value));
     return layer+":"+id+":"+values+":"+geometry.norm().toText();
   }
-  @Test void all97OriginalFeaturesMatchExactAttributesAndCanonicalPaths() throws Exception {
+  @Test void all97OriginalFeaturesMatchExactAttributesCanonicalPathsAndLayerSequence() throws Exception {
     Assumptions.assumeTrue(Files.isRegularFile(Path.of(NativePolygonRepair.defaultPython())));
     var properties=new HashMap<String,String>();for(String property:List.of("rbt.polygon_grid","rbt.multipolygon_segments","rbt.tiny_polygon_reduction","rbt.landcover_simplifier","rbt.landcover_union","rbt.geometry_repair_directory"))properties.put(property,System.getProperty(property));
     try {
@@ -55,13 +55,13 @@ class RealLandcoverExportTest {
           try(var rows=query.executeQuery()) {
             assertTrue(rows.next(),"Missing native tile "+tile.path("xyz"));byte[] bytes=rows.getBytes(1);
             if((bytes[0]&255)==0x1f)try(var gzip=new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(bytes))){bytes=gzip.readAllBytes();}
-            var actual=new ArrayList<String>();for(var feature:VectorTile.decode(bytes))actual.add(key(feature.layer(),feature.id(),feature.tags(),feature.geometry().decode()));
-            var expected=new ArrayList<String>();
+            var actual=new TreeMap<String,List<String>>();for(var feature:VectorTile.decode(bytes))actual.computeIfAbsent(feature.layer(),ignored->new ArrayList<>()).add(key(feature.layer(),feature.id(),feature.tags(),feature.geometry().decode()));
+            var expected=new TreeMap<String,List<String>>();
             for(var layer:tile.path("layers"))for(var feature:layer.path("features")) {
               Map<String,Object> attributes=json.convertValue(feature.path("properties"),new com.fasterxml.jackson.core.type.TypeReference<Map<String,Object>>(){});
-              expected.add(key(layer.path("name").asText(),feature.path("id").asLong(),attributes,geometry(feature,layer.path("extent").asDouble()/256)));count++;
+              expected.computeIfAbsent(layer.path("name").asText(),ignored->new ArrayList<>()).add(key(layer.path("name").asText(),feature.path("id").asLong(),attributes,geometry(feature,layer.path("extent").asDouble()/256)));count++;
             }
-            Collections.sort(actual);Collections.sort(expected);assertEquals(expected,actual,"Native paths/attributes differ at "+tile.path("xyz"));
+            assertEquals(expected,actual,"Native paths/attributes/sequence differ at "+tile.path("xyz"));
           }
         }
       }

@@ -1,8 +1,8 @@
 # Named real land-cover: original pipeline comparison and handover
 
-23 October 2026. This extends the tiny duplicate-edge control to seven complete, named Stockholm relations, their member ways and nodes. The optional converter combination now matches **all 57 polygon and 40 label feature instances** in the original selected-layer bundle: exact attributes, IDs and canonical geometry in all **27 tiles**. Polygon sequence still differs in **five tiles**. This is a bounded, same-source development result; the options remain experimental and full basemap/global acceptance is open.
+23 October 2026, 17:33 UTC. This extends the tiny duplicate-edge control to seven complete, named Stockholm relations, their member ways and nodes. The optional GEOS converter combination now matches **all 57 polygon and 40 label feature instances**, including exact attributes, IDs, canonical geometry **and feature sequence in all 27 tiles** of the original selected-layer bundle. The five earlier ordering differences are resolved. Five-style controls identify smaller remaining differences from equivalent final geometry-command encoding. This is a bounded, same-source development result; the options remain experimental and full basemap/global acceptance is open.
 
-Read the [current checkpoint](current-checkpoint.md) and [original export operations](original-layer-export-operations.md) first. Earlier tiny-only results remain useful independent regressions. [Versioned evidence](evidence/real-landcover-native-20261023.json) identifies artifacts, source, controls and remaining gates.
+Read the [current checkpoint](current-checkpoint.md) and [original export operations](original-layer-export-operations.md) first. Earlier tiny-only results remain useful independent regressions. [Initial real-case evidence](evidence/real-landcover-native-20261023.json) and [final import/order/visual evidence](evidence/polygon-import-sequence-20261023.json) identify artifacts, source, controls and remaining gates. The final artifact is SHA-256 `c976e16755396ba904137791ddf06ce1d9db51e9d19829799cb3a2bd6d37b884`; all **185 Java tests** pass.
 
 ## Work packages and acceptance
 
@@ -14,10 +14,10 @@ Read the [current checkpoint](current-checkpoint.md) and [original export operat
 | RLC-04 | Complete on retained controls | Replace the mismatching source VW algorithm behind a new optional mode; retain 405 original PostGIS mathematical cases and 25 original real cascade steps. All 430 raw simplifications must match. |
 | RLC-05 | Complete on retained controls | Use actual GEOS MakeValid only for invalid cascade results, in one bounded persistent worker. Verify native repaired results, request identity, cleanup and multi-input rejection. |
 | RLC-06 | Complete on retained controls | Port protected tile crossings/integer DP and exact grid cleanup. Require all 450 independent original C++ kernel expectations and caller immutability. |
-| RLC-07 | Complete geometrically | Generate both layers with the exact options below. Require every one of 97 native feature instances, no extra/missing tiles/features and complete archive QA. JTS union alone still misses one exact polygon; GEOS whole-group union matches all. |
-| RLC-08 | Open | Preserve original uncut polygon serialization/ring starts and Hilbert index through source processing, clipping and coalescing. Resolve five remaining sequence differences without weakening the comparator. Include ties and multiple equal-attribute parts. |
-| RLC-09 | Open | Extend matched-source cases to nested relations, near gaps, polar/dateline edges, adjacent same-class polygons and large/oversized geometries. Include full regional parent context and identical auxiliary sources. |
-| RLC-10 | Open | Compare all five styles using the same served tiles/viewport and record collision/overdraw effects; current geometric success is not visual acceptance. |
+| RLC-07 | Complete geometrically | Both JTS and GEOS union combinations now match all 97 original feature instances. Full QA passes with no extra/missing tiles/features. Only the GEOS combination also matches every feature sequence. |
+| RLC-08 | Complete for retained fixture | Port original integer winding, extreme-vertex ring rotation and uncut Hilbert indexing. Require all 203 independent original import cases and all 97 original feature sequences, without weakening the comparator. Keys are calculated once before rendering. |
+| RLC-09 | Open | Extend matched-source cases to nested relations, near gaps, polar/dateline edges, adjacent same-class polygons, serializer ties/shared tiny-area accumulation and large/oversized geometries. Include full regional parent context and identical auxiliary sources. |
+| RLC-10 | Open, first controls executed | All five styles are compared at two viewports and z13/z15. Address remaining final geometry-command/ring-order effects on textured fills; the current worst threshold difference is 539 of 262,144 pixels. Native repeat/causal controls and strict RGBA metrics are retained below. |
 | RLC-11 | Open | Make an explicit default-adoption decision after broader controls. Forward every selected mode through managed-family arguments and signatures, pin source/worker/runtime identities and test rejection of signature drift. |
 | RLC-12 | Open | Measure equivalent original/candidate wall time, aggregate memory, scratch and I/O, then run a fresh guarded global land-cover family. Resolve the 52 individual upstream-rejected source reviews and whole-family capacity before publication. |
 
@@ -80,7 +80,7 @@ The original bundler conserves all selected per-layer feature sequences and remo
 
 The MakeValid worker reuses the framed native union protocol with an explicit operation handshake: exactly one input, 64 MiB request/output cap, two-million-coordinate source cap, **2 GiB hard worker memory** and 120-second call timeout. Failed identity/budget/geometry checks reject, with no silent kernel fallback. Source repair and whole-group union can use separate workers; their limits are not an aggregate memory measurement. Both source-repair calls in this fixture finish cleanly, with approximately 13 MiB observed worker committed memory. Native PostGIS SQL has its original work-memory settings; no hard aggregate native-memory comparison is claimed.
 
-`--polygon-grid=tippecanoe` and land-cover reduction now also retain integer world32 clipped intersections, protected tile-edge crossings and native integer DP behavior. Exact between-neighbour collinear vertices are removed after final grid rounding. The port retains the original BSD notice; the independent source VW implementation does not copy PostGIS code. Raw uncut polygon indexing now uses the original Hilbert curve; complete original serialization/ring-start parity remains RLC-08.
+`--polygon-grid=tippecanoe` and land-cover reduction now also retain integer world32 clipped intersections, protected tile-edge crossings and native integer DP behavior. Exact between-neighbour collinear vertices are removed after final grid rounding. The port retains the original BSD notice; the independent source VW implementation does not copy PostGIS code. `TippecanoePolygonImport` additionally reproduces the original integer winding and two-pass extreme-vertex ring rotation before the uncut Hilbert hash, including duplicated closure. The profile calculates the key once per emitted source feature instead of repeating a full-geometry traversal for each clipped tile. The same import preparation precedes rendering. Source SQL/cascade geometry is unchanged by this renderer preparation.
 
 ```powershell
 $env:RBT_HEAP = '2g'
@@ -105,13 +105,13 @@ node scripts/compare-generated-archives.mjs `
   --require-sequence --output test-output/FRESH_REAL_COMPARISON.json
 ```
 
-The last command currently **exits 1 because five polygon sequences differ**. It must still report all 97 matching features, zero missing/extra tiles, zero schema errors and all labels in order. Do not remove `--require-sequence` to declare acceptance. It canonicalizes ring start/direction and multipart order while retaining every vertex, field and ID; compressed candidate/native bytes need not match.
+The last command now **exits 0** for the complete GEOS combination and must report all 97 matching features and sequences, zero missing/extra tiles and zero schema errors. Keep `--require-sequence`. JTS union also matches every geometry/attribute but still exits 1 because two polygon tile sequences differ. The comparator canonicalizes ring start/direction and multipart order while retaining every vertex, field and ID; compressed candidate/native bytes need not match. This scope does not prove identical final geometry command streams or visual acceptance.
 
 The sidecar must show zero processing failures, SDK geometry failures, diagnosed source losses and partial-ring omissions. Verify the recorded artifact SHA and native worker receipt, not just the existence of an MBTiles file. All new modes remain off by default; the broad Imposm assembly mode also remains unadopted.
 
 ## Durable tests and next implementation steps
 
-`EffectiveAreaSimplifierTest` reads 430 native PostGIS expectations, checks immutability/SRID and verifies invalid native repairs through the bounded worker. `TippecanoePolygonSimplifierTest` reads 450 unchanged original C++ boundary/DP expectations plus grid-cleanup checks. `RealLandcoverExportTest` generates the real raw PBF and checks the complete native bundle's 97-feature multiset and full archive QA. It deliberately does not claim sequence equality. The existing tiny original-export tests remain separate.
+`EffectiveAreaSimplifierTest` reads 430 native PostGIS expectations, checks immutability/SRID and verifies invalid native repairs through the bounded worker. `TippecanoePolygonSimplifierTest` reads 450 unchanged original C++ boundary/DP expectations plus grid-cleanup checks. `TippecanoePolygonImportTest` adds 203 original C++ import/unsigned-Hilbert expectations, including winding, ring-start permutations, holes, multipart input, symmetry, empty/collapsed rings and wrapped integer coordinates. `RealLandcoverExportTest` generates the real raw PBF and now checks the complete native bundle's **97-feature sequence per layer**, plus full archive QA. The existing tiny original-export tests remain separate. All 185 Java tests pass with zero skips.
 
 Regenerate the C++ expectations using a fresh Linux directory:
 
@@ -123,6 +123,64 @@ wsl -d Ubuntu --exec python3 /mnt/d/GitHub/bst-rbt-planetiler/scripts/wsl/captur
 
 The script verifies exact original source hashes and revision, compiles unchanged extracted functions with the original license, and records source/extraction/compiler/binary identities. Seed 90247 produces 450 independent cases over z4–12 and both windings. Compilation has a 60-second/two-GiB virtual-address limit; kernel execution has a 30-second timeout. Fixture refresh must be reviewed against native source identity and full real-tile controls.
 
-For RLC-08, compare native SQL export rows and candidate emitted **uncut** world32 sequences before tile clipping. The original arbitrary index includes the repeated closing vertex, so geometrically identical polygons with different ring starts can get different Hilbert keys. Retain original path starts/order through union and emit, then test equal-key ties and shared tiny-area accumulation. A sort on final clipped centroids or attributes is not equivalent.
+Regenerate the separate import oracle in a fresh directory:
+
+```powershell
+wsl -d Ubuntu --exec python3 /mnt/d/GitHub/bst-rbt-planetiler/scripts/wsl/capture-polygon-import-oracle.py `
+  --runtime /home/blackmoon/rbt-export-oracle-v1 `
+  --output-directory /home/blackmoon/rbt-oracle/FRESH_POLYGON_IMPORT
+```
+
+This verifies original `clip.cpp`, `geometry.hpp`, `projection.cpp` and `serial.cpp` source identities, extracts the unchanged winding/rotation/area/Hilbert functions, compiles with the retained BSD license and captures 203 cases with seed 14793. It retains the existing 60-second/two-GiB compile and 30-second execution bounds. The actual native compiler/source/binary identities are inside `tippecanoe-polygon-import.json.gz`; these expectations are not generated by Java.
+
+For RLC-09, retain original **uncut** world32 sequences and native ring rotation before the serializer hash. The repeated closing vertex affects the hash. Continue testing equal-key ties and shared tiny-area accumulation on broader actual data. A sort on final clipped centroids or attributes is not equivalent.
+
+## Five-style visual controls and remaining encoding work
+
+The final comparison uses unchanged original expressions for `landcover_polygon`/`landcover_label` and original style layers without `source-layer`. Other vector families are filtered from both derived styles; supplied originals remain unchanged. Source/derived style hashes, every removed layer, archive identities, served center-tile bytes and viewport coverage are retained in `test-output/comparisons/real-native-landcover-sequence-v3/`. Two 512×512 viewports (Kyrkparken and Nytorps gärde) at style z13/z15 produce **20 original/candidate pairs**. Representative original/candidate/difference TOPO images were inspected.
+
+The reusable `scripts/prepare-landcover-comparison.mjs` requires the actual successful original bundle execution receipt, verifies its archive digest/private-cluster shutdown, verifies successful candidate status and requires the exact same frozen raw input SHA. Mismatched source and native-archive negative controls reject before creating any comparison output. Current bounded limits are 16 MiB raw input, 512 MiB per selected-case archive and 8 MiB receipt. Use the original case's copied Windows-accessible `.mbtiles` and `execution.json`; their hashes must match the actual WSL run. A changed dependency/source needs a fresh oracle execution, not an edited successful receipt.
+
+```powershell
+. ./scripts/Use-Toolchain.ps1
+node scripts/prepare-landcover-comparison.mjs `
+  --native test-output/abt-oracle/real-landcover-final-v1/original-landcover.mbtiles `
+  --native-execution test-output/abt-oracle/real-landcover-controls-v1/native-final-two-execution.json `
+  --candidate test-output/candidates/real-postgis-geos-v5.mbtiles `
+  --output test-output/comparisons/FRESH_VISUAL_DIRECTORY
+
+try {
+  ./scripts/Start-ComparisonServer.ps1 -Side reference -Port 8086 -Directory test-output/comparisons/FRESH_VISUAL_DIRECTORY
+  ./scripts/Start-ComparisonServer.ps1 -Side candidate -Port 8087 -Directory test-output/comparisons/FRESH_VISUAL_DIRECTORY
+  foreach ($rbtCase in @('kyrkparken','nytorps')) {
+    foreach ($rbtZoom in @(13,15)) {
+      node scripts/render-compare.mjs --cases config/landcover-native-comparison-cases.json `
+        --case $rbtCase --zoom $rbtZoom `
+        --manifest test-output/comparisons/FRESH_VISUAL_DIRECTORY/manifest.json `
+        --reference-url http://127.0.0.1:8086 --candidate-url http://127.0.0.1:8087 `
+        --output "test-output/comparisons/FRESH_VISUAL_DIRECTORY/$rbtCase-z$rbtZoom"
+      if ($LASTEXITCODE) { throw 'Rendering/source verification failed' }
+    }
+  }
+} finally {
+  ./scripts/Stop-ComparisonServer.ps1 -Side candidate -Directory test-output/comparisons/FRESH_VISUAL_DIRECTORY
+  ./scripts/Stop-ComparisonServer.ps1 -Side reference -Directory test-output/comparisons/FRESH_VISUAL_DIRECTORY
+}
+```
+
+Use fresh output paths and ports without existing listeners. Add `--native-repeat` to the preparation command in a second fresh directory for independent native/native calibration. Its manifest explicitly identifies both archives as original output; no generated-candidate provenance is fabricated. The render reports always remain diagnostic; inspect `coverageComplete`, served-source checks, every style metric and representative images. `--require-identical` is reserved for an explicit threshold-repeat test, not a substitute for measuring strict RGBA differences or defining acceptance.
+
+| Viewport / style zoom | TOPO changed pixels | DARK | LIGHT / BROWN / GRAY |
+|---|---:|---:|---:|
+| Kyrkparken / 13 | 0 | 0 | 0 / 0 / 0 |
+| Kyrkparken / 15 | 6 | 2 | 0 / 0 / 0 |
+| Nytorps gärde / 13 | 6 | 0 | 0 / 0 / 0 |
+| Nytorps gärde / 15 | 539 | 14 | 0 / 0 / 0 |
+
+These use the existing pixelmatch threshold 0.1 with antialias pixels excluded, not an adopted fidelity budget. The worst value is about **0.206%** of the viewport. Labels and silhouettes align in the inspected images; changes concentrate in textured fills. Strict RGBA equality is not established: up to 6,723 pixels differ at any channel value.
+
+An independent two-server **native/native** control has zero threshold changes across all 20 pairs, but up to 24 strict RGBA pixels differ. A separately marked causal diagnostic substitutes only original geometry-command bytes into the candidate after proving every paired feature's geometry/attributes/ID/sequence equal. It removes all threshold changes in all 20 pairs; up to 202 strict RGBA pixels still differ. This supports equivalent final ring/command ordering as the outstanding visible cause. The substituted diagnostic is **not converter output** and is excluded from acceptance. Its first failed view-update attempt is retained separately; only completed `encoding-v2` is used as causal evidence.
+
+Next RLC-10 implementation: compare unchanged original Wagyu cleanup/output ordering and closing commands with candidate post-grid/coalesced polygon streams. Add independent native expectations for textured, holed and clipped polygons; preserve every canonical feature/sequence regression. Evaluate a practical Java ordering port or bounded native cleanup only after measuring its tile-throughput/memory cost. Re-run identical-input visual and native-repeat controls; do not adopt a new encoding rule based only on these two viewports. All temporary 8086/8087 servers were identity-checked and stopped; existing unrelated preview servers remain separate.
 
 For RLC-09/11, keep current ordinary regional archives as immutable controls. Run default Stockholm/Tokyo with their recorded exact sources/bounds and require all 1,961 compressed tile blobs and 207,190 feature instances to remain identical. Add new native-context cases before selecting global flags. The live building experiment uses its own frozen artifact and 21 pins; do not replace them with the current profile. No new global land-cover run has been launched.

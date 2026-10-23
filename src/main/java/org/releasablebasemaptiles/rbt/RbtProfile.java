@@ -401,6 +401,8 @@ public final class RbtProfile implements Profile {
       // Reuse the internal feature-ID slot to retain the whole-line index through
       // clipping. Strip it before encoding; RBT output IDs remain zero.
       long orderingKey=lineOrder.equals("tippecanoe") && layer.geometry().equals("linestring") ? org.releasablebasemaptiles.rbt.geometry.LineOrder.fromWorldGeometry(feature.getGeometry()) : 0;
+      if(id.equals("landcover_polygon")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
+        orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(feature.getGeometry());
       feature.setId(orderingKey).setZoomRange(start, end).setBufferPixels(5)
         .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(SIMPLIFICATION_PIXELS)
         .setPixelToleranceAtMaxZoom(preserveMaximumDetail && maximumOutputZoom==Math.min(layer.maxzoom(),13)?0:SIMPLIFICATION_PIXELS)

@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "purpose": "Same-source selected real land-cover original pipeline controls, not complete basemap acceptance",
+  "styles": ["RBT-TOPO", "RBT-DARK", "RBT-LIGHT", "RBT-BROWN", "RBT-GRAY"],
+  "viewport": {"width": 512, "height": 512, "scale": 1, "bearing": 0, "pitch": 0},
+  "excludedSourceLayers": ["contours"],
+  "budgets": {"status": "diagnostic-no-accepted-visual-tolerance", "schemaErrors": 0, "unresolvedTopologyDefects": 0},
+  "cases": [
+    {"id": "kyrkparken", "center": [18.050631958856883, 59.295382267368694], "zooms": [13], "overzoom": [15]},
+    {"id": "nytorps", "center": [18.102155175713683, 59.28991382991927], "zooms": [13], "overzoom": [15]}
+  ]
+}
