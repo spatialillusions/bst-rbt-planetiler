@@ -1,5 +1,7 @@
 # Porting gaps before a complete global build
 
+23 October follow-up: the [selective dam-context implementation and controls](dam-context-operations.md) supersede the dam implementation status below. The optional index preserves every Stockholm/Tokyo dam tile byte while dropping unrelated dependencies. The native Stockholm filter also preserves target/index/tile content; the earlier Application Control issue is resolved and all test gates pass. Global target preparation is running; its verification and the other global gates remain open.
+
 Assessed 22 October 2026 against RBT revision `7117cab284c90e975eacc3908c583587b3024748` and local implementation commit `42d8ee2`. This is a readiness assessment, not parity approval. All 59 non-contour layer rows remain partial in the [layer register](layer-porting-register.md).
 
 **A complete 59-layer planet run is not ready.** No reviewed requirement has been demonstrated fundamentally impossible with Planetiler plus bounded preprocessing, but several global algorithms and exact geometry behaviors remain unfinished or unproven. Raising resource limits or cropping inputs into independent regions would not resolve their semantics.

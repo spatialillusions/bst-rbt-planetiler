@@ -77,6 +77,7 @@ public final class RbtProfile implements Profile {
   private org.releasablebasemaptiles.rbt.geometry.DeferredIslands deferredIslands;
   private org.releasablebasemaptiles.rbt.geometry.DeferredAirports deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(null);
   private org.releasablebasemaptiles.rbt.geometry.DeferredDams deferredDams;
+  private org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex damDependencyIndex;
   private org.releasablebasemaptiles.rbt.geometry.DeferredRivers deferredRivers;
   private org.releasablebasemaptiles.rbt.geometry.DeferredLandcover deferredLandcover;
   private Map<String,Object> deferredDiagnostics = Map.of();
@@ -149,7 +150,7 @@ public final class RbtProfile implements Profile {
     return false;
   }
   public void setPlaces(PlaceLayers places) { this.places = places; }
-  public void closeLookups() throws Exception { try {places.close();} finally {if(nativeBuildingArea!=null)nativeBuildingArea.close();} }
+  public void closeLookups() throws Exception { try {places.close();} finally {try {if(nativeBuildingArea!=null)nativeBuildingArea.close();} finally {if(damDependencyIndex!=null)damDependencyIndex.close();}} }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
     maximumTileRepairVertices=maxClusterVertices;
@@ -168,6 +169,8 @@ public final class RbtProfile implements Profile {
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
   public void setAirportData(org.releasablebasemaptiles.rbt.sources.AirportData data, org.releasablebasemaptiles.rbt.layers.AirportRules rules, int maxMatches) { deferredAirports.setData(data,rules,maxMatches); }
   public void setDamDependencyBudget(long maximumRecords) { if (deferredDams != null) deferredDams.setMaximumRecords(maximumRecords); }
+  public void setDamDependencyIndex(org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex value) { if(deferredDams==null)throw new IllegalStateException("Dam layers must be enabled before context selection");deferredDams.setDependencyIndex(value);damDependencyIndex=value; }
+  public void verifyDamDependencyIndex() throws Exception { if(damDependencyIndex!=null)damDependencyIndex.verifyUnchanged(); }
   public List<Map<String, Object>> failureExamples() { return List.copyOf(failureExamples); }
 
   private void processFeatureInternal(SourceFeature source, FeatureCollector features) {

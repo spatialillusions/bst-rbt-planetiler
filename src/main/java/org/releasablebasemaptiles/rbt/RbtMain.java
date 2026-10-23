@@ -103,6 +103,12 @@ public final class RbtMain {
     Path joinDatabase = joinRoot.resolveSibling(joinRoot.getFileName() + ".rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite");
     profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000));
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
+    String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
+    if(!damContext.isEmpty()) {
+      if(!readOsm || enabled.stream().noneMatch(Set.of("dam_polygon","dam_line","dam_label")::contains))throw new IllegalArgumentException("Dam context requires OSM input and enabled dam layers");
+      var identity=DamContextIdentity.create(sha256(input),Path.of(args.getString("osm_mapping","Pinned OSM mapping folder","vendor/rbt-schema/import/osm")),mappings.compatibility(),nodeCoordinates);
+      profile.setDamDependencyIndex(org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.open(Path.of(damContext),identity));
+    }
     if (!fixtureMode && (enabled.contains("airport_label") || enabled.contains("heliport_point"))) {
       var airports = org.releasablebasemaptiles.rbt.sources.AirportData.load(RbtSources.preparedSource("ourairports_airports"), enabled.contains("airport_label") ? RbtSources.preparedSource("ourairports_runways") : null);
       profile.setAirportData(airports,new org.releasablebasemaptiles.rbt.layers.AirportRules(Path.of("config/runway-surfaces.json")),args.getInteger("max_airport_matches","Airport join tuple budget",1_000_000));
@@ -114,7 +120,7 @@ public final class RbtMain {
     else if(readOsm)planetiler.addOsmSource("osm", input);
     try {
       if(buildingArea.equals("proj"))profile.enableNativeBuildingArea();
-      planetiler.setOutput(output).run();RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();
+      planetiler.setOutput(output).run();RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();profile.verifyDamDependencyIndex();
       if(buildingSelection!=null)buildingSelection.verifyUnchanged();
     }
     finally { profile.closeLookups(); }

@@ -24,13 +24,15 @@ import org.releasablebasemaptiles.rbt.RbtProfile;
 import org.releasablebasemaptiles.rbt.layers.DamRules;
 
 /** 022_dam.sql's surface inference, area-echo removal and three label branches.
- * Source dependencies stay on disk. Planet operation needs selective neighbourhood preparation
- * before raising the explicit record budget; this is currently a regional implementation.
+ * Source dependencies stay on disk. Regional default retains all dependencies; an optional
+ * complete target index retains conservative neighborhoods without clipping source geometry.
+ * Global target preparation and resource acceptance remain required before planet operation.
  */
 public final class DeferredDams {
   private final SpatialStore store;
   private final AtomicLong records = new AtomicLong();
   private long maximumRecords = 5_000_000;
+  private DamDependencyIndex dependencyIndex;
   private final ObjectMapper json = new ObjectMapper();
   private final WKBReader reader = new WKBReader();
   private Connection connection;
@@ -38,31 +40,37 @@ public final class DeferredDams {
   @FunctionalInterface private interface Action { void accept(Row row) throws Exception; }
   public DeferredDams(SpatialStore store) { this.store = store; }
   public void setMaximumRecords(long value) { if (value < 1) throw new IllegalArgumentException("Dam record budget must be positive"); maximumRecords = value; }
+  public void setDependencyIndex(DamDependencyIndex value) { if(records.get()!=0)throw new IllegalStateException("Set dam context before processing");dependencyIndex=value; }
+  private void verifyTarget(String kind,SourceFeature source,Geometry geometry) { if(dependencyIndex!=null && !geometry.isEmpty())dependencyIndex.verifyTarget(kind,OsmMappings.imposmId(source)); }
+  private void dependency(String family,long id,Map<String,Object> attrs,Geometry geometry) { if(dependencyIndex==null || dependencyIndex.mightAffect(family.equals("dam_road")?"road":"water",geometry))add(family,id,attrs,geometry); }
   public void process(SourceFeature source, OsmMappings mappings) {
     Map<String,Object> row;
     try {
       if ((row = mappings.row("water_polygon",source)) != null) {
         var geometry = GeometryFixer.fix(GeoUtils.worldToLatLonCoords(source.polygon()));
         if (DamRules.TYPES.contains(string(row,"subclass"))) {
+          verifyTarget("polygon",source,geometry);
           var attrs = common(row,source.tags()); attrs.put("area",(float) OsmMappings.projectedArea(source));
           add("dam_polygon_raw",OsmMappings.imposmId(source),attrs,geometry);
-        } else add("dam_water_polygon",OsmMappings.imposmId(source),Map.of(),geometry);
+        } else dependency("dam_water_polygon",OsmMappings.imposmId(source),Map.of(),geometry);
       }
       if ((row = mappings.row("waterway_linestring",source)) != null) {
         var geometry = GeoUtils.worldToLatLonCoords(source.line());
         if (DamRules.TYPES.contains(string(row,"subclass"))) {
+          verifyTarget("line",source,geometry);
           var attrs = common(row,source.tags()); attrs.put("length",geometry.getLength());
           add("dam_line_raw",OsmMappings.imposmId(source),attrs,geometry);
-        } else add("dam_water_line",OsmMappings.imposmId(source),Map.of(),geometry);
+        } else dependency("dam_water_line",OsmMappings.imposmId(source),Map.of(),geometry);
       }
       if ((row = mappings.row("water_point",source)) != null && DamRules.TYPES.contains(string(row,"subclass"))) {
+        verifyTarget("point",source,source.latLonGeometry());
         var attrs = new LinkedHashMap<String,Object>(); attrs.put("named",nonempty(string(row,"name")) != null);
         put(attrs,"surface",DamRules.pointSurface(string(source.tags(),"surface")));
         add("dam_point_raw",OsmMappings.imposmId(source),attrs,source.latLonGeometry());
       }
       if ((row = mappings.row("highway_linestring",source)) != null) {
         String bucket = DamRules.roadSurface(string(row,"surface"));
-        if (bucket != null) add("dam_road",OsmMappings.imposmId(source),Map.of("surface",bucket),GeoUtils.worldToLatLonCoords(source.line()));
+        if (bucket != null) dependency("dam_road",OsmMappings.imposmId(source),Map.of("surface",bucket),GeoUtils.worldToLatLonCoords(source.line()));
       }
     } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read dam dependency geometry",e); }
   }
@@ -112,7 +120,7 @@ public final class DeferredDams {
         emit("dam_label",new Row(row.id(),label(row.attrs(),waterIntersects(row.geometry()),true),point),point,profile,collectors,next); counts[3]++;
       });
     }
-    return Map.of("dependencyRecords",records.get(),"dependencyRecordBudget",maximumRecords,"polygonRows",counts[0],"lineRows",counts[1],"suppressedAreaEchoes",counts[2],"labelRows",counts[3],"suppressedNearbyCurveLabels",counts[4]);
+    return Map.of("dependencyRecords",records.get(),"dependencyRecordBudget",maximumRecords,"polygonRows",counts[0],"lineRows",counts[1],"suppressedAreaEchoes",counts[2],"labelRows",counts[3],"suppressedNearbyCurveLabels",counts[4],"dependencySelection",dependencyIndex==null?Map.of("mode","all-dependencies-regional"):dependencyIndex.diagnostics());
   }
   private void inferSurface(Row row, Geometry corridor, double minimumLength) throws Exception {
     if (row.attrs().containsKey("surface")) return;

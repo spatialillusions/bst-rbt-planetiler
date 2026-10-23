@@ -1,0 +1,85 @@
+package org.releasablebasemaptiles.rbt;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.onthegomap.planetiler.FeatureCollector;
+import com.onthegomap.planetiler.Planetiler;
+import com.onthegomap.planetiler.Profile;
+import com.onthegomap.planetiler.config.Arguments;
+import com.onthegomap.planetiler.reader.SourceFeature;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex;
+import org.releasablebasemaptiles.rbt.layers.DamRules;
+
+/** Builds a complete target context before the emitting profile reads dependencies.
+ * The target input may be the full source, or a verified native dam-only superset.
+ * No output bounds may restrict this pass, even when the later tiles are regional.
+ */
+public final class PrepareDamContext {
+  private PrepareDamContext() {}
+  public static void main(String[] argv) throws Exception {
+    var args=Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom",0).withDefault("maxzoom",0);
+    Path source=Path.of(args.getString("osm_path","Complete parent OSM PBF",null)).toAbsolutePath().normalize();
+    Path input=Path.of(args.getString("target_input","Optional verified dam-target PBF",source.toString())).toAbsolutePath().normalize();
+    Path output=Path.of(args.getString("output","Fresh dam dependency index",null)).toAbsolutePath().normalize();
+    Path work=Path.of(args.getString("work_directory","Fresh context preparation working directory",null)).toAbsolutePath().normalize();
+    Path root=Path.of("").toAbsolutePath().normalize();
+    long maximumInput=args.getLong("maximum_target_input_bytes","Maximum unpartitioned target PBF bytes; filter a planet first",1024L*1024*1024);
+    if(maximumInput<1 || maximumInput>4L*1024*1024*1024 || Files.size(input)>maximumInput)throw new IllegalArgumentException("Dam target PBF exceeds this unpartitioned stage's input budget; prepare a verified dam-only source first");
+    if(!work.startsWith(root.resolve("test-output")) || !(output.startsWith(root.resolve("test-output")) || output.startsWith(root.resolve("test-data/prepared"))) || output.startsWith(work) || Files.exists(work) || Files.exists(output) || Files.exists(Path.of(output+".source.json")))throw new IllegalArgumentException("Choose fresh generated context output/work paths; index must be outside work");
+    if(!"world".equals(args.getString("bounds","Target context must be complete","world")))throw new IllegalArgumentException("Dam target preparation requires world bounds");
+    String coordinates=args.getString("node_coordinates","OSM node coordinates","imposm");
+    if(!java.util.Set.of("imposm","planetiler").contains(coordinates))throw new IllegalArgumentException("Unknown node coordinate mode");
+    System.setProperty("rbt.node_coordinates",coordinates);
+    com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
+    Path mappingPath=Path.of(args.getString("osm_mapping","OSM mappings","vendor/rbt-schema/import/osm"));
+    String compatibility=args.getString("tag_compatibility","Tag retention","reference-2026-09");
+    var mappings=new OsmMappings(mappingPath,compatibility);
+    long sourceBytes=Files.size(source),sourceTime=Files.getLastModifiedTime(source).toMillis();
+    String sourceSha=DamDependencyIndex.sha256(source);
+    String targetSha=input.equals(source)?sourceSha:DamDependencyIndex.sha256(input);
+    if(!input.equals(source))validateTargetReceipt(input,sourceSha,targetSha);
+    var identity=DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates);
+    Files.createDirectories(work);Files.createDirectories(output.getParent());
+    Path database=work.resolve("targets.partial.sqlite");
+    args=args.withDefault("tmpdir",work.resolve("sdk-temp").toString());
+    // Do not allow arbitrary SDK cleanup targets through an explicit tmpdir argument.
+    if(!Path.of(args.getString("tmpdir","SDK scratch",null)).toAbsolutePath().normalize().equals(work.resolve("sdk-temp")))throw new IllegalArgumentException("Context SDK scratch must be the owned work/sdk-temp directory");
+    // SDK arguments take precedence over setOutput/addOsmSource defaults. Keep
+    // this stage's SQLite path and the complete parent PBF out of those defaults.
+    args=Arguments.of(Map.of("output",work.resolve("empty-context-stage.mbtiles").toString(),"osm_path",input.toString(),"free_osm_after_read","false","download","false","minzoom","0","maxzoom","0","bounds","world")).orElse(args);
+    var started=Instant.now();Map<String,Object> counts;
+    try(var builder=new DamDependencyIndex.Builder(database,identity,args.getLong("maximum_targets","Hard target count budget",5_000_000),args.getLong("maximum_index_bytes","Hard SQLite page budget",2L*1024*1024*1024))) {
+      var profile=new Profile() {
+        @Override public void processFeature(SourceFeature raw,FeatureCollector features) {
+          if(!DamRules.TYPES.contains(String.valueOf(raw.getTag("waterway"))) && !DamRules.TYPES.contains(String.valueOf(raw.getTag("water"))))return;
+          try { builder.add(mappings.prepare(raw),mappings); }
+          catch(RuntimeException error) { throw new DamContextFailure("Dam target preparation must not omit failed features",error); }
+        }
+      };
+      var planetiler=Planetiler.create(args).setProfile(profile).addOsmSource("osm",input);
+      planetiler.setOutput(work.resolve("empty-context-stage.mbtiles")).run();
+      var losses=SdkGeometryLosses.from(planetiler.stats().dataErrors());
+      if(!losses.isEmpty() || !com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot().isEmpty())throw new IllegalStateException("Dam context rejected: SDK geometry losses or partial source rings");
+      if(Files.size(source)!=sourceBytes || Files.getLastModifiedTime(source).toMillis()!=sourceTime || !targetSha.equals(DamDependencyIndex.sha256(input)) || !identity.equals(DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates)))throw new IllegalStateException("Dam context input/code changed during preparation");
+      counts=builder.complete();
+    }
+    String sha=DamDependencyIndex.sha256(database);
+    var receipt=new LinkedHashMap<String,Object>();receipt.put("status","complete");receipt.put("kind","dam-target-envelopes-v1");receipt.put("identity",identity);receipt.put("source",source.toString());receipt.put("targetInput",input.toString());receipt.put("targetInputSha256",targetSha);receipt.put("bytes",Files.size(database));receipt.put("sha256",sha);receipt.put("counts",counts);receipt.put("sdkGeometryFailures",Map.of());receipt.put("partialSourceGeometryAudit",java.util.List.of());receipt.put("startedUtc",started.toString());receipt.put("completedUtc",Instant.now().toString());
+    var json=new ObjectMapper();Path pending=work.resolve("completed.source.json");json.writerWithDefaultPrettyPrinter().writeValue(pending.toFile(),receipt);
+    Files.move(database,output);Files.move(pending,Path.of(output+".source.json"));
+    System.out.println("READY dam context "+output+" "+counts);
+  }
+
+  static void validateTargetReceipt(Path input,String parentSha,String targetSha) throws Exception {
+    var state=new ObjectMapper().readTree(Path.of(input+".source.json").toFile());
+    var filters=new java.util.HashSet<String>();state.path("filters").forEach(value->filters.add(value.asText()));
+    var expected=java.util.Set.of("nwr/waterway=dam,weir,sluice_gate,flood_gate","nwr/water=dam,weir,sluice_gate,flood_gate");
+    var area=state.path("areaMembers");var river=state.path("waterwayMembers");
+    if(!state.path("status").asText().equals("complete") || !state.path("kind").asText().equals("dam-targets-v1") || !state.path("parentSourceSha256").asText().equals(parentSha) || !state.path("sha256").asText().equals(targetSha) || state.path("bytes").asLong()!=Files.size(input) || !state.path("nodeReferences").asText().equals("complete") || !area.path("status").asText().equals("complete") || !river.path("status").asText().equals("complete") || area.path("missingRequiredWayMembers").asLong(-1)!=0 || area.path("missingIgnoredWayMembers").asLong(-1)!=0 || river.path("missingRequiredWayMembers").asLong(-1)!=0 || !area.path("inputSha256").asText().equals(targetSha) || !river.path("inputSha256").asText().equals(targetSha) || !filters.equals(expected))throw new IllegalArgumentException("Dam-only target input has incomplete/different provenance");
+  }
+  private static final class DamContextFailure extends Error { DamContextFailure(String message,Throwable cause){super(message,cause);} }
+}

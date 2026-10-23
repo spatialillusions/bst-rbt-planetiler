@@ -39,13 +39,22 @@ class DamTest {
     assertThrows(IllegalArgumentException.class,() -> GeographyBuffer.buffer(reader.read("LINESTRING(170 10,-170 10)"),20));
   }
   private RbtProfile profile() throws Exception {
+    return profile("joins");
+  }
+  private RbtProfile profile(String name) throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("dam_polygon","dam_line","dam_label"));
-    profile.enableGeometryJoins(temporary.resolve("joins.sqlite"),1000,10000); return profile;
+    profile.enableGeometryJoins(temporary.resolve(name+".sqlite"),1000,10000); return profile;
   }
   private SimpleFeature source(int id, String wkt, Map<String,Object> tags) throws Exception { return SimpleFeature.create(reader.read(wkt),tags,"osm","",id); }
   @Test void sourceJoinsAggregateSplitRoadsRemoveAreaEchoesAndDeduplicateLabels() throws Exception {
     var profile = profile(); var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
-    var inputs = List.of(
+    var inputs = inputs();
+    for (var input : inputs) profile.processFeature(input,factory.get(input));
+    var output = new ArrayList<FeatureCollector.Feature>(); profile.finish("osm",factory,output::add);
+    assertExpectedJoins(output,profile);
+  }
+  private List<SimpleFeature> inputs() throws Exception {
+    return List.of(
       source(1,"POLYGON((10 10,10.001 10,10.001 10.0001,10 10.0001,10 10))",Map.of("waterway","dam","name","Outer Dam")),
       source(2,"LINESTRING(10 10.00005,10.0005 10.00005)",Map.of("highway","service","surface","concrete")),
       source(3,"LINESTRING(10.0005 10.00005,10.001 10.00005)",Map.of("highway","service","surface","asphalt")),
@@ -58,8 +67,8 @@ class DamTest {
       source(10,"POINT(21 21)",Map.of("waterway","dam","name:en","Only English")),
       source(11,"POLYGON((30 30,30.00005 30,30.00005 30.00005,30 30.00005,30 30))",Map.of("waterway","dam","name","Surface label","surface","concrete")),
       source(12,"LINESTRING(29.9999 30.000025,29.99999 30.000025)",Map.of("waterway","weir","name","Nearby curve","surface","concrete")));
-    for (var input : inputs) profile.processFeature(input,factory.get(input));
-    var output = new ArrayList<FeatureCollector.Feature>(); profile.finish("osm",factory,output::add);
+  }
+  private void assertExpectedJoins(List<FeatureCollector.Feature> output,RbtProfile profile) {
     var polygons = output.stream().filter(f -> f.getLayer().equals("dam_polygon")).toList(); assertEquals(2,polygons.size());
     assertEquals("hard",polygons.getFirst().getAttrsAtZoom(13).get("surface"));
     var lines = output.stream().filter(f -> f.getLayer().equals("dam_line")).toList(); assertEquals(2,lines.size());
@@ -71,6 +80,36 @@ class DamTest {
     assertEquals(1,labels.stream().filter(f -> "N".equals(f.getAttrsAtZoom(13).get("dam_srf_crv_intersect"))).count());
     var diagnostics = (Map<?,?>)profile.deferredDiagnostics().get("dams");
     assertEquals(1L,diagnostics.get("suppressedAreaEchoes")); assertEquals(1L,diagnostics.get("suppressedNearbyCurveLabels"));
+  }
+  @Test void selectiveContextPreservesEveryJoinWhileDiscardingUnrelatedDependencies() throws Exception {
+    var mappings=new OsmMappings(Path.of("vendor/rbt-schema/import/osm"));
+    var inputs=new ArrayList<>(inputs());
+    inputs.add(source(101,"LINESTRING(-100 -20,-90 -20)",Map.of("highway","service","surface","asphalt")));
+    inputs.add(source(102,"LINESTRING(-100 -19,-90 -19)",Map.of("waterway","river")));
+    // Long dependency extends far outside every target envelope; it must be kept whole.
+    inputs.add(source(103,"LINESTRING(9 10.00005,10.001 10.00005,11 10.00005)",Map.of("highway","service","surface","concrete")));
+    Path index=temporary.resolve("context.sqlite");Map<String,String> identity=Map.of("input","same-complete-fixture");
+    try(var builder=new org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.Builder(index,identity,100,1024*1024)) {
+      for(var source:inputs)builder.add(mappings.prepare(source),mappings);builder.complete();
+    }
+    new com.fasterxml.jackson.databind.ObjectMapper().writeValue(Path.of(index+".source.json").toFile(),Map.of("status","complete","kind","dam-target-envelopes-v1","bytes",java.nio.file.Files.size(index),"sha256",org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(index)));
+    var all=profile("all");var selective=profile("selective");
+    var lookup=org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.open(index,identity);selective.setDamDependencyIndex(lookup);
+    var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
+    for(var input:inputs){all.processFeature(input,factory.get(input));selective.processFeature(input,factory.get(input));}
+    var expected=new ArrayList<FeatureCollector.Feature>();var actual=new ArrayList<FeatureCollector.Feature>();
+    all.finish("osm",factory,expected::add);selective.finish("osm",factory,actual::add);
+    assertEquals(expected.size(),actual.size());
+    for(int i=0;i<expected.size();i++) {
+      assertEquals(expected.get(i).getLayer(),actual.get(i).getLayer());
+      assertEquals(expected.get(i).getGeometry(),actual.get(i).getGeometry());
+      for(int zoom=9;zoom<=13;zoom++)assertEquals(expected.get(i).getAttrsAtZoom(zoom),actual.get(i).getAttrsAtZoom(zoom));
+    }
+    var before=(Map<?,?>)all.deferredDiagnostics().get("dams");var after=(Map<?,?>)selective.deferredDiagnostics().get("dams");
+    assertEquals(((Number)before.get("dependencyRecords")).longValue()-2,((Number)after.get("dependencyRecords")).longValue());
+    assertEquals(2L,lookup.diagnostics().get("skippedDependencies"));
+    assertTrue(((Number)lookup.diagnostics().get("verifiedTargets")).longValue()>0);
+    selective.verifyDamDependencyIndex();all.closeLookups();selective.closeLookups();
   }
   @Test void dependencyBudgetEscapesPerFeatureRecovery() throws Exception {
     var profile = profile(); profile.setDamDependencyBudget(1); var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
