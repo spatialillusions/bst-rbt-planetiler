@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "landcover-duplicate-edges",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [21369761, 21409253],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/landcover-duplicate-edges.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 1354,
+          "sha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Raw relation assembly only. Auxiliary inputs and tile zooms are inapplicable to this component case. No full ABT pipeline, accepted Imposm result or source waiver is asserted. Preserve all ways/nodes and duplicate member occurrences."
+    }
+  ]
+}

@@ -38,6 +38,8 @@ At the inspected revision `carto -n 1` serializes SQL groups but does not by its
 
 ## Phase B — A shared input and context contract
 
+Initial implementation: [frozen input staging](abt-oracle-input-staging.md) supplies a checksum-bound manifest, a standard-library staging/verifier command and six offline drift/failure controls. The complete raw duplicate-edge fixture is staged for the first Imposm assembly case. This establishes shared bytes only: actual Linux verification/execution, auxiliary inputs, larger context cases and full mapping/SQL/export fixtures remain required before ORACLE-02 closes.
+
 Exit evidence: one manifest identifies precisely what both programs consumed, including database import coverage.
 
 - [ ] **ORACLE-02:** Implement a fixture manifest/validator and a preparation command. Store small reusable synthetic fixtures in Git and large extracted artifacts outside Git. Record every input's SHA-256, bytes, source snapshot, extraction command, complete relation/member checks, processing bounds, comparison bounds and retained geometry/context scope.

@@ -1,0 +1,153 @@
+{
+  "formatVersion": 1,
+  "scope": "Frozen-input staging and live read-only recovery snapshot. No WSL installation, pipeline execution, pause or restart.",
+  "parityAccepted": false,
+  "executionPerformed": false,
+  "manifest": {
+    "path": "config/abt-oracle-fixtures.json",
+    "sha256": "1d2445b7e42454cff467ff03cab49f82eeb080440d7517ccf5cda417f8797681",
+    "bytes": 1505
+  },
+  "stager": {
+    "path": "scripts/stage-abt-oracle.py",
+    "sha256": "51cf72c1617b3123bc33ecf732bb9863ae67689da9991a75cbbbac15d8f21723",
+    "bytes": 9740
+  },
+  "stagedReceipt": {
+    "path": "test-output/abt-oracle/staging/landcover-duplicate-edges-v1/receipt.json",
+    "sha256": "806131007e056b336b4396671dfbe430738919f1960f9c83c9e3e0e71e6b6a7b",
+    "bytes": 2286
+  },
+  "stagedResult": {
+    "formatVersion": 1,
+    "status": "staged-inputs-only",
+    "executionPerformed": false,
+    "parityAccepted": false,
+    "manifestSha256": "1d2445b7e42454cff467ff03cab49f82eeb080440d7517ccf5cda417f8797681",
+    "upstream": {
+      "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+      "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+      "imposmRepository": "https://github.com/omniscale/imposm3",
+      "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+    },
+    "case": {
+      "id": "landcover-duplicate-edges",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          21369761,
+          21409253
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/landcover-duplicate-edges.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 1354,
+          "sha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Raw relation assembly only. Auxiliary inputs and tile zooms are inapplicable to this component case. No full ABT pipeline, accepted Imposm result or source waiver is asserted. Preserve all ways/nodes and duplicate member occurrences."
+    },
+    "stagerSha256": "51cf72c1617b3123bc33ecf732bb9863ae67689da9991a75cbbbac15d8f21723",
+    "startedUtc": "2026-10-23T13:02:32.059989+00:00",
+    "limits": {
+      "maximumInputBytes": 134217728,
+      "reserveFreeBytes": 68719476736
+    },
+    "limitations": [
+      "Input staging only: no WSL readiness, original tool execution, graph validation, database import or output acceptance is established.",
+      "Both execution adapters must verify and record the identical manifest/PBF SHA; cached input verification is not an execution receipt."
+    ],
+    "completedUtc": "2026-10-23T13:02:32.064990+00:00"
+  },
+  "stagedPbf": {
+    "path": "test-output/abt-oracle/staging/landcover-duplicate-edges-v1/inputs/osm/fixture.osm.pbf",
+    "sha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544",
+    "bytes": 1354
+  },
+  "verification": {
+    "windowsStage": true,
+    "windowsRelocatedTest": true,
+    "linuxVerification": false,
+    "originalImposmExecution": false,
+    "actualAbtExecution": false
+  },
+  "checks": {
+    "status": "pass",
+    "checks": [
+      {
+        "name": "repository",
+        "exitCode": 0,
+        "log": "test-output\\oracle-staging-final-repository-v1.log"
+      },
+      {
+        "name": "contract",
+        "exitCode": 0,
+        "log": "test-output\\oracle-staging-final-contract-v1.log"
+      },
+      {
+        "name": "node",
+        "exitCode": 0,
+        "log": "test-output\\oracle-staging-final-node-v1.log"
+      },
+      {
+        "name": "area-rules",
+        "exitCode": 0,
+        "log": "test-output\\oracle-staging-final-area-rules-v1.log"
+      },
+      {
+        "name": "python",
+        "exitCode": 0,
+        "log": "test-output\\oracle-staging-final-python-v1.log"
+      }
+    ],
+    "javaSurefire": {
+      "tests": 165,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "pythonTests": 53,
+  "nodeTests": 31,
+  "javaTestsUnchanged": 165,
+  "restart": {
+    "snapshot": {
+      "path": "test-output/restart-readiness-20261023-v1.json",
+      "sha256": "a8e127d4c1af8dedcd4a63a608d7c73f6918b32c4072a4033161487a4cdad54a",
+      "bytes": 22181
+    },
+    "observedUtc": "2026-10-23T13:04:08.0180558Z",
+    "transactionalCounts": {
+      "owners": 523,
+      "tiles": 1702950
+    },
+    "pinCount": 19,
+    "pinsMatch": true,
+    "rebootSafe": false,
+    "jobsStopped": false,
+    "hostRestartScheduled": false,
+    "userDecision": "Keep current jobs running",
+    "restartAuthorized": false
+  },
+  "limitations": [
+    "Staging verifies identity and scope, not graph/import/tool/runtime/output correctness.",
+    "The initial contract supports raw relation assembly only; shared auxiliary/full tile-family cases remain unimplemented.",
+    "Live recovery counters and process observations are not a quiescent archive/digest audit.",
+    "The user explicitly selected keeping both current jobs running; WSL restart/setup is deferred."
+  ]
+}
