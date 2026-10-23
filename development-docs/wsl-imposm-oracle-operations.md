@@ -1,5 +1,7 @@
 # WSL readiness, original Imposm results and duplicate-member pilot
 
+**Later continuation:** [Original land-cover SQL operations](native-landcover-sql-operations.md) extends the tiny oracle through unchanged schema/land-cover SQL and captures independent native output views. It also fixes a geographic ring-start normalization omission exposed at z11; original export/Tippecanoe and broader adoption remain open. [Shared-Java building recovery](shared-java-building-recovery.md) is complete and the manager has committed new owners after resuming. Earlier import-only/no-resume statements below describe their original phase, not current blockers.
+
 23 October 2026. This supersedes the pre-restart “no distro” snapshots. Windows restarted successfully and **Ubuntu 26.04.1 LTS runs under WSL 2**, WSL 3.0.3 / kernel 6.18.54.1. The existing distribution is at `C:\WSL\Ubuntu`, using Linux ext4, with ample free space for bounded cases. Another Linux workload was present, so the distro was not stopped, moved or globally reconfigured. PostgreSQL caches and case work are inside Linux, not `/mnt/d`. Large future oracle runs still need a deliberate D:-backed storage arrangement and aggregate memory/disk budgets. No planet import was launched.
 
 ## Findings and scope
@@ -40,7 +42,7 @@ Original assembly accepts the same two targets and rejects **52** at ring prepar
 - [ ] W9: explicit adoption decision/default policy and managed-family option/receipt integration. Defaults remain ordinary Planetiler.
 - [ ] ORACLE-03/04: shared auxiliary contracts, actual cartographic SQL/export/Tippecanoe and complete matched-source tile comparisons. Source-import agreement is not the complete tile-family gate.
 - [ ] ORACLE-05–07: older/newer upstream discovery/adoption and bounded integration automation.
-- [ ] Building-job helper-pin reconciliation and resume remain separate; the 526 committed owners and validated pending shard are preserved. WSL setup did not resume that job or the cancelled non-resumable land-cover attempt.
+- [x] Building-job helper-pin reconciliation and resume completed separately, with a verified full backup and unchanged frozen profile. New owners have committed after the 527-owner recovered checkpoint. The cancelled non-resumable land-cover attempt remains stopped.
 
 ## Implemented Java modes
 
@@ -90,4 +92,4 @@ For a Java tiny control, build normally and use `Run-Rbt.ps1`/`Measure-Rbt.ps1` 
 
 [Retained evidence](evidence/wsl-imposm-oracle-20261023.json) identifies actual native receipts, native/Java artifacts, fixture/report hashes, full controls and limitations. The final Java suite passes **169 tests**, Windows Python **53**, Node **39**, Linux staging **six**, and the original Go geometry/projection packages pass. No failed experiment is silently relabelled: broad-pilot Stockholm differences and failed native development receipts remain under ignored case work.
 
-All earlier pause/restart snapshots are historical. WSL now works; the building signature still needs a separately audited shared-Java helper migration, and land cover needs fresh work/output for a future global run. Preserve those files and the 52-case review gate. Do not restart the old non-resumable land-cover attempt in place.
+All earlier pause/restart snapshots are historical. WSL now works, building recovery/resume is verified, and land cover needs fresh work/output for a future global run. Preserve those files and the 52-case review gate. Do not restart the old non-resumable land-cover attempt in place.

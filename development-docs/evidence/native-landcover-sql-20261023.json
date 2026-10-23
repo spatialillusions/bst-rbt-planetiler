@@ -1,0 +1,542 @@
+{
+  "recordedUtc": "2026-10-23T15:34:27.020981+00:00",
+  "status": "tiny-original-cartographic-sql-and-focused-normalization-verified",
+  "native": [
+    {
+      "receipt": "test-output\\abt-oracle\\landcover-sql-duplicates-v2.json",
+      "receiptSha256": "bfed6d2e2f97d853470edb7cd27d7dea29e5fa6ebd4f3dfa30b9d340b01bee57",
+      "status": "upstream-landcover-sql-executed",
+      "scope": "original-abt-imposm-and-landcover-sql",
+      "upstream": {
+        "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+        "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+        "imposmRepository": "https://github.com/omniscale/imposm3",
+        "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+      },
+      "runnerSha256": "fe034d157b0036362684c4140524b006babb52a43d0609d1648b962e144fb3b3",
+      "inputSha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544",
+      "inputBytes": 1354,
+      "imposmBinarySha256": "a7aea14f60ed495b1504cf09bdd6abee5986800643484b58274bb7f9c942e678",
+      "databaseVersions": [
+        "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+        "POSTGIS=\"3.6.2 08d9b9f\" [EXTENSION] PGSQL=\"180\" GEOS=\"3.14.1-CAPI-1.20.5\" PROJ=\"9.7.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/home/blackmoon/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" (compiled against PROJ 9.7.1) LIBXML=\"2.15.1\" LIBJSON=\"0.18\" LIBPROTOBUF=\"1.5.1\" WAGYU=\"0.5.0 (Internal)\""
+      ],
+      "cartographicSqlSources": [
+        {
+          "path": "rbt-schema/carto_sql/001_set_schema.sql",
+          "sha256": "9b69ed061e0ba21e95f22738e96ef7f48d817b9a35945cb12209a4d956990b68"
+        },
+        {
+          "path": "rbt-schema/carto_sql/009_land_cover.sql",
+          "sha256": "7febecca6c03443122a587c6dee406b63b5ff683f1914bdca82f8240bbd80bcf"
+        }
+      ],
+      "cartographicSqlSettings": {
+        "dissolveShards": 1,
+        "parallelWorkersPerGather": 0,
+        "originalSqlWorkMem": "2GB",
+        "originalSqlMaintenanceWorkMem": "16GB",
+        "hardTotalMemoryLimitMeasured": false
+      },
+      "landcoverPreprocessedRows": 2,
+      "cartographicRows": {
+        "landcover_polygon": [
+          {
+            "subclass": "orchard",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 11,
+            "area": 17653.121,
+            "areaFloat32Hex": "4689ea3e",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 6,
+            "ewkbHex": "0103000020e610000001000000060000004c7e2544ed3142409ce74119fd994240887e099e273242409ce70961fc9942409c7e7d053d324240abe7f9160b9a4240bc7eb5fc5832424093e70106f6994240937e2120333242407fe771e8df9942404c7e2544ed3142409ce74119fd994240"
+          },
+          {
+            "subclass": "orchard",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 12,
+            "area": 18325.783,
+            "areaFloat32Hex": "468f2b91",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 10,
+            "ewkbHex": "0103000020e6100000010000000a0000004c7e2544ed3142409ce74119fd994240507e65b4f1314240a4e771e3029a4240887e099e273242409ce70961fc9942409c7e7d053d324240abe7f9160b9a4240bc7eb5fc5832424093e70106f6994240937e2120333242407fe771e8df994240877e15ec273242408ae74da6eb994240677e4dd3083242408ce7857deb994240687e09bc0932424093e76918f49942404c7e2544ed3142409ce74119fd994240"
+          },
+          {
+            "subclass": "orchard",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 13,
+            "area": 18540.262,
+            "areaFloat32Hex": "4690d886",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 26,
+            "ewkbHex": "0103000020e6100000010000001a0000004c7e2544ed3142409ce74119fd994240507e65b4f1314240a4e771e3029a4240787e6514193242409ce75522fe994240887e099e273242409ce70961fc9942409c7e65d43a324240a8e75d96099a42409c7e7d053d324240abe7f9160b9a4240b87e3129563242409be7c9edfa994240bc7eb5fc5832424093e70106f6994240b07ea5ae4d32424094e7e920f3994240ab7e05714932424090e7b547f1994240a87ec5b44532424090e7891bef994240a47ee579423242408ce75921ec9942409c7e75d13c32424087e765fce6994240977ecdab3732424080e775a5e2994240987e59f4353242407fe7616fe1994240937e2120333242407fe771e8df9942408b7eadf52b32424085e739d0e49942408c7ee50a2a32424087e74de7e6994240877e15ec273242408ae74da6eb994240787ea92b1832424087e7450aea994240747ec9f01432424087e7450aea994240707e19970f32424088e7d948ea994240677e4dd3083242408ce7857deb994240687e09bc0932424093e76918f49942405c7ec199fb31424098e7cdfcf69942404c7e2544ed3142409ce74119fd994240"
+          },
+          {
+            "subclass": "wood",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 13,
+            "area": 3385.541,
+            "areaFloat32Hex": "455398a8",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 81,
+            "ewkbHex": "0103000020e61000000100000051000000af3a8730e08554c0708f598ada424240ae3abb93df8554c06f8fbd7fdb424240ac3a23e1de8554c0718fc567dc424240ad3a250dde8554c06f8f95f1dc424240ab3a33b4dd8554c0738fe9e6de424240ab3a91eddc8554c0738f95e0de424240aa3aff8edc8554c0758f71d7de424240aa3aa99adb8554c0758f9927df424240a83a8bd7da8554c0738fa9aede424240aa3af91eda8554c0738f751edf424240a83a8f89d98554c0748f0d69de424240a83ae74fd98554c0708fdd03dd424240a63a6b9fd88554c0708f1dd4db424240a53a17b8d78554c06f8f29f5db424240a43a69fdd68554c06f8f3903dc424240a43aa35ad68554c0708f6505db424240a33a21b0d58554c06b8fd992d9424240a33a89d0d48554c06c8f51c1d8424240a13a3fd0d38554c06c8fc16fd8424240a13a6532d38554c06c8f15fdd8424240a13ae567d28554c06c8f017bd8424240a13a99e1d18554c06b8f6527d74242409f3a6390d18554c06c8ff938d74242409f3a2d12d18554c06c8f858fd64242409e3acbfccf8554c0688f6592d54242409e3acf62cf8554c0688fb137d54242409d3a2568ce8554c0688f35e1d44242409b3a550bce8554c0688f1debd34242409b3a2f41cd8554c0688fe979d34242409b3a5756cc8554c0688f318cd34242409a3a61b6cb8554c0688f093cd3424240983a4786ca8554c0688f91d2d2424240983a9971c98554c0688f095bd2424240973a6fbac88554c0678f516dd2424240973a8955c88554c0648f99cbd1424240953a0391c78554c0648f4985d1424240943a5bfdc68554c0638f8d42d0424240953ae5fac68554c0658f8d61cf424240953a790cc78554c0638f0d97ce424240953ac32bc78554c05f8fc5d0cd424240953a4789c78554c0608f8d72cd424240963aa584c88554c05f8fbd42cd424240973a59c0c98554c0608fc5a3cd424240993a4500cb8554c0608f3d0dce424240993ac5cacb8554c05f8fa1f4cd4242409a3ae9b4cc8554c05f8fade8cd4242409b3aa363cd8554c0608f5dfccd4242409c3a0b46ce8554c0648fcd5ece4242409c3a81cfce8554c0638f3dc1ce4242409e3a6b7bcf8554c0638fe1e0ce4242409d3a93cbcf8554c0648f0d6ace4242409d3a6328d08554c0638fd952ce4242409e3a513ad08554c0648f459bce4242409f3ad35dd08554c0648fd12ccf4242409e3a43c0d08554c0648fc5bfcf4242409f3a9dced18554c0648f295bd0424240a03a87d4d28554c0638f0999d0424240a13a75c7d38554c0638f590cd1424240a33afdc5d48554c0658fa178d1424240a43a595ad58554c0638f097ad1424240a43a4b86d58554c0658f25f5d0424240a43acda9d58554c0638f9990d0424240a43a7b37d68554c0648fd5dbd0424240a53afd5ad68554c0648f753bd1424240a53aff94d68554c0648fd9d6d1424240a43ac3fdd68554c0648fc508d2424240a53a11bed78554c0638ff9f2d1424240a73a998fd88554c0648f1d29d2424240a73acf0dd98554c0688f99acd2424240a83afbfed98554c0688f5d15d3424240a83a05c7da8554c0688f315fd3424240a93a4b26db8554c0688fb903d4424240aa3a0502dc8554c0688f4982d4424240aa3a0589dc8554c0678f910dd4424240aa3a4f02dd8554c0688f05b7d4424240ab3a7f2cdd8554c0688f9dc3d5424240ab3afdbcdd8554c0688f351cd6424240ad3a6b6cde8554c06c8f11f4d6424240ad3a499dde8554c06b8f75bcd7424240ae3afd05e08554c06c8ff53ad9424240af3a8730e08554c0708f598ada424240"
+          }
+        ],
+        "landcover_label": []
+      },
+      "privateDatabaseStopped": true,
+      "elapsedSeconds": 7.246460823999769,
+      "fullAbtExecuted": false,
+      "tileExportExecuted": false
+    },
+    {
+      "receipt": "test-output\\abt-oracle\\landcover-sql-duplicates-v3.json",
+      "receiptSha256": "a442f376fc20f1dc66be68419f78078f6407ef25b35e9cc037941c8507f41e8e",
+      "status": "upstream-landcover-sql-executed",
+      "scope": "original-abt-imposm-and-landcover-sql",
+      "upstream": {
+        "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+        "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+        "imposmRepository": "https://github.com/omniscale/imposm3",
+        "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+      },
+      "runnerSha256": "fe034d157b0036362684c4140524b006babb52a43d0609d1648b962e144fb3b3",
+      "inputSha256": "6dafe8433f3030382b57117a5a3e98d23eaa744ccb7efdb9b9991368ade97544",
+      "inputBytes": 1354,
+      "imposmBinarySha256": "a7aea14f60ed495b1504cf09bdd6abee5986800643484b58274bb7f9c942e678",
+      "databaseVersions": [
+        "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+        "POSTGIS=\"3.6.2 08d9b9f\" [EXTENSION] PGSQL=\"180\" GEOS=\"3.14.1-CAPI-1.20.5\" PROJ=\"9.7.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/home/blackmoon/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" (compiled against PROJ 9.7.1) LIBXML=\"2.15.1\" LIBJSON=\"0.18\" LIBPROTOBUF=\"1.5.1\" WAGYU=\"0.5.0 (Internal)\""
+      ],
+      "cartographicSqlSources": [
+        {
+          "path": "rbt-schema/carto_sql/001_set_schema.sql",
+          "sha256": "9b69ed061e0ba21e95f22738e96ef7f48d817b9a35945cb12209a4d956990b68"
+        },
+        {
+          "path": "rbt-schema/carto_sql/009_land_cover.sql",
+          "sha256": "7febecca6c03443122a587c6dee406b63b5ff683f1914bdca82f8240bbd80bcf"
+        }
+      ],
+      "cartographicSqlSettings": {
+        "dissolveShards": 1,
+        "parallelWorkersPerGather": 0,
+        "originalSqlWorkMem": "2GB",
+        "originalSqlMaintenanceWorkMem": "16GB",
+        "hardTotalMemoryLimitMeasured": false
+      },
+      "landcoverPreprocessedRows": 2,
+      "cartographicRows": {
+        "landcover_polygon": [
+          {
+            "subclass": "orchard",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 11,
+            "area": 17653.121,
+            "areaFloat32Hex": "4689ea3e",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 6,
+            "ewkbHex": "0103000020e610000001000000060000004c7e2544ed3142409ce74119fd994240887e099e273242409ce70961fc9942409c7e7d053d324240abe7f9160b9a4240bc7eb5fc5832424093e70106f6994240937e2120333242407fe771e8df9942404c7e2544ed3142409ce74119fd994240"
+          },
+          {
+            "subclass": "orchard",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 12,
+            "area": 18325.783,
+            "areaFloat32Hex": "468f2b91",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 10,
+            "ewkbHex": "0103000020e6100000010000000a0000004c7e2544ed3142409ce74119fd994240507e65b4f1314240a4e771e3029a4240887e099e273242409ce70961fc9942409c7e7d053d324240abe7f9160b9a4240bc7eb5fc5832424093e70106f6994240937e2120333242407fe771e8df994240877e15ec273242408ae74da6eb994240677e4dd3083242408ce7857deb994240687e09bc0932424093e76918f49942404c7e2544ed3142409ce74119fd994240"
+          },
+          {
+            "subclass": "orchard",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 13,
+            "area": 18540.262,
+            "areaFloat32Hex": "4690d886",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 26,
+            "ewkbHex": "0103000020e6100000010000001a0000004c7e2544ed3142409ce74119fd994240507e65b4f1314240a4e771e3029a4240787e6514193242409ce75522fe994240887e099e273242409ce70961fc9942409c7e65d43a324240a8e75d96099a42409c7e7d053d324240abe7f9160b9a4240b87e3129563242409be7c9edfa994240bc7eb5fc5832424093e70106f6994240b07ea5ae4d32424094e7e920f3994240ab7e05714932424090e7b547f1994240a87ec5b44532424090e7891bef994240a47ee579423242408ce75921ec9942409c7e75d13c32424087e765fce6994240977ecdab3732424080e775a5e2994240987e59f4353242407fe7616fe1994240937e2120333242407fe771e8df9942408b7eadf52b32424085e739d0e49942408c7ee50a2a32424087e74de7e6994240877e15ec273242408ae74da6eb994240787ea92b1832424087e7450aea994240747ec9f01432424087e7450aea994240707e19970f32424088e7d948ea994240677e4dd3083242408ce7857deb994240687e09bc0932424093e76918f49942405c7ec199fb31424098e7cdfcf69942404c7e2544ed3142409ce74119fd994240"
+          },
+          {
+            "subclass": "wood",
+            "leafType": null,
+            "leafCycle": null,
+            "intermittent": null,
+            "zoom": 13,
+            "area": 3385.541,
+            "areaFloat32Hex": "455398a8",
+            "srid": 4326,
+            "valid": true,
+            "empty": false,
+            "geometryType": "ST_Polygon",
+            "points": 81,
+            "ewkbHex": "0103000020e61000000100000051000000af3a8730e08554c0708f598ada424240ae3abb93df8554c06f8fbd7fdb424240ac3a23e1de8554c0718fc567dc424240ad3a250dde8554c06f8f95f1dc424240ab3a33b4dd8554c0738fe9e6de424240ab3a91eddc8554c0738f95e0de424240aa3aff8edc8554c0758f71d7de424240aa3aa99adb8554c0758f9927df424240a83a8bd7da8554c0738fa9aede424240aa3af91eda8554c0738f751edf424240a83a8f89d98554c0748f0d69de424240a83ae74fd98554c0708fdd03dd424240a63a6b9fd88554c0708f1dd4db424240a53a17b8d78554c06f8f29f5db424240a43a69fdd68554c06f8f3903dc424240a43aa35ad68554c0708f6505db424240a33a21b0d58554c06b8fd992d9424240a33a89d0d48554c06c8f51c1d8424240a13a3fd0d38554c06c8fc16fd8424240a13a6532d38554c06c8f15fdd8424240a13ae567d28554c06c8f017bd8424240a13a99e1d18554c06b8f6527d74242409f3a6390d18554c06c8ff938d74242409f3a2d12d18554c06c8f858fd64242409e3acbfccf8554c0688f6592d54242409e3acf62cf8554c0688fb137d54242409d3a2568ce8554c0688f35e1d44242409b3a550bce8554c0688f1debd34242409b3a2f41cd8554c0688fe979d34242409b3a5756cc8554c0688f318cd34242409a3a61b6cb8554c0688f093cd3424240983a4786ca8554c0688f91d2d2424240983a9971c98554c0688f095bd2424240973a6fbac88554c0678f516dd2424240973a8955c88554c0648f99cbd1424240953a0391c78554c0648f4985d1424240943a5bfdc68554c0638f8d42d0424240953ae5fac68554c0658f8d61cf424240953a790cc78554c0638f0d97ce424240953ac32bc78554c05f8fc5d0cd424240953a4789c78554c0608f8d72cd424240963aa584c88554c05f8fbd42cd424240973a59c0c98554c0608fc5a3cd424240993a4500cb8554c0608f3d0dce424240993ac5cacb8554c05f8fa1f4cd4242409a3ae9b4cc8554c05f8fade8cd4242409b3aa363cd8554c0608f5dfccd4242409c3a0b46ce8554c0648fcd5ece4242409c3a81cfce8554c0638f3dc1ce4242409e3a6b7bcf8554c0638fe1e0ce4242409d3a93cbcf8554c0648f0d6ace4242409d3a6328d08554c0638fd952ce4242409e3a513ad08554c0648f459bce4242409f3ad35dd08554c0648fd12ccf4242409e3a43c0d08554c0648fc5bfcf4242409f3a9dced18554c0648f295bd0424240a03a87d4d28554c0638f0999d0424240a13a75c7d38554c0638f590cd1424240a33afdc5d48554c0658fa178d1424240a43a595ad58554c0638f097ad1424240a43a4b86d58554c0658f25f5d0424240a43acda9d58554c0638f9990d0424240a43a7b37d68554c0648fd5dbd0424240a53afd5ad68554c0648f753bd1424240a53aff94d68554c0648fd9d6d1424240a43ac3fdd68554c0648fc508d2424240a53a11bed78554c0638ff9f2d1424240a73a998fd88554c0648f1d29d2424240a73acf0dd98554c0688f99acd2424240a83afbfed98554c0688f5d15d3424240a83a05c7da8554c0688f315fd3424240a93a4b26db8554c0688fb903d4424240aa3a0502dc8554c0688f4982d4424240aa3a0589dc8554c0678f910dd4424240aa3a4f02dd8554c0688f05b7d4424240ab3a7f2cdd8554c0688f9dc3d5424240ab3afdbcdd8554c0688f351cd6424240ad3a6b6cde8554c06c8f11f4d6424240ad3a499dde8554c06b8f75bcd7424240ae3afd05e08554c06c8ff53ad9424240af3a8730e08554c0708f598ada424240"
+          }
+        ],
+        "landcover_label": []
+      },
+      "privateDatabaseStopped": true,
+      "elapsedSeconds": 6.676371986999584,
+      "fullAbtExecuted": false,
+      "tileExportExecuted": false
+    }
+  ],
+  "fixture": "src/test/resources/fixtures/landcover-duplicate-edges-sql.json",
+  "fixtureSha256": "aca50325cb8572d5f2b1d8e61677da9cf4af6ca8cda6e3bfe832e080cfa3db5e",
+  "javaTestsPassed": 171,
+  "buildLog": "test-output/native-landcover-sql-regression-build-v1.log",
+  "buildLogSha256": "b050ae765565413bdb3e336e21c2d1153cd07f64d9bc8f606d39d927a9c2a7ca",
+  "runnerControls": {
+    "status": "verified",
+    "sameNativeRowsAtOneAndTwoWorkers": true,
+    "sameImportRowsWithDefaultMode": true,
+    "allPrivateDatabasesStopped": true,
+    "sqlMatchesVendoredTextAfterLineEndingNormalization": true,
+    "largerFrozenPbfRejectedBeforeWorkOrDatabaseCreation": true,
+    "negativeExitCode": 1,
+    "negativeError": "ValueError: Initial cartographic SQL control supports at most 256 KiB of frozen PBF"
+  },
+  "renderedIntegerAreaControl": {
+    "status": "pass",
+    "expected": [
+      {
+        "subclass": "orchard",
+        "zoom": 11,
+        "area": 17653
+      },
+      {
+        "subclass": "orchard",
+        "zoom": 12,
+        "area": 18326
+      },
+      {
+        "subclass": "orchard",
+        "zoom": 13,
+        "area": 18540
+      },
+      {
+        "subclass": "wood",
+        "zoom": 13,
+        "area": 3386
+      }
+    ],
+    "actual": [
+      {
+        "subclass": "orchard",
+        "zoom": 11,
+        "area": 17653
+      },
+      {
+        "subclass": "orchard",
+        "zoom": 12,
+        "area": 18326
+      },
+      {
+        "subclass": "wood",
+        "zoom": 13,
+        "area": 3386
+      },
+      {
+        "subclass": "orchard",
+        "zoom": 13,
+        "area": 18540
+      }
+    ],
+    "scope": "unique per-class/zoom source-area attribute values after declared integer conversion",
+    "limitation": "Native float32 bits are checked independently by the Java pre-render cascade regression. This rendered-field check is not original Tippecanoe, feature multiplicity, clipping, ID or ordering parity."
+  },
+  "beforeFixOrchardZ11JavaArea": 16767.660392403603,
+  "afterFixOrchardZ11JavaArea": 17653.121759295464,
+  "nativeOrchardZ11Float32Area": 17653.12109375,
+  "controls": [
+    {
+      "region": "duplicates",
+      "profileSha256": "909149ff6500fd07e8109015b50c00b51763f2a0f3fb574693b7d7222de54fdf",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-duplicates-v1.mbtiles",
+      "outputSha256": "d22c0ad183f9bfd12edf196f652a2a2ab6b319810f159e3fb555201ccbf6d73a",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-duplicates-v1.mbtiles",
+        "archiveBytes": 20480,
+        "tiles": 6,
+        "features": 6,
+        "errors": 0,
+        "layers": {
+          "landcover_polygon": 6
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T15:30:42.719512Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "buildIdentity": {
+        "status": "partial-development",
+        "processingFailures": 0,
+        "sdkGeometryFailureCount": 0,
+        "multipolygonSegments": "imposm-duplicates",
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": []
+      },
+      "proofs": {
+        "test-output\\abt-oracle\\native-sql-normalization-v1\\duplicates\\validation.json": "bdad858ae320e3c02505709812e69624bcd640d5b29079f1ab8a545f07053e76",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-duplicates-v1.mbtiles.build.json": "9e3701bba8bb617b9ecc957a141af6c7c89a4fb4f2e98a2631ca2551a04fe48a"
+      }
+    },
+    {
+      "region": "stockholm",
+      "profileSha256": "909149ff6500fd07e8109015b50c00b51763f2a0f3fb574693b7d7222de54fdf",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-stockholm-v1.mbtiles",
+      "outputSha256": "47335cf9462a6486c4e1cc46582518d608b0e1ee375840b5f76d81d31ff072f8",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-stockholm-v1.mbtiles",
+        "archiveBytes": 12763136,
+        "tiles": 1843,
+        "features": 178387,
+        "errors": 0,
+        "layers": {
+          "landcover_label": 7300,
+          "landcover_polygon": 171087
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T15:31:46.798539800Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "buildIdentity": {
+        "status": "partial-development",
+        "processingFailures": 0,
+        "sdkGeometryFailureCount": 0,
+        "multipolygonSegments": "imposm-duplicates",
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": []
+      },
+      "proofs": {
+        "test-output\\abt-oracle\\native-sql-normalization-v1\\stockholm\\validation.json": "93fb0c6eb7f4649dc9ca8a6bf52e2ef01bf4fd4dddabf12dd732b9cf20a6d6e1",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-stockholm-v1.mbtiles.build.json": "3455e5b5f43b35cba5abe8ccc4aadf931e2b29bf4237fece2e9a4add94d364b4",
+        "test-output\\abt-oracle\\native-sql-normalization-v1\\stockholm\\comparison.json": "90eb6709077ac90c0fe90372ddb1265a52029c0c3e010f516f6d4358cfee83a6"
+      },
+      "comparison": {
+        "formatVersion": 1,
+        "parityAccepted": false,
+        "canonicalEquivalent": true,
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "nodeVersion": "v22.23.3",
+        "sources": {
+          "reference": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\oracle-targeted-stockholm-targeted-v1.mbtiles",
+            "bytes": 12763136,
+            "mtimeMs": 1792766125582.178
+          },
+          "candidate": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-stockholm-v1.mbtiles",
+            "bytes": 12763136,
+            "mtimeMs": 1792769500910.8926
+          }
+        },
+        "tools": {
+          "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+          "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+          "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+          "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+        },
+        "tiles": 1843,
+        "byteIdenticalTiles": 1843,
+        "missingTiles": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "schemaErrors": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "layers": {
+          "landcover_label": {
+            "reference": 7300,
+            "candidate": 7300,
+            "equivalentFeatures": 7300,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 171087,
+            "candidate": 171087,
+            "equivalentFeatures": 171087,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          }
+        },
+        "examples": [],
+        "limitations": [
+          "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+          "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+          "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+          "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+        ],
+        "featureSequenceEquivalent": true,
+        "completedUtc": "2026-10-23T15:31:49.933Z"
+      }
+    },
+    {
+      "region": "tokyo",
+      "profileSha256": "909149ff6500fd07e8109015b50c00b51763f2a0f3fb574693b7d7222de54fdf",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-tokyo-v1.mbtiles",
+      "outputSha256": "53e58887bcd7a70d470fe385e690282942bbdfc24a45a1304d476d15e018c3c9",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-tokyo-v1.mbtiles",
+        "archiveBytes": 1282048,
+        "tiles": 118,
+        "features": 28803,
+        "errors": 0,
+        "layers": {
+          "landcover_label": 1637,
+          "landcover_polygon": 27166
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T15:32:54.765658Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "buildIdentity": {
+        "status": "partial-development",
+        "processingFailures": 0,
+        "sdkGeometryFailureCount": 0,
+        "multipolygonSegments": "imposm-duplicates",
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": []
+      },
+      "proofs": {
+        "test-output\\abt-oracle\\native-sql-normalization-v1\\tokyo\\validation.json": "234bc677ceb77f16ac13414e9bc411f7cd6ca85112ffc8e1cf5410474b0dbbf4",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-tokyo-v1.mbtiles.build.json": "caca9f751cc5f180c640ad36c5171a8dd77e83d4ef236b723745b925c9f971bd",
+        "test-output\\abt-oracle\\native-sql-normalization-v1\\tokyo\\comparison.json": "8b737a0774ceadd026efb14a783137690848dde3a5a0c1ac0c876d9cbc444c90"
+      },
+      "comparison": {
+        "formatVersion": 1,
+        "parityAccepted": false,
+        "canonicalEquivalent": true,
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "nodeVersion": "v22.23.3",
+        "sources": {
+          "reference": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\tokyo-landcover-metadata-v1.mbtiles",
+            "bytes": 1282048,
+            "mtimeMs": 1792768594404.6829
+          },
+          "candidate": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-tokyo-v1.mbtiles",
+            "bytes": 1282048,
+            "mtimeMs": 1792769571786.4114
+          }
+        },
+        "tools": {
+          "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+          "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+          "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+          "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+        },
+        "tiles": 118,
+        "byteIdenticalTiles": 118,
+        "missingTiles": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "schemaErrors": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "layers": {
+          "landcover_label": {
+            "reference": 1637,
+            "candidate": 1637,
+            "equivalentFeatures": 1637,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 27166,
+            "candidate": 27166,
+            "equivalentFeatures": 27166,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          }
+        },
+        "examples": [],
+        "limitations": [
+          "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+          "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+          "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+          "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+        ],
+        "featureSequenceEquivalent": true,
+        "completedUtc": "2026-10-23T15:32:55.594Z"
+      }
+    }
+  ],
+  "limitations": [
+    "Original SQL executed directly through psql, not the complete ABT orchestrator.",
+    "No original OGR/Tippecanoe/export/bundling or full tile parity claim.",
+    "Nonempty label rows, holes/near gaps/roles/dateline/poles and broader regional imports remain open.",
+    "Segment policy stays default-off; no new source waiver or global landcover run."
+  ],
+  "parityAccepted": false,
+  "globalLandcoverStarted": false
+}

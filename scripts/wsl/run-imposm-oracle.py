@@ -1,6 +1,7 @@
 """Run a tiny frozen ABT-generated Imposm import in a private Linux database.
 
-No auxiliary ingestion, cartographic SQL or tile export is claimed. Inputs and
+Optional land-cover mode executes the unchanged original schema and land-cover
+SQL after import. No auxiliary ingestion or tile export is claimed. Inputs and
 upstream checkouts stay immutable; every invocation needs a fresh work path.
 """
 import argparse
@@ -53,6 +54,7 @@ def main():
     parser.add_argument('--manifest', type=Path, default=ROOT / 'config/abt-oracle-fixtures.json')
     parser.add_argument('--case', default='landcover-duplicate-edges')
     parser.add_argument('--workers', type=int, default=2)
+    parser.add_argument('--cartographic-sql', choices=['none', 'landcover'], default='none')
     args = parser.parse_args()
     if sys.platform != 'linux' or os.getuid() == 0:
         raise ValueError('Run as the ordinary WSL Linux user, not root')
@@ -65,6 +67,8 @@ def main():
     raw = args.staged.resolve() / case['inputs'][0]['staged']
     if raw.stat().st_size > 16 * 1024**2:
         raise ValueError('Tiny import input exceeds 16 MiB')
+    if args.cartographic_sql != 'none' and raw.stat().st_size > 256 * 1024:
+        raise ValueError('Initial cartographic SQL control supports at most 256 KiB of frozen PBF')
     runtime = args.runtime.resolve()
     abt = runtime / ('abt-' + manifest['upstream']['abtCommit'])
     imposm_source = runtime / ('imposm3-' + manifest['upstream']['imposmCommit'])
@@ -92,6 +96,8 @@ def main():
     receipt = work / 'execution.json'
     report = {'formatVersion': 1, 'status': 'running', 'startedUtc': now(), 'parityAccepted': False,
               'scope': 'original-abt-imposm-import', 'fullAbtExecuted': False, 'tileExportExecuted': False,
+              'cartographicSql': args.cartographic_sql, 'cartographicSqlExecuted': False,
+              'runnerSha256': sha(Path(__file__)),
               'inputVerification': verification, 'inputSha256': sha(raw), 'inputBytes': raw.stat().st_size,
               'targetRelationIds': targets,
               'upstream': manifest['upstream'], 'imposmBinarySha256': sha(binary),
@@ -100,6 +106,9 @@ def main():
     started = time.monotonic()
     environment = os.environ.copy()
     environment.update(GOMAXPROCS=str(args.workers), GOMEMLIMIT='512MiB', AWS_EC2_METADATA_DISABLED='true')
+    # Original land-cover dblink supplies dbname/port but no host. The private
+    # server must inherit this socket so its dblink workers cannot reach another cluster.
+    environment['PGHOST'] = str(socket)
     # Imposm's writer concurrency follows GOMAXPROCS; never inherit the host CPU count.
     environment['PATH'] = str(binary.parent) + os.pathsep + environment['PATH']
 
@@ -166,7 +175,8 @@ def main():
                 cursor.execute('SELECT version(), PostGIS_Full_Version()')
                 report['databaseVersions'] = list(cursor.fetchone())
         uri = 'postgis:///' + 'oracle?' + urlencode({'host': str(socket), 'port': 55432, 'sslmode': 'disable'})
-        importer = ImportImposm(mapping=mapping_file, pbf=raw, pg_uri=uri, pg_schema='oracle',
+        import_schema = 'osm' if args.cartographic_sql == 'landcover' else 'oracle'
+        importer = ImportImposm(mapping=mapping_file, pbf=raw, pg_uri=uri, pg_schema=import_schema,
                                 cache_directory=work / 'imposm-cache')
         command = importer.cmd
         if command[command.index('-srid') + 1] != '4326':
@@ -177,17 +187,53 @@ def main():
                 cursor.execute("SELECT osm_id, class, subclass, ST_SRID(geometry), ST_IsValid(geometry), "
                                "ST_IsEmpty(geometry), ST_GeometryType(geometry), ST_NPoints(geometry), "
                                "ST_Area(geometry::geography), encode(ST_AsEWKB(geometry),'hex') "
-                               "FROM oracle.osm_landcover_polygon WHERE osm_id = ANY(%s) ORDER BY osm_id", ([-i for i in targets],))
+                               f"FROM {import_schema}.osm_landcover_polygon WHERE osm_id = ANY(%s) ORDER BY osm_id", ([-i for i in targets],))
                 columns = ['osmId', 'class', 'subclass', 'srid', 'valid', 'empty', 'geometryType', 'points',
                            'geographyAreaSquareMetres', 'ewkbHex']
                 report['targetRows'] = [dict(zip(columns, row)) for row in cursor.fetchall()]
-                cursor.execute('SELECT count(*) FROM oracle.osm_landcover_polygon')
+                cursor.execute(f'SELECT count(*) FROM {import_schema}.osm_landcover_polygon')
                 report['landcoverRowsIncludingMemberWays'] = cursor.fetchone()[0]
+        if args.cartographic_sql == 'landcover':
+            scripts = [abt / 'rbt-schema/carto_sql' / name for name in ['001_set_schema.sql', '009_land_cover.sql']]
+            report['cartographicSqlSources'] = [{'path': str(p.relative_to(abt)), 'sha256': sha(p)} for p in scripts]
+            report['cartographicSqlSettings'] = {'dissolveShards': 1, 'parallelWorkersPerGather': 0,
+                                                'originalSqlWorkMem': '2GB', 'originalSqlMaintenanceWorkMem': '16GB',
+                                                'hardTotalMemoryLimitMeasured': False}
+            command = [pg / 'psql', '-X', '--set=ON_ERROR_STOP=1', '--dbname', uri.replace('postgis:', 'postgresql:'),
+                       '--command', "SET abt.dissolve_shards=1; SET abt.parallel_workers_per_gather=0;"]
+            for script in scripts:
+                command += ['--file', script]
+            stage('original-landcover-cartographic-sql', command)
+            with closing(psycopg2.connect(dbname='oracle', **connection_args)) as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM landcover.preprocessed")
+                    report['landcoverPreprocessedRows'] = cursor.fetchone()[0]
+                    results = {}
+                    total_bytes = 0
+                    for table, prefix in [('landcover_polygon', ''), ('landcover_label', 'osm_id, name, ')]:
+                        cursor.execute(f"SELECT {prefix}subclass,leaf_type,leaf_cycle,intermittent,z_level,area,encode(float4send(area),'hex'),"
+                                       "ST_SRID(geometry),ST_IsValid(geometry),ST_IsEmpty(geometry),"
+                                       "ST_GeometryType(geometry),ST_NPoints(geometry),encode(ST_AsEWKB(geometry),'hex') "
+                                       f"FROM export.{table} ORDER BY z_level,subclass,encode(ST_AsEWKB(geometry),'hex') LIMIT 10001")
+                        columns = (['osmId', 'name'] if prefix else []) + ['subclass', 'leafType', 'leafCycle', 'intermittent',
+                                   'zoom', 'area', 'areaFloat32Hex', 'srid', 'valid', 'empty', 'geometryType', 'points', 'ewkbHex']
+                        rows = []
+                        for row in cursor:
+                            result = dict(zip(columns, row));total_bytes += len(json.dumps(result).encode())
+                            if len(rows) >= 10000 or total_bytes > 64 * 1024**2:
+                                raise ValueError('Cartographic result exceeds its 10,000-row / 64-MiB capture budget')
+                            rows.append(result)
+                        results[table] = rows
+                    report['cartographicRows'] = results
+            report.update(scope='original-abt-imposm-and-landcover-sql', cartographicSqlExecuted=True)
         if sha(raw) != report['inputSha256']:
             raise RuntimeError('Frozen source changed during import')
         if sha(binary) != report['imposmBinarySha256'] or any(sha(abt / item['path']) != item['sha256'] for item in report['mappingSources']):
             raise RuntimeError('Original binary or mapping sources changed during import')
-        report.update(status='upstream-import-executed', executionPerformed=True, completedUtc=now())
+        if any(sha(abt / item['path']) != item['sha256'] for item in report.get('cartographicSqlSources', [])) or sha(Path(__file__)) != report['runnerSha256']:
+            raise RuntimeError('Cartographic SQL or runner changed during execution')
+        git_identity(abt, manifest['upstream']['abtCommit'])
+        report.update(status='upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed', executionPerformed=True, completedUtc=now())
     except BaseException as error:
         report.update(status='failed', error=str(error), completedUtc=now())
         raise

@@ -12,7 +12,7 @@
 - [x] Replace only the reviewed hashes for `Use-Toolchain.ps1` and `build-building-shards.py`; add pins for their two shared-runtime resolver dependencies. Transactionally retain the original signature and migration history. All 21 resulting pins are bound to the new signature.
 - [x] Reopen and verify all committed content and historical evidence: **527/1,024 owners, 1,857,941 tiles, 14,775,943,168 bytes**.
 - [x] Pass all 58 Python tooling tests, including five migration controls covering drift, settings, backup prerequisites, transaction rollback, replay rejection and content preservation.
-- [ ] Observe a newly generated and committed owner after normal manager startup.
+- [x] Observe newly generated and committed owners after normal manager startup: **553/1,024 at 15:34 UTC**, 26 additional owners since recovery; all 21 pins still match. [Resume evidence](evidence/building-resume-after-wsl-20261023.json).
 - [ ] Complete all owners and the existing final family QA/publication gates.
 
 ## Resume without changing the experiment

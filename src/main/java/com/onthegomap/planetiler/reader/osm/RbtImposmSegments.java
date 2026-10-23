@@ -27,10 +27,14 @@ public final class RbtImposmSegments {
   public static boolean useForRelation(boolean duplicateMembers) { return enabled() || duplicateMembers && preserveDuplicates(); }
   private static final int MAX_REFERENCES = 2_000_000;
 
-  /** Imposm's final MakeValid is buffer(0), in the import CRS, only if invalid. */
+  /** Imposm normalizes each polygon in the import CRS before its optional buffer(0). */
   public static Geometry makeValid(Geometry world) throws GeometryException {
-    if (world.isValid()) return world;
-    Geometry repaired = GeoUtils.worldToLatLonCoords(world).buffer(0);
+    Geometry geographic = GeoUtils.worldToLatLonCoords(world);
+    // geom/geos/geos.go Polygon() calls GEOSNormalize before MakeValid().
+    // Preserve multipart order: Imposm's MultiPolygon() does not normalize the collection.
+    // Ring start matters to later VW simplification even when source shapes are topologically equal.
+    for (int i=0;i<geographic.getNumGeometries();i++) geographic.getGeometryN(i).normalize();
+    Geometry repaired = geographic.isValid() ? geographic : geographic.buffer(0);
     if (repaired.isEmpty() || !repaired.isValid()) throw new GeometryException("osm_imposm_make_valid", "Imposm segment pilot buffer(0) did not retain valid polygonal geometry");
     return GeoUtils.latLonToWorldCoords(repaired);
   }
