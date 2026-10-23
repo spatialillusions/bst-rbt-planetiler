@@ -12,17 +12,19 @@ import org.locationtech.jts.algorithm.Orientation;
 import org.locationtech.jts.geom.*;
 import org.locationtech.jts.simplify.DouglasPeuckerSimplifier;
 
-/** Gated cemetery-only renderer pilot. Native full-pipeline clipping/order parity is still open. */
+/** Shared experimental renderer, originally cemetery-only; broader clipping/order parity remains open. */
 public final class CemeteryTinyPolygons {
   private CemeteryTinyPolygons() {}
   private static final LongAdder INPUTS=new LongAdder(), REDUCED=new LongAdder(), DROPPED=new LongAdder(), OUTPUTS=new LongAdder();
   public static boolean enabled(String layer,int zoom) {
-    return "cemeteries".equals(System.getProperty("rbt.tiny_polygon_reduction","off")) && layer.equals("cemetery_polygon") && zoom>=9 && zoom<13;
+    String mode=System.getProperty("rbt.tiny_polygon_reduction","off");
+    return zoom<13 && (mode.equals("cemeteries") && layer.equals("cemetery_polygon") && zoom>=9 ||
+      mode.equals("landcover") && layer.equals("landcover_polygon") && zoom>=4);
   }
   public static void reset() { INPUTS.reset(); REDUCED.reset(); DROPPED.reset(); OUTPUTS.reset(); }
   public static Map<String,Long> diagnostics() { return Map.of("inputTileFeatures",INPUTS.sum(),"featuresWithReducedRings",REDUCED.sum(),"droppedTileFeatures",DROPPED.sum(),"outputTileFeatures",OUTPUTS.sum()); }
   public static int scale(int zoom) {
-    if (zoom<9 || zoom>=13) throw new IllegalArgumentException("Raw cemetery precision is supported only at z9–12");
+    if (zoom<4 || zoom>=13) throw new IllegalArgumentException("Raw polygon precision is supported only at z4–12");
     return 32-zoom-12;
   }
   private static long round(double value) { return (long)(value<0?Math.ceil(value-.5):Math.floor(value+.5)); }
@@ -102,6 +104,7 @@ public final class CemeteryTinyPolygons {
       Geometry result=geometry(reduced.commands(),factor);
       if(reduced.stillNeedsSimplification())result=DouglasPeuckerSimplifier.simplify(result,tolerance);
       if(result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery feature exceeds vertex budget");
+      if(TippecanoePolygonGrid.enabled())result=TippecanoePolygonGrid.tileGeometry(result,zoom);
       result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
       if(result.isEmpty()){DROPPED.increment();continue;}
       if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");

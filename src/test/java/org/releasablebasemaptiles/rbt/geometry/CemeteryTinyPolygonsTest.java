@@ -16,6 +16,16 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 
 class CemeteryTinyPolygonsTest {
+  @Test void landcoverModeUsesItsOwnZoomRangeAndDoesNotEnableOtherLayers() {
+    String previous=System.getProperty("rbt.tiny_polygon_reduction");
+    try {
+      System.setProperty("rbt.tiny_polygon_reduction","landcover");
+      assertTrue(CemeteryTinyPolygons.enabled("landcover_polygon",4));assertTrue(CemeteryTinyPolygons.enabled("landcover_polygon",12));
+      assertFalse(CemeteryTinyPolygons.enabled("landcover_polygon",3));assertFalse(CemeteryTinyPolygons.enabled("landcover_polygon",13));
+      assertFalse(CemeteryTinyPolygons.enabled("cemetery_polygon",9));assertFalse(CemeteryTinyPolygons.enabled("landcover_label",9));
+      assertEquals(16,CemeteryTinyPolygons.scale(4));assertEquals(8,CemeteryTinyPolygons.scale(12));
+    } finally {if(previous==null)System.clearProperty("rbt.tiny_polygon_reduction");else System.setProperty("rbt.tiny_polygon_reduction",previous);}
+  }
   private static Geometry rectangle(double x,double y,double width,int zoom) {
     var coordinates=new Coordinate[]{at(x,y,zoom),at(x+width,y,zoom),at(x+width,y+width,zoom),at(x,y+width,zoom),at(x,y,zoom)};
     return GeoUtils.JTS_FACTORY.createPolygon(coordinates);

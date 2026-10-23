@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "purpose": "Pinned original export tools for bounded WSL ABT regression cases",
+  "tippecanoeRepository": "https://github.com/felt/tippecanoe.git",
+  "tippecanoeCommit": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "tippecanoeExpectedVersion": "v2.82.0",
+  "minimumGdalVersion": "3.9.2",
+  "originalReferenceExecutableIdentified": false,
+  "notes": "Reuses the exact source revision already inspected and used by the independent tiny-polygon C++ oracle. The ABT setup defaults to a moving branch; this pinned executable is not asserted to be the one that generated supplied RBT.mbtiles. Resolved compiler, GDAL packages, linked libraries and binary hashes are retained by the builder."
+}

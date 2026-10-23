@@ -432,8 +432,12 @@ public final class RbtProfile implements Profile {
   @Override public List<com.onthegomap.planetiler.VectorTile.Feature> postProcessLayerFeatures(String id, int zoom, List<com.onthegomap.planetiler.VectorTile.Feature> features) {
     var definition = contract.layer(id);
     if(org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(id,zoom)) {
-      try { return org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.process(features,zoom,stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats,maximumTileRepairVertices,SIMPLIFICATION_PIXELS); }
-      catch(Exception error) { processingFailures.increment(); if(failureExamples.size()<100)failureExamples.add(Map.of("source","tiny_polygon:"+id,"id",-1,"error",error.toString()));throw new IllegalStateException("Raw cemetery tile processing failed",error); }
+      try {
+        var measuredStats=stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats;
+        var reduced=org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.process(features,zoom,measuredStats,maximumTileRepairVertices,SIMPLIFICATION_PIXELS);
+        return id.equals("landcover_polygon") ? org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(reduced,zoom,measuredStats,maximumTileRepairVertices) : reduced;
+      }
+      catch(Exception error) { processingFailures.increment(); if(failureExamples.size()<100)failureExamples.add(Map.of("source","tiny_polygon:"+id,"id",-1,"error",error.toString()));throw new IllegalStateException("Raw polygon tile processing failed",error); }
     }
     if(lineOrder.equals("tippecanoe") && definition.geometry().equals("linestring"))return features.stream().map(f->f.copyWithIdAndGeometry(0,f.geometry())).toList();
     if (definition.geometry().equals("polygon") && java.util.Arrays.asList(definition.tileFlags().split("\\s+")).contains("--coalesce")) {

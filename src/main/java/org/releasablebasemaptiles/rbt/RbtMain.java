@@ -29,8 +29,12 @@ public final class RbtMain {
     String polygonRepairOrder=args.getString("polygon_repair_order","Polygon repair ordering: planetiler or experimental canonical","planetiler");
     if(!Set.of("planetiler","canonical").contains(polygonRepairOrder))throw new IllegalArgumentException("Unknown polygon repair order: "+polygonRepairOrder);
     System.setProperty("rbt.canonical_polygon_repair",Boolean.toString(polygonRepairOrder.equals("canonical")));
-    String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off or experimental cemeteries","off");
-    if(!Set.of("off","cemeteries").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
+    String polygonGrid=args.getString("polygon_grid","Polygon renderer grid: planetiler or experimental tippecanoe","planetiler");
+    if(!Set.of("planetiler","tippecanoe").contains(polygonGrid))throw new IllegalArgumentException("Unknown polygon renderer grid");
+    System.setProperty("rbt.polygon_grid",polygonGrid);
+    String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off, cemeteries or landcover","off");
+    if(!Set.of("off","cemeteries","landcover").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
+    if(tinyPolygons.equals("landcover")&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover reduction pilot requires --polygon-grid=tippecanoe");
     System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
     org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
     String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts or experimental heap","jts");
@@ -165,6 +169,7 @@ public final class RbtMain {
     manifest.put("nodeCoordinates",nodeCoordinates);
     manifest.put("multipolygonSegments",multipolygonSegments);
     manifest.put("polygonRepairOrder",polygonRepairOrder);
+    manifest.put("polygonGrid",polygonGrid);
     manifest.put("tinyPolygonReduction",tinyPolygons);
     manifest.put("landcoverSimplifier",landcoverSimplifier);
     manifest.put("tinyPolygonDiagnostics",org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.diagnostics());

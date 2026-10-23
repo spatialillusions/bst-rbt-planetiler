@@ -55,6 +55,8 @@ def main():
     parser.add_argument('--case', default='landcover-duplicate-edges')
     parser.add_argument('--workers', type=int, default=2)
     parser.add_argument('--cartographic-sql', choices=['none', 'landcover'], default='none')
+    parser.add_argument('--export-runtime', type=Path, help='Optional verified original export-tools runtime; requires land-cover SQL')
+    parser.add_argument('--export-layers', default='landcover_polygon,landcover_label')
     args = parser.parse_args()
     if sys.platform != 'linux' or os.getuid() == 0:
         raise ValueError('Run as the ordinary WSL Linux user, not root')
@@ -74,6 +76,32 @@ def main():
     imposm_source = runtime / ('imposm3-' + manifest['upstream']['imposmCommit'])
     git_identity(abt, manifest['upstream']['abtCommit'])
     git_identity(imposm_source, manifest['upstream']['imposmCommit'])
+    export_pins = {}
+    export_receipt = None
+    export_sources = []
+    if args.export_runtime:
+        if args.cartographic_sql != 'landcover':
+            raise ValueError('Original export requires actual land-cover SQL first')
+        selected_layers = args.export_layers.split(',')
+        if not selected_layers or len(set(selected_layers)) != len(selected_layers) or set(selected_layers) - {'landcover_polygon', 'landcover_label'}:
+            raise ValueError('Select distinct existing land-cover export layers')
+        export_runtime = args.export_runtime.resolve()
+        export_receipt = json.loads((export_runtime / 'build.json').read_text())
+        lock = ROOT / 'config/abt-export-tools.json'
+        if export_receipt['status'] != 'pinned-export-tools-built' or export_receipt['lockSha256'] != sha(lock):
+            raise ValueError('Export runtime does not match its pinned build lock')
+        git_identity(export_runtime / 'source', export_receipt['sourceRevision'])
+        expected_revision = json.loads(lock.read_text())['tippecanoeCommit']
+        if export_receipt['sourceRevision'] != expected_revision:
+            raise ValueError('Export runtime has a different source revision')
+        export_pins = {str(lock): sha(lock), str(ROOT / 'scripts/wsl/export-landcover-oracle.py'): sha(ROOT / 'scripts/wsl/export-landcover-oracle.py')}
+        for item in export_receipt['tools'] + export_receipt['linkedLibraries']:
+            path = Path(item['path'])
+            if sha(path) != item['sha256']:
+                raise ValueError('Export executable or linked library changed: ' + str(path))
+            export_pins[str(path)] = item['sha256']
+        export_sources = [{'path': str(p.relative_to(abt)), 'sha256': sha(p)} for p in
+                          [abt / 'rbt-schema/export' / (name + '.json') for name in selected_layers]]
     binary = runtime.parent / 'bin/imposm'
     binary_details = subprocess.check_output(['go', 'version', '-m', str(binary)], text=True)
     if 'vcs.revision=' + manifest['upstream']['imposmCommit'] not in binary_details:
@@ -98,6 +126,9 @@ def main():
               'scope': 'original-abt-imposm-import', 'fullAbtExecuted': False, 'tileExportExecuted': False,
               'cartographicSql': args.cartographic_sql, 'cartographicSqlExecuted': False,
               'runnerSha256': sha(Path(__file__)),
+              'exportRuntime': str(args.export_runtime) if args.export_runtime else None,
+              'exportRuntimeBuild': export_receipt, 'exportPins': export_pins,
+              'exportLayerSources': export_sources,
               'inputVerification': verification, 'inputSha256': sha(raw), 'inputBytes': raw.stat().st_size,
               'targetRelationIds': targets,
               'upstream': manifest['upstream'], 'imposmBinarySha256': sha(binary),
@@ -111,6 +142,9 @@ def main():
     environment['PGHOST'] = str(socket)
     # Imposm's writer concurrency follows GOMAXPROCS; never inherit the host CPU count.
     environment['PATH'] = str(binary.parent) + os.pathsep + environment['PATH']
+    if args.export_runtime:
+        environment['PATH'] = str(args.export_runtime.resolve() / 'bin') + os.pathsep + environment['PATH']
+        environment['TIPPECANOE_MAX_THREADS'] = str(args.workers)
 
     def guard():
         if time.monotonic() - started > 600:
@@ -226,14 +260,22 @@ def main():
                         results[table] = rows
                     report['cartographicRows'] = results
             report.update(scope='original-abt-imposm-and-landcover-sql', cartographicSqlExecuted=True)
+        if args.export_runtime:
+            stage('original-abt-landcover-export', [sys.executable, ROOT / 'scripts/wsl/export-landcover-oracle.py',
+                  '--abt', abt, '--work', work, '--socket', socket, '--layers', args.export_layers])
+            report['tileExport'] = json.loads((work / 'export/execution.json').read_text())
+            report.update(scope='original-abt-imposm-landcover-sql-and-selected-layer-export', tileExportExecuted=True)
         if sha(raw) != report['inputSha256']:
             raise RuntimeError('Frozen source changed during import')
         if sha(binary) != report['imposmBinarySha256'] or any(sha(abt / item['path']) != item['sha256'] for item in report['mappingSources']):
             raise RuntimeError('Original binary or mapping sources changed during import')
         if any(sha(abt / item['path']) != item['sha256'] for item in report.get('cartographicSqlSources', [])) or sha(Path(__file__)) != report['runnerSha256']:
             raise RuntimeError('Cartographic SQL or runner changed during execution')
+        if any(sha(Path(path)) != digest for path, digest in export_pins.items()) or any(sha(abt / item['path']) != item['sha256'] for item in export_sources):
+            raise RuntimeError('Original export tool/library/adapter/definition changed during execution')
         git_identity(abt, manifest['upstream']['abtCommit'])
-        report.update(status='upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed', executionPerformed=True, completedUtc=now())
+        status = 'upstream-selected-layer-export-executed' if report['tileExportExecuted'] else 'upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed'
+        report.update(status=status, executionPerformed=True, completedUtc=now())
     except BaseException as error:
         report.update(status='failed', error=str(error), completedUtc=now())
         raise

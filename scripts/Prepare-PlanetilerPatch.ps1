@@ -77,10 +77,19 @@ foreach ($file in $manifest.files) {
           if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
             geom = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom);
             scale = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.scale(zoom);
-          } else geom = GeoUtils.snapAndFixPolygon(geom,
-            new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
+          } else {
+            if (org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
+              geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.tileGeometry(geom,zoom);
+            geom = GeoUtils.snapAndFixPolygon(geom,
+              new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
+          }
 '@
         $text = Replace-ExactlyOnce $text '          geom = geom.reverse();' '          if (!org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) geom = geom.reverse();'
+        $text = Replace-ExactlyOnce $text '    GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);' @'
+    GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);
+    if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
+      geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.sourceGeometry(geom,zoom);
+'@
         $text = Replace-ExactlyOnce $text '    if (pipeline != null) {' @'
     if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
       if (pipeline != null) throw new IllegalArgumentException("Custom geometry transforms are unsupported in the raw cemetery pilot");
