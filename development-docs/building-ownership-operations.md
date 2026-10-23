@@ -1,5 +1,13 @@
 # Independent building tile ownership
 
+## User-requested hardware-upgrade shutdown, 23 October 2026
+
+The manager was stopped while waiting for its generation child; the child completed normally before shutdown. No associated manager/generation processes remain, and all three local comparison servers were stopped by verified identity. The assembly has **331/1,024 committed owners, 932,615 tiles, 6,674,235,392 bytes**. Read-only SQLite quick-check, every committed tile-content digest, every durable evidence SHA and all 19 frozen job pins pass.
+
+Owner `z5_x10_y11` has an exit-zero build/measurement with zero processing and SDK geometry losses, but still needs validation and ingestion. Its retained candidate SHA is `471fae9c8c9ce4bced56c571fa23a9c85497ba1f6cac4a8a0011a2fb5f0ba2c2`. The latest receipt is `work/pause-upgrade-20261023.json`; `progress.json` and `test-data/download-logs/building-shards-run.json` now say paused. The earlier `work/pause.json` is retained as the original overnight history, not the current owner count.
+
+After the user asks to resume, inventory actual RAM and all disk volumes. Keep the original plan/work/frozen building jar and unchanged pinned files; the manager automatically validates/ingests the pending owner before continuing. Do not migrate an open assembly or assume hardware appeared merely because it was planned. New full-basemap experiments must separately use their correctly bound profile/context; this building job retains its original artifact and budgets.
+
 ## User-requested overnight pause, 22 October 2026
 
 The global manager was stopped while waiting for its generation child; that child was allowed to finish before sleep. All associated manager/generation processes were observed absent. The partial assembly has 16/1,024 committed owners and 345 tiles. Read-only SQLite quick-check, every committed content digest and each durable evidence hash pass. Owner `z5_x0_y16` has a successful generation/measurement receipt with zero SDK geometry failures, but has not yet been validated or ingested. Preserve its candidate archive and the frozen jar. The local `work/pause.json` receipt records details. No files pinned by the job were changed.
