@@ -1,5 +1,7 @@
 # Original per-layer export and polygon renderer controls
 
+**Later 23 October update:** [named real native operations](real-landcover-native-operations.md) extends EXP-07/08 to seven complete actual relations, named labels, holes, multipart geometry and original selected-layer bundling/metadata. All **97 rendered native feature instances / 27 tiles** now match geometrically with the full optional combination; five polygon sequences remain different. Native one/two-worker compressed tiles and bundle conservation pass. Final suite: **183 Java / 59 Python / 39 Node**, including 880 independent native component expectations. Default regional tile bytes remain unchanged. The tiny-only results below remain historical independent evidence; complete EXP-07/08 context coverage and EXP-09/10 adoption/resource gates stay open.
+
 23 October 2026. The first bounded case now runs through original ABT mapping generation, original Imposm import, unchanged schema/land-cover SQL, original OGR FlatGeobuf export and the original per-layer Tippecanoe exporter. The focused Planetiler pilot matches every decoded feature in all **five original tiles**, including IDs, exact attribute values, canonical paths and feature sequence. This is a tiny polygon-layer oracle; broader layers, named labels, regional context, bundling and global parity remain open.
 
 ## Phases and status
@@ -10,8 +12,8 @@
 - [x] EXP-04: reject tool/library drift, missing SQL prerequisites and invalid layer selection before creating a private case/database. Recheck import-only and SQL-only compatibility independently.
 - [x] EXP-05: retain native exported paths as an independent fixture. Add default-off polygon grid and land-cover reduction pilots with native maximum-zoom and complete tiny-archive regressions. All **176 Java tests pass**.
 - [x] EXP-06: compare off/grid/combined builds from the same frozen artifact; require full archive QA. Preserve ordinary Stockholm/Tokyo outputs byte for byte, including feature sequence.
-- [ ] EXP-07: select complete named real OSM cases with multiple same-tile features, holes, nested roles, near gaps and boundary crossings. Execute both original polygon and label exports on identical source and compare all tiles, source areas and label positions.
-- [ ] EXP-08: reproduce original tile-join bundling on those nonempty layer archives, including its metadata and source credits. Extend context/input manifests to matched regional auxiliary sources and other families.
+- [ ] EXP-07: named same-tile features, holes, multipart geometry, boundary crossings and both nonempty original layers are verified on the real fixture. Nested/near-gap/large cases and regional parent context remain open in RLC-08/09.
+- [ ] EXP-08: original selected-layer tile-join bundling, metadata/source credits and one/two-worker conservation are verified. Matched regional auxiliary-source manifests and other families remain open.
 - [ ] EXP-09: validate polygon ordering/accumulation/coalescing, projection boundaries, negative coordinates, dateline/poles and large geometries against broader native output. Make an explicit adoption decision; bind all selected options to managed-family signatures/proofs before a fresh global family run.
 - [ ] EXP-10: measure original and candidate end-to-end time, aggregate process memory and I/O on equivalent controlled inputs/resources. Tiny execution times do not establish planet speed or hardware savings.
 

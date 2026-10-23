@@ -17,7 +17,9 @@ public final class PolygonCoalescer {
   }
   public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features,int zoom,com.onthegomap.planetiler.stats.Stats stats,int maximumRepairVertices) {
     var groups = new LinkedHashMap<Map<String,Object>, List<VectorTile.Feature>>();
-    for (var feature : features) {
+    boolean nativeOrder=TippecanoePolygonGrid.enabled()&&!features.isEmpty()&&features.getFirst().layer().equals("landcover_polygon");
+    var input=nativeOrder?features.stream().sorted((a,b)->Long.compareUnsigned(a.id(),b.id())).toList():features;
+    for (var feature : input) {
       if (feature.geometry().isEmpty()) continue;
       if (feature.geometry().geomType() != GeometryType.POLYGON) throw new IllegalArgumentException("Polygon coalescer received " + feature.geometry().geomType() + " with " + feature.geometry().commands().length + " commands: " + java.util.Arrays.toString(java.util.Arrays.copyOf(feature.geometry().commands(),Math.min(30,feature.geometry().commands().length))));
       groups.computeIfAbsent(feature.tags(), key -> new ArrayList<>()).add(feature);
@@ -65,7 +67,7 @@ public final class PolygonCoalescer {
           if(!encoded.decode().isValid())throw new IllegalStateException("Polygon coalescing remains invalid after repair");
           stats.dataError("coalesce_union_repair");
         }
-        if(!encoded.isEmpty())result.add(group.getFirst().copyWithNewGeometry(encoded));
+        if(!encoded.isEmpty())result.add(nativeOrder?group.getFirst().copyWithIdAndGeometry(0,encoded):group.getFirst().copyWithNewGeometry(encoded));
       } catch(com.onthegomap.planetiler.geo.GeometryException | org.locationtech.jts.geom.TopologyException e){
         String evidence="not captured";
         try { evidence=captureFailure(group,zoom); } catch(java.io.IOException capture){e.addSuppressed(capture);}

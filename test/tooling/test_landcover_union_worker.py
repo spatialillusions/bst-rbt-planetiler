@@ -13,12 +13,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @unittest.skipUnless(os.name == 'nt' and (ROOT / '.tools/geo/python.exe').is_file(), 'Requires pinned Windows native environment')
 class LandcoverUnionWorkerTests(unittest.TestCase):
-    def run_invalid(self, payload, expected):
+    def run_invalid(self, payload, expected, operation=None):
         directory = ROOT / 'test-output/tests/native-landcover-protocol' / str(uuid.uuid4())
         directory.mkdir(parents=True)
         with (directory / 'stderr.log').open('wb') as errors:
-            process = subprocess.Popen([sys.executable, str(ROOT / 'scripts/landcover-union-worker.py'),
-                                        '--maximum-vertices', '10', '--receipt', str(directory / 'worker.json')],
+            arguments=[sys.executable, str(ROOT / 'scripts/landcover-union-worker.py'),
+                       '--maximum-vertices', '10', '--receipt', str(directory / 'worker.json')]
+            if operation:arguments+=['--operation',operation]
+            process = subprocess.Popen(arguments,
                                        cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors,
                                        creationflags=subprocess.CREATE_NO_WINDOW)
             try:
@@ -51,6 +53,9 @@ class LandcoverUnionWorkerTests(unittest.TestCase):
 
     def test_excess_geometry_count_cannot_allocate_an_unbounded_pointer_array(self):
         self.run_invalid(struct.pack('>I', 2**31), 'record budget')
+
+    def test_make_valid_rejects_multiple_inputs_before_reading_payloads(self):
+        self.run_invalid(struct.pack('>I',2),'exactly one geometry',operation='make-valid')
 
 
 if __name__ == '__main__':

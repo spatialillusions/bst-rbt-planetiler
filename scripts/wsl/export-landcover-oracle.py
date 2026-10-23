@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--socket', type=Path, required=True)
     parser.add_argument('--layers', required=True)
+    parser.add_argument('--bundle', action='store_true', help='Run the original selected-layer bundler and metadata writer')
     args = parser.parse_args()
     if sys.platform != 'linux' or os.getuid() == 0:
         raise ValueError('Use the ordinary Linux oracle user')
@@ -56,13 +57,15 @@ def main():
     reporter = RunReporter(run_id='bounded-landcover-oracle', command='original-abt-selected-layer-export')
     receipt = root / 'execution.json'
     report = {'status': 'running', 'originalAbtPerLayerExporter': True, 'entireAbtOrchestratorExecuted': False,
-              'adapterSha256': sha(Path(__file__)), 'selectedLayers': layers, 'layers': [], 'parityAccepted': False}
+              'adapterSha256': sha(Path(__file__)), 'selectedLayers': layers, 'layers': [], 'bundleExecuted': False, 'parityAccepted': False}
     try:
+        tile_layers = []
         for name in layers:
             definition = args.abt / 'rbt-schema/export' / (name + '.json')
             layer = TileLayer.from_file(definition, max_detail_const=13, pg_config=pg,
                                         flatgeobuf_dir=root / 'flatgeobuf', mbtiles_dir=root / 'mbtiles',
                                         tmp_dir=root / 'tmp', log_dir=root / 'logs')
+            tile_layers.append(layer)
             record = {'name': name, 'definitionSha256': sha(definition),
                       'ogrCommand': layer.ogr_cmd_for(layer.ogr_partial_filename),
                       'tippecanoeCommand': layer.tippecanoe_cmd_for(layer.mbtiles_partial_filename)}
@@ -80,6 +83,28 @@ def main():
                 record['tilesByZoom'] = list(db.execute('SELECT zoom_level,count(*) FROM tiles GROUP BY zoom_level ORDER BY zoom_level'))
                 record['metadata'] = dict(db.execute('SELECT name,value FROM metadata'))
             record.update(archive=str(archive), bytes=archive.stat().st_size, sha256=sha(archive))
+        if args.bundle:
+            from abt.cli_funcs.bundler import _load_metadata
+            from abt.export.bundler_model import Bundler
+            from abt.export.bundler import export_bundled
+            directory = root / 'bundled'
+            directory.mkdir()
+            bundle = Bundler(bundled_dir=directory, tile_layers=tile_layers,
+                             metadata=_load_metadata(args.abt / 'rbt-schema'), package_name='landcover.mbtiles')
+            if len(bundle.tile_list) != len(tile_layers):
+                raise RuntimeError('Original bundle omitted a selected exported layer')
+            report['bundle'] = {'command': bundle.tile_join_cmd, 'metadataSourceSha256': sha(args.abt / 'rbt-schema/tile-metadata/metadata.py')}
+            export_bundled(bundle)
+            archive = bundle.bundled_mbtiles_path
+            with sqlite3.connect(archive.as_uri() + '?mode=ro', uri=True) as db:
+                if db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
+                    raise RuntimeError('Original bundled SQLite archive failed quick-check')
+                report['bundle']['metadata'] = dict(db.execute('SELECT name,value FROM metadata'))
+                report['bundle']['tilesByZoom'] = list(db.execute('SELECT zoom_level,count(*) FROM tiles GROUP BY zoom_level ORDER BY zoom_level'))
+            if any(sha(Path(layer['archive'])) != layer['sha256'] for layer in report['layers']):
+                raise RuntimeError('Original bundling changed a per-layer source archive')
+            report['bundle'].update(archive=str(archive), bytes=archive.stat().st_size, sha256=sha(archive))
+            report['bundleExecuted'] = True
         report['status'] = 'original-abt-selected-layer-export-executed'
     except BaseException as error:
         report.update(status='failed', error=str(error))

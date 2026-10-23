@@ -7,6 +7,12 @@ import org.locationtech.jts.geom.GeometryFactory;
 
 class TippecanoePolygonGridTest {
   private static final GeometryFactory FACTORY=new GeometryFactory();
+  @Test void clippedIntersectionUsesIntegerWorld32BeforeFinalGrid() {
+    var input=FACTORY.createPoint(new Coordinate(15.6/2048,-15.6/2048));
+    var output=TippecanoePolygonGrid.tileGeometry(input,13);
+    assertEquals(1d/64,output.getCoordinate().x);assertEquals(-1d/64,output.getCoordinate().y);
+    assertEquals(15.6/2048,input.getCoordinate().x);
+  }
   @Test void world32RoundingPrecedesSignedTileRoundingAndPreservesCallerGeometry() {
     // At z13 one extent-16384 unit is 32 world32 units. Integer world rounding
     // turns +/-15.6 into +/-16, producing an exact half for the final grid.

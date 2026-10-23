@@ -1,0 +1,382 @@
+{
+  "formatVersion": 1,
+  "scope": "selected complete real OSM relation graphs",
+  "sourceSha256": "54c547bb59ba70fae8eb57b7e7938452f6f388f7a51bad7c43f50206eb41965f",
+  "sourceBytes": 12445,
+  "parent": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf",
+    "sha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+    "bytes": 13636782
+  },
+  "relations": [
+    {
+      "id": 3389063,
+      "version": 1,
+      "tags": {
+        "landuse": "meadow",
+        "name": "Nytorps g\u00e4rde",
+        "type": "multipolygon"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 205342329,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 14867631,
+          "role": "inner"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          205342329
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          14867631
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    },
+    {
+      "id": 5487332,
+      "version": 2,
+      "tags": {
+        "landuse": "forest",
+        "name": "H\u00f6glandsparken",
+        "type": "multipolygon"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 587592994,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 138306498,
+          "role": "outer"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [],
+        "shortWays": [],
+        "openEndpointDegrees": {
+          "1516357003": 2,
+          "5612627993": 2
+        },
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    },
+    {
+      "id": 5925720,
+      "version": 5,
+      "tags": {
+        "landuse": "forest",
+        "leisure": "nature_reserve",
+        "lst:anm\u00e4rkning": "Dossienr. Lst: 0182-02-006K",
+        "lst:area_ha": "25.63",
+        "lst:metodbeskrivning": "Status p\u00e5 gr\u00e4nsdragning enligt VIC-natur: Ospecificerad",
+        "lst:tillkomst": "2005-09-12",
+        "name": "L\u00e5ngsj\u00f6ns naturreservat",
+        "type": "multipolygon",
+        "wikidata": "Q18292085"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 103225344,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 6238608,
+          "role": "inner"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          103225344
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          6238608
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    },
+    {
+      "id": 7005443,
+      "version": 3,
+      "tags": {
+        "landuse": "forest",
+        "leaf_type": "mixed",
+        "name": "Kyrkparken",
+        "type": "multipolygon"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 476665581,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 476665584,
+          "role": "outer"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [],
+        "shortWays": [],
+        "openEndpointDegrees": {
+          "445821774": 2,
+          "486724912": 2
+        },
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    },
+    {
+      "id": 7681235,
+      "version": 1,
+      "tags": {
+        "landuse": "forest",
+        "name": "L\u00e5ngsj\u00f6branten",
+        "type": "multipolygon"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 24414113,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 24414148,
+          "role": "outer"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          24414113,
+          24414148
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 0,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    },
+    {
+      "id": 7760872,
+      "version": 6,
+      "tags": {
+        "leaf_cycle": "deciduous",
+        "loc_name": "Luffarskogen",
+        "name": "Kvarnbacken",
+        "natural": "wood",
+        "type": "multipolygon"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 542942482,
+          "role": "inner"
+        },
+        {
+          "type": "w",
+          "ref": 112465531,
+          "role": "outer"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          112465531
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          542942482
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    },
+    {
+      "id": 19816124,
+      "version": 2,
+      "tags": {
+        "name": "Pipers park",
+        "name:en": "Piper's Park",
+        "natural": "wood",
+        "source": "Yahoo",
+        "type": "multipolygon"
+      },
+      "members": [
+        {
+          "type": "w",
+          "ref": 55016268,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 1449286580,
+          "role": "outer"
+        },
+        {
+          "type": "w",
+          "ref": 1449286568,
+          "role": "inner"
+        }
+      ],
+      "outer": {
+        "selectedMembers": 2,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [],
+        "shortWays": [],
+        "openEndpointDegrees": {
+          "692036544": 2,
+          "13293778839": 2
+        },
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      },
+      "inner": {
+        "selectedMembers": 1,
+        "duplicateWayReferences": {},
+        "missingWays": [],
+        "closedWays": [
+          1449286568
+        ],
+        "shortWays": [],
+        "openEndpointDegrees": {},
+        "oddEndpointNodes": [],
+        "nearestOddEndpointPair": null,
+        "gapSearchSkipped": false,
+        "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+      }
+    }
+  ],
+  "counts": {
+    "nodes": 861,
+    "ways": 15,
+    "relations": 7,
+    "wayNodeReferences": 876,
+    "missingReferences": 0
+  },
+  "auditPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\real-landcover-selection-v2\\audit\\audit.json",
+  "auditSha256": "2a18eacfe730cb6d8eae9547478a99cf296aef98369ef26114bbcb0ff90f02ac",
+  "license": "Derived OpenStreetMap data, ODbL 1.0; attribution: OpenStreetMap contributors. Preserve source and extraction provenance.",
+  "fullRegionalContext": false,
+  "parityAccepted": false
+}

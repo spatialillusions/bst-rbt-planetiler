@@ -20,6 +20,9 @@ public final class LandcoverLayers {
   private static final Set<String> WET = Set.of("bog", "fen", "mangrove", "marsh", "reedbed", "salt_flat", "saltmarsh", "string_bog", "swamp", "tidalflat", "unknown_wetland", "wet_meadow");
   private static final Set<String> FOREST = Set.of("wood", "forest");
   private static final Set<String> SMALL = Set.of("fell", "flowerbed", "grass", "grassland", "heath", "meadow", "reef", "scrub", "tundra", "village_green", "allotments", "farm", "farmland", "orchard", "paddy", "rice", "plant_nursery", "vineyard");
+  private static final double CIRC=OsmMappings.EARTH_CIRCUMFERENCE;
+  private static final org.locationtech.jts.geom.util.AffineTransformation TO_METRES=new org.locationtech.jts.geom.util.AffineTransformation(CIRC,0,-CIRC/2,0,-CIRC,CIRC/2);
+  private static final org.locationtech.jts.geom.util.AffineTransformation TO_WORLD=new org.locationtech.jts.geom.util.AffineTransformation(1/CIRC,0,.5,0,-1/CIRC,.5);
   @FunctionalInterface public interface GeometryEmitter {
     void emit(String layer, SourceFeature source, FeatureCollector features, Map<String, Object> attrs, Geometry worldGeometry);
   }
@@ -56,6 +59,8 @@ public final class LandcoverLayers {
   }
   /** PostGIS simplifies first, then calls MakeValid; avoid JTS's implicit buffer(0) repair. */
   public static Geometry simplify(Geometry geometry, double distanceTolerance) {
+    if("postgis".equals(System.getProperty("rbt.landcover_simplifier","jts")))
+      return org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.makeValid(org.releasablebasemaptiles.rbt.geometry.EffectiveAreaSimplifier.simplify(geometry,distanceTolerance*distanceTolerance));
     if ("heap".equals(System.getProperty("rbt.landcover_simplifier","jts")))
       return GeometryFixer.fix(org.locationtech.jts.simplify.RbtHeapVW.simplifyRaw(geometry,distanceTolerance));
     var simplifier = new VWSimplifier(geometry); simplifier.setDistanceTolerance(distanceTolerance); simplifier.setEnsureValid(false);
@@ -80,22 +85,28 @@ public final class LandcoverLayers {
     }
     if (!enabled.contains("landcover_polygon")) return;
     try {
-      Geometry original = source.polygon(); Geometry shape = GeometryFixer.fix(original);
+      Geometry original = source.polygon(); boolean metric="postgis".equals(System.getProperty("rbt.landcover_simplifier","jts"));
+      Geometry projected=metric ? TO_METRES.transform(original) : null;
+      // Imposm normalizes closed-way polygons too, before SQL sees them.
+      if(metric && source instanceof com.onthegomap.planetiler.reader.osm.OsmSourceFeature<?> osm && osm.originalElement().type()==com.onthegomap.planetiler.reader.osm.OsmElement.Type.WAY)
+        for(int i=0;i<projected.getNumGeometries();i++)projected.getGeometryN(i).normalize();
+      Geometry shape = metric ? org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.makeValid(projected) : GeometryFixer.fix(original);
       String type = string(attrs,"subclass");
       int joinTop = deferred == null ? -1 : FOREST.contains(type) ? (original.getNumPoints() < 300 ? 13 : 9) : COAST.contains(type) || WET.contains(type) ? 7 : -1;
       for (int z = 13; z >= 4; z--) {
         if (z == joinTop) {
           // Keep one current cascade geometry, not ten simultaneous copies.
-          deferred.add(OsmMappings.imposmId(source),shape,attrs,z==13?13:z+1,joinTop,COAST.contains(type)?4:WET.contains(type)?6:7);
+          if(metric)deferred.addMetres(OsmMappings.imposmId(source),shape,attrs,z==13?13:z+1,joinTop,COAST.contains(type)?4:WET.contains(type)?6:7);
+          else deferred.add(OsmMappings.imposmId(source),shape,attrs,z==13?13:z+1,joinTop,COAST.contains(type)?4:WET.contains(type)?6:7);
           return;
         }
         if (z < 13) {
-          double projectedArea = shape.getArea() * OsmMappings.EARTH_CIRCUMFERENCE * OsmMappings.EARTH_CIRCUMFERENCE;
+          double projectedArea = metric ? shape.getArea() : shape.getArea() * OsmMappings.EARTH_CIRCUMFERENCE * OsmMappings.EARTH_CIRCUMFERENCE;
           if (projectedArea <= resolution(z - 1) * resolution(z - 1)) break;
-          shape = simplify(shape, resolution(z) / OsmMappings.EARTH_CIRCUMFERENCE);
+          shape = simplify(shape, metric ? resolution(z) : resolution(z) / OsmMappings.EARTH_CIRCUMFERENCE);
         }
         if (!eligibleAt(string(attrs, "subclass"), z)) continue;
-        emitParts(shape, source, features, attrs, z, emit);
+        emitParts(metric ? TO_WORLD.transform(shape) : shape, source, features, attrs, z, emit);
       }
     } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read land-cover geometry", e); }
   }

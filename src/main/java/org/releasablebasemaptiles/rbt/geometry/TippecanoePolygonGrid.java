@@ -32,5 +32,9 @@ public final class TippecanoePolygonGrid {
     return snap(input,Math.scalb(1d,32-zoom));
   }
   /** Input is clipped tile-local pixels; quantize signed half ties before JTS repair. */
-  public static Geometry tileGeometry(Geometry input,int zoom) { return snap(input,16<<RbtPrecision.outputScale(zoom)); }
+  public static Geometry tileGeometry(Geometry input,int zoom) {
+    // Native clipping computes integer world32 intersections before final grid rounding.
+    Geometry intersections=snap(input,Math.scalb(1d,24-zoom));
+    return TippecanoePolygonSimplifier.cleanGrid(snap(intersections,16<<RbtPrecision.outputScale(zoom)));
+  }
 }

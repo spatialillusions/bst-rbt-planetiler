@@ -1,8 +1,8 @@
 """Run a tiny frozen ABT-generated Imposm import in a private Linux database.
 
-Optional land-cover mode executes the unchanged original schema and land-cover
-SQL after import. No auxiliary ingestion or tile export is claimed. Inputs and
-upstream checkouts stay immutable; every invocation needs a fresh work path.
+Optional land-cover mode executes unchanged original SQL, selected-layer OGR /
+Tippecanoe export and bundling. No complete ABT orchestrator or auxiliary
+ingestion is claimed. Every invocation needs a fresh work path.
 """
 import argparse
 from contextlib import closing
@@ -57,6 +57,8 @@ def main():
     parser.add_argument('--cartographic-sql', choices=['none', 'landcover'], default='none')
     parser.add_argument('--export-runtime', type=Path, help='Optional verified original export-tools runtime; requires land-cover SQL')
     parser.add_argument('--export-layers', default='landcover_polygon,landcover_label')
+    parser.add_argument('--bundle', action='store_true', help='Run original bundling after selected-layer export')
+    parser.add_argument('--capture-landcover-cascade', action='store_true', help='Also capture read-only original source-cascade component expectations')
     args = parser.parse_args()
     if sys.platform != 'linux' or os.getuid() == 0:
         raise ValueError('Run as the ordinary WSL Linux user, not root')
@@ -71,6 +73,10 @@ def main():
         raise ValueError('Tiny import input exceeds 16 MiB')
     if args.cartographic_sql != 'none' and raw.stat().st_size > 256 * 1024:
         raise ValueError('Initial cartographic SQL control supports at most 256 KiB of frozen PBF')
+    if args.bundle and not args.export_runtime:
+        raise ValueError('Original bundling requires a verified export runtime')
+    if args.capture_landcover_cascade and args.cartographic_sql != 'landcover':
+        raise ValueError('Cascade component requires actual land-cover SQL first')
     runtime = args.runtime.resolve()
     abt = runtime / ('abt-' + manifest['upstream']['abtCommit'])
     imposm_source = runtime / ('imposm3-' + manifest['upstream']['imposmCommit'])
@@ -79,6 +85,8 @@ def main():
     export_pins = {}
     export_receipt = None
     export_sources = []
+    cascade_helper = ROOT / 'scripts/wsl/landcover-cascade-oracle.py'
+    cascade_helper_sha = sha(cascade_helper) if args.capture_landcover_cascade else None
     if args.export_runtime:
         if args.cartographic_sql != 'landcover':
             raise ValueError('Original export requires actual land-cover SQL first')
@@ -102,6 +110,8 @@ def main():
             export_pins[str(path)] = item['sha256']
         export_sources = [{'path': str(p.relative_to(abt)), 'sha256': sha(p)} for p in
                           [abt / 'rbt-schema/export' / (name + '.json') for name in selected_layers]]
+        if args.bundle:
+            export_sources.append({'path': 'rbt-schema/tile-metadata/metadata.py', 'sha256': sha(abt / 'rbt-schema/tile-metadata/metadata.py')})
     binary = runtime.parent / 'bin/imposm'
     binary_details = subprocess.check_output(['go', 'version', '-m', str(binary)], text=True)
     if 'vcs.revision=' + manifest['upstream']['imposmCommit'] not in binary_details:
@@ -124,6 +134,8 @@ def main():
     receipt = work / 'execution.json'
     report = {'formatVersion': 1, 'status': 'running', 'startedUtc': now(), 'parityAccepted': False,
               'scope': 'original-abt-imposm-import', 'fullAbtExecuted': False, 'tileExportExecuted': False,
+              'bundleExecuted': False,
+              'cascadeComponentHelperSha256': cascade_helper_sha,
               'cartographicSql': args.cartographic_sql, 'cartographicSqlExecuted': False,
               'runnerSha256': sha(Path(__file__)),
               'exportRuntime': str(args.export_runtime) if args.export_runtime else None,
@@ -260,11 +272,25 @@ def main():
                         results[table] = rows
                     report['cartographicRows'] = results
             report.update(scope='original-abt-imposm-and-landcover-sql', cartographicSqlExecuted=True)
+            if args.capture_landcover_cascade:
+                component_spec = importlib.util.spec_from_file_location('cascade_component', cascade_helper)
+                component = importlib.util.module_from_spec(component_spec)
+                component_spec.loader.exec_module(component)
+                with closing(psycopg2.connect(dbname='oracle', **connection_args)) as connection:
+                    with connection.cursor() as cursor:
+                        report['sourceCascadeComponent'] = component.capture(cursor)
         if args.export_runtime:
-            stage('original-abt-landcover-export', [sys.executable, ROOT / 'scripts/wsl/export-landcover-oracle.py',
-                  '--abt', abt, '--work', work, '--socket', socket, '--layers', args.export_layers])
+            export_command = [sys.executable, ROOT / 'scripts/wsl/export-landcover-oracle.py',
+                              '--abt', abt, '--work', work, '--socket', socket, '--layers', args.export_layers]
+            if args.bundle:
+                export_command.append('--bundle')
+            stage('original-abt-landcover-export', export_command)
             report['tileExport'] = json.loads((work / 'export/execution.json').read_text())
             report.update(scope='original-abt-imposm-landcover-sql-and-selected-layer-export', tileExportExecuted=True)
+            if args.bundle:
+                if not report['tileExport'].get('bundleExecuted'):
+                    raise RuntimeError('Original selected-layer bundling did not finish')
+                report.update(scope='original-abt-selected-landcover-import-sql-export-and-bundle', bundleExecuted=True)
         if sha(raw) != report['inputSha256']:
             raise RuntimeError('Frozen source changed during import')
         if sha(binary) != report['imposmBinarySha256'] or any(sha(abt / item['path']) != item['sha256'] for item in report['mappingSources']):
@@ -273,8 +299,10 @@ def main():
             raise RuntimeError('Cartographic SQL or runner changed during execution')
         if any(sha(Path(path)) != digest for path, digest in export_pins.items()) or any(sha(abt / item['path']) != item['sha256'] for item in export_sources):
             raise RuntimeError('Original export tool/library/adapter/definition changed during execution')
+        if cascade_helper_sha and sha(cascade_helper) != cascade_helper_sha:
+            raise RuntimeError('Cascade component helper changed during execution')
         git_identity(abt, manifest['upstream']['abtCommit'])
-        status = 'upstream-selected-layer-export-executed' if report['tileExportExecuted'] else 'upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed'
+        status = 'upstream-selected-layer-bundle-executed' if report['bundleExecuted'] else 'upstream-selected-layer-export-executed' if report['tileExportExecuted'] else 'upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed'
         report.update(status=status, executionPerformed=True, completedUtc=now())
     except BaseException as error:
         report.update(status='failed', error=str(error), completedUtc=now())

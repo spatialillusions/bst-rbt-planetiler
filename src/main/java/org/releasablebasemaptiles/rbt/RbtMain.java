@@ -37,9 +37,10 @@ public final class RbtMain {
     if(tinyPolygons.equals("landcover")&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover reduction pilot requires --polygon-grid=tippecanoe");
     System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
     org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
-    String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts or experimental heap","jts");
-    if(!Set.of("jts","heap").contains(landcoverSimplifier))throw new IllegalArgumentException("Unknown land-cover simplifier");
+    String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts, heap or experimental postgis","jts");
+    if(!Set.of("jts","heap","postgis").contains(landcoverSimplifier))throw new IllegalArgumentException("Unknown land-cover simplifier");
     System.setProperty("rbt.landcover_simplifier",landcoverSimplifier);
+    org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.reset();
     boolean nativeRepair=args.getBoolean("native_polygon_repair","Enable experimental GEOS fallback after JTS grid-union failure",false);
     System.setProperty("rbt.native_polygon_repair",Boolean.toString(nativeRepair));
     System.setProperty("rbt.geometry_python",args.getString("geometry_python","Pinned GDAL Python interpreter for optional GEOS repair",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython()));
@@ -118,7 +119,7 @@ public final class RbtMain {
     boolean landcoverCellPartition=args.getBoolean("landcover_cell_partition","Enable experimental envelope partition of oversized land-cover cells; geometry acceptance pending",false);
     String landcoverUnion=args.getString("landcover_union","Land-cover whole-group union kernel: jts or experimental geos","jts");
     if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
-    if (landcoverUnion.equals("geos")) {
+    if (landcoverUnion.equals("geos") || landcoverSimplifier.equals("postgis")) {
       System.setProperty("rbt.landcover_union_helper_sha256",sha256(Path.of("scripts/landcover-union-worker.py")));
       System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
     } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
@@ -144,7 +145,7 @@ public final class RbtMain {
       planetiler.setOutput(output).run();RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();profile.verifyDamDependencyIndex();
       if(buildingSelection!=null)buildingSelection.verifyUnchanged();
     }
-    finally { profile.closeLookups(); }
+    finally { try{profile.closeLookups();}finally{org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.close();} }
     Map<String, Object> manifest = new LinkedHashMap<>();
     var partialSourceGeometry=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot();
     boolean unreviewedPartial=partialSourceGeometry.stream().anyMatch(row->!Boolean.TRUE.equals(row.get("reviewed")));
@@ -172,6 +173,7 @@ public final class RbtMain {
     manifest.put("polygonGrid",polygonGrid);
     manifest.put("tinyPolygonReduction",tinyPolygons);
     manifest.put("landcoverSimplifier",landcoverSimplifier);
+    manifest.put("landcoverSourceRepair",org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.diagnostics());
     manifest.put("tinyPolygonDiagnostics",org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.diagnostics());
     manifest.put("nativePolygonRepair",nativeRepair);
     manifest.put("landcoverCellPartition",landcoverCellPartition);

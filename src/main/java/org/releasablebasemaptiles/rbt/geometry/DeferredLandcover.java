@@ -54,12 +54,16 @@ public final class DeferredLandcover {
     this.nativeUnionEnabled = kernel.equals("geos");
   }
   public void add(long id, Geometry world, Map<String,Object> attributes, int currentZoom, int joinTop, int minimumZoom) {
-    if (world.isEmpty()) return;
+    addMetres(id,TO_METRES.transform(world),attributes,currentZoom,joinTop,minimumZoom);
+  }
+  /** Preserve an already projected source cascade without a world/metres round trip. */
+  public void addMetres(long id, Geometry metres, Map<String,Object> attributes, int currentZoom, int joinTop, int minimumZoom) {
+    if (metres.isEmpty()) return;
     if (sourceRows.incrementAndGet() > maximumRecords) throw new SourceBudgetExceeded("Land-cover source row budget exceeded: " + maximumRecords);
     var attrs = new LinkedHashMap<>(attributes); attrs.put("_currentZoom",currentZoom); attrs.put("_joinTop",joinTop); attrs.put("_minimumZoom",minimumZoom);
     try { attrs.put("_key",json.writeValueAsString(Arrays.asList(attrs.get("subclass"),attrs.get("leaf_type"),attrs.get("leaf_cycle"),attrs.get("intermittent")))); }
     catch (Exception e) { throw new IllegalArgumentException("Cannot encode land-cover dissolve key",e); }
-    store.add(RAW,id,attrs,TO_METRES.transform(world));
+    store.add(RAW,id,attrs,metres);
   }
   public static final class SourceBudgetExceeded extends Error { public SourceBudgetExceeded(String message) { super(message); } }
 

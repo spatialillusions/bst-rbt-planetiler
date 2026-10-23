@@ -27,6 +27,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private final Path directory;
   private final String helperSha, memoryHelperSha;
   private final int maximumVertices;
+  private final String operation;
   private final BufferedWriter calls;
   private final DataInputStream input;
   private final DataOutputStream output;
@@ -35,6 +36,11 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private boolean failed, closed;
 
   public NativeLandcoverUnion(Path root, int maximumVertices) throws Exception {
+    this(root,maximumVertices,"union");
+  }
+  public NativeLandcoverUnion(Path root, int maximumVertices,String operation) throws Exception {
+    if(!Set.of("union","make-valid").contains(operation))throw new IllegalArgumentException("Unknown native land-cover operation");
+    this.operation=operation;
     this.maximumVertices = maximumVertices;
     if (maximumVertices < 1 || maximumVertices > 100_000_000) throw new IllegalArgumentException("Invalid native land-cover vertex budget");
     Path generated = Path.of("test-output").toAbsolutePath().normalize();
@@ -47,23 +53,32 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     verifyHelpers();
     calls = Files.newBufferedWriter(directory.resolve("calls.jsonl"),StandardOpenOption.CREATE_NEW);
     try {
-      process = new ProcessBuilder(NativePolygonRepair.defaultPython(),helper.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--receipt",directory.resolve("worker.json").toString())
+      process = new ProcessBuilder(NativePolygonRepair.defaultPython(),helper.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--operation",operation,"--receipt",directory.resolve("worker.json").toString())
         .redirectError(directory.resolve("stderr.log").toFile()).start();
     } catch (IOException error) { calls.close(); io.shutdownNow(); throw error; }
     input = new DataInputStream(new BufferedInputStream(process.getInputStream()));
     output = new DataOutputStream(new BufferedOutputStream(process.getOutputStream()));
     try {
       Map<String,Object> greeting = exchange(() -> readJsonFrame(),15);
+      if(!operation.equals(greeting.get("operation")))throw new IOException("Native land-cover operation differs from request");
       if (!Objects.equals(greeting.get("formatVersion"),1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || ((Number)greeting.get("processMemoryLimitBytes")).longValue()!=2L*1024*1024*1024) throw new IOException("Unexpected native union greeting");
       session("running",null);
     } catch (Exception error) { fail(error); throw error; }
   }
 
   public synchronized Geometry union(List<Geometry> shapes, String context) throws Exception {
+    if(!operation.equals("union"))throw new IllegalArgumentException("This worker is configured for MakeValid");
+    return call(shapes,context);
+  }
+  public synchronized Geometry makeValid(Geometry shape,String context) throws Exception {
+    if(!operation.equals("make-valid"))throw new IllegalArgumentException("This worker is configured for union");
+    return call(List.of(shape),context);
+  }
+  private Geometry call(List<Geometry> shapes,String context) throws Exception {
     if (closed || failed) throw new IOException("Native union worker is not available: "+directory);
     long vertices = 0;
     for (var shape : shapes) {
-      if (!(shape instanceof Polygonal)) throw new IllegalArgumentException("Native union input must be polygonal");
+      if (operation.equals("union") && !(shape instanceof Polygonal)) throw new IllegalArgumentException("Native union input must be polygonal");
       vertices += shape.getNumPoints();
     }
     if (shapes.isEmpty() || vertices > maximumVertices) throw new IllegalArgumentException("Native union input exceeds its vertex budget or is empty");
@@ -81,10 +96,11 @@ public final class NativeLandcoverUnion implements AutoCloseable {
         }
         output.flush();
         byte[] raw = readFrame(MAX_BYTES); Map<String,Object> receipt = readJsonFrame();
+        if(!operation.equals(receipt.get("operation")))throw new IOException("Native response operation differs from request");
         String outputSha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));
         if (((Number)receipt.get("call")).longValue()!=completedCalls+1 || ((Number)receipt.get("inputGeometries")).intValue()!=shapes.size() || ((Number)receipt.get("inputVertices")).longValue()!=expectedVertices || ((Number)receipt.get("inputBytes")).longValue()!=bytes || !HexFormat.of().formatHex(digest.digest()).equals(receipt.get("inputSha256")) || !outputSha.equals(receipt.get("outputSha256")) || ((Number)receipt.get("outputBytes")).intValue()!=raw.length) throw new IOException("Native union reply identity differs from the request");
         Geometry geometry = new WKBReader().read(raw);
-        if (!geometry.isValid() || !geometry.isEmpty() && !(geometry instanceof Polygonal) || geometry.getNumPoints()>maximumVertices || ((Number)receipt.get("outputVertices")).intValue()!=geometry.getNumPoints()) throw new IOException("Native union violates output geometry/vertex requirements");
+        if (!geometry.isValid() || operation.equals("union") && !geometry.isEmpty() && !(geometry instanceof Polygonal) || geometry.getNumPoints()>maximumVertices || ((Number)receipt.get("outputVertices")).intValue()!=geometry.getNumPoints()) throw new IOException("Native operation violates output geometry/vertex requirements");
         long nonGridValues = 0; double maximumGridDistance = 0;
         for (var coordinate : geometry.getCoordinates()) for (double value : new double[]{coordinate.x,coordinate.y}) {
           if (!Double.isFinite(value)) throw new IOException("Native union returned a nonfinite coordinate");

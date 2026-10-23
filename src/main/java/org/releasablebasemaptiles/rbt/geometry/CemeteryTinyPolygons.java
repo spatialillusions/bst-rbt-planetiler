@@ -54,13 +54,23 @@ public final class CemeteryTinyPolygons {
   /** Called on clipped geometry in local 256-pixel tile units, before encoding. */
   public static Geometry intermediateGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,(1L<<(32-zoom))/256d); }
   public static long orderingId(Geometry world,String layer,int zoom,long fallback) {
-    if(!enabled(layer,zoom))return fallback;
+    boolean nativeOrder=TippecanoePolygonGrid.enabled()&&layer.equals("landcover_polygon");
+    if(!enabled(layer,zoom)&&!nativeOrder)return fallback;
     // Candidate order uses the oriented, uncut feature's arbitrary-vertex index.
     // Input tie order and Tippecanoe's full serializer behavior need a CLI oracle.
     var coordinates=orient(world).getCoordinates(); if(coordinates.length==0)return 0;
     long total=0;for(var coordinate:coordinates)total+=round(coordinate.x*0x1.0p32)+round(coordinate.y*0x1.0p32);
     var point=coordinates[(int)Long.remainderUnsigned(total,coordinates.length)];
-    return PointOrder.quadkey(round(point.x*0x1.0p32),round(point.y*0x1.0p32));
+    long x=round(point.x*0x1.0p32),y=round(point.y*0x1.0p32);
+    return nativeOrder?hilbert(x,y):PointOrder.quadkey(x,y);
+  }
+  private static long hilbert(long x,long y) {
+    x&=0xffffffffL;y&=0xffffffffL;long index=0;
+    for(long step=1L<<31;step>0;step>>=1) {
+      long rx=(x&step)==0?0:1,ry=(y&step)==0?0:1;index+=step*step*((3*rx)^ry);
+      if(ry==0){if(rx==1){x=(step-1-x)&0xffffffffL;y=(step-1-y)&0xffffffffL;}long temporary=x;x=y;y=temporary;}
+    }
+    return index;
   }
   public static VectorTile.VectorGeometry fill(double buffer,String layer,int zoom) {
     var geometry=VectorTile.encodeFill(buffer);return enabled(layer,zoom)?geometry.rescale(scale(zoom)):geometry;
@@ -102,7 +112,7 @@ public final class CemeteryTinyPolygons {
       if(reduced.reducedAway())REDUCED.increment();
       if(reduced.commands().isEmpty()){DROPPED.increment();continue;}
       Geometry result=geometry(reduced.commands(),factor);
-      if(reduced.stillNeedsSimplification())result=DouglasPeuckerSimplifier.simplify(result,tolerance);
+      if(reduced.stillNeedsSimplification())result=TippecanoePolygonGrid.enabled()?TippecanoePolygonSimplifier.simplify(result,zoom,tolerance):DouglasPeuckerSimplifier.simplify(result,tolerance);
       if(result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery feature exceeds vertex budget");
       if(TippecanoePolygonGrid.enabled())result=TippecanoePolygonGrid.tileGeometry(result,zoom);
       result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
@@ -110,7 +120,7 @@ public final class CemeteryTinyPolygons {
       if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");
       result=orient(result);
       var encoded=VectorTile.encodeGeometry(result,RbtPrecision.outputScale(zoom));
-      if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(0,encoded));OUTPUTS.increment();}else DROPPED.increment();
+      if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(TippecanoePolygonGrid.enabled()&&feature.layer().equals("landcover_polygon")?feature.id():0,encoded));OUTPUTS.increment();}else DROPPED.increment();
     }
     return output;
   }

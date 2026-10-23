@@ -1,0 +1,48 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "landcover-real-named",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          3389063,
+          5487332,
+          5925720,
+          7005443,
+          7681235,
+          7760872,
+          19816124
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/landcover-real-named.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 12445,
+          "sha256": "54c547bb59ba70fae8eb57b7e7938452f6f388f7a51bad7c43f50206eb41965f"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Complete raw dependencies of seven named real Stockholm land-cover relations. Includes holes, leaf fields and name:en. No tags/coordinates were synthesized or edited. This is selected-relation context, not complete regional/global land-cover context. Native SQL/export results are independently recorded after execution; raw staging alone claims none."
+    }
+  ]
+}

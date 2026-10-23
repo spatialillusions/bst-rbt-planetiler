@@ -56,6 +56,7 @@ class Geos:
         self.read = self.bind('GEOSGeomFromWKB_buf_r', [p, c.c_char_p, c.c_size_t], p)
         self.collection = self.bind('GEOSGeom_createCollection_r', [p, c.c_int, c.POINTER(p), c.c_uint], p)
         self.union = self.bind('GEOSUnaryUnionPrec_r', [p, p, c.c_double], p)
+        self.make_valid = self.bind('GEOSMakeValid_r', [p, p], p)
         self.write = self.bind('GEOSGeomToWKB_buf_r', [p, p, c.POINTER(c.c_size_t)], p)
         self.free = self.bind('GEOSFree_r', [p, p], None)
         self.destroy = self.bind('GEOSGeom_destroy_r', [p, p], None)
@@ -73,7 +74,7 @@ class Geos:
         method.restype = result
         return method
 
-    def request(self, stream, count, maximum_vertices):
+    def request(self, stream, count, maximum_vertices, operation='union'):
         ctx = self.init()
         if not ctx:
             raise RuntimeError('GEOS context initialization failed')
@@ -83,6 +84,8 @@ class Geos:
         input_bytes = vertices = 0
         digest = hashlib.sha256()
         try:
+            if operation not in ('union', 'make-valid') or operation == 'make-valid' and count != 1:
+                raise ValueError('MakeValid requires exactly one geometry')
             if count > maximum_vertices:
                 raise ValueError('Native union geometry count exceeds its record budget')
             for _ in range(count):
@@ -99,29 +102,29 @@ class Geos:
                     raise ValueError('GEOS cannot read input WKB')
                 inputs.append(geometry)
                 points = self.coordinates(ctx, geometry)
-                if points < 0 or self.kind(ctx, geometry) not in (3, 6) or self.valid(ctx, geometry) != 1:
+                if points < 0 or operation == 'union' and (self.kind(ctx, geometry) not in (3, 6) or self.valid(ctx, geometry) != 1):
                     raise ValueError('Native union requires individually valid polygonal input')
                 vertices += points
                 if vertices > maximum_vertices:
                     raise ValueError('Native union input exceeds the vertex budget')
-            group = self.collection(ctx, 7, (c.c_void_p * count)(*inputs), count)
+            group = self.collection(ctx, 7, (c.c_void_p * count)(*inputs), count) if operation == 'union' else inputs[0]
             if not group:
                 raise RuntimeError('GEOS collection construction failed')
             inputs.clear()  # GEOS collection owns all source geometries now.
-            result = self.union(ctx, group, .001)
+            result = self.union(ctx, group, .001) if operation == 'union' else self.make_valid(ctx, group)
             if not result:
                 raise RuntimeError('GEOS fixed-precision union failed')
             output_vertices = self.coordinates(ctx, result)
             if output_vertices < 0 or output_vertices > maximum_vertices or self.valid(ctx, result) != 1:
                 raise ValueError('Native union violates output validity/vertex budget')
-            if self.empty(ctx, result) != 1 and self.kind(ctx, result) not in (3, 6):
+            if operation == 'union' and self.empty(ctx, result) != 1 and self.kind(ctx, result) not in (3, 6):
                 raise ValueError('Native union changed output dimension')
             length = c.c_size_t()
             buffer = self.write(ctx, result, c.byref(length))
             if not buffer or length.value > MAX_BYTES:
                 raise ValueError('Native union output exceeds the byte budget or cannot be serialized')
             raw = c.string_at(buffer, length.value)
-            return raw, {'inputGeometries': count, 'inputVertices': vertices, 'outputVertices': output_vertices,
+            return raw, {'operation': operation, 'inputGeometries': count, 'inputVertices': vertices, 'outputVertices': output_vertices,
                          'inputBytes': input_bytes, 'outputBytes': len(raw), 'inputSha256': digest.hexdigest(),
                          'outputSha256': hashlib.sha256(raw).hexdigest(), 'seconds': time.monotonic() - started}
         finally:
@@ -140,6 +143,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--maximum-vertices', type=int, required=True)
     parser.add_argument('--receipt', type=Path, required=True)
+    parser.add_argument('--operation', choices=['union', 'make-valid'], default='union')
     args = parser.parse_args()
     receipt = args.receipt.resolve()
     if not receipt.is_relative_to((ROOT / 'test-output').resolve()) or receipt.exists():
@@ -148,7 +152,7 @@ def main():
         raise ValueError('Invalid native vertex budget')
     receipt.parent.mkdir(parents=True, exist_ok=True)
     state = {'status': 'starting', 'formatVersion': 1, 'pid': os.getpid(), 'calls': 0,
-             'gridSizeMetres': .001, 'maximumVertices': args.maximum_vertices,
+             'operation': args.operation, 'gridSizeMetres': .001 if args.operation == 'union' else None, 'maximumVertices': args.maximum_vertices,
              'maximumBytesPerRequest': MAX_BYTES, 'processMemoryLimitBytes': MEMORY_LIMIT}
     peak_memory = memory_budget()
     try:
@@ -163,7 +167,7 @@ def main():
             count = struct.unpack('>I', exact(source, 4))[0]
             if count == 0:
                 break
-            raw, result = geos.request(source, count, args.maximum_vertices)
+            raw, result = geos.request(source, count, args.maximum_vertices, args.operation)
             state['calls'] += 1
             result['call'] = state['calls']
             state.update(lastCall=result, peakCommittedMemoryBytes=peak_memory())
