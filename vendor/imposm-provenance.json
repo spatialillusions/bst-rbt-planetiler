@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/omniscale/imposm3",
+  "commit": "3d25f252a2d7627e1a2600b281c46cc8ec183698",
+  "files": [
+    {
+      "path": "geom/ring.go",
+      "sha256": "2d4240c1d1b8ac282822622d6ac8e4a50404b38d598e3cbb902c25bbb35ac1fe"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ],
+  "purpose": "Original licensed segment-joining reference; Java port is separate from pristine vendored source."
+}

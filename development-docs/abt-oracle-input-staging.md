@@ -1,5 +1,7 @@
 # Frozen inputs for the first actual upstream oracle
 
+**Later 23 October checkpoint:** [WSL/original Imposm operations](wsl-imposm-oracle-operations.md) supersedes the pre-restart readiness statements below. Ubuntu now runs; the identical bundle verifies in Linux; normal original ABT-generated Imposm import resolves the two ambiguous relations as valid polygons. A separate full 54-case source fixture yields two retained / 52 rejected targets. Component, import and Java pilot evidence stay distinct from still-pending complete ABT SQL/export/tile execution.
+
 23 October 2026. Implements an initial part of **ORACLE-02** in the [ABT/WSL plan](abt-oracle-and-upstream-regression-plan.md). Actual upstream execution, PostgreSQL/PostGIS, complete tile-family fixtures, shared auxiliary datasets and upstream change detection remain open. The full goal remains all 59 non-contour layers and a verified global basemap.
 
 ## What exists

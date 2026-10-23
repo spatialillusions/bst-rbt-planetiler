@@ -1,5 +1,7 @@
 # Land-cover source failures and VW performance controls
 
+**Later 23 October original-execution result:** [WSL/Imposm operations](wsl-imposm-oracle-operations.md) resolves the raw duplicate-edge ambiguity through original normal ABT-generated import: both relations produce valid polygons. The other 52 targets reject original ring assembly; no source waivers were added automatically. A focused default-off Java pilot preserves duplicate members/joins and recovers the two source geometries; all 1,843 Stockholm tiles remain byte-identical. The broader pilot changes 227 tiles and is not adopted. The old global process described below was cancelled for the authorized restart; do not resume it in place.
+
 23 October 2026. Supplements P4/P6/P8/P9 in the [implementation plan](implementation-plan.md). The ordinary global land-cover attempt remains diagnostic and **unaccepted**. This work separates source assembly failures from an independently measured simplification bottleneck. Neither changes active jobs' frozen artifacts or weakens their rejection gates.
 
 ## Current global attempt

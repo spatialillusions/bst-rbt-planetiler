@@ -23,6 +23,9 @@ public final class RbtMain {
     String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
     if (!java.util.List.of("imposm","planetiler").contains(nodeCoordinates)) throw new IllegalArgumentException("Unknown OSM coordinate mode: " + nodeCoordinates);
     System.setProperty("rbt.node_coordinates",nodeCoordinates);
+    String multipolygonSegments = args.getString("multipolygon_segments","OSM segment joining pilot: planetiler, imposm-duplicates or imposm","planetiler");
+    if (!java.util.Set.of("planetiler","imposm-duplicates","imposm").contains(multipolygonSegments)) throw new IllegalArgumentException("Unknown multipolygon segment mode");
+    System.setProperty("rbt.multipolygon_segments",multipolygonSegments);
     String polygonRepairOrder=args.getString("polygon_repair_order","Polygon repair ordering: planetiler or experimental canonical","planetiler");
     if(!Set.of("planetiler","canonical").contains(polygonRepairOrder))throw new IllegalArgumentException("Unknown polygon repair order: "+polygonRepairOrder);
     System.setProperty("rbt.canonical_polygon_repair",Boolean.toString(polygonRepairOrder.equals("canonical")));
@@ -160,6 +163,7 @@ public final class RbtMain {
     manifest.put("enabledLayers", enabled.stream().sorted().toList()); manifest.put("knownGaps", profile.extraArchiveMetadata().get("rbt:known_gaps"));
     manifest.put("tagCompatibility", mappings.compatibility());
     manifest.put("nodeCoordinates",nodeCoordinates);
+    manifest.put("multipolygonSegments",multipolygonSegments);
     manifest.put("polygonRepairOrder",polygonRepairOrder);
     manifest.put("tinyPolygonReduction",tinyPolygons);
     manifest.put("landcoverSimplifier",landcoverSimplifier);

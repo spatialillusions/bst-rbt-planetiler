@@ -1,5 +1,7 @@
 # Real ABT reference runs under WSL and upstream regression tracking
 
+**Later 23 October implementation:** [WSL/original Imposm operations](wsl-imposm-oracle-operations.md) records a working Ubuntu WSL2 runtime, Linux staged-byte verification, pristine pinned native builds and actual original ABT-generated normal Imposm/PostGIS import. The two duplicate-edge cases are valid upstream polygons, now covered by an independently expected Java pilot. All 54 complete raw source failures were checked: 52 reject upstream and two retain. This closes initial Linux readiness/import substeps, not the complete auxiliary/SQL/export/Tippecanoe or newer-upstream gates. Earlier live-job/no-distro paragraphs below are historical.
+
 Added 23 October 2026 following the user's WSL installation update. This supplements **P2-05, P8-01/P8-04/P8-05 and P9-02/P9-06** in the [implementation plan](implementation-plan.md). The existing Planetiler/global jobs continue independently. This document plans an executable reference harness; no Linux ABT pipeline run is claimed yet.
 
 ## Purpose and current readiness

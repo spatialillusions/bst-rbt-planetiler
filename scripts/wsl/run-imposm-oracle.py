@@ -1,0 +1,226 @@
+"""Run a tiny frozen ABT-generated Imposm import in a private Linux database.
+
+No auxiliary ingestion, cartographic SQL or tile export is claimed. Inputs and
+upstream checkouts stay immutable; every invocation needs a fresh work path.
+"""
+import argparse
+from contextlib import closing
+import hashlib
+import importlib.util
+import json
+import os
+import pwd
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+from urllib.parse import urlencode
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from lib.owned_process import run, now
+
+spec = importlib.util.spec_from_file_location('oracle_staging', ROOT / 'scripts/stage-abt-oracle.py')
+staging = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(staging)
+
+
+def sha(path):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
+
+
+def git_identity(path, expected):
+    revision = subprocess.check_output(['git', '-C', str(path), 'rev-parse', 'HEAD'], text=True).strip()
+    if revision != expected:
+        raise ValueError('Upstream checkout differs from frozen manifest: ' + str(path))
+    for flags in [[], ['--cached']]:
+        subprocess.run(['git', '-C', str(path), 'diff', *flags, '--exit-code'], check=True, capture_output=True)
+    return revision
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runtime', type=Path, required=True)
+    parser.add_argument('--staged', type=Path, required=True)
+    parser.add_argument('--work-directory', type=Path, required=True)
+    parser.add_argument('--manifest', type=Path, default=ROOT / 'config/abt-oracle-fixtures.json')
+    parser.add_argument('--case', default='landcover-duplicate-edges')
+    parser.add_argument('--workers', type=int, default=2)
+    args = parser.parse_args()
+    if sys.platform != 'linux' or os.getuid() == 0:
+        raise ValueError('Run as the ordinary WSL Linux user, not root')
+    if not 1 <= args.workers <= 4:
+        raise ValueError('Tiny oracle supports one to four Imposm workers')
+    manifest_path = args.manifest.resolve()
+    verification = staging.verify(manifest_path, args.case, args.staged.resolve())
+    _, manifest, case = staging.load_case(manifest_path, args.case)
+    targets = case['comparison']['relationIds']
+    raw = args.staged.resolve() / case['inputs'][0]['staged']
+    if raw.stat().st_size > 16 * 1024**2:
+        raise ValueError('Tiny import input exceeds 16 MiB')
+    runtime = args.runtime.resolve()
+    abt = runtime / ('abt-' + manifest['upstream']['abtCommit'])
+    imposm_source = runtime / ('imposm3-' + manifest['upstream']['imposmCommit'])
+    git_identity(abt, manifest['upstream']['abtCommit'])
+    git_identity(imposm_source, manifest['upstream']['imposmCommit'])
+    binary = runtime.parent / 'bin/imposm'
+    binary_details = subprocess.check_output(['go', 'version', '-m', str(binary)], text=True)
+    if 'vcs.revision=' + manifest['upstream']['imposmCommit'] not in binary_details:
+        raise ValueError('Binary build metadata does not identify the selected Imposm revision')
+    work = args.work_directory.resolve()
+    allowed = (Path.home() / 'rbt-oracle/runs').resolve()
+    if not work.is_relative_to(allowed) or work == allowed or work.exists() or str(work).startswith('/mnt/') or not re.fullmatch(r'/[A-Za-z0-9_./-]+', str(work)):
+        raise ValueError('Use a fresh directory under ~/rbt-oracle/runs on the Linux filesystem')
+    work.parent.mkdir(parents=True, exist_ok=True)
+    if subprocess.check_output(['stat', '-f', '-c', '%T', str(work.parent)], text=True).strip() != 'ext2/ext3':
+        raise ValueError('Private database requires the Linux ext4 filesystem')
+    work.mkdir(mode=0o700)
+    os.chmod(work, 0o700)
+    socket = work / 'socket'
+    if len(str(socket).encode()) > 90:
+        raise ValueError('Private PostgreSQL socket path is too long')
+    socket.mkdir(mode=0o700)
+    data = work / 'database'
+    pg = Path('/usr/lib/postgresql/18/bin')
+    receipt = work / 'execution.json'
+    report = {'formatVersion': 1, 'status': 'running', 'startedUtc': now(), 'parityAccepted': False,
+              'scope': 'original-abt-imposm-import', 'fullAbtExecuted': False, 'tileExportExecuted': False,
+              'inputVerification': verification, 'inputSha256': sha(raw), 'inputBytes': raw.stat().st_size,
+              'targetRelationIds': targets,
+              'upstream': manifest['upstream'], 'imposmBinarySha256': sha(binary),
+              'imposmBuildMetadata': binary_details, 'stages': [], 'privateDatabaseStopped': False}
+    write(receipt, report)
+    started = time.monotonic()
+    environment = os.environ.copy()
+    environment.update(GOMAXPROCS=str(args.workers), GOMEMLIMIT='512MiB', AWS_EC2_METADATA_DISABLED='true')
+    # Imposm's writer concurrency follows GOMAXPROCS; never inherit the host CPU count.
+    environment['PATH'] = str(binary.parent) + os.pathsep + environment['PATH']
+
+    def guard():
+        if time.monotonic() - started > 600:
+            raise RuntimeError('Oracle exceeded its ten-minute wall-clock budget')
+        if shutil.disk_usage(work).free < 10 * 1024**3:
+            raise RuntimeError('Oracle reached the ten-GiB free-space reserve')
+        if sum(p.stat().st_size for p in work.rglob('*') if p.is_file()) > 2 * 1024**3:
+            raise RuntimeError('Oracle exceeded its two-GiB work budget')
+
+    def stage(name, command):
+        directory = work / 'stages' / name
+        directory.mkdir(parents=True)
+        run(command, directory, name, environment, guard, work)
+        state = json.loads((directory / 'native-run.json').read_text())
+        report['stages'].append(state)
+        write(receipt, report)
+
+    try:
+        guard()
+        os.environ['AWS_EC2_METADATA_DISABLED'] = 'true'
+        sys.path.insert(0, str(abt / 'abtv2-tools'))
+        import yaml
+        from abt.osm_data_model import ImposmMappingFile, ImposmManagement, load_imposm_base
+        from abt.importer.importer import ImportImposm
+        mapping_root = abt / 'rbt-schema/import'
+        mappings = sorted((mapping_root / 'osm').glob('*.yml'))
+        manager = ImposmManagement(mapping_files=[ImposmMappingFile.from_yaml(p) for p in mappings],
+                                   base=load_imposm_base(mapping_root / 'imposm_base.yml'))
+        mapping_file = work / 'imposm-mapping.yml'
+        mapping_file.write_text(yaml.safe_dump(manager.combined_mapping), encoding='utf-8')
+        # Imposm holds one COPY connection per mapped table, even with two
+        # geometry workers. This is a connection count, not a worker count.
+        maximum_connections = 2 * len(mappings) + 16
+        if maximum_connections > 128:
+            raise ValueError('Mapping exceeds the bounded private-connection budget')
+        report['privateDatabaseBudgets'] = {'sharedBuffersMiB': 64, 'workMemMiB': 4,
+                                            'maxConnections': maximum_connections, 'imposmWorkers': args.workers}
+        report['mappingSources'] = [{'path': str(p.relative_to(abt)), 'sha256': sha(p)}
+                                    for p in [mapping_root / 'imposm_base.yml', *mappings]]
+        report['combinedMappingSha256'] = sha(mapping_file)
+        stage('initdb', [pg / 'initdb', '-D', data, '--no-locale', '--encoding=UTF8',
+                         '--auth-local=trust', '--auth-host=reject'])
+        with (data / 'postgresql.conf').open('a') as config:
+            config.write(f"\nlisten_addresses = ''\nport = 55432\nunix_socket_directories = '{socket}'\n"
+                         f"shared_buffers = '64MB'\nwork_mem = '4MB'\nmax_connections = {maximum_connections}\n"
+                         "max_parallel_workers = 0\nmax_worker_processes = 2\n"
+                         "statement_timeout = '60s'\nlock_timeout = '10s'\n")
+        stage('start-private-postgres', [pg / 'pg_ctl', '-D', data, '-l', work / 'postgres.log', '-w', 'start'])
+        import psycopg2
+        connection_args = {'host': str(socket), 'port': 55432, 'user': pwd.getpwuid(os.getuid()).pw_name, 'connect_timeout': 10}
+        connection = psycopg2.connect(dbname='postgres', **connection_args)
+        try:
+            connection.autocommit = True
+            with connection.cursor() as cursor:
+                cursor.execute('CREATE DATABASE oracle')
+        finally:
+            connection.close()
+        with closing(psycopg2.connect(dbname='oracle', **connection_args)) as connection:
+            connection.autocommit = True
+            with connection.cursor() as cursor:
+                cursor.execute('CREATE EXTENSION postgis; CREATE EXTENSION hstore;')
+                cursor.execute('SELECT version(), PostGIS_Full_Version()')
+                report['databaseVersions'] = list(cursor.fetchone())
+        uri = 'postgis:///' + 'oracle?' + urlencode({'host': str(socket), 'port': 55432, 'sslmode': 'disable'})
+        importer = ImportImposm(mapping=mapping_file, pbf=raw, pg_uri=uri, pg_schema='oracle',
+                                cache_directory=work / 'imposm-cache')
+        command = importer.cmd
+        if command[command.index('-srid') + 1] != '4326':
+            raise ValueError('Review upstream SRID change before adopting it')
+        stage('original-abt-imposm-import', command)
+        with closing(psycopg2.connect(dbname='oracle', **connection_args)) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT osm_id, class, subclass, ST_SRID(geometry), ST_IsValid(geometry), "
+                               "ST_IsEmpty(geometry), ST_GeometryType(geometry), ST_NPoints(geometry), "
+                               "ST_Area(geometry::geography), encode(ST_AsEWKB(geometry),'hex') "
+                               "FROM oracle.osm_landcover_polygon WHERE osm_id = ANY(%s) ORDER BY osm_id", ([-i for i in targets],))
+                columns = ['osmId', 'class', 'subclass', 'srid', 'valid', 'empty', 'geometryType', 'points',
+                           'geographyAreaSquareMetres', 'ewkbHex']
+                report['targetRows'] = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                cursor.execute('SELECT count(*) FROM oracle.osm_landcover_polygon')
+                report['landcoverRowsIncludingMemberWays'] = cursor.fetchone()[0]
+        if sha(raw) != report['inputSha256']:
+            raise RuntimeError('Frozen source changed during import')
+        if sha(binary) != report['imposmBinarySha256'] or any(sha(abt / item['path']) != item['sha256'] for item in report['mappingSources']):
+            raise RuntimeError('Original binary or mapping sources changed during import')
+        report.update(status='upstream-import-executed', executionPerformed=True, completedUtc=now())
+    except BaseException as error:
+        report.update(status='failed', error=str(error), completedUtc=now())
+        raise
+    finally:
+        pidfile = data / 'postmaster.pid'
+        if pidfile.exists():
+            state = pidfile.read_text().splitlines()
+            command_line = Path('/proc', state[0], 'cmdline') if state and state[0].isdecimal() else None
+            command = command_line.read_bytes().split(b'\0') if command_line and command_line.exists() else []
+            data_flag = command.index(b'-D') if b'-D' in command else -1
+            owns_process = (data_flag >= 0 and data_flag + 1 < len(command) and
+                            Path(os.fsdecode(command[data_flag + 1])).resolve() == data.resolve())
+            if len(state) < 2 or Path(state[1]).resolve() != data.resolve() or not owns_process:
+                report['privateDatabaseStopError'] = 'Private database identity mismatch; no stop attempted'
+            else:
+                try:
+                    stopped = subprocess.run([pg / 'pg_ctl', '-D', data, '-m', 'fast', '-w', 'stop'],
+                                             capture_output=True, text=True, timeout=30)
+                    report['privateDatabaseStopped'] = stopped.returncode == 0 and not pidfile.exists()
+                    report['privateDatabaseStopLog'] = stopped.stdout + stopped.stderr
+                except subprocess.TimeoutExpired as error:
+                    report['privateDatabaseStopError'] = str(error)
+        else:
+            report['privateDatabaseStopped'] = True
+        report['elapsedSeconds'] = time.monotonic() - started
+        if not report['privateDatabaseStopped']:
+            report['status'] = 'failed-private-database-cleanup'
+        write(receipt, report)
+    if not report['privateDatabaseStopped']:
+        raise RuntimeError('Private database cleanup failed; inspect the receipt before another run')
+    print(json.dumps({'status': report['status'], 'targetRows': len(report.get('targetRows', [])),
+                      'privateDatabaseStopped': report['privateDatabaseStopped'], 'receipt': str(receipt)}))
+
+
+if __name__ == '__main__':
+    main()

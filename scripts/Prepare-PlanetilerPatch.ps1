@@ -129,7 +129,36 @@ foreach ($file in $manifest.files) {
   public static double decodeWorldY(long encoded) {
     if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.worldY(encoded);
 '@
+    } elseif ($file.path -like '*/OsmReader.java') {
+        $text = Replace-ExactlyOnce $text '      Set<Long> added = new HashSet<>();' "      Set<Long> added = new HashSet<>();`n      boolean duplicateMembers = false;"
+        $text = Replace-ExactlyOnce $text '          if (!added.add(member.ref())) {' "          boolean duplicate = !added.add(member.ref());`n          duplicateMembers |= duplicate;`n          if (duplicate && !RbtImposmSegments.preserveDuplicates()) {"
+        $text = Replace-ExactlyOnce $text 'return OsmMultipolygon.build(rings, nodeLocations, id());' 'return OsmMultipolygon.buildWithMemberPolicy(rings, nodeLocations, id(), duplicateMembers);'
     } elseif ($file.path -like '*/OsmMultipolygon.java') {
+        $text = Replace-ExactlyOnce $text '    return doBuild(rings, nodeCache, osmId, minGap, false);' '    return buildWithPolicy(rings, nodeCache, osmId, minGap, RbtImposmSegments.enabled());'
+        $text = Replace-ExactlyOnce $text '  private static Geometry doBuild(' @'
+  public static Geometry buildWithMemberPolicy(List<LongArrayList> rings,
+    OsmReader.NodeLocationProvider nodeCache, long osmId, boolean duplicateMembers) throws GeometryException {
+    return buildWithPolicy(rings, nodeCache, osmId, MIN_CLOSE_RING_GAP, RbtImposmSegments.useForRelation(duplicateMembers));
+  }
+
+  private static Geometry buildWithPolicy(List<LongArrayList> rings,
+    OsmReader.NodeLocationProvider nodeCache, long osmId, double minGap, boolean imposm) throws GeometryException {
+    Geometry result = doBuild(rings, nodeCache, osmId, minGap, false, imposm);
+    return imposm ? RbtImposmSegments.makeValid(result) : result;
+  }
+
+  private static Geometry doBuild(
+'@
+        $text = Replace-ExactlyOnce $text @'
+    boolean fix
+  ) throws GeometryException {
+'@ @'
+    boolean fix,
+    boolean imposm
+  ) throws GeometryException {
+'@
+        $text = Replace-ExactlyOnce $text 'return doBuild(rings, nodeCache, osmId, minGap, true);' 'return doBuild(rings, nodeCache, osmId, minGap, true, imposm);'
+        $text = Replace-ExactlyOnce $text 'List<LongArrayList> idSegments = connectPolygonSegments(rings);' 'List<LongArrayList> idSegments = imposm ? RbtImposmSegments.connect(rings) : connectPolygonSegments(rings);'
         $text = Replace-ExactlyOnce $text 'getClosedRings(nodeCache, minGap, fix, idSegments)' 'getClosedRings(nodeCache, minGap, fix, idSegments, osmId)'
         $text = Replace-ExactlyOnce $text 'List<LongArrayList> idSegments) throws GeometryException {' 'List<LongArrayList> idSegments, long osmId) throws GeometryException {'
         $text = Replace-ExactlyOnce $text '    List<Ring> polygons = new ArrayList<>(idSegments.size());' "    List<Ring> polygons = new ArrayList<>(idSegments.size());`n    int unclosed = 0;"

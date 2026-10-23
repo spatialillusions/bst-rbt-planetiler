@@ -28,6 +28,10 @@
     {
       "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/reader/osm/OsmMultipolygon.java",
       "sha256": "d5614365032decba64dab02bd6076205e42f23fbfc5468b11d2bc2d7cbcf2a87"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/reader/osm/OsmReader.java",
+      "sha256": "e9d9a6322f38993e1bd9268239cf8840cfb34b6d3469ed9d2c103bdad6cd8d35"
     }
   ]
 }

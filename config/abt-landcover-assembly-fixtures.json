@@ -1,0 +1,95 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "landcover-global-assembly-failures",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          1401146,
+          4504914,
+          6162390,
+          6162420,
+          6162481,
+          8757294,
+          8814782,
+          9396802,
+          10255808,
+          11078437,
+          11748556,
+          12214255,
+          12214260,
+          16079555,
+          16111967,
+          16111982,
+          16115405,
+          16116927,
+          16116948,
+          16171339,
+          16173993,
+          16263357,
+          16263367,
+          16263560,
+          16270207,
+          18397568,
+          18765106,
+          19257422,
+          19606995,
+          19855861,
+          21039485,
+          21222012,
+          21254445,
+          21291053,
+          21365033,
+          21369761,
+          21376614,
+          21377125,
+          21379441,
+          21387748,
+          21394662,
+          21394943,
+          21395000,
+          21395001,
+          21395002,
+          21396460,
+          21399719,
+          21400039,
+          21401549,
+          21401626,
+          21408825,
+          21409253,
+          21411721,
+          21411723
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "test-output/source-audits/global-landcover-v1/relations.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 1350419,
+          "sha256": "6c074c653544890ee318f89ba56701fb52863d6df8f9414da0ca5af6ee8052fb"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Complete raw recursive subgraphs for all 54 failures of the exact cfeb4fff landcover source, plus one nested dependency. Frozen input is retained outside Git and recreated with audit-osm-relations.py using the recorded source/IDs. This is source import/assembly evidence before cartographic SQL/export; no source waiver or global parity is asserted."
+    }
+  ]
+}
