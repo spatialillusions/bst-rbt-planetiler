@@ -18,7 +18,7 @@ This extends the [seven-relation case](real-landcover-native-operations.md). It 
 | NLC-08 | [~] | Twenty five-style pairs rendered, covered and measured; inspect residual patterned-fill differences. Visual acceptance remains open. |
 | NLC-09 | [ ] | Add a bounded full-regional original execution tier and use the complete 13.6 MB parent on both sides. Prove aggregate resources and full union context before expanding input limits. |
 | NLC-10 | [ ] | Exercise nested/near-gap/polar/large geometries and competing/tied labels. Preserve strict whole-execution comparisons and negative controls. |
-| NLC-11 | [ ] | Forward and pin every optional mode in managed family arguments/signatures; verify fresh/resumed-run drift rejection and default preservation. |
+| NLC-11 | [x] | [Managed options](managed-landcover-mode-operations.md) forward/pin every exposed pilot, verify receipt values, cache drift rejection and default preservation. Global default adoption stays open. |
 | NLC-12 | [ ] | Measure equivalent complete workloads, adopt only accepted modes, review the 52 original rejected sources individually, then run a fresh guarded global family. |
 
 `[x]` means verified within the stated scope; `[~]` means evidence exists but acceptance remains open. Update this table and add durable evidence in the same change as implementation.
@@ -160,7 +160,7 @@ For **NLC-09**, first add a separate regional resource tier; do not merely incre
 
 For **NLC-10**, add independent original executions for nested multipolygons, near-gap/duplicate segments, polar precision, holes and large cells; test zoom thresholds, final point buffer edges and tied label priorities. An actual native ordering variant needs its own full execution receipt, input/tool pins and bounded regression expectation. No generic order waiver is permitted.
 
-For **NLC-11**, update managed family parsing, command forwarding, run identity, signatures, resume drift rejection and documentation together. Bind `multipolygon-segments`, `landcover-simplifier`, `landcover-union`, `polygon-grid`, `point-grid` and `tiny-polygon-reduction`, plus the relevant helpers/toolchain. Defaults must preserve current output. Do not modify any of the live building job's 21 pinned files or replace its frozen artifact while it runs.
+For **NLC-11**, [managed option forwarding/signatures](managed-landcover-mode-operations.md) are now verified, including seven explicit settings, helper/runtime pins, exact build-receipt checks, unchanged-cache reuse, changed-mode rejection and default preservation. Keep those controls when extending modes. This does not adopt a global default. Do not modify any of the live building job's 21 pinned files or replace its frozen artifact while it runs.
 
 For **NLC-12**, first avoid hashing the complete ~14 GB source separately inside every source-error branch, then create individual evidence-backed reviews for the 52 sources rejected by actual upstream import. Keep the two accepted duplicate-edge fixes and all source-loss gates explicit. Benchmark complete equivalent source/union/export work with total elapsed time, disk, aggregate peak memory, all workers and cleanup. A tiny kernel or neighbourhood run is not a global speedup. The cancelled global land-cover job requires fresh work/output; its old partial archive cannot be resumed/adopted. Combine accepted global families and the separately authorized contours/peaks only after the existing family/terrain/full-basemap gates pass.
 

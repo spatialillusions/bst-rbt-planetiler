@@ -1,0 +1,674 @@
+{
+  "formatVersion": 1,
+  "recordedUtc": "2026-10-23T19:04:23.093933+00:00",
+  "status": "managed-mode-forwarding-signatures-and-default-output-verified",
+  "parityAccepted": false,
+  "globalOutputAccepted": false,
+  "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+  "scope": "Windows managed family forwarding and receipt identity; full regional default output preservation",
+  "controls": {
+    "status": "complete",
+    "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+    "selectedSource": {
+      "status": "complete",
+      "kind": "independent-osm-family-v1",
+      "family": "landcover",
+      "parentSourceSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+      "parentSource": "D:\\GitHub\\bst-rbt-planetiler\\src\\test\\resources\\fixtures\\landcover-stockholm-neighborhood.osm.pbf",
+      "parentBytes": 162628,
+      "parentProcessingBounds": null,
+      "signature": {
+        "family": "landcover",
+        "parentSourceSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+        "parentBytes": 162628,
+        "parentMtimeNs": 1792777827024096500,
+        "pins": {
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-independent-osm.py": "44ab3d05de23202c1aea7e70bab93260a00a400fe1aae62adfad39332b905731",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-context.py": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\independent-osm-families.json": "1e6ca77b287694d82c3cd11eca75bbc770fd2e53428243d482ba0d73eb68505e",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-area-rules.json": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-relation-member-rules.json": "ff31acae03c3ad16e50648a54802d814bc4adf07e8f6bd9fab6b781368c1bc77",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926"
+        },
+        "recipe": {
+          "mappingTable": "landcover_polygon",
+          "completeLayers": [
+            "landcover_polygon",
+            "landcover_label"
+          ],
+          "areaRulesSha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+          "contextScope": "complete-parent-input",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "description": "Derive every inclusion filter from the pinned landcover_polygon mapping. Keep whole parent geometries before area filters, cascades, cell unions and cross-cell reconciliation.",
+          "filters": [
+            "nwr/boundary=forest",
+            "nwr/crop=grass,rice",
+            "nwr/geological=cone,dyke,glacial_erratic,inselberg,limestone_pavement,meteor_crater,monocline,moraine,pingo,rock_glacier,sinkhole,tor,volcanic_caldera_rim,volcanic_lava_field,volcanic_vent",
+            "nwr/landcover=dry_swamp,fell,grass,mostly_rock,sand,scrub,shrubbery,trees,wetland",
+            "nwr/landform=beach,dune_system",
+            "nwr/landuse=allotments,bare_rock,farm,farmland,forest,grass,grassland,heath,meadow,orchard,paddy,plant_nursery,recreation_ground,sand,scree,scrub,tree,village_green,vineyard,wetland",
+            "nwr/natural=arete,bare_rock,beach,blockfield,cliff,dry_lake,dune,earth_bank,fell,forest,glacier,grass,grassland,heath,marsh,moor,mud,reef,rock,sand,scree,scrub,shingle,shoal,shrubbery,sinkhole,tree,tree_row,tundra,wetland,wood",
+            "nwr/wetland=bog,dambo,fen,mangrove,marsh,mud,reedbed,saltern,saltmarsh,string_bog,swamp,tidalflat,wet_meadow"
+          ]
+        }
+      },
+      "signatureSha256": "f3d10edce3594eebb0cb3c62fff3d7b95812d0bf82d3a072dd67baadff52e0f6",
+      "sha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+      "bytes": 162628,
+      "nodeReferences": "complete",
+      "areaMembers": {
+        "status": "complete",
+        "areaRelations": 30,
+        "ways": 836,
+        "requiredWayMembers": 157,
+        "missingRequiredWayMembers": 0,
+        "missingIgnoredWayMembers": 0,
+        "examples": [],
+        "inputSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+        "inputBytes": 162628,
+        "checker": "disk-bounded-merge-v1",
+        "checkerSha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca",
+        "areaRulesSha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+        "sqlitePageCacheBytes": 67108864,
+        "maximumDatabaseBytes": 107374182,
+        "scratchBytes": 24576
+      },
+      "waterwayMembers": {
+        "status": "complete",
+        "ways": 836,
+        "matchedRelations": 0,
+        "requiredWayMembers": 0,
+        "missingRequiredWayMembers": 0,
+        "missingRelations": [],
+        "missingRelationsCount": 0,
+        "examples": [],
+        "ruleSha256": "ff31acae03c3ad16e50648a54802d814bc4adf07e8f6bd9fab6b781368c1bc77",
+        "note": "Conservatively requires closed-way members too; geometry eligibility is evaluated by the profile. Missing relation examples are capped at 100.",
+        "inputSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+        "inputBytes": 162628,
+        "checker": "disk-bounded-merge-v1",
+        "checkerSha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca",
+        "areaRulesSha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+        "sqlitePageCacheBytes": 67108864,
+        "maximumDatabaseBytes": 107374182,
+        "scratchBytes": 24576
+      },
+      "sourceSelection": {
+        "completeLayers": [
+          "landcover_polygon",
+          "landcover_label"
+        ],
+        "contextScope": "complete-parent-input",
+        "auxiliaryOnlyLayers": [],
+        "auxiliaryOnlyMaxzoom": -1
+      },
+      "scope": "Entire selected family over the supplied parent; global ranks require a complete global parent. Auxiliary/other base layers are not claimed.",
+      "capacity": {
+        "checkedUtc": "2026-10-23T19:01:23.443082+00:00",
+        "freeBytes": 2131866406912,
+        "maximumOutputBytes": 10737418,
+        "contextAndSortBytes": 214748364,
+        "reservedFreeBytes": 68719476736,
+        "additionalReservedBytes": 85899345920,
+        "pendingCatalogBytes": 0,
+        "requiredBytes": 154844308438
+      },
+      "startedUtc": "2026-10-23T19:01:23.444081+00:00",
+      "completedUtc": "2026-10-23T19:01:29.492119+00:00"
+    },
+    "nativeReceipt": {
+      "status": "validated-family-development",
+      "parityAccepted": false,
+      "signatureSha256": "23f9412f39df8e3544b77151b4b99684300b166d52cef044ec5181da67bef1ca",
+      "signature": {
+        "family": "landcover",
+        "input": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\selected.osm.pbf",
+        "sourceSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+        "parentSourceSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+        "pins": {
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-independent-family.py": "dbeec877d244540f1a70c750b25d04df899cf012e092a59b84a2c4076029eb6e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-independent-osm.py": "44ab3d05de23202c1aea7e70bab93260a00a400fe1aae62adfad39332b905731",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Run-Rbt.ps1": "2380a94bcf33021b4d6aae208e71cd1520b5d3922bc9edde20698ee0740409e5",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Measure-Rbt.ps1": "f575c968cf4b915bae723ae986c757373cbc1d3a8707cec7559419a1c438fde1",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Use-Toolchain.ps1": "bf4ba5d995d88d947aecbb1bb58bea81719c0d989e7d074300b62508a300bad8",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\independent-osm-families.json": "1e6ca77b287694d82c3cd11eca75bbc770fd2e53428243d482ba0d73eb68505e",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-area-rules.json": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\source-geometry-exceptions.json": "911aba38f700126e4d752ca777d0a582023a26907956714cf1aaf9d16b6534a5",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\selected.osm.pbf.source.json": "e877807fdb7730468e2bb69a5bd591589761d079699e9b43eb5f45a19b5f0bb3",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\native\\frozen-profile.jar": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Start-IndependentFamily.ps1": "98d14a959a3c06bedf2745d34f2ed62a5cdff342d181002dc24ffada0b225d7b",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Resolve-SharedJava.ps1": "5baa6bb5f8872ee9e703cf14c79003d1ad55aea670daa1be9de2ca9d0df400a7",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\release": "86e5e51658bb2b9cf064b3957d81ac39abdb346b2cac19867c1625dd19d440d9",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aerialway_linestring.yml": "04928409ad00323889aa3514116e1012e09337dae36332318e71182ef3584ac8",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_linestring.yml": "0545cafa8a9eecc909004d41c4f13a06603471f349e62e847edc1adf81c94b98",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_point.yml": "a17011e1aa59239bd56a89b54b491f24afa127e1e5f2bd58ef34c9513b1223be",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_polygon.yml": "37f04a312677389d256a7042c3a670c88b90c52f0e2dc81ba5dc0e6280411e30",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_linestring.yml": "8de7ffa2b9a0a0466e93a6a5119faf704f9a622019736bb91650d1a42daf27fd",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_point.yml": "a630157e475812942277d9c18016acfe98029f09e49b1085b2bf3973c795efd6",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_polygon.yml": "6af8a33ec17dc0479bede3c6726591dee96ad93cf245667424963a2204eca498",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_relation.yml": "70be35d6b606fe1aef2b2083a79bb48f527bfc124a6d38a37f4b598978ff70f7",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\builtup_area.yml": "8b90a17a2bf304795a878fbc06033c60ef41ff3537e0e368289106e5d3cbc0d9",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\city_point.yml": "6e8edbe1a1dd776a7ec9552b47799b845a9fadcecfd232f55309b8f7642da508",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\country_point.yml": "334b56df292c343f5496570709ed4e4ee76f961a49e7780d7843762a5b34c3da",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_linestring.yml": "e8b6edbd9339f4593a49c7b8d82f995514ece0a8be72a05f8da01bfcd9692c64",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_point.yml": "278a5cf959cd8b68279862facccc260f152905498c0e01b38910ac21f4d7c187",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_polygon.yml": "4b5c6028e26f3257a3fd1d16fef8417ce4fe80f5e8246d2ca2c87d03cf1af992",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_relation.yml": "6387c2be7d36cafaff489c26d1abce21143dadf49fea2e330c6264522a7b1d6e",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_point.yml": "aa0eaadc23c39b1a4d45c085ed7516154960f3a1dbf60e295c467acbeaad72e8",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_polygon.yml": "6a22ff2eee10e421255d598c6297d6990a4e546c0461485366de2816f142cc8c",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landcover_polygon.yml": "e4a75932b37f07b587ca82c207eb6e8682b08a89bdccda8f16953c01a4a3ecdb",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landuse_polygon.yml": "368d3bdb53b7b8ad9b16f038cb5fdfc40adb98ddfae4b83556419e266781a410",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_linestring.yml": "dcf7fe256cf4b37cb90e2368ebb8bbb4c63cea3e38d233a381741d336f70b63c",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_point.yml": "06553ed6426a79799ad72ed8d44fd0e9508604ea2ad0fc3cca8a0b314fc21f17",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\park_polygon.yml": "f8bd58332724100921c323b88624e030922d8184c4a6659473c4ebef1ab9bf98",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_linestring.yml": "b60c88d27a8952e2cfd1066528e26a3910a0972faf47fcdbaf1a2af70bb22b75",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_polygon.yml": "fb9b4d1a6fc804f45ef6167c0d075c8815a2890154740cfb057a3a23fb75cc6c",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_point.yml": "08fd87e9b99bcb25b7a638a5684b3dbc419fa845563d873ac2e7adcee3ec4778",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_polygon.yml": "9c55e8b4fd2a48861de442565b301fca75568a600498eaf88c0f950755e46183",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\railway_linestring.yml": "ef24a7e8642b09f9a513ffad12ce3511c22c3bb1b4764f0d01f09c5050232dbe",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\shipway_linestring.yml": "1a9de60163cb296a98526a3d20a9922f822c39183dedc315e4a2631b2701dff0",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\state_point.yml": "d868891f1227fcc9c82bec2f1337157b3143a3f09fd418a93bbdd5a74519ed61",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_point.yml": "ef32e3966f15db79dc77740b0de28ff013d6dfdaaf1c1d5cc1714fe9d848113a",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_polygon.yml": "fdc110c6562fbcff59bc3077135adfd485890fdacd965ca7eabf5206fb2d5375",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_linestring.yml": "d121561da15409e4395ed8d35d08536239b096ae1c45656c32f8098518f3705b",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_point.yml": "30394878f07490d41937851262a6815be4179824921ce8b25b5558b173c30070",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_polygon.yml": "c736b30947ae2adf091c522d87638e22d26a9bda43e34c57e026166052720900",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_point.yml": "fce9e1e826076057effedb1c8ed5c785a8e8b1aac8a1cf205d43f25e5db0b816",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_polygon.yml": "7422e81c9cca4d2f20b40b6725d50c0c00e3d59dc21a8750e5d1d12e119bebb7",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_linestring.yml": "8bdd5b8e9393f2e402bfe0d2818a557c736c8877b9deecf0dc24a9c0e3ff31e7",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_relation.yml": "0dcb3433fc40b5fda2ce93ccc1408ff1b9e56b9d9e9ada9f40cd30f61aeca193",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\landcover-union-worker.py": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\native_memory.py": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python3.dll": "da25c8c1244b0a658f4bacb58f2087bca0c17023dcca5b437fd3aca31fe0346f",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python312.dll": "bd05e1c279e0d95478625c1e891aedd2bf4fa483304365b77ac48a1f0687ce69",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\geos_c.dll": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\geos.dll": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0"
+        },
+        "heap": "2g",
+        "threads": 4,
+        "nodemapType": "sortedtable",
+        "bounds": "world",
+        "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-neighborhood-native-v2.mbtiles",
+        "workDirectory": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\native",
+        "profileOptions": {
+          "tagCompatibility": "upstream",
+          "multipolygonSegments": "imposm",
+          "landcoverSimplifier": "postgis",
+          "landcoverUnion": "geos",
+          "polygonGrid": "tippecanoe",
+          "pointGrid": "tippecanoe",
+          "tinyPolygonReduction": "landcover"
+        }
+      },
+      "family": "landcover",
+      "sourceSelection": {
+        "completeLayers": [
+          "landcover_polygon",
+          "landcover_label"
+        ],
+        "contextScope": "complete-parent-input",
+        "auxiliaryOnlyLayers": [],
+        "auxiliaryOnlyMaxzoom": -1
+      },
+      "parentSourceSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-neighborhood-native-v2.mbtiles",
+      "outputBytes": 114688,
+      "outputSha256": "723c59bb6ddf10595b42c410068592382c2a7d0199c076a886078985936820aa",
+      "artifacts": [
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-neighborhood-native-v2.mbtiles.build.json",
+          "sha256": "9598bb8630a90c5ba871407a08408d85fcb78c8d53ad582416aa88d3c8759235"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\ifamily_landcover_23f9412f39df\\metrics.json",
+          "sha256": "cf407d66fc72dd628f338f29c90746979a333e7229ef080eca6f7610d691ea06"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\native\\archive.validation.json",
+          "sha256": "9ac6b8546649bb447fc2e892f8927e89f607db033c0b975e86d8ca8c0f0bd5e0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\selected.osm.pbf.source.json",
+          "sha256": "e877807fdb7730468e2bb69a5bd591589761d079699e9b43eb5f45a19b5f0bb3"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\native\\frozen-profile.jar",
+          "sha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e"
+        }
+      ],
+      "capacity": {
+        "checkedUtc": "2026-10-23T19:01:30.610853+00:00",
+        "freeBytes": 2131865714688,
+        "maximumOutputBytes": 2147483648,
+        "maximumScratchBytes": 8589934592,
+        "reservedFreeBytes": 68719476736,
+        "additionalReservedBytes": 85899345920,
+        "pendingCatalogBytes": 0,
+        "requiredBytes": 165356240896
+      },
+      "completedUtc": "2026-10-23T19:01:41.948484+00:00"
+    },
+    "nativeDirectComparison": {
+      "formatVersion": 1,
+      "parityAccepted": false,
+      "canonicalEquivalent": true,
+      "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+      "nodeVersion": "v22.23.3",
+      "sources": {
+        "reference": {
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-neighborhood-direct-v2.mbtiles",
+          "bytes": 114688,
+          "mtimeMs": 1792782109773.795
+        },
+        "candidate": {
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-neighborhood-native-v2.mbtiles",
+          "bytes": 114688,
+          "mtimeMs": 1792782097208.7515
+        }
+      },
+      "tools": {
+        "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+        "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+        "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+        "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+      },
+      "tiles": 29,
+      "byteIdenticalTiles": 29,
+      "missingTiles": {
+        "reference": 0,
+        "candidate": 0
+      },
+      "schemaErrors": {
+        "reference": 0,
+        "candidate": 0
+      },
+      "layers": {
+        "landcover_label": {
+          "reference": 215,
+          "candidate": 215,
+          "equivalentFeatures": 215,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        },
+        "landcover_polygon": {
+          "reference": 1097,
+          "candidate": 1097,
+          "equivalentFeatures": 1097,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        }
+      },
+      "examples": [],
+      "limitations": [
+        "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+        "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+        "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+        "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+      ],
+      "featureSequenceEquivalent": true,
+      "completedUtc": "2026-10-23T19:01:51.770Z"
+    },
+    "unchangedCacheAccepted": true,
+    "changedModeRejected": true,
+    "archiveUnchangedAfterRejection": true,
+    "defaultReceipt": {
+      "status": "validated-family-development",
+      "parityAccepted": false,
+      "signatureSha256": "d7b16a9ff1568fed267079e8ec59abd268a7a9cd6739fce7b6ec5bb8fc70bbbb",
+      "signature": {
+        "family": "landcover",
+        "input": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf",
+        "sourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+        "parentSourceSha256": "6ba1c36436677eb268a62bae401502c6bf27a663bcd7bb4a6a17bd3e943fce18",
+        "pins": {
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-independent-family.py": "dbeec877d244540f1a70c750b25d04df899cf012e092a59b84a2c4076029eb6e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-independent-osm.py": "44ab3d05de23202c1aea7e70bab93260a00a400fe1aae62adfad39332b905731",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Run-Rbt.ps1": "2380a94bcf33021b4d6aae208e71cd1520b5d3922bc9edde20698ee0740409e5",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Measure-Rbt.ps1": "f575c968cf4b915bae723ae986c757373cbc1d3a8707cec7559419a1c438fde1",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Use-Toolchain.ps1": "bf4ba5d995d88d947aecbb1bb58bea81719c0d989e7d074300b62508a300bad8",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\independent-osm-families.json": "1e6ca77b287694d82c3cd11eca75bbc770fd2e53428243d482ba0d73eb68505e",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-area-rules.json": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\source-geometry-exceptions.json": "911aba38f700126e4d752ca777d0a582023a26907956714cf1aaf9d16b6534a5",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+          "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf.source.json": "1695ecc0c80abe097c7e5a253b3e22c438755989cb1dd439c54d76b4058fabbc",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\default\\frozen-profile.jar": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+          "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Start-IndependentFamily.ps1": "98d14a959a3c06bedf2745d34f2ed62a5cdff342d181002dc24ffada0b225d7b",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Resolve-SharedJava.ps1": "5baa6bb5f8872ee9e703cf14c79003d1ad55aea670daa1be9de2ca9d0df400a7",
+          "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\release": "86e5e51658bb2b9cf064b3957d81ac39abdb346b2cac19867c1625dd19d440d9",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aerialway_linestring.yml": "04928409ad00323889aa3514116e1012e09337dae36332318e71182ef3584ac8",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_linestring.yml": "0545cafa8a9eecc909004d41c4f13a06603471f349e62e847edc1adf81c94b98",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_point.yml": "a17011e1aa59239bd56a89b54b491f24afa127e1e5f2bd58ef34c9513b1223be",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_polygon.yml": "37f04a312677389d256a7042c3a670c88b90c52f0e2dc81ba5dc0e6280411e30",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_linestring.yml": "8de7ffa2b9a0a0466e93a6a5119faf704f9a622019736bb91650d1a42daf27fd",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_point.yml": "a630157e475812942277d9c18016acfe98029f09e49b1085b2bf3973c795efd6",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_polygon.yml": "6af8a33ec17dc0479bede3c6726591dee96ad93cf245667424963a2204eca498",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_relation.yml": "70be35d6b606fe1aef2b2083a79bb48f527bfc124a6d38a37f4b598978ff70f7",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\builtup_area.yml": "8b90a17a2bf304795a878fbc06033c60ef41ff3537e0e368289106e5d3cbc0d9",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\city_point.yml": "6e8edbe1a1dd776a7ec9552b47799b845a9fadcecfd232f55309b8f7642da508",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\country_point.yml": "334b56df292c343f5496570709ed4e4ee76f961a49e7780d7843762a5b34c3da",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_linestring.yml": "e8b6edbd9339f4593a49c7b8d82f995514ece0a8be72a05f8da01bfcd9692c64",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_point.yml": "278a5cf959cd8b68279862facccc260f152905498c0e01b38910ac21f4d7c187",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_polygon.yml": "4b5c6028e26f3257a3fd1d16fef8417ce4fe80f5e8246d2ca2c87d03cf1af992",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_relation.yml": "6387c2be7d36cafaff489c26d1abce21143dadf49fea2e330c6264522a7b1d6e",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_point.yml": "aa0eaadc23c39b1a4d45c085ed7516154960f3a1dbf60e295c467acbeaad72e8",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_polygon.yml": "6a22ff2eee10e421255d598c6297d6990a4e546c0461485366de2816f142cc8c",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landcover_polygon.yml": "e4a75932b37f07b587ca82c207eb6e8682b08a89bdccda8f16953c01a4a3ecdb",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landuse_polygon.yml": "368d3bdb53b7b8ad9b16f038cb5fdfc40adb98ddfae4b83556419e266781a410",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_linestring.yml": "dcf7fe256cf4b37cb90e2368ebb8bbb4c63cea3e38d233a381741d336f70b63c",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_point.yml": "06553ed6426a79799ad72ed8d44fd0e9508604ea2ad0fc3cca8a0b314fc21f17",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\park_polygon.yml": "f8bd58332724100921c323b88624e030922d8184c4a6659473c4ebef1ab9bf98",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_linestring.yml": "b60c88d27a8952e2cfd1066528e26a3910a0972faf47fcdbaf1a2af70bb22b75",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_polygon.yml": "fb9b4d1a6fc804f45ef6167c0d075c8815a2890154740cfb057a3a23fb75cc6c",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_point.yml": "08fd87e9b99bcb25b7a638a5684b3dbc419fa845563d873ac2e7adcee3ec4778",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_polygon.yml": "9c55e8b4fd2a48861de442565b301fca75568a600498eaf88c0f950755e46183",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\railway_linestring.yml": "ef24a7e8642b09f9a513ffad12ce3511c22c3bb1b4764f0d01f09c5050232dbe",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\shipway_linestring.yml": "1a9de60163cb296a98526a3d20a9922f822c39183dedc315e4a2631b2701dff0",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\state_point.yml": "d868891f1227fcc9c82bec2f1337157b3143a3f09fd418a93bbdd5a74519ed61",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_point.yml": "ef32e3966f15db79dc77740b0de28ff013d6dfdaaf1c1d5cc1714fe9d848113a",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_polygon.yml": "fdc110c6562fbcff59bc3077135adfd485890fdacd965ca7eabf5206fb2d5375",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_linestring.yml": "d121561da15409e4395ed8d35d08536239b096ae1c45656c32f8098518f3705b",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_point.yml": "30394878f07490d41937851262a6815be4179824921ce8b25b5558b173c30070",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_polygon.yml": "c736b30947ae2adf091c522d87638e22d26a9bda43e34c57e026166052720900",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_point.yml": "fce9e1e826076057effedb1c8ed5c785a8e8b1aac8a1cf205d43f25e5db0b816",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_polygon.yml": "7422e81c9cca4d2f20b40b6725d50c0c00e3d59dc21a8750e5d1d12e119bebb7",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_linestring.yml": "8bdd5b8e9393f2e402bfe0d2818a557c736c8877b9deecf0dc24a9c0e3ff31e7",
+          "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_relation.yml": "0dcb3433fc40b5fda2ce93ccc1408ff1b9e56b9d9e9ada9f40cd30f61aeca193"
+        },
+        "heap": "2g",
+        "threads": 4,
+        "nodemapType": "sortedtable",
+        "bounds": "17.4,58.9,18.9,59.8",
+        "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-stockholm-default-v2.mbtiles",
+        "workDirectory": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\default",
+        "profileOptions": {
+          "tagCompatibility": "reference-2026-09",
+          "multipolygonSegments": "planetiler",
+          "landcoverSimplifier": "jts",
+          "landcoverUnion": "jts",
+          "polygonGrid": "planetiler",
+          "pointGrid": "planetiler",
+          "tinyPolygonReduction": "off"
+        }
+      },
+      "family": "landcover",
+      "sourceSelection": {
+        "completeLayers": [
+          "landcover_polygon",
+          "landcover_label"
+        ],
+        "contextScope": "complete-parent-input",
+        "auxiliaryOnlyLayers": [],
+        "auxiliaryOnlyMaxzoom": -1
+      },
+      "parentSourceSha256": "6ba1c36436677eb268a62bae401502c6bf27a663bcd7bb4a6a17bd3e943fce18",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-stockholm-default-v2.mbtiles",
+      "outputBytes": 12763136,
+      "outputSha256": "47335cf9462a6486c4e1cc46582518d608b0e1ee375840b5f76d81d31ff072f8",
+      "artifacts": [
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-stockholm-default-v2.mbtiles.build.json",
+          "sha256": "3e54047a123b4aacd86830a28c30b9887a086c75097d10301217dd089c0acb9e"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\ifamily_landcover_d7b16a9ff156\\metrics.json",
+          "sha256": "3699ea896d9977c3940a421ef71d427bfd1ce3db8c32dffd3ae57bb741d2bd79"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\default\\archive.validation.json",
+          "sha256": "bc70bc1e3d4b6e622764837f90737ca61c5ac1c9e1a4a8ccbd14addecb264f92"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf.source.json",
+          "sha256": "1695ecc0c80abe097c7e5a253b3e22c438755989cb1dd439c54d76b4058fabbc"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\independent-families\\managed-mode-controls-v2\\default\\frozen-profile.jar",
+          "sha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e"
+        }
+      ],
+      "capacity": {
+        "checkedUtc": "2026-10-23T19:01:52.996831+00:00",
+        "freeBytes": 2131863875584,
+        "maximumOutputBytes": 2147483648,
+        "maximumScratchBytes": 8589934592,
+        "reservedFreeBytes": 68719476736,
+        "additionalReservedBytes": 85899345920,
+        "pendingCatalogBytes": 0,
+        "requiredBytes": 165356240896
+      },
+      "completedUtc": "2026-10-23T19:03:06.504015+00:00"
+    },
+    "defaultComparison": {
+      "formatVersion": 1,
+      "parityAccepted": false,
+      "canonicalEquivalent": true,
+      "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+      "nodeVersion": "v22.23.3",
+      "sources": {
+        "reference": {
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-normalized-default-stockholm-default-v1.mbtiles",
+          "bytes": 12763136,
+          "mtimeMs": 1792780672375.1426
+        },
+        "candidate": {
+          "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\managed-stockholm-default-v2.mbtiles",
+          "bytes": 12763136,
+          "mtimeMs": 1792782180384.087
+        }
+      },
+      "tools": {
+        "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+        "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+        "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+        "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+      },
+      "tiles": 1843,
+      "byteIdenticalTiles": 1843,
+      "missingTiles": {
+        "reference": 0,
+        "candidate": 0
+      },
+      "schemaErrors": {
+        "reference": 0,
+        "candidate": 0
+      },
+      "layers": {
+        "landcover_label": {
+          "reference": 7300,
+          "candidate": 7300,
+          "equivalentFeatures": 7300,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        },
+        "landcover_polygon": {
+          "reference": 171087,
+          "candidate": 171087,
+          "equivalentFeatures": 171087,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        }
+      },
+      "examples": [],
+      "limitations": [
+        "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+        "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+        "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+        "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+      ],
+      "featureSequenceEquivalent": true,
+      "completedUtc": "2026-10-23T19:03:08.477Z"
+    },
+    "completedUtc": "2026-10-23T19:03:08.772438+00:00"
+  },
+  "buildGates": {
+    "nativeReceipt": {
+      "status": "partial-development",
+      "profileArtifactSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+      "osmSourceSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+      "tagCompatibility": "upstream",
+      "multipolygonSegments": "imposm",
+      "landcoverSimplifier": "postgis",
+      "landcoverUnion": "geos",
+      "polygonGrid": "tippecanoe",
+      "pointGrid": "tippecanoe",
+      "tinyPolygonReduction": "landcover",
+      "processingFailures": 0,
+      "sdkGeometryFailureCount": 0,
+      "diagnosedSourceGeometryFailures": [],
+      "partialSourceGeometryAudit": []
+    },
+    "defaultReceipt": {
+      "status": "partial-development",
+      "profileArtifactSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+      "osmSourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+      "tagCompatibility": "reference-2026-09",
+      "multipolygonSegments": "planetiler",
+      "landcoverSimplifier": "jts",
+      "landcoverUnion": "jts",
+      "polygonGrid": "planetiler",
+      "pointGrid": "planetiler",
+      "tinyPolygonReduction": "off",
+      "processingFailures": 0,
+      "sdkGeometryFailureCount": 0,
+      "diagnosedSourceGeometryFailures": [],
+      "partialSourceGeometryAudit": []
+    }
+  },
+  "checks": {
+    "python": {
+      "tests": 63,
+      "failures": 0,
+      "status": "pass",
+      "durationSeconds": 51.898,
+      "evidence": "observed unittest terminal output in continuation transcript"
+    },
+    "java": {
+      "tests": 191,
+      "status": "unchanged verified artifact; no Java edits in this managed change"
+    },
+    "node": {
+      "tests": 39,
+      "status": "unchanged from earlier full pass"
+    },
+    "powershell": {
+      "status": "parser pass",
+      "backgroundLaunchExercised": false
+    }
+  },
+  "building": {
+    "observedUtc": "2026-10-23T19:04:23.093933+00:00",
+    "processes": [
+      {
+        "ProcessId": 15424,
+        "ParentProcessId": 324,
+        "Name": "python.exe",
+        "CreationDateUtc": "2026-10-23T15:08:45.5527890Z",
+        "CommandLine": "\"D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe\" \"D:\\GitHub\\bst-rbt-planetiler\\scripts/build-building-shards.py\" --plan \"test-output/building-shards/global-buildings/plan.json\" --raw-manifest \"test-data/prepared/overture-inputs/global/manifest.json\" --output \"test-output/candidates/global-buildings.mbtiles\" --work-directory \"test-output/building-shards/global-buildings/work\" --threads 12 --heap 4g --reserve-free-gib 64 --maximum-scratch-gib 16 --maximum-output-gib 64 "
+      }
+    ],
+    "progress": {
+      "status": "running",
+      "completedOwners": 718,
+      "totalOwners": 1024,
+      "latestOwner": "z5_x22_y13",
+      "latestOwnedTiles": 64708,
+      "updatedUtc": "2026-10-23T18:58:51.885500+00:00"
+    },
+    "pinCount": 21,
+    "allPinsMatch": true,
+    "pins": {
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\proj_9.dll": "10e11fa329a8ac47ef3c71d35e7988f994abc532a608ac608d43d992bd2394d4",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\include\\geodesic.h": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\auxiliary-sources.json": "97d3ccb56ee0efc9ae3a9e3f1db0c7e212922f389c9557ba6c2160c98309bbde",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\native-geodesic-windows.json": "2ad1df4535eb135940b2a567b6b3b68bb25ced58fa9488e27d2489ca9f1fa3cb",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Measure-Rbt.ps1": "f575c968cf4b915bae723ae986c757373cbc1d3a8707cec7559419a1c438fde1",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Run-Rbt.ps1": "2380a94bcf33021b4d6aae208e71cd1520b5d3922bc9edde20698ee0740409e5",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Use-Toolchain.ps1": "bf4ba5d995d88d947aecbb1bb58bea81719c0d989e7d074300b62508a300bad8",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-building-shards.py": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-data\\prepared\\overture-inputs\\global\\manifest.json": "a7467ce4e861286debb33d8e6688da069c03b8f7bacfece6bb7692ecd61af176",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\plan.json": "2d66c275b6c602d37594147adf5785d0487553e8920c0fba9e0093e3fc3a841c",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\work\\frozen-profile.jar": "de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Resolve-SharedJava.ps1": "5baa6bb5f8872ee9e703cf14c79003d1ad55aea670daa1be9de2ca9d0df400a7",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056"
+    },
+    "quiescentFullArchiveAudit": false
+  },
+  "files": {
+    "scripts/build-independent-family.py": {
+      "bytes": 13484,
+      "sha256": "dbeec877d244540f1a70c750b25d04df899cf012e092a59b84a2c4076029eb6e"
+    },
+    "scripts/Start-IndependentFamily.ps1": {
+      "bytes": 3846,
+      "sha256": "98d14a959a3c06bedf2745d34f2ed62a5cdff342d181002dc24ffada0b225d7b"
+    },
+    "test/tooling/test_independent_family.py": {
+      "bytes": 6551,
+      "sha256": "fc2ad5370e5ddebf484bbff7a72e4b446b445b11a053f207d6a55eab9cccabf0"
+    },
+    "test-output/run-managed-mode-controls-v2.py": {
+      "bytes": 4964,
+      "sha256": "5858eb882a7f43736552d3c94cf6b4583d5af107d1d241930040e3f10c0e467b"
+    },
+    "test-output\\independent-families\\managed-mode-controls-v2\\complete.json": {
+      "bytes": 38533,
+      "sha256": "a23b4ef73dca9067af0004ecf16165a7d2f2971f0acfd00b74aeb670cef95fa6"
+    },
+    "test-output\\independent-families\\managed-mode-controls-v2\\changed-mode.log": {
+      "bytes": 1074,
+      "sha256": "fbf7106d073fb90a814a4c7f89f1ecce299c830d473580108c261ae618d1a816"
+    },
+    "test-output\\independent-families\\managed-mode-controls-v2\\native-forwarding-comparison.json": {
+      "bytes": 2397,
+      "sha256": "6ddc0cadec3ce7cccdfe6a674830ceefc1f0db502ebcf993f86e10c77d21f9eb"
+    },
+    "test-output\\independent-families\\managed-mode-controls-v2\\default-comparison.json": {
+      "bytes": 2434,
+      "sha256": "539b91460fbaa7058d0d56ad402deefaf00de6e031e8d8efc02c8c83149403ec"
+    }
+  },
+  "failedControl": {
+    "work": "test-output/independent-families/managed-mode-controls-v1",
+    "reason": "Measurement wrapper rejected redundant caller-supplied native-repair directory before generation. Removed override; fresh v2 succeeds."
+  },
+  "limitations": [
+    "Modes remain explicit; defaults unchanged and global adoption open.",
+    "Managed experimental/direct comparison uses the same prepared small PBF; original native fidelity expectations separately use the unchanged raw neighbourhood PBF.",
+    "Original full regional ABT execution, aggregate resource limits/measurements, broader geometry/visual acceptance, reviewed global source failures and global land-cover output remain open.",
+    "Cache identity changes reject old output/work pairs; no old signatures/receipts were rewritten."
+  ]
+}

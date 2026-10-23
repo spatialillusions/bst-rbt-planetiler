@@ -28,6 +28,36 @@ def generated(path):
 
 def apparent_bytes(path):return sum(p.stat().st_size for p in path.rglob('*') if p.is_file()) if path.exists() else 0
 
+# CLI name, build-receipt field, allowed values, unchanged profile default.
+PROFILE_OPTIONS=(
+    ('tag-compatibility','tagCompatibility',('reference-2026-09','upstream'),'reference-2026-09'),
+    ('multipolygon-segments','multipolygonSegments',('planetiler','imposm-duplicates','imposm'),'planetiler'),
+    ('landcover-simplifier','landcoverSimplifier',('jts','heap','postgis'),'jts'),
+    ('landcover-union','landcoverUnion',('jts','geos'),'jts'),
+    ('polygon-grid','polygonGrid',('planetiler','tippecanoe'),'planetiler'),
+    ('point-grid','pointGrid',('planetiler','tippecanoe'),'planetiler'),
+    ('tiny-polygon-reduction','tinyPolygonReduction',('off','cemeteries','landcover'),'off'),
+)
+
+def add_profile_options(parser):
+    for flag,field,choices,default in PROFILE_OPTIONS:parser.add_argument('--'+flag,choices=choices,default=default)
+
+def profile_options(args):
+    result={field:getattr(args,flag.replace('-','_')) for flag,field,choices,default in PROFILE_OPTIONS}
+    if result['tinyPolygonReduction']=='landcover' and (args.family!='landcover' or result['polygonGrid']!='tippecanoe'):raise ValueError('Land-cover reduction requires the land-cover family and Tippecanoe polygon grid')
+    if result['tinyPolygonReduction']=='cemeteries' and args.family!='cemeteries':raise ValueError('Cemetery reduction requires the cemetery family')
+    if args.family!='landcover' and (result['landcoverSimplifier']!='jts' or result['landcoverUnion']!='jts'):raise ValueError('Land-cover kernels require the land-cover family')
+    return result
+
+def profile_arguments(options):return ['--'+flag+'='+options[field] for flag,field,choices,default in PROFILE_OPTIONS]
+
+def verify_profile_options(build,options):
+    if any(build.get(field)!=value for field,value in options.items()):raise ValueError('Generated profile options differ from the signed family request; use a compatible frozen profile')
+
+def native_profile_pins(options):
+    if options['landcoverUnion']!='geos' and options['landcoverSimplifier']!='postgis':return []
+    return [ROOT/path for path in ['scripts/landcover-union-worker.py','scripts/lib/native_memory.py','config/geo-environment-win-64.lock','.tools/geo/python.exe','.tools/geo/python3.dll','.tools/geo/python312.dll','.tools/geo/Library/bin/geos_c.dll','.tools/geo/Library/bin/geos.dll']]
+
 def validate_source(state,family,recipe,source_size,source_sha,expected_parent=None):
     if state.get('status')!='complete' or state.get('kind')!='independent-osm-family-v1' or state.get('family')!=family or state.get('sha256')!=source_sha or state.get('bytes')!=source_size:raise ValueError('Independent source has incomplete/different identity')
     selection=state.get('sourceSelection',{})
@@ -48,7 +78,9 @@ def main():
     parser.add_argument('--nodemap-type',choices=['sparsearray','sortedtable'],default='sparsearray')
     parser.add_argument('--maximum-output-gib',type=float,default=2);parser.add_argument('--maximum-scratch-gib',type=float,default=8)
     parser.add_argument('--reserve-free-gib',type=float,default=64);parser.add_argument('--additional-reserved-gib',type=float,default=80)
+    add_profile_options(parser)
     args=parser.parse_args();source=args.input.resolve();output=generated(args.output);work=generated(args.work_directory)
+    options=profile_options(args)
     if output.is_relative_to(work) or source==output or not 1<=args.threads<=32 or not __import__('re').fullmatch(r'[1-9][0-9]*[gm]',args.heap):raise ValueError('Invalid independent job paths/worker budget')
     if not 0<args.maximum_output_gib<=64 or not 0<args.maximum_scratch_gib<=128 or not 0<=args.reserve_free_gib<=1024 or not 0<=args.additional_reserved_gib<=1024:raise ValueError('Invalid independent job capacity budgets')
     work.mkdir(parents=True,exist_ok=True);output.parent.mkdir(parents=True,exist_ok=True)
@@ -67,8 +99,11 @@ def main():
         sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=java_executable(ROOT)
         if not java:raise ValueError('Initialize the pinned JDK')
         pins=[Path(__file__),ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/source-geometry-exceptions.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
+        pins += [ROOT/'scripts/Start-IndependentFamily.ps1',ROOT/'scripts/Resolve-SharedJava.ps1',ROOT/'scripts/lib/java_toolchain.py',Path(java),Path(java).parent.parent/'release']
+        pins += sorted(p for p in (ROOT/'vendor/rbt-schema/import/osm').rglob('*') if p.is_file())
+        pins += native_profile_pins(options)
         identities={str(p):sha(p) for p in pins}
-        signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'nodemapType':args.nodemap_type,'bounds':args.bounds,'output':str(output),'workDirectory':str(work)}
+        signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'nodemapType':args.nodemap_type,'bounds':args.bounds,'output':str(output),'workDirectory':str(work),'profileOptions':options}
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();receipt=Path(str(output)+'.family.json')
         if output.exists():
             old=read(receipt) if receipt.exists() else {}
@@ -90,8 +125,10 @@ def main():
             if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns or any(sha(p)!=identities[str(p)] for p in pins):raise RuntimeError('Independent source/config/code identity changed')
         environment=os.environ.copy();environment['RBT_HEAP']=args.heap;environment['RBT_PROFILE_ARTIFACT']=str(profile)
         arguments=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'scripts/Measure-Rbt.ps1','-RunId',run_id,'--layers='+','.join(recipe['completeLayers']),'--osm-path='+str(source),'--output='+str(output),'--bounds='+args.bounds,'--minzoom='+str(recipe.get('minzoom',9)),'--maxzoom='+str(recipe.get('maxzoom',13)),'--threads='+str(args.threads),'--nodemap-type='+args.nodemap_type,'--nodemap-storage=mmap']
+        arguments += profile_arguments(options)
         run(arguments,work,'generate',environment,guard,ROOT);check_pins()
         build=Path(str(output)+'.build.json');metrics=performance/'metrics.json';build_state=read(build)
+        verify_profile_options(build_state,options)
         if build_state.get('status')!='partial-development' or build_state.get('processingFailures')!=0 or build_state.get('sdkGeometryFailureCount')!=0 or build_state.get('profileArtifactSha256')!=sha(profile) or build_state.get('osmSourceSha256')!=source_sha or build_state.get('osmParentSourceSha256')!=state['parentSourceSha256'] or set(build_state.get('enabledLayers',[]))!=set(recipe['completeLayers']) or read(metrics).get('exitCode')!=0:raise ValueError('Independent generation provenance/processing gate failed')
         report=work/'archive.validation.json'
         run([java,'-Xmx2g','--enable-native-access=ALL-UNNAMED','--sun-misc-unsafe-memory-access=allow','-cp',str(profile)+os.pathsep+str(sdk),'org.releasablebasemaptiles.rbt.ValidateArchive',output,report],work,'validate',environment,guard,ROOT)

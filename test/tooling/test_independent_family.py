@@ -1,5 +1,6 @@
 """An independent stage must reject incomplete context and stop its owned children."""
 import copy
+import argparse
 import importlib.util
 import json
 import os
@@ -31,6 +32,32 @@ class IndependentFamilySourceScopeTest(unittest.TestCase):
         with self.assertRaises(ValueError):family.validate_source(bad,'cemeteries',recipe,123,'data')
         bad=copy.deepcopy(state);bad['sourceSelection']['completeLayers']=['cemetery_polygon']
         with self.assertRaises(ValueError):family.validate_source(bad,'cemeteries',recipe,123,'data')
+
+class IndependentFamilyProfileOptionsTest(unittest.TestCase):
+    def options(self,arguments=(),kind='landcover'):
+        parser=argparse.ArgumentParser();family.add_profile_options(parser)
+        args=parser.parse_args(arguments);args.family=kind
+        return family.profile_options(args)
+
+    def test_original_combination_is_forwarded_and_wrong_family_or_grid_rejects(self):
+        requested=['--tag-compatibility=upstream','--multipolygon-segments=imposm','--landcover-simplifier=postgis','--landcover-union=geos','--polygon-grid=tippecanoe','--point-grid=tippecanoe','--tiny-polygon-reduction=landcover']
+        options=self.options(requested)
+        self.assertEqual(set(requested),set(family.profile_arguments(options)))
+        for bad,kind in [(['--tiny-polygon-reduction=landcover'],'landcover'),(['--tiny-polygon-reduction=landcover','--polygon-grid=tippecanoe'],'cemeteries'),(['--tiny-polygon-reduction=cemeteries'],'landcover'),(['--landcover-union=geos'],'cemeteries'),(['--landcover-simplifier=postgis'],'cemeteries')]:
+            with self.assertRaises(ValueError):self.options(bad,kind)
+        defaults=self.options()
+        self.assertEqual({'tagCompatibility':'reference-2026-09','multipolygonSegments':'planetiler','landcoverSimplifier':'jts','landcoverUnion':'jts','polygonGrid':'planetiler','pointGrid':'planetiler','tinyPolygonReduction':'off'},defaults)
+        self.assertFalse(family.native_profile_pins(defaults))
+        self.assertTrue(family.native_profile_pins(options))
+
+    def test_ignored_or_unrecorded_mode_cannot_produce_signed_family_receipt(self):
+        options=self.options(['--point-grid=tippecanoe'])
+        family.verify_profile_options(dict(options),options)
+        for field in options:
+            missing=dict(options);missing.pop(field)
+            with self.assertRaisesRegex(ValueError,'profile options differ'):family.verify_profile_options(missing,options)
+            wrong=dict(options);wrong[field]='silently-ignored'
+            with self.assertRaisesRegex(ValueError,'profile options differ'):family.verify_profile_options(wrong,options)
 
 class OwnedProcessLifecycleTest(unittest.TestCase):
     def test_guard_stops_the_new_tree_and_preserves_failed_record(self):
