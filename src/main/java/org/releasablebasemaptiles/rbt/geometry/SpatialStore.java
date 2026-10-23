@@ -15,6 +15,7 @@ import org.locationtech.jts.io.WKBWriter;
 public final class SpatialStore implements AutoCloseable {
   private final Connection connection;
   private final PreparedStatement insert;
+  private final PreparedStatement updateAttributes;
   private final ObjectMapper json = exactNumbers();
   private static ObjectMapper exactNumbers() {
     // Float.toString's shortest decimal round-trips only when decoded as Float.
@@ -44,6 +45,7 @@ public final class SpatialStore implements AutoCloseable {
     }
     connection.setAutoCommit(false);
     insert = connection.prepareStatement("INSERT INTO features(family,source_id,attrs,geom,xmin,xmax,ymin,ymax) VALUES(?,?,?,?,?,?,?,?)");
+    updateAttributes = connection.prepareStatement("UPDATE features SET attrs=? WHERE fid=?");
   }
   public synchronized void add(String family, long id, Map<String,Object> attrs, Geometry latLonGeometry) {
     if (latLonGeometry.isEmpty()) return;
@@ -64,6 +66,12 @@ public final class SpatialStore implements AutoCloseable {
     }
     if (++pending >= 10000) flush();
   }
+  /** Change grouping attributes while preserving the original WKB and spatial index. */
+  public synchronized void updateAttributes(long fid, Map<String,Object> attrs) throws Exception {
+    updateAttributes.setString(1,json.writeValueAsString(attrs)); updateAttributes.setLong(2,fid);
+    if (updateAttributes.executeUpdate()!=1) throw new IllegalArgumentException("Missing spatial feature: " + fid);
+    if (++pending >= 10000) flush();
+  }
   public synchronized void delete(long fid) throws SQLException {
     try (var statement = connection.prepareStatement("DELETE FROM features WHERE fid=?")) { statement.setLong(1,fid); statement.executeUpdate(); }
   }
@@ -73,5 +81,5 @@ public final class SpatialStore implements AutoCloseable {
   }
   /** Only the source's finish hook may read, after its writer workers have joined. */
   public Connection connection() throws SQLException { flush(); return connection; }
-  @Override public void close() throws Exception { flush(); insert.close(); connection.close(); }
+  @Override public void close() throws Exception { flush(); insert.close(); updateAttributes.close(); connection.close(); }
 }

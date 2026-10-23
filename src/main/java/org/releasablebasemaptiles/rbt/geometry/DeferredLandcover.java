@@ -73,24 +73,32 @@ public final class DeferredLandcover {
     var nativeUnion = nativeUnionEnabled && sourceRows.get()>0 ? new NativeLandcoverUnion(store.path.resolveSibling(store.path.getFileName()+".geos"),maximumVertices) : null;
     try (nativeUnion; var partition = partitionEnabled ? new LandcoverCellPartition(connection,maximumRecords,maximumVertices) : null) {
       for (int zoom = 13; zoom >= 4; zoom--) {
-        long eligible = 0;
-        try (var query = connection.prepareStatement("SELECT fid,attrs,geom FROM features INDEXED BY features_family WHERE family='landcover_source' AND json_extract(attrs,'$._joinTop')>=? AND json_extract(attrs,'$._minimumZoom')<=? ORDER BY fid")) {
+        long eligible = 0, metadataOnlyUpdates = 0, geometryUpdates = 0;
+        try (var query = connection.prepareStatement("SELECT fid,attrs,geom,xmin,xmax,ymin,ymax FROM features INDEXED BY features_family WHERE family='landcover_source' AND json_extract(attrs,'$._joinTop')>=? AND json_extract(attrs,'$._minimumZoom')<=? ORDER BY fid")) {
           query.setInt(1,zoom); query.setInt(2,zoom);
           try (var rows = query.executeQuery()) {
             while (rows.next()) {
-              long fid = rows.getLong(1); var attrs = attributes(rows.getString(2)); Geometry shape = reader.read(rows.getBytes(3));
+              long fid = rows.getLong(1); var attrs = attributes(rows.getString(2));
               int previous = ((Number)attrs.get("_currentZoom")).intValue();
+              // add() rejects empty geometry, and every later geometry update below does too.
+              // An unchanged level needs only the already stored double-precision envelope.
+              var box = new org.locationtech.jts.geom.Envelope(rows.getDouble(4),rows.getDouble(5),rows.getDouble(6),rows.getDouble(7));
+              Geometry shape = null;
               if (previous != zoom) {
                 if (previous != zoom+1) throw new IllegalStateException("Land-cover cascade skipped a source zoom");
+                shape = reader.read(rows.getBytes(3));
                 double threshold = LandcoverLayers.resolution(zoom-1);
                 if (shape.getArea() <= threshold*threshold) { store.delete(fid); continue; }
                 shape = LandcoverLayers.simplify(shape,LandcoverLayers.resolution(zoom));
+                if (shape.isEmpty()) { store.delete(fid); continue; }
+                box = shape.getEnvelopeInternal();
               }
-              if (shape.isEmpty()) { store.delete(fid); continue; }
-              var box = shape.getEnvelopeInternal(); attrs.put("_currentZoom",zoom);
+              attrs.put("_currentZoom",zoom);
               attrs.put("_cellx",(int)Math.floor((box.getMinX()+box.getMaxX())/200000));
               attrs.put("_celly",(int)Math.floor((box.getMinY()+box.getMaxY())/200000));
-              store.update(fid,attrs,shape); eligible++;
+              if (shape==null) { store.updateAttributes(fid,attrs); metadataOnlyUpdates++; }
+              else { store.update(fid,attrs,shape); geometryUpdates++; }
+              eligible++;
             }
           }
         }
@@ -126,7 +134,7 @@ public final class DeferredLandcover {
         if (groupAttrs!=null) finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion);
         connection.commit();
         Map<String,Object> joined = reconcile(zoom,partCount[0],profile,collectors,next,nativeUnion);
-        var record = new LinkedHashMap<>(joined); record.putAll(cellStats); record.put("zoom",zoom); record.put("sourceRows",eligible); record.put("cellPolygonParts",partCount[0]); levels.add(record);
+        var record = new LinkedHashMap<>(joined); record.putAll(cellStats); record.put("zoom",zoom); record.put("sourceRows",eligible); record.put("sourceMetadataOnlyUpdates",metadataOnlyUpdates); record.put("sourceGeometryUpdates",geometryUpdates); record.put("cellPolygonParts",partCount[0]); levels.add(record);
         largestIndex = Math.max(largestIndex,((Number)joined.get("componentIndexBytes")).longValue());
         store.deleteFamily(PARTS);
       }
