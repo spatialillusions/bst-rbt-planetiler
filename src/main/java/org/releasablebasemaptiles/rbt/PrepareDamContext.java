@@ -52,18 +52,29 @@ public final class PrepareDamContext {
     // this stage's SQLite path and the complete parent PBF out of those defaults.
     args=Arguments.of(Map.of("output",work.resolve("empty-context-stage.mbtiles").toString(),"osm_path",input.toString(),"free_osm_after_read","false","download","false","minzoom","0","maxzoom","0","bounds","world")).orElse(args);
     var started=Instant.now();Map<String,Object> counts;
+    var targetFailures=new java.util.concurrent.ConcurrentLinkedQueue<Map<String,Object>>();
+    var failureCount=new java.util.concurrent.atomic.AtomicLong();
     try(var builder=new DamDependencyIndex.Builder(database,identity,args.getLong("maximum_targets","Hard target count budget",5_000_000),args.getLong("maximum_index_bytes","Hard SQLite page budget",2L*1024*1024*1024))) {
       var profile=new Profile() {
         @Override public void processFeature(SourceFeature raw,FeatureCollector features) {
           if(!DamRules.TYPES.contains(String.valueOf(raw.getTag("waterway"))) && !DamRules.TYPES.contains(String.valueOf(raw.getTag("water"))))return;
           try { builder.add(mappings.prepare(raw),mappings); }
-          catch(RuntimeException error) { throw new DamContextFailure("Dam target preparation must not omit failed features",error); }
+          catch(RuntimeException error) {
+            long count=failureCount.incrementAndGet();
+            if(count>1000)throw new DamContextFailure("Dam target failure audit exceeded 1,000 examples",error);
+            var causes=new java.util.ArrayList<String>();
+            for(Throwable cause=error;cause!=null;cause=cause.getCause())causes.add(cause.toString());
+            targetFailures.add(Map.of("id",raw.id(),"sourceClass",raw.getClass().getName(),"tags",new LinkedHashMap<>(raw.tags()),"causes",causes));
+          }
         }
       };
       var planetiler=Planetiler.create(args).setProfile(profile).addOsmSource("osm",input);
       planetiler.setOutput(work.resolve("empty-context-stage.mbtiles")).run();
       var losses=SdkGeometryLosses.from(planetiler.stats().dataErrors());
-      if(!losses.isEmpty() || !com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot().isEmpty())throw new IllegalStateException("Dam context rejected: SDK geometry losses or partial source rings");
+      var partial=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot();
+      var audit=new LinkedHashMap<String,Object>();audit.put("status",failureCount.get()==0 && losses.isEmpty() && partial.isEmpty()?"pass":"rejected");audit.put("identity",identity);audit.put("targetFailureCount",failureCount.get());audit.put("targetFailures",targetFailures.stream().sorted(java.util.Comparator.comparingLong(row->((Number)row.get("id")).longValue())).toList());audit.put("sdkGeometryFailures",losses);audit.put("partialSourceGeometryAudit",partial);
+      new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(work.resolve("target-geometry-audit.json").toFile(),audit);
+      if(failureCount.get()!=0 || !losses.isEmpty() || !partial.isEmpty())throw new IllegalStateException("Dam context rejected: target/SDK geometry failures or partial source rings; inspect "+work.resolve("target-geometry-audit.json"));
       if(Files.size(source)!=sourceBytes || Files.getLastModifiedTime(source).toMillis()!=sourceTime || !targetSha.equals(DamDependencyIndex.sha256(input)) || !identity.equals(DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates)))throw new IllegalStateException("Dam context input/code changed during preparation");
       counts=builder.complete();
     }
