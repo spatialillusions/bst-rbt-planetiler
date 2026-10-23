@@ -20,6 +20,10 @@ public final class PointOrder {
   public static long quadkey(long x,long y) { return (spread(x)<<1)|spread(y); }
   private static int unzigzag(int value) { return (value>>>1)^-(value&1); }
   public static List<VectorTile.Feature> sort(List<VectorTile.Feature> features,TileCoord tile) {
+    if(TippecanoePointGrid.enabled()) {
+      for(var feature:features)if(feature.geometry().geomType()!=GeometryType.POINT)throw new IllegalArgumentException("Native point ordering requires point geometry");
+      return LineOrder.sort(features).stream().map(feature->feature.copyWithIdAndGeometry(0,feature.geometry())).toList();
+    }
     var indexed=new java.util.ArrayList<Indexed>(features.size());
     for(var feature:features) {
       var geometry=feature.geometry();

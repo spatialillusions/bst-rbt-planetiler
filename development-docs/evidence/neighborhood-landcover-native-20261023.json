@@ -1,0 +1,1623 @@
+{
+  "formatVersion": 1,
+  "recordedUtc": "2026-10-23T18:56:54.312892+00:00",
+  "status": "neighborhood-exact-canonical-and-whole-sequence-verified",
+  "parityAccepted": false,
+  "globalOutputAccepted": false,
+  "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+  "scope": "identical-raw-neighborhood-input-original-import-sql-export-bundle-vs-optional-converter",
+  "input": {
+    "sha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+    "bytes": 162628,
+    "parentSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+    "bounds": [
+      18.02,
+      59.28,
+      18.115,
+      59.31
+    ],
+    "parentCounts": {
+      "nodes": 1534022,
+      "ways": 70306,
+      "relations": 3170
+    },
+    "seedWays": 793,
+    "seedRelations": 30,
+    "finalCounts": {
+      "nodes": 15400,
+      "ways": 836,
+      "relations": 30,
+      "wayNodeReferences": 17024,
+      "missingReferences": 0,
+      "innerMembers": 39
+    },
+    "selectionLimits": {
+      "seconds": 600,
+      "processMemoryBytes": 2147483648,
+      "parentBytes": 67108864,
+      "extractBytes": 262144,
+      "workBytes": 268435456,
+      "reserveFreeBytes": 68719476736
+    },
+    "peakOwnedProcessMemoryBytes": 1501601792,
+    "aggregateMemoryMeasured": false,
+    "fullRegionalUnionContext": false
+  },
+  "native": {
+    "one": {
+      "status": "upstream-selected-layer-bundle-executed",
+      "upstream": {
+        "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+        "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+        "imposmRepository": "https://github.com/omniscale/imposm3",
+        "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+      },
+      "inputSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+      "privateDatabaseStopped": true,
+      "fullAbtExecuted": false,
+      "tileExportExecuted": true,
+      "bundleExecuted": true,
+      "elapsedSeconds": 10.218722658000843,
+      "importRows": 671,
+      "preprocessedSources": 524,
+      "polygonSqlRows": 952,
+      "labelSqlRows": 47
+    },
+    "two": {
+      "status": "upstream-selected-layer-bundle-executed",
+      "upstream": {
+        "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+        "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+        "imposmRepository": "https://github.com/omniscale/imposm3",
+        "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+      },
+      "inputSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+      "privateDatabaseStopped": true,
+      "fullAbtExecuted": false,
+      "tileExportExecuted": true,
+      "bundleExecuted": true,
+      "elapsedSeconds": 8.349890578998384,
+      "importRows": 671,
+      "preprocessedSources": 524,
+      "polygonSqlRows": 952,
+      "labelSqlRows": 47
+    }
+  },
+  "nativeRepeat": {
+    "formatVersion": 1,
+    "parityAccepted": false,
+    "canonicalEquivalent": true,
+    "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+    "nodeVersion": "v22.23.3",
+    "sources": {
+      "reference": {
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\neighborhood-native-two-v1\\original-landcover.mbtiles",
+        "bytes": 135168,
+        "mtimeMs": 1792777879355.9756
+      },
+      "candidate": {
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\neighborhood-native-one-v1\\original-landcover.mbtiles",
+        "bytes": 135168,
+        "mtimeMs": 1792779148978.2063
+      }
+    },
+    "tools": {
+      "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+      "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+      "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+      "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+    },
+    "tiles": 29,
+    "byteIdenticalTiles": 28,
+    "missingTiles": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "schemaErrors": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "layers": {
+      "landcover_polygon": {
+        "reference": 1097,
+        "candidate": 1097,
+        "equivalentFeatures": 1097,
+        "extraReference": 0,
+        "extraCandidate": 0,
+        "tilesWithSequenceChanges": 1
+      },
+      "landcover_label": {
+        "reference": 215,
+        "candidate": 215,
+        "equivalentFeatures": 215,
+        "extraReference": 0,
+        "extraCandidate": 0,
+        "tilesWithSequenceChanges": 0
+      }
+    },
+    "examples": [],
+    "limitations": [
+      "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+      "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+      "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+      "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+    ],
+    "featureSequenceEquivalent": false,
+    "completedUtc": "2026-10-23T18:12:29.186Z"
+  },
+  "finalComparison": {
+    "formatVersion": 1,
+    "parityAccepted": false,
+    "canonicalEquivalent": true,
+    "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+    "nodeVersion": "v22.23.3",
+    "sources": {
+      "reference": {
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\neighborhood-native-one-v1\\original-landcover.mbtiles",
+        "bytes": 135168,
+        "mtimeMs": 1792779148978.2063
+      },
+      "candidate": {
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-geos-v3.mbtiles",
+        "bytes": 114688,
+        "mtimeMs": 1792780002102.6838
+      }
+    },
+    "tools": {
+      "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+      "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+      "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+      "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+    },
+    "tiles": 29,
+    "byteIdenticalTiles": 0,
+    "missingTiles": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "schemaErrors": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "layers": {
+      "landcover_label": {
+        "reference": 215,
+        "candidate": 215,
+        "equivalentFeatures": 215,
+        "extraReference": 0,
+        "extraCandidate": 0,
+        "tilesWithSequenceChanges": 0
+      },
+      "landcover_polygon": {
+        "reference": 1097,
+        "candidate": 1097,
+        "equivalentFeatures": 1097,
+        "extraReference": 0,
+        "extraCandidate": 0,
+        "tilesWithSequenceChanges": 0
+      }
+    },
+    "examples": [],
+    "limitations": [
+      "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+      "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+      "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+      "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+    ],
+    "featureSequenceEquivalent": true,
+    "completedUtc": "2026-10-23T18:28:44.287Z"
+  },
+  "candidateControls": [
+    {
+      "kernel": "jts",
+      "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-jts-v3.mbtiles",
+      "outputSha256": "2d83683f718404b93c3e1c70b223a195be8eb9717df6c30992ffcc5d2f7bebed",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-jts-v3.mbtiles",
+        "archiveBytes": 114688,
+        "tiles": 29,
+        "features": 1312,
+        "errors": 0,
+        "layers": {
+          "landcover_label": 215,
+          "landcover_polygon": 1097
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T18:26:32.609580100Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "build": {
+        "status": "partial-development",
+        "sdkGeometryFailures": {},
+        "sdkGeometryFailureCount": 0,
+        "startedUtc": "2026-10-23T18:26:24.772300700Z",
+        "completedUtc": "2026-10-23T18:26:29.847025600Z",
+        "input": "D:\\GitHub\\bst-rbt-planetiler\\src\\test\\resources\\fixtures\\landcover-stockholm-neighborhood.osm.pbf",
+        "inputBytes": 162628,
+        "auxiliaryInputs": [],
+        "osmPbfSourceRead": true,
+        "rawBuildingArea": {
+          "mode": "not-enabled"
+        },
+        "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-jts-v3.mbtiles",
+        "outputBytes": 114688,
+        "enabledLayers": [
+          "landcover_label",
+          "landcover_polygon"
+        ],
+        "knownGaps": "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
+        "tagCompatibility": "upstream",
+        "nodeCoordinates": "imposm",
+        "multipolygonSegments": "imposm",
+        "polygonRepairOrder": "planetiler",
+        "polygonGrid": "tippecanoe",
+        "pointGrid": "tippecanoe",
+        "tinyPolygonReduction": "landcover",
+        "landcoverSimplifier": "postgis",
+        "landcoverSourceRepair": {
+          "directory": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\neighborhood-jts-v3\\native-repairs\\source-cascade\\35013002-982e-4ae7-a19f-983ff5c69d8b",
+          "memoryHelperSha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+          "worker": {
+            "status": "complete",
+            "formatVersion": 1,
+            "pid": 8060,
+            "calls": 6,
+            "operation": "make-valid",
+            "gridSizeMetres": null,
+            "maximumVertices": 2000000,
+            "maximumBytesPerRequest": 67108864,
+            "processMemoryLimitBytes": 2147483648,
+            "geosVersion": "3.14.1-CAPI-1.20.5",
+            "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+            "geosCoreLibrarySha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+            "environmentLockSha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+            "lastCall": {
+              "operation": "make-valid",
+              "inputGeometries": 1,
+              "inputVertices": 24,
+              "outputVertices": 30,
+              "inputBytes": 397,
+              "outputBytes": 501,
+              "inputSha256": "290b846f1af77d5eed40940ca66a7fd7f8caeac1d28330b6d3a0ebccb3bab701",
+              "outputSha256": "b9ad1cb4ef56539ca5b6246ebf9ac2aa59ef5a2fa76aed8740582b43d12388cf",
+              "seconds": 0.0,
+              "call": 6
+            },
+            "peakCommittedMemoryBytes": 13553664
+          },
+          "callsSha256": "b47cb6a8c9874eb4af2dad7e60a4f9d0b51ad35d96967ea70e217f340b297e89",
+          "helperSha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18",
+          "completedCalls": 6
+        },
+        "tinyPolygonDiagnostics": {
+          "featuresWithReducedRings": 5,
+          "droppedTileFeatures": 5,
+          "outputTileFeatures": 470,
+          "inputTileFeatures": 475
+        },
+        "nativePolygonRepair": false,
+        "landcoverCellPartition": false,
+        "landcoverUnion": "jts",
+        "nativePolygonRepairEvidence": [],
+        "pointOrder": "tippecanoe",
+        "lineOrder": "tippecanoe",
+        "tileSimplificationPixels": 0.0625,
+        "processingFailures": 0,
+        "failureExamples": [],
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": [],
+        "partialSourceGeometryPolicy": "Preserve upstream partial geometry; reject development publication until every partial ring has input-hash-scoped review. This is not parity acceptance.",
+        "deferredGeometry": {
+          "landcover": {
+            "unionKernel": "jts",
+            "cellWidthMetres": 100000,
+            "sourceRows": 175,
+            "precisionGridMetres": 0.001,
+            "nativeUnion": {
+              "completedCalls": 0
+            },
+            "levels": [
+              {
+                "outputPolygons": 171,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 688,
+                "cellGroups": 10,
+                "maximumCellInputVertices": 2161,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 13,
+                "sourceRows": 172,
+                "sourceMetadataOnlyUpdates": 172,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 171
+              },
+              {
+                "outputPolygons": 132,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 540,
+                "cellGroups": 9,
+                "maximumCellInputVertices": 505,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 12,
+                "sourceRows": 129,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 129,
+                "cellPolygonParts": 134
+              },
+              {
+                "outputPolygons": 81,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 336,
+                "cellGroups": 9,
+                "maximumCellInputVertices": 230,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 11,
+                "sourceRows": 76,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 76,
+                "cellPolygonParts": 83
+              },
+              {
+                "outputPolygons": 22,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 92,
+                "cellGroups": 6,
+                "maximumCellInputVertices": 77,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 10,
+                "sourceRows": 21,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 21,
+                "cellPolygonParts": 22
+              },
+              {
+                "outputPolygons": 7,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 32,
+                "cellGroups": 4,
+                "maximumCellInputVertices": 65,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 9,
+                "sourceRows": 7,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 7,
+                "cellPolygonParts": 7
+              },
+              {
+                "outputPolygons": 2,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 12,
+                "cellGroups": 2,
+                "maximumCellInputVertices": 30,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 8,
+                "sourceRows": 2,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 2,
+                "cellPolygonParts": 2
+              },
+              {
+                "outputPolygons": 1,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 8,
+                "cellGroups": 1,
+                "maximumCellInputVertices": 9,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 7,
+                "sourceRows": 1,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 1,
+                "cellPolygonParts": 1
+              },
+              {
+                "outputPolygons": 0,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 4,
+                "cellGroups": 0,
+                "maximumCellInputVertices": 0,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 6,
+                "sourceRows": 0,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 0
+              },
+              {
+                "outputPolygons": 0,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 4,
+                "cellGroups": 0,
+                "maximumCellInputVertices": 0,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 5,
+                "sourceRows": 0,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 0
+              },
+              {
+                "outputPolygons": 0,
+                "crossCellAdjacencyPairs": 0,
+                "crossCellClusters": 0,
+                "componentIndexBytes": 4,
+                "cellGroups": 0,
+                "maximumCellInputVertices": 0,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 4,
+                "sourceRows": 0,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 0
+              }
+            ],
+            "maximumComponentIndexBytes": 688
+          },
+          "databaseBytes": 450560,
+          "database": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\neighborhood-jts-v3\\planetiler.rbt-joins-c062a52b-4b15-4fa8-bf64-7962892b468f.sqlite"
+        },
+        "sourceExceptionConfigSha256": "911aba38f700126e4d752ca777d0a582023a26907956714cf1aaf9d16b6534a5",
+        "geometryDiagnostics": {
+          "render_snap_fix_input": 20,
+          "tiny_cemetery_snap_fix_input": 6
+        },
+        "javaVersion": "25.0.4.1",
+        "maximumHeapBytes": 2147483648,
+        "profileArtifactSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+        "profileArtifactPath": "D:\\GitHub\\bst-rbt-planetiler/.tools/rbt-run-artifacts/b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e.jar",
+        "profileSourceRevision": "frozen-artifact:b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+        "commandArguments": [
+          "--layers=landcover_polygon,landcover_label",
+          "--osm-path=D:\\GitHub\\bst-rbt-planetiler\\src\\test\\resources\\fixtures\\landcover-stockholm-neighborhood.osm.pbf",
+          "--output=D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-jts-v3.mbtiles",
+          "--bounds=world",
+          "--minzoom=4",
+          "--maxzoom=13",
+          "--threads=4",
+          "--tag-compatibility=upstream",
+          "--multipolygon-segments=imposm",
+          "--polygon-grid=tippecanoe",
+          "--tiny-polygon-reduction=landcover",
+          "--landcover-simplifier=postgis",
+          "--landcover-union=jts",
+          "--point-grid=tippecanoe",
+          "--tmpdir=D:\\GitHub\\bst-rbt-planetiler/test-output/performance/neighborhood-jts-v3/planetiler",
+          "--geometry-repair-directory=D:\\GitHub\\bst-rbt-planetiler/test-output/performance/neighborhood-jts-v3/native-repairs"
+        ],
+        "toolchainLockSha256": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "sourceCreditsSha256": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+        "rbtRuleProvenanceSha256": "83043d57056ddb6a62d2297c04d7b5f1f3b6bc373bf4092044c91fc8e5caf4ed"
+      },
+      "comparison": {
+        "formatVersion": 1,
+        "parityAccepted": false,
+        "canonicalEquivalent": false,
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "nodeVersion": "v22.23.3",
+        "sources": {
+          "reference": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\neighborhood-native-two-v1\\original-landcover.mbtiles",
+            "bytes": 135168,
+            "mtimeMs": 1792777879355.9756
+          },
+          "candidate": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-jts-v3.mbtiles",
+            "bytes": 114688,
+            "mtimeMs": 1792779989724.026
+          }
+        },
+        "tools": {
+          "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+          "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+          "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+          "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+        },
+        "tiles": 29,
+        "byteIdenticalTiles": 0,
+        "missingTiles": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "schemaErrors": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "layers": {
+          "landcover_label": {
+            "reference": 215,
+            "candidate": 215,
+            "equivalentFeatures": 215,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 1097,
+            "candidate": 1097,
+            "equivalentFeatures": 1096,
+            "extraReference": 1,
+            "extraCandidate": 1,
+            "tilesWithSequenceChanges": 3
+          }
+        },
+        "examples": [
+          {
+            "xyz": [
+              9,
+              281,
+              150
+            ],
+            "layer": "landcover_polygon",
+            "extraReference": 1,
+            "extraCandidate": 1,
+            "referenceTileSha256": "7a301c4f3f8ce35fb4881f6bfd9571053393456eede69dc3c05611b783cfd95b",
+            "candidateTileSha256": "b657374ce7092b135924dde0bd268270dc2fd37d0cfae418fbb96374121b4981"
+          }
+        ],
+        "limitations": [
+          "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+          "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+          "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+          "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+        ],
+        "featureSequenceEquivalent": false,
+        "completedUtc": "2026-10-23T18:26:33.760Z"
+      }
+    },
+    {
+      "kernel": "geos",
+      "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+      "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-geos-v3.mbtiles",
+      "outputSha256": "723c59bb6ddf10595b42c410068592382c2a7d0199c076a886078985936820aa",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-geos-v3.mbtiles",
+        "archiveBytes": 114688,
+        "tiles": 29,
+        "features": 1312,
+        "errors": 0,
+        "layers": {
+          "landcover_label": 215,
+          "landcover_polygon": 1097
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T18:26:46.004217300Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "build": {
+        "status": "partial-development",
+        "sdkGeometryFailures": {},
+        "sdkGeometryFailureCount": 0,
+        "startedUtc": "2026-10-23T18:26:35.363170100Z",
+        "completedUtc": "2026-10-23T18:26:42.275710200Z",
+        "input": "D:\\GitHub\\bst-rbt-planetiler\\src\\test\\resources\\fixtures\\landcover-stockholm-neighborhood.osm.pbf",
+        "inputBytes": 162628,
+        "auxiliaryInputs": [],
+        "osmPbfSourceRead": true,
+        "rawBuildingArea": {
+          "mode": "not-enabled"
+        },
+        "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-geos-v3.mbtiles",
+        "outputBytes": 114688,
+        "enabledLayers": [
+          "landcover_label",
+          "landcover_polygon"
+        ],
+        "knownGaps": "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
+        "tagCompatibility": "upstream",
+        "nodeCoordinates": "imposm",
+        "multipolygonSegments": "imposm",
+        "polygonRepairOrder": "planetiler",
+        "polygonGrid": "tippecanoe",
+        "pointGrid": "tippecanoe",
+        "tinyPolygonReduction": "landcover",
+        "landcoverSimplifier": "postgis",
+        "landcoverSourceRepair": {
+          "helperSha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18",
+          "callsSha256": "b47cb6a8c9874eb4af2dad7e60a4f9d0b51ad35d96967ea70e217f340b297e89",
+          "worker": {
+            "status": "complete",
+            "formatVersion": 1,
+            "pid": 5364,
+            "calls": 6,
+            "operation": "make-valid",
+            "gridSizeMetres": null,
+            "maximumVertices": 2000000,
+            "maximumBytesPerRequest": 67108864,
+            "processMemoryLimitBytes": 2147483648,
+            "geosVersion": "3.14.1-CAPI-1.20.5",
+            "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+            "geosCoreLibrarySha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+            "environmentLockSha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+            "lastCall": {
+              "operation": "make-valid",
+              "inputGeometries": 1,
+              "inputVertices": 24,
+              "outputVertices": 30,
+              "inputBytes": 397,
+              "outputBytes": 501,
+              "inputSha256": "290b846f1af77d5eed40940ca66a7fd7f8caeac1d28330b6d3a0ebccb3bab701",
+              "outputSha256": "b9ad1cb4ef56539ca5b6246ebf9ac2aa59ef5a2fa76aed8740582b43d12388cf",
+              "seconds": 0.0,
+              "call": 6
+            },
+            "peakCommittedMemoryBytes": 13697024
+          },
+          "memoryHelperSha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+          "directory": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\neighborhood-geos-v3\\native-repairs\\source-cascade\\16a38d16-8b62-4484-a0ad-895a2a65ff99",
+          "completedCalls": 6
+        },
+        "tinyPolygonDiagnostics": {
+          "droppedTileFeatures": 5,
+          "featuresWithReducedRings": 5,
+          "inputTileFeatures": 475,
+          "outputTileFeatures": 470
+        },
+        "nativePolygonRepair": false,
+        "landcoverCellPartition": false,
+        "landcoverUnion": "geos",
+        "nativePolygonRepairEvidence": [],
+        "pointOrder": "tippecanoe",
+        "lineOrder": "tippecanoe",
+        "tileSimplificationPixels": 0.0625,
+        "processingFailures": 0,
+        "failureExamples": [],
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": [],
+        "partialSourceGeometryPolicy": "Preserve upstream partial geometry; reject development publication until every partial ring has input-hash-scoped review. This is not parity acceptance.",
+        "deferredGeometry": {
+          "landcover": {
+            "levels": [
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 171,
+                "componentIndexBytes": 688,
+                "crossCellClusters": 0,
+                "cellGroups": 10,
+                "maximumCellInputVertices": 2161,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 13,
+                "sourceRows": 172,
+                "sourceMetadataOnlyUpdates": 172,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 171
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 132,
+                "componentIndexBytes": 540,
+                "crossCellClusters": 0,
+                "cellGroups": 9,
+                "maximumCellInputVertices": 505,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 12,
+                "sourceRows": 129,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 129,
+                "cellPolygonParts": 134
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 81,
+                "componentIndexBytes": 336,
+                "crossCellClusters": 0,
+                "cellGroups": 9,
+                "maximumCellInputVertices": 230,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 11,
+                "sourceRows": 76,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 76,
+                "cellPolygonParts": 83
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 22,
+                "componentIndexBytes": 92,
+                "crossCellClusters": 0,
+                "cellGroups": 6,
+                "maximumCellInputVertices": 77,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 10,
+                "sourceRows": 21,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 21,
+                "cellPolygonParts": 22
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 7,
+                "componentIndexBytes": 32,
+                "crossCellClusters": 0,
+                "cellGroups": 4,
+                "maximumCellInputVertices": 65,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 9,
+                "sourceRows": 7,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 7,
+                "cellPolygonParts": 7
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 2,
+                "componentIndexBytes": 12,
+                "crossCellClusters": 0,
+                "cellGroups": 2,
+                "maximumCellInputVertices": 30,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 8,
+                "sourceRows": 2,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 2,
+                "cellPolygonParts": 2
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 1,
+                "componentIndexBytes": 8,
+                "crossCellClusters": 0,
+                "cellGroups": 1,
+                "maximumCellInputVertices": 9,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 7,
+                "sourceRows": 1,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 1,
+                "cellPolygonParts": 1
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 0,
+                "componentIndexBytes": 4,
+                "crossCellClusters": 0,
+                "cellGroups": 0,
+                "maximumCellInputVertices": 0,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 6,
+                "sourceRows": 0,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 0
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 0,
+                "componentIndexBytes": 4,
+                "crossCellClusters": 0,
+                "cellGroups": 0,
+                "maximumCellInputVertices": 0,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 5,
+                "sourceRows": 0,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 0
+              },
+              {
+                "crossCellAdjacencyPairs": 0,
+                "outputPolygons": 0,
+                "componentIndexBytes": 4,
+                "crossCellClusters": 0,
+                "cellGroups": 0,
+                "maximumCellInputVertices": 0,
+                "maximumCellComponentVertices": 0,
+                "partitionedCells": 0,
+                "partitionedCellComponents": 0,
+                "partitionedCellVertices": 0,
+                "cellEnvelopeAdjacencyPairs": 0,
+                "cellComponentIndexBytes": 0,
+                "zoom": 4,
+                "sourceRows": 0,
+                "sourceMetadataOnlyUpdates": 0,
+                "sourceGeometryUpdates": 0,
+                "cellPolygonParts": 0
+              }
+            ],
+            "nativeUnion": {
+              "helperSha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18",
+              "callsSha256": "a07beeb4cf9514e0bdcae01d7eba41670e396a54a3361ab302f0b67b00bcc63e",
+              "worker": {
+                "status": "complete",
+                "formatVersion": 1,
+                "pid": 23600,
+                "calls": 41,
+                "operation": "union",
+                "gridSizeMetres": 0.001,
+                "maximumVertices": 2000000,
+                "maximumBytesPerRequest": 67108864,
+                "processMemoryLimitBytes": 2147483648,
+                "geosVersion": "3.14.1-CAPI-1.20.5",
+                "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+                "geosCoreLibrarySha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+                "environmentLockSha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+                "lastCall": {
+                  "operation": "union",
+                  "inputGeometries": 1,
+                  "inputVertices": 9,
+                  "outputVertices": 9,
+                  "inputBytes": 157,
+                  "outputBytes": 157,
+                  "inputSha256": "4762622f7322908d4c06509bb1b4fe87e073beaf27ee59a2d492cbe26a0d7957",
+                  "outputSha256": "75c1c0cec5036b5150ac875e65d52f445c4d51130a1ef95a6e37b81aab1fe02a",
+                  "seconds": 0.0,
+                  "call": 41
+                },
+                "peakCommittedMemoryBytes": 13631488
+              },
+              "memoryHelperSha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+              "directory": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\neighborhood-geos-v3\\planetiler.rbt-joins-29896fa5-4df7-4241-b983-2069bb1ee3e9.sqlite.geos\\30ea26fd-3368-4098-b27d-91fc20d7f174",
+              "completedCalls": 41
+            },
+            "precisionGridMetres": 0.001,
+            "sourceRows": 175,
+            "cellWidthMetres": 100000,
+            "unionKernel": "geos",
+            "maximumComponentIndexBytes": 688
+          },
+          "databaseBytes": 438272,
+          "database": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\performance\\neighborhood-geos-v3\\planetiler.rbt-joins-29896fa5-4df7-4241-b983-2069bb1ee3e9.sqlite"
+        },
+        "sourceExceptionConfigSha256": "911aba38f700126e4d752ca777d0a582023a26907956714cf1aaf9d16b6534a5",
+        "geometryDiagnostics": {
+          "render_snap_fix_input": 20,
+          "tiny_cemetery_snap_fix_input": 6
+        },
+        "javaVersion": "25.0.4.1",
+        "maximumHeapBytes": 2147483648,
+        "profileArtifactSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+        "profileArtifactPath": "D:\\GitHub\\bst-rbt-planetiler/.tools/rbt-run-artifacts/b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e.jar",
+        "profileSourceRevision": "frozen-artifact:b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+        "commandArguments": [
+          "--layers=landcover_polygon,landcover_label",
+          "--osm-path=D:\\GitHub\\bst-rbt-planetiler\\src\\test\\resources\\fixtures\\landcover-stockholm-neighborhood.osm.pbf",
+          "--output=D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-geos-v3.mbtiles",
+          "--bounds=world",
+          "--minzoom=4",
+          "--maxzoom=13",
+          "--threads=4",
+          "--tag-compatibility=upstream",
+          "--multipolygon-segments=imposm",
+          "--polygon-grid=tippecanoe",
+          "--tiny-polygon-reduction=landcover",
+          "--landcover-simplifier=postgis",
+          "--landcover-union=geos",
+          "--point-grid=tippecanoe",
+          "--tmpdir=D:\\GitHub\\bst-rbt-planetiler/test-output/performance/neighborhood-geos-v3/planetiler",
+          "--geometry-repair-directory=D:\\GitHub\\bst-rbt-planetiler/test-output/performance/neighborhood-geos-v3/native-repairs"
+        ],
+        "toolchainLockSha256": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "sourceCreditsSha256": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+        "rbtRuleProvenanceSha256": "83043d57056ddb6a62d2297c04d7b5f1f3b6bc373bf4092044c91fc8e5caf4ed"
+      },
+      "comparison": {
+        "formatVersion": 1,
+        "parityAccepted": false,
+        "canonicalEquivalent": true,
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "nodeVersion": "v22.23.3",
+        "sources": {
+          "reference": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\neighborhood-native-two-v1\\original-landcover.mbtiles",
+            "bytes": 135168,
+            "mtimeMs": 1792777879355.9756
+          },
+          "candidate": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-geos-v3.mbtiles",
+            "bytes": 114688,
+            "mtimeMs": 1792780002102.6838
+          }
+        },
+        "tools": {
+          "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+          "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+          "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+          "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+        },
+        "tiles": 29,
+        "byteIdenticalTiles": 0,
+        "missingTiles": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "schemaErrors": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "layers": {
+          "landcover_label": {
+            "reference": 215,
+            "candidate": 215,
+            "equivalentFeatures": 215,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 1097,
+            "candidate": 1097,
+            "equivalentFeatures": 1097,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 1
+          }
+        },
+        "examples": [],
+        "limitations": [
+          "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+          "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+          "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+          "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+        ],
+        "featureSequenceEquivalent": false,
+        "completedUtc": "2026-10-23T18:26:47.174Z"
+      }
+    }
+  ],
+  "sourceDiagnostic": {
+    "status": "complete",
+    "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+    "helperSha256": {
+      "test\\oracles\\jts\\CaptureLandcoverRenderSources.java": "9e56827caec0cfcf37863aaed62fc4efd394aef0e016fed365f0921e8eb22e3d",
+      "test\\oracles\\jts\\CompareLandcoverRenderSources.java": "884b5209420307aa32bc8392c0cf1fc747afffb7653fe09164e31529b41cb398"
+    },
+    "sourceComparison": {
+      "matchingKeys": 999,
+      "total": 999,
+      "worldCoordinateTolerance": 1e-12,
+      "matched": 999,
+      "scope": "diagnostic-source-geometry-and-java-import-key",
+      "differences": []
+    },
+    "bridge": {
+      "tiles": 29,
+      "byteIdenticalTiles": 29,
+      "featureSequenceEquivalent": true
+    },
+    "completedUtc": "2026-10-23T18:52:23.092302+00:00"
+  },
+  "ordinaryRegression": [
+    {
+      "case": "stockholm-default",
+      "sourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+      "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+      "outputSha256": "47335cf9462a6486c4e1cc46582518d608b0e1ee375840b5f76d81d31ff072f8",
+      "referenceSha256": "47335cf9462a6486c4e1cc46582518d608b0e1ee375840b5f76d81d31ff072f8",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-normalized-default-stockholm-default-v1.mbtiles",
+        "archiveBytes": 12763136,
+        "tiles": 1843,
+        "features": 178387,
+        "errors": 0,
+        "layers": {
+          "landcover_label": 7300,
+          "landcover_polygon": 171087
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T18:37:57.322308600Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "comparison": {
+        "formatVersion": 1,
+        "parityAccepted": false,
+        "canonicalEquivalent": true,
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "nodeVersion": "v22.23.3",
+        "sources": {
+          "reference": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-stockholm-v1.mbtiles",
+            "bytes": 12763136,
+            "mtimeMs": 1792769500910.8926
+          },
+          "candidate": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-normalized-default-stockholm-default-v1.mbtiles",
+            "bytes": 12763136,
+            "mtimeMs": 1792780672375.1426
+          }
+        },
+        "tools": {
+          "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+          "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+          "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+          "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+        },
+        "tiles": 1843,
+        "byteIdenticalTiles": 1843,
+        "missingTiles": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "schemaErrors": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "layers": {
+          "landcover_label": {
+            "reference": 7300,
+            "candidate": 7300,
+            "equivalentFeatures": 7300,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 171087,
+            "candidate": 171087,
+            "equivalentFeatures": 171087,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          }
+        },
+        "examples": [],
+        "limitations": [
+          "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+          "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+          "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+          "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+        ],
+        "featureSequenceEquivalent": true,
+        "completedUtc": "2026-10-23T18:37:58.929Z"
+      },
+      "buildIdentity": {
+        "status": "partial-development",
+        "polygonGrid": "planetiler",
+        "tinyPolygonReduction": "off",
+        "tinyPolygonDiagnostics": {
+          "featuresWithReducedRings": 0,
+          "droppedTileFeatures": 0,
+          "outputTileFeatures": 0,
+          "inputTileFeatures": 0
+        },
+        "multipolygonSegments": "imposm-duplicates",
+        "processingFailures": 0,
+        "sdkGeometryFailureCount": 0,
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": []
+      }
+    },
+    {
+      "case": "tokyo-default",
+      "sourceSha256": "e06e92169fd657d897ea1b439da145f59381bb04a82f68e372f8982510c2f7fe",
+      "profileSha256": "b48cebec77285a7f47d089243a7ab6692cf0990b61e24838a797622740f3f51e",
+      "outputSha256": "53e58887bcd7a70d470fe385e690282942bbdfc24a45a1304d476d15e018c3c9",
+      "referenceSha256": "53e58887bcd7a70d470fe385e690282942bbdfc24a45a1304d476d15e018c3c9",
+      "qa": {
+        "status": "pass",
+        "emptyOwnedBuildingShard": false,
+        "parityAccepted": false,
+        "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-normalized-default-tokyo-default-v1.mbtiles",
+        "archiveBytes": 1282048,
+        "tiles": 118,
+        "features": 28803,
+        "errors": 0,
+        "layers": {
+          "landcover_label": 1637,
+          "landcover_polygon": 27166
+        },
+        "categories": {},
+        "errorsByLayer": {},
+        "examples": [],
+        "completedUtc": "2026-10-23T18:38:49.848543800Z",
+        "limitations": [
+          "Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.",
+          "Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."
+        ]
+      },
+      "comparison": {
+        "formatVersion": 1,
+        "parityAccepted": false,
+        "canonicalEquivalent": true,
+        "contractSha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "nodeVersion": "v22.23.3",
+        "sources": {
+          "reference": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\native-sql-normalized-tokyo-v1.mbtiles",
+            "bytes": 1282048,
+            "mtimeMs": 1792769571786.4114
+          },
+          "candidate": {
+            "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\neighborhood-normalized-default-tokyo-default-v1.mbtiles",
+            "bytes": 1282048,
+            "mtimeMs": 1792780725954.5317
+          }
+        },
+        "tools": {
+          "scripts/compare-generated-archives.mjs": "844259c1b2622de72f68dbc4201cd53ceb8ffeea6789e5f8dd459c167bf25d2b",
+          "scripts/lib/mvt.mjs": "2fe582f1ea85dfa290a7a5e0485e4df9ce455abf637253953e907ced8720fee7",
+          "scripts/lib/geometry-comparison.mjs": "dc1cc86000ac0d4db3f9a1bb5f7380409907b6388ef1974dad5ede2eb1c760b8",
+          "scripts/lib/contract-validation.mjs": "ea9b3d66d96c60002330b29e7a0d12e9ccb96457d53fd896845c4b2edff66f4f"
+        },
+        "tiles": 118,
+        "byteIdenticalTiles": 118,
+        "missingTiles": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "schemaErrors": {
+          "reference": 0,
+          "candidate": 0
+        },
+        "layers": {
+          "landcover_label": {
+            "reference": 1637,
+            "candidate": 1637,
+            "equivalentFeatures": 1637,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          },
+          "landcover_polygon": {
+            "reference": 27166,
+            "candidate": 27166,
+            "equivalentFeatures": 27166,
+            "extraReference": 0,
+            "extraCandidate": 0,
+            "tilesWithSequenceChanges": 0
+          }
+        },
+        "examples": [],
+        "limitations": [
+          "Control for generated archives: compares every present tile, feature ID, exact numeric attributes and canonical geometry, retaining every vertex.",
+          "Canonical geometry ignores line direction, polygon ring start and multipart order; it does not union, simplify or reconcile split/merged features.",
+          "Feature sequence changes are counted separately because rendering collisions can depend on ordering. Archive metadata/compression equality is not required.",
+          "A passing control establishes equality to the selected archive under these rules, not equivalence to RBT or release acceptance."
+        ],
+        "featureSequenceEquivalent": true,
+        "completedUtc": "2026-10-23T18:38:50.639Z"
+      },
+      "buildIdentity": {
+        "status": "partial-development",
+        "polygonGrid": "planetiler",
+        "tinyPolygonReduction": "off",
+        "tinyPolygonDiagnostics": {
+          "featuresWithReducedRings": 0,
+          "inputTileFeatures": 0,
+          "outputTileFeatures": 0,
+          "droppedTileFeatures": 0
+        },
+        "multipolygonSegments": "imposm-duplicates",
+        "processingFailures": 0,
+        "sdkGeometryFailureCount": 0,
+        "diagnosedSourceGeometryFailures": [],
+        "partialSourceGeometryAudit": []
+      }
+    }
+  ],
+  "tests": {
+    "java": {
+      "tests": 191,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "test-output/neighborhood-complete-sequence-build-v1.log"
+    },
+    "python": {
+      "command": ".tools/geo/python.exe -m unittest discover -s test/tooling -p test_*.py",
+      "tests": 61,
+      "status": "pass",
+      "durationSeconds": 53.397,
+      "evidence": "observed terminal output in continuation tool transcript"
+    },
+    "node": {
+      "command": ".tools/node/node-v22.23.3-win-x64/node.exe --test test/tooling/*.test.mjs",
+      "tests": 39,
+      "status": "pass",
+      "skipped": 0,
+      "evidence": "observed TAP terminal output in continuation tool transcript"
+    }
+  },
+  "visual": {
+    "status": "diagnostic-complete",
+    "parityAccepted": false,
+    "renders": [
+      {
+        "case": "kyrkparken",
+        "zoom": 13,
+        "report": "test-output/comparisons/neighborhood-native-v1/kyrkparken-z13/report.json",
+        "changedPixels": {
+          "RBT-TOPO": 8,
+          "RBT-DARK": 0,
+          "RBT-LIGHT": 0,
+          "RBT-BROWN": 0,
+          "RBT-GRAY": 0
+        }
+      },
+      {
+        "case": "kyrkparken",
+        "zoom": 15,
+        "report": "test-output/comparisons/neighborhood-native-v1/kyrkparken-z15/report.json",
+        "changedPixels": {
+          "RBT-TOPO": 10,
+          "RBT-DARK": 4,
+          "RBT-LIGHT": 0,
+          "RBT-BROWN": 0,
+          "RBT-GRAY": 0
+        }
+      },
+      {
+        "case": "nytorps",
+        "zoom": 13,
+        "report": "test-output/comparisons/neighborhood-native-v1/nytorps-z13/report.json",
+        "changedPixels": {
+          "RBT-TOPO": 9,
+          "RBT-DARK": 0,
+          "RBT-LIGHT": 0,
+          "RBT-BROWN": 0,
+          "RBT-GRAY": 0
+        }
+      },
+      {
+        "case": "nytorps",
+        "zoom": 15,
+        "report": "test-output/comparisons/neighborhood-native-v1/nytorps-z15/report.json",
+        "changedPixels": {
+          "RBT-TOPO": 532,
+          "RBT-DARK": 17,
+          "RBT-LIGHT": 0,
+          "RBT-BROWN": 0,
+          "RBT-GRAY": 0
+        }
+      }
+    ]
+  },
+  "visuallyInspected": [
+    "nytorps-z15/RBT-TOPO/reference.png",
+    "nytorps-z15/RBT-TOPO/candidate.png",
+    "nytorps-z15/RBT-TOPO/difference.png"
+  ],
+  "buildingSnapshot": {
+    "observedUtc": "2026-10-23T18:56:54.312892+00:00",
+    "processes": [
+      {
+        "ProcessId": 15424,
+        "ParentProcessId": 324,
+        "Name": "python.exe",
+        "CreationDateUtc": "2026-10-23T15:08:45.5527890Z",
+        "CommandLine": "\"D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe\" \"D:\\GitHub\\bst-rbt-planetiler\\scripts/build-building-shards.py\" --plan \"test-output/building-shards/global-buildings/plan.json\" --raw-manifest \"test-data/prepared/overture-inputs/global/manifest.json\" --output \"test-output/candidates/global-buildings.mbtiles\" --work-directory \"test-output/building-shards/global-buildings/work\" --threads 12 --heap 4g --reserve-free-gib 64 --maximum-scratch-gib 16 --maximum-output-gib 64 "
+      },
+      {
+        "ProcessId": 25408,
+        "ParentProcessId": 15424,
+        "Name": "java.exe",
+        "CreationDateUtc": "2026-10-23T18:56:00.5596320Z",
+        "CommandLine": "\"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx2g --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -Drbt.profile.sha256=de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715 -cp D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\work\\frozen-profile.jar;D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar org.releasablebasemaptiles.rbt.ValidateArchive D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\work\\shards\\z5_x22_y13.mbtiles D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\work\\shards\\z5_x22_y13.validation.json --allow-empty-owned-building-shard"
+      }
+    ],
+    "progress": {
+      "status": "running",
+      "completedOwners": 717,
+      "totalOwners": 1024,
+      "latestOwner": "z5_x22_y12",
+      "latestOwnedTiles": 43313,
+      "updatedUtc": "2026-10-23T18:44:56.901277+00:00"
+    },
+    "pinCount": 21,
+    "allPinsMatch": true,
+    "pins": {
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\proj_9.dll": {
+        "expected": "10e11fa329a8ac47ef3c71d35e7988f994abc532a608ac608d43d992bd2394d4",
+        "actual": "10e11fa329a8ac47ef3c71d35e7988f994abc532a608ac608d43d992bd2394d4"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\include\\geodesic.h": {
+        "expected": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10",
+        "actual": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": {
+        "expected": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+        "actual": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\auxiliary-sources.json": {
+        "expected": "97d3ccb56ee0efc9ae3a9e3f1db0c7e212922f389c9557ba6c2160c98309bbde",
+        "actual": "97d3ccb56ee0efc9ae3a9e3f1db0c7e212922f389c9557ba6c2160c98309bbde"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock": {
+        "expected": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+        "actual": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json": {
+        "expected": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+        "actual": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\native-geodesic-windows.json": {
+        "expected": "2ad1df4535eb135940b2a567b6b3b68bb25ced58fa9488e27d2489ca9f1fa3cb",
+        "actual": "2ad1df4535eb135940b2a567b6b3b68bb25ced58fa9488e27d2489ca9f1fa3cb"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json": {
+        "expected": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+        "actual": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json": {
+        "expected": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+        "actual": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Measure-Rbt.ps1": {
+        "expected": "f575c968cf4b915bae723ae986c757373cbc1d3a8707cec7559419a1c438fde1",
+        "actual": "f575c968cf4b915bae723ae986c757373cbc1d3a8707cec7559419a1c438fde1"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Run-Rbt.ps1": {
+        "expected": "2380a94bcf33021b4d6aae208e71cd1520b5d3922bc9edde20698ee0740409e5",
+        "actual": "2380a94bcf33021b4d6aae208e71cd1520b5d3922bc9edde20698ee0740409e5"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Use-Toolchain.ps1": {
+        "expected": "bf4ba5d995d88d947aecbb1bb58bea81719c0d989e7d074300b62508a300bad8",
+        "actual": "bf4ba5d995d88d947aecbb1bb58bea81719c0d989e7d074300b62508a300bad8"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-building-shards.py": {
+        "expected": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23",
+        "actual": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py": {
+        "expected": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637",
+        "actual": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py": {
+        "expected": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e",
+        "actual": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py": {
+        "expected": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1",
+        "actual": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\test-data\\prepared\\overture-inputs\\global\\manifest.json": {
+        "expected": "a7467ce4e861286debb33d8e6688da069c03b8f7bacfece6bb7692ecd61af176",
+        "actual": "a7467ce4e861286debb33d8e6688da069c03b8f7bacfece6bb7692ecd61af176"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\plan.json": {
+        "expected": "2d66c275b6c602d37594147adf5785d0487553e8920c0fba9e0093e3fc3a841c",
+        "actual": "2d66c275b6c602d37594147adf5785d0487553e8920c0fba9e0093e3fc3a841c"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\work\\frozen-profile.jar": {
+        "expected": "de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715",
+        "actual": "de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Resolve-SharedJava.ps1": {
+        "expected": "5baa6bb5f8872ee9e703cf14c79003d1ad55aea670daa1be9de2ca9d0df400a7",
+        "actual": "5baa6bb5f8872ee9e703cf14c79003d1ad55aea670daa1be9de2ca9d0df400a7"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py": {
+        "expected": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056",
+        "actual": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056"
+      }
+    },
+    "livePartialDatabaseHashed": false,
+    "note": "Read-only live observation; not a quiescent complete archive audit. Reobserve actual process identity before action."
+  },
+  "files": {
+    "config/abt-landcover-neighborhood-fixtures.json": {
+      "bytes": 2315,
+      "sha256": "429102693005e18b8cb5b936b94619ab1551713a954e513ec182fd07e5e024a0"
+    },
+    "scripts/select-landcover-oracle-neighborhood.py": {
+      "bytes": 8801,
+      "sha256": "329d4bb83a33865d675366e7669c5d30d8e2d1e9691af8540380b9af3cb5951a"
+    },
+    "scripts/capture-geos-normalization-oracle.py": {
+      "bytes": 4434,
+      "sha256": "6c80ec64e9244bf0c197c57b9364be2b8edb03091ae3fa69773c8b622b817ebe"
+    },
+    "scripts/Prepare-PlanetilerPatch.ps1": {
+      "bytes": 15086,
+      "sha256": "d4b0371ac862b20f84118b75d146da4adb82a3e59d6aca05fcd942bc479c0cb9"
+    },
+    "src/test/resources/fixtures/landcover-stockholm-neighborhood.osm.pbf": {
+      "bytes": 162628,
+      "sha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff"
+    },
+    "src/test/resources/fixtures/landcover-stockholm-neighborhood.osm.pbf.metadata.json": {
+      "bytes": 74714,
+      "sha256": "9c6d3c48a2854fb0d2adb4facec7c402224dd0d0c9add6e5cd47202205412b11"
+    },
+    "src/test/resources/fixtures/geos-polygon-normalization.json.gz": {
+      "bytes": 17327,
+      "sha256": "1b97ba4cd993cfffcd525a9960b0ac24919cc2285479020ce9e431300d625fd7"
+    },
+    "src/test/resources/fixtures/landcover-neighborhood-original-tiles.json.gz": {
+      "bytes": 133203,
+      "sha256": "18854ad7b4c4fcfb865a0576ee34aa69df32c371710e7a4c81d976faaf6e3a25"
+    },
+    "src/test/resources/fixtures/landcover-neighborhood-original-one-worker-tiles.json.gz": {
+      "bytes": 133205,
+      "sha256": "e977dfefe2ace1d4580d628cbb73d821c890f2074f9e3617287141555188a88d"
+    },
+    "test/oracles/jts/CaptureLandcoverRenderSources.java": {
+      "bytes": 5541,
+      "sha256": "9e56827caec0cfcf37863aaed62fc4efd394aef0e016fed365f0921e8eb22e3d"
+    },
+    "test/oracles/jts/CompareLandcoverRenderSources.java": {
+      "bytes": 4622,
+      "sha256": "884b5209420307aa32bc8392c0cf1fc747afffb7653fe09164e31529b41cb398"
+    },
+    "test-output/neighborhood-complete-sequence-build-v1.log": {
+      "bytes": 2689515,
+      "sha256": "652dbdb0cc58c04d0816d73ea7c13580bffee9034da4b44c6f2bb6f4fdd5b42f"
+    },
+    "test-output/abt-oracle/neighborhood-native-one-v1/execution.json": {
+      "bytes": 3653370,
+      "sha256": "9a6ae65338c01aa289a6d7007cc719a220e08025bbe45f23ebe04aeb1f49061a"
+    },
+    "test-output/abt-oracle/neighborhood-native-two-v1/execution.json": {
+      "bytes": 3653369,
+      "sha256": "a112067f4448122c0722f6aa48d0cd396c5316e7455e21543a768adf3056ff4d"
+    },
+    "test-output/abt-oracle/neighborhood-versioned-capture-v2/complete.json": {
+      "bytes": 772,
+      "sha256": "e0516768dccefa51b13fe1a126103464c958587240f7d33a4dea689e51090d95"
+    },
+    "test-output/comparisons/neighborhood-native-v1/complete.json": {
+      "bytes": 1334,
+      "sha256": "2fd81b59cccd4b64c65550814871d47f603448ebdc4347f7851f3a688a2c3d6f"
+    },
+    "test-output/abt-oracle/neighborhood-normalized-default-regression-v1/complete.json": {
+      "bytes": 173,
+      "sha256": "f21bbf3ff0eb84d56e75f2ace58b1a7e07055c840cebf53067308a96483d4d85"
+    },
+    "test-output/abt-oracle/neighborhood-normalized-default-regression-v1/results.json": {
+      "bytes": 9388,
+      "sha256": "281b29821f83c99c4d7fb83f22aa531f53ac2c861f6eb83d15efa4f6cfa06810"
+    },
+    "test-output/abt-oracle/neighborhood-controls-v3/results.json": {
+      "bytes": 37733,
+      "sha256": "8ff98a4274f84d542b31089915943cf5cdf784513877afb3134db7570bc631be"
+    },
+    "test-output/abt-oracle/neighborhood-controls-v3/geos/one-worker-comparison.json": {
+      "bytes": 2403,
+      "sha256": "8141b684dcbda1de9da69e20b6a9d5eb611a4fadcd471f06138aef93fc1ad8f4"
+    },
+    "test-output/abt-oracle/neighborhood-native-two-v1/repeatability.json": {
+      "bytes": 2431,
+      "sha256": "29ff59683b0eee796d4c5ba1ac25f568bb70bb2ee68830f588f8b7f7753fee2a"
+    },
+    "test-output/abt-oracle/stockholm-neighborhood-selection-v2/selection.json": {
+      "bytes": 76934,
+      "sha256": "cbc027f8c8de4e04324a5dc81f3e8fa6f8ef32d5ac61c09fd05e03d16e8ca148"
+    },
+    "test-output/run-versioned-neighborhood-capture-v2.py": {
+      "bytes": 2968,
+      "sha256": "2e7a009b3b415dbc8d133c7128cd1fdcb99477273ceedac61e6b9314fef836bd"
+    }
+  },
+  "failedDiagnostics": [
+    {
+      "work": "test-output/abt-oracle/neighborhood-versioned-capture-v1",
+      "reason": "256 MiB work guard hit by Planetiler preallocated sort chunk; owned process tree stopped; preserved as failure",
+      "retry": "fresh v2, established 4 GiB diagnostic work cap and empty javac source path"
+    }
+  ],
+  "limitations": [
+    "One complete original native sequence matches; a genuine second native execution differs in one polygon tile sequence. No per-tile mixing is accepted.",
+    "Candidate/native compressed blobs differ in all 29 tiles; canonical equality ignores ring origins/directions/multipart ordering while retaining all vertices.",
+    "Source-key diagnostic uses Java import math on captured original geometry, not a direct producer key dump; independent original C++ kernel fixtures are separate.",
+    "Expanded case executes original bundler; independent per-layer conservation audit is retained only for earlier seven-relation case.",
+    "Five-style threshold differences remain; no pixel tolerance or strict RGBA acceptance adopted.",
+    "No full-regional union closure, auxiliary ingestion, aggregate-resource benchmark, managed-mode/default adoption, global land-cover output or speed advantage established."
+  ]
+}

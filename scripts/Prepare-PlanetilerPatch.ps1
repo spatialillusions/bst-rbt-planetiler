@@ -89,6 +89,17 @@ foreach ($file in $manifest.files) {
     GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);
     if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
       geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.sourceGeometry(geom,zoom);
+    if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
+      geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.sourceGeometry(geom,zoom);
+'@
+        $text = Replace-ExactlyOnce $text @'
+    TileCoord tile, Geometry geom, RenderedFeature.Group groupInfo, int scale) {
+    consumer.accept(new RenderedFeature(
+'@ @'
+    TileCoord tile, Geometry geom, RenderedFeature.Group groupInfo, int scale) {
+    if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
+      geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.tileGeometry(geom,tile.z());
+    consumer.accept(new RenderedFeature(
 '@
         $text = Replace-ExactlyOnce $text '    if (pipeline != null) {' @'
     if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {

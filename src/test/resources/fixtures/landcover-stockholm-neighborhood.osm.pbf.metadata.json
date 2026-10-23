@@ -1,0 +1,2900 @@
+{
+  "source": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf",
+  "sourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+  "sourceBytes": 13636782,
+  "bounds": [
+    18.02,
+    59.28,
+    18.115,
+    59.31
+  ],
+  "scope": "complete-graphs-of-envelope-selected-local-parent-objects",
+  "limits": {
+    "seconds": 600,
+    "processMemoryBytes": 2147483648,
+    "parentBytes": 67108864,
+    "extractBytes": 262144,
+    "workBytes": 268435456,
+    "reserveFreeBytes": 68719476736
+  },
+  "parentCounts": {
+    "nodes": 1534022,
+    "ways": 70306,
+    "relations": 3170
+  },
+  "selectedWayIds": [
+    14867631,
+    14877370,
+    17024323,
+    23244308,
+    24223755,
+    24444122,
+    30109851,
+    30377646,
+    30377651,
+    30416699,
+    30418176,
+    30418193,
+    30419024,
+    30419321,
+    31893617,
+    31893634,
+    32148206,
+    32450190,
+    34868675,
+    34868811,
+    34868944,
+    36992362,
+    36992367,
+    36992393,
+    37718020,
+    37777671,
+    38327595,
+    38335122,
+    38767149,
+    38770161,
+    38780820,
+    39100301,
+    39124776,
+    39124777,
+    39297823,
+    39348361,
+    39729411,
+    39729466,
+    39750991,
+    39751184,
+    39857314,
+    39969296,
+    39969520,
+    39984291,
+    40033761,
+    40265908,
+    40266020,
+    40306245,
+    40306250,
+    40392733,
+    40405349,
+    40451995,
+    40455445,
+    40455776,
+    40459505,
+    40461447,
+    40461448,
+    40871270,
+    40871521,
+    40872956,
+    40931574,
+    41684868,
+    41684872,
+    41685888,
+    42287356,
+    42318206,
+    42320759,
+    42430091,
+    42430093,
+    44165529,
+    48603729,
+    56463773,
+    56696646,
+    56696656,
+    57741222,
+    65388831,
+    68635542,
+    71424097,
+    81360243,
+    94837889,
+    104566970,
+    105219812,
+    106770618,
+    107800426,
+    109239680,
+    110085468,
+    110187022,
+    110300959,
+    110300963,
+    110420229,
+    110530516,
+    110806184,
+    110878481,
+    110878483,
+    110878488,
+    110878495,
+    111647344,
+    111647360,
+    111647368,
+    111675190,
+    111680988,
+    111855623,
+    112465531,
+    112465532,
+    112466011,
+    112466012,
+    112466013,
+    112466190,
+    112466191,
+    112517690,
+    112569828,
+    112569831,
+    112569834,
+    112569835,
+    112569840,
+    113474006,
+    113622112,
+    113623923,
+    114522502,
+    116417890,
+    116644765,
+    116682469,
+    116682470,
+    116708797,
+    116708798,
+    116708799,
+    116709623,
+    116709624,
+    116761751,
+    116761755,
+    116991264,
+    118431323,
+    118431326,
+    118619275,
+    118619276,
+    118619278,
+    118621234,
+    118621236,
+    118621238,
+    119369592,
+    123453943,
+    123453944,
+    123455130,
+    123455135,
+    127177431,
+    127177433,
+    130520576,
+    135693533,
+    142001822,
+    148244749,
+    148244758,
+    149119537,
+    149119539,
+    150932311,
+    150932322,
+    151584059,
+    151658846,
+    151658850,
+    151659329,
+    151659333,
+    151659337,
+    151659338,
+    151659540,
+    151659585,
+    151659813,
+    151665300,
+    151665303,
+    151885055,
+    151885056,
+    153260989,
+    156775029,
+    156775035,
+    157152760,
+    157152761,
+    157312377,
+    157664759,
+    159092559,
+    159092562,
+    159092566,
+    159092568,
+    159092570,
+    159092572,
+    159892590,
+    159892613,
+    161194412,
+    161680098,
+    161680217,
+    161806812,
+    161868124,
+    161868125,
+    163851212,
+    169552346,
+    170194721,
+    178540779,
+    179634468,
+    179634469,
+    179638105,
+    179638115,
+    179638124,
+    179827968,
+    179827970,
+    179936379,
+    182812425,
+    184902609,
+    187788664,
+    194247659,
+    201536703,
+    203335532,
+    203335533,
+    203335534,
+    203335535,
+    204042360,
+    205342329,
+    205346031,
+    205370990,
+    205370996,
+    205370999,
+    205371074,
+    205371200,
+    207348457,
+    208120939,
+    208126238,
+    218175345,
+    223286953,
+    224210477,
+    228205867,
+    236563791,
+    240365446,
+    240496217,
+    241260103,
+    241260572,
+    241793085,
+    245166619,
+    245166622,
+    245166719,
+    245170562,
+    245170584,
+    245183475,
+    245187921,
+    252129408,
+    252129409,
+    252129410,
+    252129411,
+    252425442,
+    252425443,
+    252425446,
+    252425448,
+    252425450,
+    252425452,
+    252427008,
+    252592550,
+    252683040,
+    252683042,
+    255928118,
+    258639369,
+    258639372,
+    258639374,
+    258639375,
+    258639438,
+    259543218,
+    263770417,
+    265378029,
+    265378458,
+    269993136,
+    288458038,
+    289700537,
+    289700539,
+    297715408,
+    305862299,
+    310882764,
+    311845642,
+    364193065,
+    369276035,
+    369424902,
+    370987795,
+    375767517,
+    376872575,
+    376872577,
+    378604693,
+    382408819,
+    383488116,
+    383625670,
+    383626514,
+    383627262,
+    383627264,
+    383642594,
+    383642595,
+    385504301,
+    391062202,
+    391062203,
+    391062204,
+    391062744,
+    391298513,
+    391298514,
+    391298515,
+    391300435,
+    391300454,
+    391488383,
+    391510803,
+    391511140,
+    391512164,
+    393080272,
+    398849752,
+    444047414,
+    447794533,
+    447794534,
+    447794535,
+    447795056,
+    476665581,
+    476665584,
+    477482463,
+    477482464,
+    487486955,
+    487486958,
+    498919407,
+    498919411,
+    501142896,
+    501158229,
+    501197731,
+    501810970,
+    502164120,
+    502164121,
+    502176728,
+    502176729,
+    502964412,
+    502964413,
+    502964414,
+    503252623,
+    522274041,
+    533672860,
+    535279545,
+    542942482,
+    544335443,
+    545492289,
+    547082082,
+    553449149,
+    553881630,
+    553881631,
+    553881632,
+    573140595,
+    579072516,
+    579220747,
+    579403662,
+    579403664,
+    579403665,
+    579403666,
+    579403668,
+    579403669,
+    579403671,
+    579403672,
+    579403673,
+    579429839,
+    584230024,
+    584230025,
+    591246818,
+    591388649,
+    591388650,
+    604071699,
+    605227417,
+    605228513,
+    605733362,
+    605733363,
+    606160991,
+    609031147,
+    610209261,
+    615995953,
+    615995954,
+    621961417,
+    627356942,
+    627356943,
+    638603855,
+    641165778,
+    643102220,
+    662757924,
+    662757929,
+    663149037,
+    663149041,
+    663149044,
+    665880189,
+    678913023,
+    689318517,
+    691050129,
+    695034168,
+    695805904,
+    697593088,
+    699163870,
+    724458544,
+    727095497,
+    741092255,
+    741092257,
+    749348745,
+    749348749,
+    749348750,
+    749348751,
+    749348752,
+    749348758,
+    749348759,
+    749348760,
+    749348766,
+    749348770,
+    749348771,
+    781406826,
+    783270906,
+    783270907,
+    806701998,
+    806702005,
+    835880621,
+    838334805,
+    838334807,
+    838334809,
+    838334810,
+    838349620,
+    838349621,
+    838349622,
+    838349623,
+    838349624,
+    844363576,
+    844363577,
+    844363578,
+    844363579,
+    852065163,
+    852065164,
+    852065165,
+    852065166,
+    872024134,
+    872024135,
+    884342820,
+    891336918,
+    932944935,
+    943471939,
+    961380728,
+    961380729,
+    961380730,
+    961380731,
+    961380732,
+    961380733,
+    961380734,
+    961380735,
+    961380736,
+    961380737,
+    961380738,
+    968556867,
+    968560755,
+    977593094,
+    977593095,
+    977597257,
+    977597258,
+    977597259,
+    977597260,
+    978839654,
+    979531372,
+    979696937,
+    979696938,
+    979703432,
+    981039034,
+    981049405,
+    984080538,
+    984080539,
+    1019084300,
+    1060450508,
+    1060450509,
+    1060462098,
+    1060462099,
+    1060462102,
+    1062162355,
+    1067244005,
+    1067476487,
+    1067476488,
+    1067530341,
+    1067742582,
+    1068558953,
+    1070016131,
+    1080204352,
+    1080204354,
+    1080204355,
+    1080204357,
+    1080204358,
+    1080204359,
+    1086040533,
+    1090274332,
+    1110685263,
+    1110685264,
+    1110685265,
+    1110685267,
+    1110685268,
+    1110685269,
+    1119977317,
+    1120582864,
+    1120582865,
+    1120582866,
+    1120582870,
+    1120582872,
+    1120582873,
+    1120582874,
+    1120582875,
+    1120582876,
+    1120582877,
+    1120582878,
+    1120582879,
+    1120582880,
+    1120582881,
+    1120582882,
+    1120582883,
+    1120582884,
+    1120582885,
+    1120582886,
+    1120582905,
+    1120582919,
+    1120582925,
+    1120582926,
+    1120582927,
+    1120582928,
+    1120582929,
+    1120582930,
+    1120582931,
+    1120582932,
+    1120582933,
+    1120582975,
+    1120582976,
+    1120582977,
+    1120582978,
+    1120582979,
+    1120582980,
+    1121111214,
+    1121111215,
+    1121759628,
+    1121759629,
+    1121759665,
+    1121759666,
+    1121759667,
+    1121759668,
+    1121759669,
+    1121759670,
+    1121759673,
+    1121759674,
+    1121759675,
+    1121759677,
+    1121759680,
+    1121759684,
+    1121759693,
+    1121759735,
+    1121759748,
+    1121759750,
+    1121759751,
+    1121759753,
+    1121871323,
+    1121871324,
+    1121871325,
+    1121871326,
+    1121923946,
+    1121923947,
+    1121923951,
+    1121923952,
+    1121923953,
+    1122033510,
+    1122035519,
+    1122035520,
+    1122035522,
+    1122036478,
+    1122080789,
+    1122080790,
+    1122080791,
+    1122080792,
+    1122080793,
+    1122088983,
+    1122123941,
+    1122123944,
+    1123137769,
+    1123137770,
+    1123137771,
+    1123137772,
+    1123137774,
+    1123137775,
+    1123137776,
+    1123137777,
+    1123744856,
+    1123744857,
+    1123744858,
+    1123744859,
+    1123744860,
+    1123744861,
+    1123744862,
+    1123744863,
+    1123744864,
+    1123744865,
+    1123744866,
+    1123744867,
+    1123744868,
+    1123744869,
+    1123744870,
+    1123744871,
+    1123744872,
+    1123744873,
+    1123744874,
+    1123744875,
+    1123744876,
+    1123744877,
+    1123744878,
+    1123744879,
+    1123744880,
+    1123744881,
+    1123744882,
+    1123744883,
+    1123744884,
+    1123744885,
+    1123744886,
+    1123744896,
+    1123744897,
+    1123744898,
+    1123744907,
+    1125656739,
+    1125656740,
+    1125656741,
+    1125656742,
+    1125656744,
+    1125656790,
+    1125656791,
+    1126054046,
+    1126054047,
+    1161334261,
+    1197029494,
+    1197029497,
+    1197057713,
+    1197058983,
+    1197058984,
+    1197275498,
+    1197275499,
+    1197275500,
+    1197275501,
+    1199579427,
+    1202560774,
+    1202566651,
+    1202802551,
+    1202802552,
+    1202802553,
+    1203290735,
+    1213286130,
+    1213286131,
+    1269046018,
+    1269046020,
+    1269046021,
+    1269046038,
+    1269046039,
+    1269046040,
+    1269046041,
+    1269046042,
+    1269046043,
+    1269046044,
+    1269046045,
+    1269046046,
+    1269046047,
+    1269046048,
+    1269046049,
+    1269046050,
+    1269046051,
+    1269046060,
+    1269046062,
+    1269046063,
+    1269046064,
+    1269046065,
+    1269046066,
+    1269046067,
+    1269046068,
+    1269046069,
+    1269046070,
+    1269046071,
+    1269046072,
+    1269046073,
+    1269046075,
+    1273255588,
+    1273267485,
+    1273298029,
+    1273298861,
+    1273298862,
+    1273298863,
+    1273298864,
+    1273356782,
+    1273810181,
+    1273810182,
+    1273810183,
+    1273810184,
+    1274634732,
+    1275202581,
+    1275202585,
+    1275481638,
+    1275534851,
+    1275723278,
+    1276594075,
+    1282841947,
+    1283012698,
+    1283012699,
+    1298642854,
+    1301984786,
+    1301988912,
+    1301988913,
+    1301992095,
+    1301992096,
+    1301992097,
+    1301992102,
+    1301992103,
+    1302042377,
+    1302042379,
+    1302042380,
+    1302042381,
+    1302042383,
+    1302042384,
+    1302042385,
+    1302042386,
+    1302042388,
+    1302042389,
+    1302042390,
+    1302042391,
+    1302042392,
+    1302042393,
+    1302042394,
+    1312258808,
+    1362365061,
+    1362365062,
+    1362365063,
+    1362365064,
+    1362365065,
+    1362365066,
+    1362365067,
+    1362365068,
+    1362365069,
+    1362365070,
+    1362365072,
+    1362365073,
+    1362365074,
+    1362365088,
+    1411166700,
+    1411555234,
+    1411555235,
+    1411629206,
+    1411629208,
+    1411629211,
+    1411967238,
+    1411967240,
+    1411967241,
+    1411967242,
+    1411967246,
+    1411967250,
+    1411967253,
+    1411967254,
+    1411967255,
+    1411967256,
+    1411967257,
+    1411967258,
+    1411967259,
+    1411967260,
+    1411967261,
+    1411967262,
+    1411967264,
+    1411967265,
+    1411967266,
+    1411976716,
+    1411976717,
+    1411976719,
+    1411976721,
+    1411976722,
+    1411976724,
+    1411976725,
+    1411976727,
+    1411976728,
+    1411976730,
+    1411976731,
+    1411976733,
+    1411976735,
+    1411976737,
+    1411976747,
+    1411976748,
+    1411976749,
+    1411976750,
+    1411976752,
+    1411976756,
+    1411976757,
+    1411976760,
+    1411977715,
+    1411977716,
+    1411977717,
+    1412483581,
+    1412483582,
+    1412483583,
+    1415168148,
+    1415168150,
+    1415168151,
+    1415168152,
+    1415168153,
+    1435838196,
+    1435838201,
+    1473565005,
+    1528836248,
+    1529880549
+  ],
+  "selectedRelationIds": [
+    3389063,
+    5509732,
+    5735831,
+    7005443,
+    7760872,
+    7910750,
+    9960898,
+    9960899,
+    9960900,
+    11517611,
+    11517680,
+    11517681,
+    12867368,
+    12867464,
+    12867468,
+    14143351,
+    17848380,
+    19314691,
+    19314692,
+    19314694,
+    19318963,
+    19318964,
+    19318965,
+    19318966,
+    19318967,
+    19319053,
+    19324253,
+    19324254,
+    19324255,
+    19324256
+  ],
+  "subgraph": {
+    "nodes": 15400,
+    "ways": 836,
+    "relations": 30,
+    "wayNodeReferences": 17024,
+    "missingReferences": 0,
+    "cases": [
+      {
+        "id": 3389063,
+        "version": 1,
+        "tags": {
+          "landuse": "meadow",
+          "name": "Nytorps gärde",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 205342329,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 14867631,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            205342329
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            14867631
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 5509732,
+        "version": 12,
+        "tags": {
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 240496217,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1080204357,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1080204354,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 42774841,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 42370580,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 262762405,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 58797759,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 8116899,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 527356136,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 527356625,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 640967763,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 42759792,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 58789012,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 50993526,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 42369383,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 1441813476,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 3,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "60888269": 2,
+            "146857189": 2,
+            "146857200": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 13,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            42774841,
+            42370580,
+            262762405,
+            58797759,
+            8116899,
+            527356136,
+            527356625,
+            640967763,
+            42759792,
+            58789012,
+            50993526,
+            42369383,
+            1441813476
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 5735831,
+        "version": 2,
+        "tags": {
+          "landuse": "forest",
+          "name": "Hammarbyskogen",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 179936379,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1080204355,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1080204352,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 297715408,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 3,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "357187452": 2,
+            "357187473": 2,
+            "2489090605": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            297715408
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 7005443,
+        "version": 3,
+        "tags": {
+          "landuse": "forest",
+          "leaf_type": "mixed",
+          "name": "Kyrkparken",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 476665581,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 476665584,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "445821774": 2,
+            "486724912": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 7760872,
+        "version": 6,
+        "tags": {
+          "leaf_cycle": "deciduous",
+          "loc_name": "Luffarskogen",
+          "name": "Kvarnbacken",
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 542942482,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 112465531,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            112465531
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            542942482
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 7910750,
+        "version": 1,
+        "tags": {
+          "landuse": "meadow",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 110806184,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 553881630,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 553881631,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            110806184
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            553881630,
+            553881631
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 9960898,
+        "version": 1,
+        "tags": {
+          "landuse": "forest",
+          "name": "Svedmyraskogen",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 34868944,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 579424158,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            34868944
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            579424158
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 9960899,
+        "version": 2,
+        "tags": {
+          "name": "Skärmarbrinksparken",
+          "natural": "wood",
+          "type": "multipolygon",
+          "wikidata": "Q115865038"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 116417890,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 444047414,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            116417890
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            444047414
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 9960900,
+        "version": 3,
+        "tags": {
+          "leaf_type": "mixed",
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 383642594,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 68635542,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            383642594
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            68635542
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 11517611,
+        "version": 1,
+        "tags": {
+          "landuse": "recreation_ground",
+          "leisure": "park",
+          "name": "Äventyrsparken",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 38770161,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 838334805,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "459787597": 2,
+            "6938202478": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 11517680,
+        "version": 2,
+        "tags": {
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 111647344,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 838349622,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 838349620,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 838349621,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1067476487,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1067476488,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 838349623,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 838349624,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 501810970,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 502964414,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 695034168,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 501158229,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 8,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "1271462591": 2,
+            "1271462713": 2,
+            "1271462935": 2,
+            "1271463123": 2,
+            "2122708967": 2,
+            "5744461005": 2,
+            "9800764277": 2,
+            "9800764282": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 4,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            501810970,
+            502964414,
+            695034168,
+            501158229
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 11517681,
+        "version": 2,
+        "tags": {
+          "leaf_type": "needleleaved",
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 741092255,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 678913023,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 932944935,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            741092255
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            678913023,
+            932944935
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 12867368,
+        "version": 1,
+        "tags": {
+          "leaf_type": "mixed",
+          "name": "Årsta skog",
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 163851212,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 24223755,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 42430091,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 38780820,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 218175345,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            163851212
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 4,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            24223755,
+            42430091,
+            38780820,
+            218175345
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 12867464,
+        "version": 1,
+        "tags": {
+          "leaf_cycle": "deciduous",
+          "leaf_type": "broadleaved",
+          "name": "Årsta skog",
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 289700537,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 40265908,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            289700537
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            40265908
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 12867468,
+        "version": 2,
+        "tags": {
+          "leaf_type": "mixed",
+          "natural": "wood",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 32148206,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 42430093,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            32148206
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            42430093
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 14143351,
+        "version": 1,
+        "tags": {
+          "landuse": "forest",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1060450525,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 164359626,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 164359633,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450523,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450517,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 146789594,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450513,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 368808833,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450511,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450509,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450508,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450506,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450530,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450532,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450533,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450535,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450540,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450541,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450549,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450545,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450551,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450552,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450553,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450527,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 714521256,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 1060450531,
+            "role": "inner"
+          },
+          {
+            "type": "w",
+            "ref": 1060450560,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450559,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450564,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450565,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1060450566,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 26,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "158689372": 2,
+            "158689378": 2,
+            "158689379": 2,
+            "158689385": 2,
+            "158689387": 2,
+            "158689389": 2,
+            "158689390": 2,
+            "533621403": 2,
+            "1444094399": 2,
+            "1600236974": 2,
+            "1757252547": 2,
+            "1757252565": 2,
+            "1757252596": 2,
+            "1760008198": 2,
+            "1760008210": 2,
+            "1760008213": 2,
+            "1766179528": 2,
+            "3726528138": 2,
+            "3726528160": 2,
+            "3726528161": 2,
+            "3726528179": 2,
+            "9105581534": 2,
+            "9742991616": 2,
+            "9742998648": 2,
+            "9742998704": 2,
+            "9742998798": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 5,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            1060450531
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "1760008168": 2,
+            "1760008183": 2,
+            "6716457570": 2,
+            "6716457572": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 17848380,
+        "version": 1,
+        "tags": {
+          "lit": "no",
+          "natural": "scree",
+          "surface": "gravel",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1301992102,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1301984786,
+            "role": "inner"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            1301992102
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 1,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [
+            1301984786
+          ],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19314691,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411629208,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411555234,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "12970712560": 2,
+            "12970712567": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19314692,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411629206,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 114522502,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "12971540159": 2,
+            "12971540161": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19314694,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411555235,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411629211,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 2,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "12970712570": 2,
+            "12970712590": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19318963,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411967256,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967255,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967241,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 3,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "11072724186": 2,
+            "11072735512": 2,
+            "11107566550": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19318964,
+        "version": 3,
+        "tags": {
+          "landuse": "grass",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411967256,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967253,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976727,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976737,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967250,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1197029494,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411977716,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967258,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967257,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 9,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "11072724173": 2,
+            "11072724175": 2,
+            "11072724186": 2,
+            "11072724196": 2,
+            "11072724200": 2,
+            "11072724203": 2,
+            "11072724204": 2,
+            "11072735505": 2,
+            "11072735512": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19318965,
+        "version": 2,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411967261,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967260,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967240,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967262,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976722,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976721,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976725,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976724,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 8,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "1289481839": 2,
+            "7195172301": 2,
+            "11107580407": 2,
+            "11107580411": 2,
+            "11107580420": 2,
+            "11107580424": 2,
+            "12974644857": 2,
+            "12974644858": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19318966,
+        "version": 2,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411976756,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1197057713,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967264,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976757,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 4,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "459774723": 2,
+            "11107566552": 2,
+            "12974644861": 2,
+            "12974748653": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19318967,
+        "version": 2,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411976747,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1197029497,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967265,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967238,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967266,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976760,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 6,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "459774699": 2,
+            "2049126244": 2,
+            "11107332443": 2,
+            "11107332447": 2,
+            "12974644867": 2,
+            "12974644876": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19319053,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411976752,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976735,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976733,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1197058983,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976748,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976750,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976749,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 7,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "3552528104": 2,
+            "5258212317": 2,
+            "11107299985": 2,
+            "11107299992": 2,
+            "11107580409": 2,
+            "11107580427": 2,
+            "12974746183": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19324253,
+        "version": 1,
+        "tags": {
+          "landuse": "grass",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411967242,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967254,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411977716,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411977717,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967259,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 5,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "11072724175": 2,
+            "11072724196": 2,
+            "12875263347": 2,
+            "12974644811": 2,
+            "12974740498": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19324254,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1411967258,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411977717,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411977715,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 3,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "11072724196": 2,
+            "11072724204": 2,
+            "12974740498": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19324255,
+        "version": 1,
+        "tags": {
+          "landuse": "grass",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1412483583,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976716,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976717,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411967246,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976731,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976730,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976728,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 7,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "11107299989": 2,
+            "11107300000": 2,
+            "11107332417": 2,
+            "12974746150": 2,
+            "12974746162": 2,
+            "12974746165": 2,
+            "12974746178": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      },
+      {
+        "id": 19324256,
+        "version": 1,
+        "tags": {
+          "natural": "scrub",
+          "type": "multipolygon"
+        },
+        "members": [
+          {
+            "type": "w",
+            "ref": 1412483583,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1412483582,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 38767149,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1411976719,
+            "role": "outer"
+          },
+          {
+            "type": "w",
+            "ref": 1412483581,
+            "role": "outer"
+          }
+        ],
+        "outer": {
+          "selectedMembers": 5,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {
+            "3283415624": 2,
+            "5258213934": 2,
+            "12974746150": 2,
+            "12974746161": 2,
+            "12974746162": 2
+          },
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        },
+        "inner": {
+          "selectedMembers": 0,
+          "duplicateWayReferences": {},
+          "missingWays": [],
+          "closedWays": [],
+          "shortWays": [],
+          "openEndpointDegrees": {},
+          "oddEndpointNodes": [],
+          "nearestOddEndpointPair": null,
+          "gapSearchSkipped": false,
+          "interpretation": "Graph diagnostic only. Even endpoint degrees do not prove a valid polygon; odd nodes can coexist with usable closed parts. Gap units are Euclidean degrees, not ground distance."
+        }
+      }
+    ]
+  },
+  "peakProcessMemoryBytes": 1501601792,
+  "fullRegionalUnionContext": false,
+  "sourceTagsOrCoordinatesEdited": false,
+  "sourcePbfSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
+  "sourcePbfBytes": 162628,
+  "selectionReceipt": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\stockholm-neighborhood-selection-v2\\selection.json",
+  "selectionReceiptSha256": "cbc027f8c8de4e04324a5dc81f3e8fa6f8ef32d5ac61c09fd05e03d16e8ca148",
+  "license": "Derived OpenStreetMap data, ODbL 1.0; attribution OpenStreetMap contributors. Retain source/extraction provenance.",
+  "parityAccepted": false
+}

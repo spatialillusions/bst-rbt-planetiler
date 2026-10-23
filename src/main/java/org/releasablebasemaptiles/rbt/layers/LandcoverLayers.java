@@ -89,7 +89,7 @@ public final class LandcoverLayers {
       Geometry projected=metric ? TO_METRES.transform(original) : null;
       // Imposm normalizes closed-way polygons too, before SQL sees them.
       if(metric && source instanceof com.onthegomap.planetiler.reader.osm.OsmSourceFeature<?> osm && osm.originalElement().type()==com.onthegomap.planetiler.reader.osm.OsmElement.Type.WAY)
-        for(int i=0;i<projected.getNumGeometries();i++)projected.getGeometryN(i).normalize();
+        projected=org.releasablebasemaptiles.rbt.geometry.ImposmPolygonNormalization.normalize(projected);
       Geometry shape = metric ? org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.makeValid(projected) : GeometryFixer.fix(original);
       String type = string(attrs,"subclass");
       int joinTop = deferred == null ? -1 : FOREST.contains(type) ? (original.getNumPoints() < 300 ? 13 : 9) : COAST.contains(type) || WET.contains(type) ? 7 : -1;

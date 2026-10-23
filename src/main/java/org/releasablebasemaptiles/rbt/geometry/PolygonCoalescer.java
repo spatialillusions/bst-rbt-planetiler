@@ -16,16 +16,22 @@ public final class PolygonCoalescer {
     return coalesce(features,zoom,com.onthegomap.planetiler.stats.Stats.inMemory(),2_000_000);
   }
   public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features,int zoom,com.onthegomap.planetiler.stats.Stats stats,int maximumRepairVertices) {
-    var groups = new LinkedHashMap<Map<String,Object>, List<VectorTile.Feature>>();
+    var groups = new ArrayList<List<VectorTile.Feature>>();
+    var ordinaryGroups = new LinkedHashMap<Map<String,Object>, List<VectorTile.Feature>>();
     boolean nativeOrder=TippecanoePolygonGrid.enabled()&&!features.isEmpty()&&features.getFirst().layer().equals("landcover_polygon");
     var input=nativeOrder?features.stream().sorted((a,b)->Long.compareUnsigned(a.id(),b.id())).toList():features;
     for (var feature : input) {
       if (feature.geometry().isEmpty()) continue;
       if (feature.geometry().geomType() != GeometryType.POLYGON) throw new IllegalArgumentException("Polygon coalescer received " + feature.geometry().geomType() + " with " + feature.geometry().commands().length + " commands: " + java.util.Arrays.toString(java.util.Arrays.copyOf(feature.geometry().commands(),Math.min(30,feature.geometry().commands().length))));
-      groups.computeIfAbsent(feature.tags(), key -> new ArrayList<>()).add(feature);
+      if(nativeOrder) {
+        // Original --coalesce joins adjacent equal rows unless --reorder is also selected.
+        if(groups.isEmpty()||!groups.getLast().getFirst().tags().equals(feature.tags()))groups.add(new ArrayList<>());
+        groups.getLast().add(feature);
+      } else ordinaryGroups.computeIfAbsent(feature.tags(), key -> new ArrayList<>()).add(feature);
     }
+    if(!nativeOrder)groups.addAll(ordinaryGroups.values());
     var result = new ArrayList<VectorTile.Feature>();
-    for (var group : groups.values()) {
+    for (var group : groups) {
       int scale=RbtPrecision.outputScale(zoom);
       VectorTile.VectorGeometry encoded;
       if(group.size()==1)encoded=group.getFirst().geometry().rescale(scale);
