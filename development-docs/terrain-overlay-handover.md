@@ -1,6 +1,8 @@
 # External contours and peaks: implementation and recovery handover
 
-23 October 2026. The user supplied `D:\geodata\Contours\contours.mbtiles`, identified its generator as `D:\GitHub\bst-rbt-vectorvector`, and authorized changes in that repository when necessary. Contour generation stays in that project; importing its finished layers is now in scope here. The original 59-layer basemap contract remains separate. Work is paused at the user's subsequent request to restart Windows for WSL.
+23 October 2026. The user supplied `D:\geodata\Contours\contours.mbtiles`, identified its generator as `D:\GitHub\bst-rbt-vectorvector`, and authorized changes in that repository when necessary. Contour generation stays in that project; importing its finished layers is now in scope here. The original 59-layer basemap contract remains separate. Work resumed after the successful Windows restart and WSL setup.
+
+Final circle-marker controls now cover **30 reports / 150 style comparison pairs**: Mont Blanc, Everest and Kebnekaise at z9/11/13/15, and the actual generated Stockholm candidate at z11/13/15. Every report passes declared viewport coverage and served center-tile byte checks. [Final render evidence](evidence/terrain-final-render-controls-20261023.json) records report/PNG hashes and six visually inspected images. This completes these rendering controls; source/geometry quality, rank policy and global publication remain open.
 
 ## Source identity and precision
 
@@ -45,11 +47,14 @@ Read the sibling's `AGENTS.md` before editing it: use its checked JDK-25 build h
 - [x] `scripts/prepare-terrain-comparison.mjs` preserves original contour layers, five themes and licensed assets in derived directories only; verifies composed archive against its receipt SHA.
 - [x] Optional rank-filtered peak labels show name and height in metres. Font-independent circle markers are implemented after the initial glyph-marker preview did not establish a visible point marker.
 - [x] Initial Mont Blanc z13 contours-only comparison and separate peaks-on/off comparison rendered all five supplied styles with complete viewport coverage and served-tile byte checks.
-- [ ] Render/inspect the **final circle-marker styles** and record final results. Initial v1 renders used the superseded glyph-marker style; do not present them as final marker verification.
-- [ ] Repeat z9, z11, z13 and overzoom z15 for Mont Blanc, Everest, Kebnekaise, then the actual Stockholm candidate. Add boundary/lowland/negative-elevation cases. Use fixed centers in `config/terrain-comparison-cases.json` and region-covering bounds.
+- [x] Render the **final circle-marker styles**, visually inspect representative images and record final results. Initial v1 renders used the superseded glyph-marker style; final reports supersede those marker controls.
+- [x] Repeat z9, z11, z13 and overzoom z15 for Mont Blanc, Everest and Kebnekaise; z11/13/15 for the actual Stockholm candidate. Use fixed centers in `config/terrain-comparison-cases.json` and region-covering bounds.
+- [ ] Add boundary/lowland/negative-elevation cases and independent same-elevation geometry/seam comparisons.
 - [ ] Inspect peak duplicates/collision density, unnamed/elevation-less peaks and volcanoes; calibrate rank limits without hiding important summits. Keep peaks off in contour parity comparisons.
 
 Only TOPO and DARK contain contour display layers in the original supplied styles. LIGHT/BROWN/GRAY intentionally remain without contour display; their initial contour comparison had zero changed pixels at pixelmatch's threshold. Peaks are optional additions in all five. Mont Blanc's initial z13 contour-only view changed about **26.96% TOPO / 14.24% DARK** of pixels; this is diagnostic, not an acceptance threshold or a terrain-accuracy score. Feature-count differences can reflect splitting and do not measure positional error. Use same-elevation interior-clipped bidirectional length/distance comparisons, as in the sibling's tools, to diagnose shape differences.
+
+The final controls preserve this mountain-theme behavior. Stockholm's reference comparison includes differences in our generated core, so LIGHT/BROWN/GRAY changes there are not attributable to contours. Peak isolation always uses the same composed archive on both sides. Stockholm z15 peak-on/off has zero changed pixels at the configured threshold but different PNG hashes; do not report exact RGBA identity. Inspected Mont Blanc views show dense summit labels; Everest retains multilingual source names, and Kebnekaise displays both summits. Ranking, name preference, duplicates and elevation policy need separate acceptance.
 
 ### EXT-05 — final assembly and publication
 
@@ -94,3 +99,7 @@ For peak isolation, pass the same composed archive as both `--reference` and `--
 ## Saved state at the restart request
 
 All **39 Node tests pass** after the final code changes. Java was unchanged by this extension; no new Java/Python suite pass is claimed for this change. The original core contract and credits were not changed by this extension. No global composition was launched. The four strict regional composers are terminal; final circle-marker comparison directories `terrain-contours-mont-blanc-v2` / `terrain-peaks-mont-blanc-v2` are prepared but their candidate servers/renders are pending. Earlier v1 PNGs remain diagnostic evidence. The user then requested pausing and restarting Windows; complete WSL setup before resuming experiments or global jobs. See the restart checkpoint and building pin-reconciliation requirement.
+
+## State after continuation
+
+The restart completed and WSL now runs original Imposm controls. The final Mont Blanc servers were restarted on ports 8083 (original reference), 8084 (reference core plus external contours, peaks off) and 8085 (same composed archive, peaks on); verify their `server-run.json` process identities before use or stopping. Additional Everest/Kebnekaise/Stockholm servers used ports 8086/8087 and were stopped through the identity-checked helper after all renders completed. No global composition was launched. Historical paused evidence remains unchanged; the new final-render evidence supersedes its pending-render status only. Full-source proof linkage and global gates remain open.
