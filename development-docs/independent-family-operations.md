@@ -68,5 +68,5 @@ Tests also cover null-name groups, equal-area ties and rank gaps caused by conta
 - [x] Prove whole-parent/filtered-family Stockholm equality, including feature sequence and complete QA.
 - [x] Prepare complete global cemetery input and generate/validate both global cemetery layers on the current machine.
 - [ ] Add stratified reference comparisons at low/middle/high zooms; isolate source-date changes from area, rank, geometry and label-placement differences.
-- [ ] Compose disjoint family layers into base tiles while preserving every input layer's feature payload; prove overlap handling, duplicate-layer rejection, source provenance and final full-archive QA.
+- [x] Implement [disjoint family assembly](family-assembly-operations.md): the actual global-cemetery/Stockholm-building control proves overlap handling, complete opaque payload conservation, duplicate-layer rejection, source provenance and final full-archive QA. Full global-building composition remains pending its managed run.
 - [ ] Incorporate the complete building family when its managed planet run finishes; finish the remaining 56 non-cemetery/non-building layers and full-basemap gates.

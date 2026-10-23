@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+New assembly stage: [disjoint family archive operations](family-assembly-operations.md) explains supported provenance, streaming opaque-layer composition, payload conservation, full QA, capacity guards and failure recovery. The actual control combines global cemeteries with a small owned-building area; complete basemap/reference acceptance remains open.
+
 Latest 23 October work: [independent-family operations](independent-family-operations.md) records the complete global cemetery archive, exact Stockholm input-filter control, guarded runners, SQL case/64-bit-ID corrections and remaining composition/reference gates. Its global ranks/containment use the complete selected planet family; the full basemap is still unfinished.
 
 23 October continuation: [selective dam dependencies](dam-context-operations.md) preserve all Stockholm/Tokyo dam tile bytes while reducing stored records. Native Stockholm target filtering passes full controls. The complete global target PBF and 78.7 MB index are prepared, with two precisely scoped source-geometry decisions recorded. All 133 Java, 17 Node and 19 Python tests pass without exclusions after the user's Smart App Control change. Global buildings continue; complete global dam emission/full basemap output remain capacity-gated. Additional storage/RAM is expected later today; current jobs retain their original budgets.

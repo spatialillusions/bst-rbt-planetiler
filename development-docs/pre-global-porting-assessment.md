@@ -1,5 +1,7 @@
 # Porting gaps before a complete global build
 
+The [disjoint-layer assembly path](family-assembly-operations.md) now preserves entire encoded layers and passes an actual 925,317-tile combined control plus whole-archive QA. Global building completion, other complete families and reference parity remain open; assembly alone does not supply missing layers or context.
+
 Further 23 October progress: [independent cemetery-family generation](independent-family-operations.md) now produces both layers from the complete planet family, preserving global name ranks and proper containment. Its entire 925,317-tile archive passes QA and Stockholm filtered/full-input controls are byte-identical. Global rank execution is no longer missing; final RBT comparison and composition remain open. The complete dam context is also prepared; the global emitting stage and other context/capacity gates remain open.
 
 23 October follow-up: the [selective dam-context implementation and controls](dam-context-operations.md) supersede the dam implementation status below. The optional index preserves every Stockholm/Tokyo dam tile byte while dropping unrelated dependencies. The native Stockholm filter also preserves target/index/tile content; the earlier Application Control issue is resolved and all test gates pass. Global target preparation is running; its verification and the other global gates remain open.
