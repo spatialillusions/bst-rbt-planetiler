@@ -40,7 +40,7 @@ public final class DeferredCemeteries {
          var candidates = connection.prepareStatement("SELECT f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family='cemetery' AND f.fid!=? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?")) {
       while (rows.next()) {
         Geometry shape = reader.read(rows.getBytes(4)); var box = shape.getEnvelopeInternal();
-        candidates.setInt(1, rows.getInt(1)); candidates.setDouble(2, box.getMinX()); candidates.setDouble(3, box.getMaxX()); candidates.setDouble(4, box.getMinY()); candidates.setDouble(5, box.getMaxY());
+        candidates.setLong(1, rows.getLong(1)); candidates.setDouble(2, box.getMinX()); candidates.setDouble(3, box.getMaxX()); candidates.setDouble(4, box.getMinY()); candidates.setDouble(5, box.getMaxY());
         boolean hidden = false;
         try (var possible = candidates.executeQuery()) {
           while (possible.next()) if (PreparedGeometryFactory.prepare(reader.read(possible.getBytes(1))).containsProperly(shape)) { hidden = true; break; }

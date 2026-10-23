@@ -133,6 +133,13 @@ public final class RbtMain {
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
     manifest.put("auxiliaryInputs", auxiliaryInputs);
     manifest.put("osmPbfSourceRead",readOsm);
+    if(readOsm && Files.isRegularFile(Path.of(input+".source.json"))) {
+      var sourceState=new ObjectMapper().readTree(Path.of(input+".source.json").toFile());
+      manifest.put("osmSourceManifestSha256",sha256(Path.of(input+".source.json")));
+      manifest.put("osmSourceSha256",sourceState.path("sha256").asText());
+      manifest.put("osmSourceSelection",sourceState.path("sourceSelection"));
+      if(sourceState.has("parentSourceSha256"))manifest.put("osmParentSourceSha256",sourceState.path("parentSourceSha256").asText());
+    }
     if(buildingSelection!=null)manifest.put("buildingSelection",buildingSelection.provenance());
     manifest.put("rawBuildingArea",args.getString("buildings_mode","Building source mode","prepared").equals("raw")?profile.nativeBuildingAreaProvenance():Map.of("mode",enabled.contains("building_polygon")?"prepared-source-attribute":"not-enabled"));
     manifest.put("output", output.toAbsolutePath().toString()); manifest.put("outputBytes", Files.size(output));

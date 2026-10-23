@@ -61,6 +61,13 @@ public final class OsmMappings {
   }
 
   public Map<String, Object> row(String tableName, SourceFeature source) {
+    return row(tableName,source,true);
+  }
+  /** Mapping/filter/attribute inspection before an eligible caller requests geometry. */
+  public Map<String,Object> rowWithoutArea(String tableName,SourceFeature source) {
+    return row(tableName,source,false);
+  }
+  private Map<String,Object> row(String tableName,SourceFeature source,boolean includeArea) {
     Table table = tables.get(tableName);
     if (table == null) throw new IllegalArgumentException("Unknown OSM mapping table " + tableName);
     if (!(switch (table.type()) {
@@ -69,7 +76,7 @@ public final class OsmMappings {
       case "polygon" -> source.canBePolygon();
       default -> false;
     })) return null;
-    return values(table, source.tags(), source, null);
+    return values(table, source.tags(), source, null,includeArea);
   }
 
   public Map<String,Object> relationMemberRow(String tableName, com.onthegomap.planetiler.reader.osm.OsmElement.Relation relation) {
@@ -79,6 +86,9 @@ public final class OsmMappings {
   }
 
   private Map<String,Object> values(Table table, Map<String,Object> tags, SourceFeature source, Long explicitId) {
+    return values(table,tags,source,explicitId,true);
+  }
+  private Map<String,Object> values(Table table, Map<String,Object> tags, SourceFeature source, Long explicitId,boolean includeArea) {
     for (var filter : table.filters().entrySet()) {
       boolean any = filter.getValue().entrySet().stream().anyMatch(e -> matches(tags.get(e.getKey()), e.getValue()));
       if (filter.getKey().equals("reject") && any || filter.getKey().equals("require") && !any) return null;
@@ -101,7 +111,7 @@ public final class OsmMappings {
         case "string" -> raw == null ? "" : raw.toString();
         case "integer" -> integer(raw);
         case "direction" -> com.onthegomap.planetiler.util.Imposm3Parsers.direction(raw);
-        case "area" -> projectedArea(source);
+        case "area" -> includeArea?projectedArea(source):null;
         case "geometry", "validated_geometry", "wayzorder", "member_role", "member_id" -> null;
         default -> throw new IllegalArgumentException("Unhandled mapping column type " + type);
       };

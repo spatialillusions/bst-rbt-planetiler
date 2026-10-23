@@ -34,8 +34,8 @@ The zoom range is the configured export envelope, not the complete per-feature v
 | `airport_polygon` | polygon | 11–13 | `021_aeroway.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `building_polygon` | polygon | 11–13 | `scripts/overture/shard.sh + tile.sh` | 4 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `builtup_polygon` | polygon | 4–13 | `007_builtup_area.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
-| `cemetery_label` | point | 9–13 | `024_cemetery.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
-| `cemetery_polygon` | polygon | 9–13 | `024_cemetery.sql` | 5 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
+| `cemetery_label` | point | 9–13 | `024_cemetery.sql` | 5 | Partial implementation | Codex; [complete global family and controls](independent-family-operations.md); final reference/visual parity open |
+| `cemetery_polygon` | polygon | 9–13 | `024_cemetery.sql` | 5 | Partial implementation | Codex; [complete global family and controls](independent-family-operations.md); final reference/visual parity open |
 | `culvert_point` | point | 9–13 | `033_culvert.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `dam_label` | point | 9–13 | `022_dam.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |
 | `dam_line` | linestring | 9–13 | `022_dam.sql` | 6 | Partial implementation | Codex; [execution log](execution-log.md); final parity open |

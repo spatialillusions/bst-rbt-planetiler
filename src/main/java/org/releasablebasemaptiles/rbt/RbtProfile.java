@@ -205,9 +205,8 @@ public final class RbtProfile implements Profile {
       for (String field : new String[]{"industrial", "port", "cargo", "access", "port_type"}) put(attrs, field, nonempty(string(row, field)));
       attrs.put("area", (float) OsmMappings.projectedArea(source)); deferredPorts.add(source, attrs);
     }
-    if (deferredCemeteries != null && (row = mappings.row("landuse_polygon", source)) != null) {
-      String type = string(row, "subclass").toLowerCase(Locale.ROOT);
-      if (type.contains("cemetery") || type.contains("graveyard") || Set.of("grave_yard", "grave", "gravesite", "burial_ground").contains(type)) {
+    if (deferredCemeteries != null && (row = mappings.rowWithoutArea("landuse_polygon", source)) != null) {
+      if (org.releasablebasemaptiles.rbt.layers.CemeteryRules.eligible(string(row,"subclass"))) {
         var attrs = new LinkedHashMap<String,Object>(); put(attrs, "name", Values.name(row));
         put(attrs, "class", nonempty(string(row, "class"))); put(attrs, "subclass", nonempty(string(row, "subclass")));
         for (String field : new String[]{"religion", "denomination", "cemetery"}) put(attrs, field, nonempty(string(source.tags(), field)));

@@ -1,5 +1,7 @@
 # Porting gaps before a complete global build
 
+Further 23 October progress: [independent cemetery-family generation](independent-family-operations.md) now produces both layers from the complete planet family, preserving global name ranks and proper containment. Its entire 925,317-tile archive passes QA and Stockholm filtered/full-input controls are byte-identical. Global rank execution is no longer missing; final RBT comparison and composition remain open. The complete dam context is also prepared; the global emitting stage and other context/capacity gates remain open.
+
 23 October follow-up: the [selective dam-context implementation and controls](dam-context-operations.md) supersede the dam implementation status below. The optional index preserves every Stockholm/Tokyo dam tile byte while dropping unrelated dependencies. The native Stockholm filter also preserves target/index/tile content; the earlier Application Control issue is resolved and all test gates pass. Global target preparation is running; its verification and the other global gates remain open.
 
 Assessed 22 October 2026 against RBT revision `7117cab284c90e975eacc3908c583587b3024748` and local implementation commit `42d8ee2`. This is a readiness assessment, not parity approval. All 59 non-contour layer rows remain partial in the [layer register](layer-porting-register.md).

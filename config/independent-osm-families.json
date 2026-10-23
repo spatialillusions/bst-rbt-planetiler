@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "families": {
+    "cemeteries": {
+      "filters": ["nwr/landuse=cemetery", "nwr/amenity=grave_yard", "nwr/cemetery", "nwr/memorial=graveyard"],
+      "completeLayers": ["cemetery_polygon", "cemetery_label"],
+      "areaRulesSha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+      "contextScope": "complete-parent-input",
+      "description": "Keep the entire parent's cemetery geometry before ranking and proper containment; never calculate ranks from independently cropped parts."
+    }
+  }
+}

@@ -9,6 +9,19 @@ import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
 
 class OsmMappingsTest {
+  @Test void metadataInspectionDoesNotAssembleUnneededPolygonGeometry() throws Exception {
+    var mappings=new OsmMappings(Path.of("vendor/rbt-schema/import/osm"));
+    var source=new com.onthegomap.planetiler.reader.SourceFeature(Map.of("landuse","industrial","cemetery","grave"),"osm","",null,123) {
+      @Override public org.locationtech.jts.geom.Geometry worldGeometry() throws com.onthegomap.planetiler.geo.GeometryException {throw new com.onthegomap.planetiler.geo.GeometryException("fixture","unusable polygon");}
+      @Override public org.locationtech.jts.geom.Geometry latLonGeometry() throws com.onthegomap.planetiler.geo.GeometryException {return worldGeometry();}
+      @Override public boolean isPoint(){return false;}
+      @Override public boolean canBeLine(){return false;}
+      @Override public boolean canBePolygon(){return true;}
+    };
+    var metadata=mappings.rowWithoutArea("landuse_polygon",source);
+    assertEquals("industrial",metadata.get("subclass"));assertFalse(metadata.containsKey("area"));
+    assertThrows(IllegalArgumentException.class,()->mappings.row("landuse_polygon",source));
+  }
   @Test void basePrefilterRetainsSelectedBuildingDependenciesAndRouteContextWithoutAllOrdinaryBuildings() throws Exception {
     var filters=new OsmMappings(Path.of("vendor/rbt-schema/import/osm")).baseExtractionFilters();
     assertTrue(filters.contains("r/route=road"));assertTrue(filters.contains("nwr/tower:type=radar"));
