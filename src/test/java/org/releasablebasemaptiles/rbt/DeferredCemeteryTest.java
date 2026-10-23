@@ -29,7 +29,7 @@ class DeferredCemeteryTest {
       "POLYGON((20 20,20.02 20,20.02 20.02,20 20.02,20 20))",
       "POLYGON((20.001 20.001,20.019 20.001,20.019 20.019,20.001 20.019,20.001 20.001))",
       "POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))",
-      "POLYGON((0.02 0,0.03 0,0.03 0.01,0.02 0.01,0.02 0))",
+      "POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))",
       "POLYGON((20 20,20.005 20,20.005 20.005,20 20.005,20 20))")) {
       var input=SimpleFeature.create(reader.read(wkt),Map.of("landuse","cemetery"),"osm","",id++);profile.processFeature(input,factory.get(input));
     }
@@ -38,6 +38,21 @@ class DeferredCemeteryTest {
     assertEquals(List.of(1.0,3.0,3.0,5.0),labels.stream().map(f->(Double)f.getAttrsAtZoom(13).get("rank")).sorted().toList());
     assertTrue(labels.stream().noneMatch(f->f.getAttrsAtZoom(13).containsKey("name")));
     assertEquals(1L,((Map<?,?>)profile.deferredDiagnostics().get("cemeteries")).get("properlyContainedParts"));
+  }
+  @Test void rankUsesFullPrecisionAreaEvenWhenExportedFloatAreasTie() throws Exception {
+    var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("cemetery_polygon","cemetery_label"));
+    var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());var reader=new WKTReader();
+    try(var store=new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("rank-precision.sqlite"))) {
+      var cemetery=new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(store);
+      var attrs=Map.<String,Object>of("name","Shared","subclass","cemetery","area",1000f);
+      cemetery.add(SimpleFeature.fromLatLonGeometry(reader.read("POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))"),1),attrs);
+      cemetery.add(SimpleFeature.fromLatLonGeometry(reader.read("POLYGON((0.02 0,0.030000000001 0,0.030000000001 0.01,0.02 0.01,0.02 0))"),2),attrs);
+      var output=new ArrayList<FeatureCollector.Feature>();cemetery.finish(profile,factory,output::add);
+      var labels=output.stream().filter(f->f.getLayer().equals("cemetery_label")).toList();
+      assertEquals(2,labels.size());assertEquals(labels.get(0).getAttrsAtZoom(13).get("area_part"),labels.get(1).getAttrsAtZoom(13).get("area_part"));
+      assertEquals(2.0,labels.get(0).getAttrsAtZoom(13).get("rank"));assertEquals(1.0,labels.get(1).getAttrsAtZoom(13).get("rank"));
+      assertTrue(labels.stream().noneMatch(f->f.getAttrsAtZoom(13).containsKey("_rank_area")));
+    }
   }
   @Test void containmentUsesFullWidthStoreIdsRatherThanTruncatingToAnotherPart() throws Exception {
     var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("cemetery_polygon","cemetery_label"));
@@ -57,7 +72,7 @@ class DeferredCemeteryTest {
     profile.enableGeometryJoins(temporary.resolve("landuse.sqlite"), 100, 100);
     var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory());
     var reader = new WKTReader(); long id = 1;
-    for (String wkt : List.of("POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))", "POLYGON((0.001 0.001,0.009 0.001,0.009 0.009,0.001 0.009,0.001 0.001))", "POLYGON((0 0,0.005 0,0.005 0.005,0 0.005,0 0))", "POLYGON((0.02 0,0.025 0,0.025 0.005,0.02 0.005,0.02 0))")) {
+    for (String wkt : List.of("POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))", "POLYGON((0.001 0.001,0.009 0.001,0.009 0.009,0.001 0.009,0.001 0.001))", "POLYGON((0 0,0.005 0,0.005 0.005,0 0.005,0 0))", "POLYGON((0 0,0.005 0,0.005 0.005,0 0.005,0 0))")) {
       var source = SimpleFeature.create(reader.read(wkt), Map.of("landuse", "cemetery", "name", "Shared", "religion", "christian"), "osm", "", id++);
       profile.processFeature(source, factory.get(source));
     }

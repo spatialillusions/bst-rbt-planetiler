@@ -11,6 +11,13 @@ test('decodes known point geometry and layer extent', () => {
   assert.deepEqual(layer.features[0], { id: 1, type: 1, properties: {}, propertyTypes: {}, geometry: [[[10, 20]]] });
 });
 test('reads compressed tiles identically', () => assert.deepEqual(decodeTile(gzipSync(pointTile)), decodeTile(pointTile)));
+test('focused comparisons decode only selected layers while full validation remains the default',()=>{
+  assert.deepEqual(decodeTile(pointTile,{layerNames:new Set(['test'])}),decodeTile(pointTile));
+  assert.deepEqual(decodeTile(gzipSync(pointTile),{geometry:true,layerNames:new Set(['other'])}),[]);
+  const corruptFeature=Buffer.from(pointTile);corruptFeature[15]=0xff;
+  assert.throws(()=>decodeTile(corruptFeature));
+  assert.deepEqual(decodeTile(corruptFeature,{layerNames:new Set(['other'])}),[]);
+});
 test('preserves strings, boolean types, and signed values', () => {
   assert.deepEqual(decodeValue(Buffer.from('0a023031', 'hex')), { type: 'string', value: '01' });
   assert.deepEqual(decodeValue(Buffer.from('3801', 'hex')), { type: 'bool', value: true });

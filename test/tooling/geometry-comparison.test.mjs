@@ -14,6 +14,13 @@ test('geometry comparison normalizes extent, ring start, orientation and attribu
   const b=layer([feature([[[40,40],[40,0],[0,0],[40,40]]],{area:51},3)],16384);
   const result=compareGeometries(a,b);
   assert.equal(result.equivalentPaths,1);assert.equal(result.equivalentPathsWithDifferentAttributes,1);assert.equal(result.distance.maximum,0);
+  assert.deepEqual(result.equivalentPathAttributeDifferences,{area:1});
+});
+test('equivalent-path diagnostics count all rank differences and separate named from unnamed groups',()=>{
+  const a=layer([feature([[[0,0]]],{rank:1},1),feature([[[10,10]]],{name:'Shared',rank:2},1)]);
+  const b=layer([feature([[[0,0]]],{rank:3},1),feature([[[10,10]]],{name:'Shared',rank:4},1)]);
+  const result=compareGeometries(a,b,{exampleLimit:1});
+  assert.deepEqual(result.rankDifferences,{named:1,unnamed:1});assert.deepEqual(result.equivalentPathAttributeDifferences,{rank:2});assert.equal(result.examples.length,1);
 });
 test('geometry distances use segments and do not mistake resampling or reversal for shape displacement',()=>{
   const a=layer([feature([[[0,0],[10,0]]],{name:'river',length:10})]);

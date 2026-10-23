@@ -95,11 +95,22 @@ export function compareGeometries(reference, candidate, { maximumDistance=32, ma
     referenceAttributes:p.a.feature.properties,candidateAttributes:p.b.feature.properties,
     referenceVertices:p.a.vertices.length,candidateVertices:p.b.vertices.length
   }));
+  const equivalentPathAttributeDifferences={},rankDifferences={named:0,unnamed:0};
+  for(const pair of pairs.filter(p=>p.method==='equivalent-path')) {
+    const a=pair.a.feature,b=pair.b.feature;
+    for(const key of new Set([...Object.keys(a.properties),...Object.keys(b.properties)])) {
+      if(attributeSignature({[key]:a.properties[key]},a.propertyTypes)!==attributeSignature({[key]:b.properties[key]},b.propertyTypes)) {
+        equivalentPathAttributeDifferences[key]=(equivalentPathAttributeDifferences[key]??0)+1;
+        if(key==='rank')rankDifferences[a.properties.name || b.properties.name?'named':'unnamed']++;
+      }
+    }
+  }
   return {
     units:'4096 units per tile edge', metric:'symmetric vertex-to-segment distance; not continuous Hausdorff or source identity', maximumDistance, maximumPairVertices,
     paired:pairs.length, equivalentPaths:pairs.filter(p=>p.method==='equivalent-path').length,
     sameAttributes:pairs.filter(p=>p.a.attributes===p.b.attributes).length,
     equivalentPathsWithDifferentAttributes:pairs.filter(p=>p.method==='equivalent-path' && p.a.attributes!==p.b.attributes).length,
+    equivalentPathAttributeDifferences,rankDifferences,
     unmatchedReference:left.length-usedLeft.size,unmatchedCandidate:right.length-usedRight.size,skippedLargePairs,
     distance:{maximum:distances.at(-1)??null,median:distances.length?distances[Math.floor((distances.length-1)*0.5)]:null,p95:distances.length?distances[Math.floor((distances.length-1)*0.95)]:null}, examples
   };

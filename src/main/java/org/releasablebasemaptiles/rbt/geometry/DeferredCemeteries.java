@@ -27,7 +27,11 @@ public final class DeferredCemeteries {
     if (geometry.isEmpty()) return;
     if (geometry instanceof Polygon) {
       var part = new LinkedHashMap<>(attrs);
-      part.put("area_part", (float) (GeoUtils.latLonToWorldCoords(geometry).getArea() * OsmMappings.EARTH_CIRCUMFERENCE * OsmMappings.EARTH_CIRCUMFERENCE));
+      double projectedArea=GeoUtils.latLonToWorldCoords(geometry).getArea() * OsmMappings.EARTH_CIRCUMFERENCE * OsmMappings.EARTH_CIRCUMFERENCE;
+      part.put("area_part", (float) projectedArea);
+      // SQL exports area_part::real but the RANK window independently orders
+      // ST_Area(...) as double precision. Float32 ties must not affect rank.
+      part.put("_rank_area", projectedArea);
       store.add("cemetery", id, part, geometry);
     } else for (int i = 0; i < geometry.getNumGeometries(); i++) {
       Geometry child = geometry.getGeometryN(i); if (child != geometry) addParts(id, child, attrs);
@@ -36,7 +40,7 @@ public final class DeferredCemeteries {
   public Map<String,Object> finish(RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
     var connection = store.connection(); var reader = new WKBReader(); var json = new ObjectMapper();
     long included = 0, contained = 0;
-    try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT fid,source_id,attrs,geom,RANK() OVER(PARTITION BY json_extract(attrs,'$.name') ORDER BY json_extract(attrs,'$.area_part') DESC) AS name_rank FROM features WHERE family='cemetery' ORDER BY fid");
+    try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT fid,source_id,attrs,geom,RANK() OVER(PARTITION BY json_extract(attrs,'$.name') ORDER BY json_extract(attrs,'$._rank_area') DESC) AS name_rank FROM features WHERE family='cemetery' ORDER BY fid");
          var candidates = connection.prepareStatement("SELECT f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family='cemetery' AND f.fid!=? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?")) {
       while (rows.next()) {
         Geometry shape = reader.read(rows.getBytes(4)); var box = shape.getEnvelopeInternal();
@@ -47,6 +51,7 @@ public final class DeferredCemeteries {
         }
         if (hidden) { contained++; continue; }
         @SuppressWarnings("unchecked") Map<String,Object> attrs = json.readValue(rows.getString(3), Map.class);
+        attrs.remove("_rank_area");
         attrs.put("rank", rows.getLong(5)); attrs.put("contained", 0);
         var source = SimpleFeature.fromLatLonGeometry(shape, rows.getLong(2)); var features = collectors.get(source);
         profile.emit("cemetery_polygon", source, features, attrs); profile.emit("cemetery_label", source, features, attrs);

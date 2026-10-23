@@ -89,13 +89,14 @@ export function decodeGeometry(commands, type) {
   return paths;
 }
 
-export function decodeTile(input, { geometry = false } = {}) {
+export function decodeTile(input, { geometry = false, layerNames } = {}) {
   let bytes = Buffer.from(input);
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes);
-  return fields(bytes).filter(f => f.id === 3).map(layerField => {
+  return fields(bytes).filter(f => f.id === 3).flatMap(layerField => {
     const data = fields(layerField.value);
     const name = data.find(f => f.id === 1)?.value.toString('utf8');
     if (!name) throw new Error('MVT layer has no name');
+    if (layerNames && !layerNames.has(name)) return [];
     const extent = Number(data.find(f => f.id === 5)?.value ?? 4096n);
     if (extent <= 0 || !Number.isSafeInteger(extent)) throw new Error('Invalid MVT extent');
     const keys = data.filter(f => f.id === 3).map(f => f.value.toString('utf8'));
@@ -118,6 +119,6 @@ export function decodeTile(input, { geometry = false } = {}) {
         ...(geometry ? { geometry: decodeGeometry(encodedGeometry, type) } : {}),
       };
     });
-    return { name, extent, version: Number(data.find(f => f.id === 15)?.value ?? 1n), features };
+    return [{ name, extent, version: Number(data.find(f => f.id === 15)?.value ?? 1n), features }];
   });
 }

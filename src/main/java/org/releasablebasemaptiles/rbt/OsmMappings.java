@@ -15,7 +15,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
 /** Reviewed mapping substrate; individual layer processors implement the subsequent cartographic SQL. */
 public final class OsmMappings {
   public static final double EARTH_CIRCUMFERENCE = 40075016.6855785;
-  private record Table(String type, Map<String, List<Object>> mapping, List<Map<String, Object>> columns,
+  private record Table(String type, Map<String, List<Object>> mapping, List<String> matchKeys, List<Map<String, Object>> columns,
                        Map<String, Map<String, List<Object>>> filters) {}
   private final Map<String, Table> tables = new LinkedHashMap<>();
   private final OsmTagFilter tagFilter;
@@ -37,10 +37,17 @@ public final class OsmMappings {
         for (var entry : root.entrySet()) {
           Map<String, Object> row = entry.getValue();
           rawTables.put(entry.getKey(), row);
-          if (row.get("mapping") instanceof Map<?, ?>) tables.put(entry.getKey(), new Table(
-            row.get("type").toString(), (Map<String, List<Object>>) row.get("mapping"),
+          if (row.get("mapping") instanceof Map<?, ?>) {
+            var mapping=(Map<String,List<Object>>)row.get("mapping");
+            // ABT exports the combined mapping with PyYAML safe_dump's default
+            // sort_keys=True. Imposm chooses the earliest emitted match, so its
+            // effective priority is sorted keys, not the original YAML order.
+            // Preserve the original map for inclusion-only extraction recipes.
+            tables.put(entry.getKey(), new Table(
+            row.get("type").toString(), mapping, mapping.keySet().stream().sorted().toList(),
             (List<Map<String, Object>>) row.get("columns"),
             (Map<String, Map<String, List<Object>>>) row.getOrDefault("filters", Map.of())));
+          }
         }
       }
     }
@@ -94,8 +101,8 @@ public final class OsmMappings {
       if (filter.getKey().equals("reject") && any || filter.getKey().equals("require") && !any) return null;
     }
     String key = null, value = null;
-    for (var entry : table.mapping().entrySet()) {
-      if (matches(tags.get(entry.getKey()), entry.getValue())) { key = entry.getKey(); value = tags.get(key).toString(); break; }
+    for (String candidateKey : table.matchKeys()) {
+      if (matches(tags.get(candidateKey), table.mapping().get(candidateKey))) { key = candidateKey; value = tags.get(key).toString(); break; }
     }
     if (key == null) return null;
     Map<String, Object> result = new LinkedHashMap<>();

@@ -11,7 +11,7 @@ import org.locationtech.jts.geom.Coordinate;
 class OsmMappingsTest {
   @Test void metadataInspectionDoesNotAssembleUnneededPolygonGeometry() throws Exception {
     var mappings=new OsmMappings(Path.of("vendor/rbt-schema/import/osm"));
-    var source=new com.onthegomap.planetiler.reader.SourceFeature(Map.of("landuse","industrial","cemetery","grave"),"osm","",null,123) {
+    var source=new com.onthegomap.planetiler.reader.SourceFeature(Map.of("landuse","industrial","cemetery","yes"),"osm","",null,123) {
       @Override public org.locationtech.jts.geom.Geometry worldGeometry() throws com.onthegomap.planetiler.geo.GeometryException {throw new com.onthegomap.planetiler.geo.GeometryException("fixture","unusable polygon");}
       @Override public org.locationtech.jts.geom.Geometry latLonGeometry() throws com.onthegomap.planetiler.geo.GeometryException {return worldGeometry();}
       @Override public boolean isPoint(){return false;}
@@ -19,8 +19,19 @@ class OsmMappingsTest {
       @Override public boolean canBePolygon(){return true;}
     };
     var metadata=mappings.rowWithoutArea("landuse_polygon",source);
-    assertEquals("industrial",metadata.get("subclass"));assertFalse(metadata.containsKey("area"));
+    assertEquals("yes",metadata.get("subclass"));assertFalse(metadata.containsKey("area"));
     assertThrows(IllegalArgumentException.class,()->mappings.row("landuse_polygon",source));
+  }
+  @Test void priorityFollowsAbtSortedCombinedYamlRatherThanOriginalSourceKeyOrder() throws Exception {
+    var mappings=new OsmMappings(Path.of("vendor/rbt-schema/import/osm"));
+    var shape=new org.locationtech.jts.io.WKTReader().read("POLYGON((0 0,0.01 0,0.01 0.01,0 0.01,0 0))");
+    // Actual planet way 404594030, Mount Solo Cemetery, has both tags.
+    var feature=SimpleFeature.create(shape,Map.of("amenity","grave_yard","landuse","cemetery"),"osm","",404594030);
+    var row=mappings.row("landuse_polygon",feature);
+    assertEquals("amenity",row.get("class"));assertEquals("grave_yard",row.get("subclass"));
+    var cemetery=SimpleFeature.create(shape,Map.of("cemetery","grave","landuse","industrial"),"osm","",2);
+    assertEquals("grave",mappings.rowWithoutArea("landuse_polygon",cemetery).get("subclass"));
+    assertEquals("cemetery",mappings.rowWithoutArea("landuse_polygon",SimpleFeature.create(shape,Map.of("landuse","cemetery"),"osm","",3)).get("subclass"));
   }
   @Test void basePrefilterRetainsSelectedBuildingDependenciesAndRouteContextWithoutAllOrdinaryBuildings() throws Exception {
     var filters=new OsmMappings(Path.of("vendor/rbt-schema/import/osm")).baseExtractionFilters();
