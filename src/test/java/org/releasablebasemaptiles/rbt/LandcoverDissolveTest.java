@@ -29,7 +29,7 @@ class LandcoverDissolveTest {
   }
   private RbtProfile profile(int budget) throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon","landcover_label"));
-    profile.enableGeometryJoins(temporary.resolve("joins.sqlite"),10000,budget); return profile;
+    profile.enableGeometryJoins(temporary.resolve("joins"+(budget==100000 ? "" : "-"+budget)+".sqlite"),10000,budget,true); return profile;
   }
   private static Geometry rectangle(double left, double bottom, double right, double top) {
     return FACTORY.createPolygon(new Coordinate[]{new Coordinate(left,bottom),new Coordinate(right,bottom),new Coordinate(right,top),new Coordinate(left,top),new Coordinate(left,bottom)});
@@ -76,5 +76,28 @@ class LandcoverDissolveTest {
     var profile = profile(9);
     assertThrows(IllegalStateException.class,() -> run(profile,List.of(source(1,rectangle(10000,10000,20000,20000),"broadleaved"),source(2,rectangle(15000,10000,25000,20000),"broadleaved"))));
     assertEquals(1,profile.processingFailures());
+  }
+  @Test void anOversizedCellOfSeparateWoodsStillReconcilesAcrossCellBoundaries() throws Exception {
+    var sources = List.of(source(1,rectangle(10000,0,11000,1000),"broadleaved"),
+      source(2,rectangle(20000,0,21000,1000),"broadleaved"),
+      source(3,rectangle(99000,0,100000.0003,1000),"broadleaved"),
+      source(4,rectangle(100000.0004,0,101000,1000),"broadleaved"));
+    var bounded = profile(10); var output = run(bounded,sources); var control = run(profile(100000),sources);
+    var woods = at(output,13); assertEquals(3,woods.size());
+    assertEquals(4000000,woods.stream().mapToDouble(f -> f.getGeometry().getArea()*CIRC*CIRC).sum(),0.1);
+    assertEquals(4,output.stream().filter(f -> f.getLayer().equals("landcover_label")).count());
+    for (int zoom=4;zoom<=13;zoom++) {
+      var actual = at(output,zoom); var expected = at(control,zoom); assertEquals(expected.size(),actual.size());
+      for (var feature : expected) assertTrue(actual.stream().anyMatch(candidate -> candidate.getGeometry().equalsTopo(feature.getGeometry()) && candidate.getAttrsAtZoom(feature.getMinZoom()).equals(feature.getAttrsAtZoom(feature.getMinZoom()))));
+    }
+    @SuppressWarnings("unchecked") var levels = (List<Map<String,Object>>)((Map<?,?>)bounded.deferredDiagnostics().get("landcover")).get("levels");
+    assertEquals(1L,levels.getFirst().get("partitionedCells")); assertEquals(3L,levels.getFirst().get("partitionedCellComponents"));
+    assertEquals(1L,levels.getFirst().get("crossCellClusters")); assertEquals(0,bounded.processingFailures());
+  }
+  @Test void theDefaultApiRejectsAnOversizedCellUntilPartitionGeometryIsAccepted() throws Exception {
+    var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon"));
+    profile.enableGeometryJoins(temporary.resolve("joins-disabled.sqlite"),10000,9);
+    var error = assertThrows(IllegalStateException.class,() -> run(profile,List.of(source(1,rectangle(10000,0,11000,1000),"broadleaved"),source(2,rectangle(20000,0,21000,1000),"broadleaved"))));
+    assertTrue(error.getCause().getMessage().contains("partition is disabled")); assertEquals(1,profile.processingFailures());
   }
 }

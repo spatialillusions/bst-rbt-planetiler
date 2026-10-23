@@ -153,6 +153,9 @@ public final class RbtProfile implements Profile {
   public void closeLookups() throws Exception { try {places.close();} finally {try {if(nativeBuildingArea!=null)nativeBuildingArea.close();} finally {if(damDependencyIndex!=null)damDependencyIndex.close();}} }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
+    enableGeometryJoins(path,maxRecords,maxClusterVertices,false);
+  }
+  public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition) throws Exception {
     maximumTileRepairVertices=maxClusterVertices;
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
@@ -163,7 +166,7 @@ public final class RbtProfile implements Profile {
       if(enabled.contains("airport_label") || enabled.contains("heliport_point"))deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
       if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore);
       if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices);
-      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices);
+      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices,landcoverCellPartition);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }

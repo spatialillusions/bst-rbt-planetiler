@@ -93,6 +93,8 @@ This is a **stage template**, not a ready-to-run setup command: WSL, database, a
 
 ## Acceptance and handover evidence
 
+Concrete first land-cover oracle cases now exist in [kernel evidence](evidence/landcover-cell-kernel-control-20261023.json) and [land-cover operations](landcover-family-operations.md). Six complete converter-prepared z13 cell groups expose millimetre union-tree differences; one changes polygon-part count. The forced converter optimization stays default off. These captures can isolate numerical kernels, but actual same-input pipeline tests must independently import the original PBF through ABT/Imposm. Do not use the converter's repaired/cascaded WKB as both pipelines' source truth. First version the replay/capture tools and bounded fixtures with the oracle harness; current raw captures and diagnostic helpers are retained locally under ignored `test-output`, with their hashes recorded in the evidence manifest.
+
 - [ ] WSL readiness and pinned native toolchain proven on this machine.
 - [ ] One tiny **real** ABT/Planetiler same-input case passes, including stage/intermediate receipts.
 - [ ] A deliberate injected schema/attribute/geometry difference is detected; a failed pipeline cannot publish a passing report.

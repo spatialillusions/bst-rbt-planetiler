@@ -101,7 +101,8 @@ public final class RbtMain {
     // Planetiler clears its own temp directory at run startup. Keep the already-open
     // source-join database outside that managed directory on Windows and Unix alike.
     Path joinDatabase = joinRoot.resolveSibling(joinRoot.getFileName() + ".rbt-joins-" + java.util.UUID.randomUUID() + ".sqlite");
-    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000));
+    boolean landcoverCellPartition=args.getBoolean("landcover_cell_partition","Enable experimental envelope partition of oversized land-cover cells; geometry acceptance pending",false);
+    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition);
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
     if(!damContext.isEmpty()) {
@@ -148,6 +149,7 @@ public final class RbtMain {
     manifest.put("nodeCoordinates",nodeCoordinates);
     manifest.put("polygonRepairOrder",polygonRepairOrder);
     manifest.put("nativePolygonRepair",nativeRepair);
+    manifest.put("landcoverCellPartition",landcoverCellPartition);
     manifest.put("nativePolygonRepairEvidence",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.records());
     manifest.put("pointOrder",profile.pointOrder());
     manifest.put("lineOrder",profile.lineOrder());

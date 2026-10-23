@@ -1,5 +1,7 @@
 # Planetiler RBT phased implementation plan
 
+23 October P6/P8 follow-up: [land-cover partition diagnostics and exact controls](landcover-family-operations.md) implement a bounded experiment while retaining the default rejection limit. Ordinary real output is byte-identical; experimental whole-cell regrouping changes some polygon topology/areas and is deliberately unaccepted. The [six-cell GEOS kernel evidence](evidence/landcover-cell-kernel-control-20261023.json) supplies concrete cases for the actual ABT oracle work. Complete global source filtering has reached node/member verification; global emission and phase exit gates remain open.
+
 23 October user direction: [real ABT oracle and upstream regression plan](abt-oracle-and-upstream-regression-plan.md) expands P2-05, P8-01/P8-04/P8-05 and P9-02/P9-06 into executable work packages. Once the pending WSL restart/distribution setup is complete, run the actual ABT pipeline and Planetiler on identical frozen PBF/auxiliary inputs. Maintain a fixed regression baseline separately from newer-upstream detection/adoption. Existing phase/task IDs and open exit gates remain unchanged.
 
 20:49 UTC progress evidence: [base filtering, all-tile controls and geometry experiments](planet-input-and-geometry-checkpoint.md). P9-01/P9-03 now have implemented guarded input preparation and a Tokyo pilot; their global exit gates remain open. P8 repeatability improved only in an experimental mode with visual regressions, so the normal default is retained.
