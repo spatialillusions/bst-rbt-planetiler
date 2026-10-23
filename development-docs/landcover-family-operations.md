@@ -1,0 +1,61 @@
+# Complete land-cover family and global context work
+
+Started 23 October 2026 after the hardware upgrade. Related tasks: P5, P6-04 and P9-03/P9-04 in the [implementation plan](implementation-plan.md). This stage supplies `landcover_polygon` and `landcover_label` from the complete selected parent. It preserves the SQL cascade, per-cell dissolve and cross-cell reconciliation; it does not make independent source crops or replace union-derived area predicates with original-feature areas.
+
+## Implemented source and publication scope
+
+[independent-osm-families.json](../config/independent-osm-families.json) now includes the reviewed `landcover` family at zooms 4–13. [prepare-independent-osm.py](../scripts/prepare-independent-osm.py) derives **every inclusion filter** from `landcover_polygon` in the SHA-pinned [area rules](../config/osm-area-rules.json). This retains uncommon mapping keys such as `boundary`, `geological`, `crop` and `landform`, as well as the usual `natural`/`landuse` and `wetland`. Deriving the inclusion superset does not change sorted mapping priority or later SQL eligibility. Non-output classifications can still be retained as harmless input supersets.
+
+Native Osmium retains complete relation members and node locations. Preparation checks nodes, required/ignored area members and required waterway members, hashes the output, and records complete-parent context. A regional parent supports only a regional control; the complete filtered planet is required for a global family. No separate copy of all prepared WKB geometries is required before generation.
+
+The existing guarded family runner freezes its profile and code/config/source evidence, measures generation, enforces output/scratch/free-space budgets and requires zero processing/SDK failures plus full archive QA before writing `.family.json`. Its zoom range now comes from the reviewed recipe (cemeteries retain 9–13). The layer assembly gate accepts only the exact land-cover pair for a land-cover receipt; relabelling it as cemeteries or claiming extra layers rejects the archive. Existing cemetery publication evidence remains valid.
+
+The new launcher family option chooses distinct land-cover source/work/output default paths. **Set capacity budgets explicitly:** the small cemetery defaults are not a global land-cover capacity estimate.
+
+## Verification sequence
+
+- [x] Recipe tests derive all mapping values exactly and reject altered table, layer scope, context scope or output zooms.
+- [x] Native synthetic filtering retains every pinned mapping value, an entire outer/inner relation and untagged dependency ways, while excluding an unrelated road. Both member counters remain zero.
+- [x] Publication proof tests accept the complete land-cover pair and reject a different claimed family.
+- [x] All 38 Python tests pass, including all prior source/lifecycle/assembly/relocation checks (`test-output/landcover-family-python-suite.log`).
+- [ ] Prepare real Stockholm input and verify its source receipt/reference checks.
+- [ ] Generate the two layers from that selected input and separately from the same complete Stockholm parent, using the same frozen profile/bounds/zooms and complete QA.
+- [ ] Compare **every tile**, exact attributes, canonical coordinates, IDs and feature sequence. Investigate any mismatch; central screenshots alone cannot prove complete-family source coverage.
+- [ ] Prepare the complete global family input and measure its node/way/relation counts and size.
+- [ ] Calculate node map, SQLite context, feature sort, output, simultaneous-job and free-space budgets from actual counts; generate the complete family with failure diagnostics retained.
+- [ ] Handle any oversized union groups without cropping away context, dropping members, or changing cascade area eligibility. Prove the chosen strategy against unsplit regional/independent geometry controls.
+- [ ] Validate the entire global archive; compare stratified global data and all five actual styles against RBT.
+- [ ] Assemble with other completed families and retain payload conservation/full QA. Final parity and performance gates remain open.
+
+## Regional commands
+
+Use fresh paths for reruns; preserve failed jobs. The first control source is `test-data/extracts/stockholm-landcover-v1.osm.pbf`, with work `test-output/extraction/stockholm-landcover-v1`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-IndependentSource.ps1 `
+  -Family landcover -InputFile test-data/extracts/stockholm.osm.pbf `
+  -Output test-data/extracts/stockholm-landcover-v1.osm.pbf `
+  -WorkDirectory test-output/extraction/stockholm-landcover-v1 `
+  -MaximumOutputGiB 1 -MaximumContextGiB 1 -ReserveFreeGiB 64 -AdditionalReservedGiB 80
+
+# After the complete source receipt and reference checks:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-IndependentFamily.ps1 `
+  -Family landcover -InputFile test-data/extracts/stockholm-landcover-v1.osm.pbf `
+  -Output test-output/candidates/stockholm-landcover-v1.mbtiles `
+  -WorkDirectory test-output/independent-families/stockholm-landcover-v1 `
+  -ExpectedParentSha256 6ba1c36436677eb268a62bae401502c6bf27a663bcd7bb4a6a17bd3e943fce18 `
+  -Bounds '17.4,58.9,18.9,59.8' -Heap 2g -Threads 4 `
+  -MaximumOutputGiB 2 -MaximumScratchGiB 8 -ReserveFreeGiB 64 -AdditionalReservedGiB 80
+```
+
+For the full-parent comparison, set `RBT_PROFILE_ARTIFACT` to that family's `frozen-profile.jar` and `RBT_HEAP=2g`, then invoke `Measure-Rbt.ps1` with `--layers=landcover_polygon,landcover_label`, the original `stockholm.osm.pbf`, the same bounds, `--minzoom=4 --maxzoom=13 --threads=4` and fresh output/run paths. Validate using that frozen jar's `ValidateArchive`. Run `compare-generated-archives.mjs --reference FULL_PARENT --candidate FILTERED --require-sequence --output REPORT.json`; a nonzero exit or `canonicalEquivalent=false` requires diagnosis.
+
+## Global preparation and current limits
+
+The complete base input is `test-data/extracts/global-base.osm.pbf`, SHA `51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e`. A proposed preparation budget is 32 GiB output plus 8 GiB member database (charged twice for database/sort), 64 GiB free reserve and 80 GiB additional simultaneous-job headroom. Verify actual free space and live building use before launching. The preparer enforces these limits and retains failures; these numbers are not measurements of final global requirements.
+
+The current emitting code keeps a disk-backed cascade, unions whole polygons assigned to 100 km cells and reconciles intersecting cross-cell components. Its default record limit is 100 million; its dense component array uses four bytes per record. Both cell and cross-cell union input limits are two million vertices. The bounded neighbour geometry cache holds at most one million coordinates. Raising RAM alone does not establish that every global group fits, and merely raising vertex limits is not a demonstrated partition strategy.
+
+The corrected Rotterdam full profile passes QA, but its context stage spends 4m54s in joins and a retained thread snapshot identifies JTS `DeferredLandcover.cellUnion`. Keep this performance/geometry evidence while adding instrumentation or a bounded native/partitioned union path. PostGIS uses GEOS fixed-precision unions at 0.001 metres; existing JTS results, source `MakeValid` behavior, simplification and tiny-polygon tile reduction still require independent numerical/geometry controls. See [pre-global assessment](pre-global-porting-assessment.md) and [regional evidence](cemetery-reference-assessment.md).
+
+Do not edit an active preparer's or family's pinned files. Read `test-data/download-logs/independent-osm-landcover-run.json` / `independent-family-landcover-run.json` and their stage records, then verify actual process identity before restarting or stopping. Existing global building pins and frozen profile remain unchanged.

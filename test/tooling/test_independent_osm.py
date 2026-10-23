@@ -28,6 +28,17 @@ class IndependentFamilyScopeTest(unittest.TestCase):
             with self.assertRaises(ValueError):family.family_recipe('cemeteries',bad,rules)
         with self.assertRaises(ValueError):family.family_recipe('roads',config,rules)
 
+    def test_landcover_filters_cover_every_pinned_mapping_value_and_scope_is_fixed(self):
+        config=family.read(ROOT/'config/independent-osm-families.json');rules=ROOT/'config/osm-area-rules.json'
+        recipe=family.family_recipe('landcover',config,rules)
+        mapping=next(row['mapping'] for row in family.read(rules) if row['table']=='landcover_polygon')
+        self.assertEqual({key:set(values) for key,values in mapping.items()},{rule.split('/')[1].split('=')[0]:set(rule.split('=')[1].split(',')) for rule in recipe['filters']})
+        self.assertEqual((4,13),(recipe['minzoom'],recipe['maxzoom']))
+        self.assertEqual({'landcover_polygon','landcover_label'},set(recipe['completeLayers']))
+        for key,value in [('mappingTable','water_polygon'),('completeLayers',['landcover_polygon']),('contextScope','cropped'),('minzoom',9),('maxzoom',12),('filters',[])]:
+            bad=copy.deepcopy(config);bad['families']['landcover'][key]=value
+            with self.assertRaises(ValueError):family.family_recipe('landcover',bad,rules)
+
 @unittest.skipUnless(os.name=='nt' and importlib.util.find_spec('osmium'),'Windows pinned GIS environment')
 class IndependentCemeteryFilteringTest(unittest.TestCase):
     def test_complete_parts_scope_cache_recovery_corruption_and_capacity(self):

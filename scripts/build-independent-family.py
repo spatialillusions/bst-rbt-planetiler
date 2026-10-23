@@ -37,7 +37,7 @@ def validate_source(state,family,recipe,source_size,source_sha,expected_parent=N
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--family',choices=['cemeteries'],required=True)
+    parser.add_argument('--family',choices=['cemeteries','landcover'],required=True)
     parser.add_argument('--input',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--work-directory',type=Path,required=True)
@@ -87,7 +87,7 @@ def main():
         def check_pins():
             if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns or any(sha(p)!=identities[str(p)] for p in pins):raise RuntimeError('Independent source/config/code identity changed')
         environment=os.environ.copy();environment['RBT_HEAP']=args.heap;environment['RBT_PROFILE_ARTIFACT']=str(profile)
-        arguments=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'scripts/Measure-Rbt.ps1','-RunId',run_id,'--layers='+','.join(recipe['completeLayers']),'--osm-path='+str(source),'--output='+str(output),'--bounds='+args.bounds,'--minzoom=9','--maxzoom=13','--threads='+str(args.threads)]
+        arguments=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'scripts/Measure-Rbt.ps1','-RunId',run_id,'--layers='+','.join(recipe['completeLayers']),'--osm-path='+str(source),'--output='+str(output),'--bounds='+args.bounds,'--minzoom='+str(recipe.get('minzoom',9)),'--maxzoom='+str(recipe.get('maxzoom',13)),'--threads='+str(args.threads)]
         run(arguments,work,'generate',environment,guard,ROOT);check_pins()
         build=Path(str(output)+'.build.json');metrics=performance/'metrics.json';build_state=read(build)
         if build_state.get('status')!='partial-development' or build_state.get('processingFailures')!=0 or build_state.get('sdkGeometryFailureCount')!=0 or build_state.get('profileArtifactSha256')!=sha(profile) or build_state.get('osmSourceSha256')!=source_sha or build_state.get('osmParentSourceSha256')!=state['parentSourceSha256'] or set(build_state.get('enabledLayers',[]))!=set(recipe['completeLayers']) or read(metrics).get('exitCode')!=0:raise ValueError('Independent generation provenance/processing gate failed')

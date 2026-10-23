@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('cemeteries')][string]$Family='cemeteries',
+    [ValidateSet('cemeteries','landcover')][string]$Family='cemeteries',
     [string]$InputFile='test-data/extracts/global-base.osm.pbf',
     [string]$Output='test-data/extracts/global-cemeteries.osm.pbf',
     [string]$WorkDirectory='test-output/extraction/global-cemeteries',
@@ -7,6 +7,10 @@ param(
     [double]$ReserveFreeGiB=64,[double]$AdditionalReservedGiB=80
 )
 $ErrorActionPreference='Stop'
+if($Family -eq 'landcover'){
+    if(-not $PSBoundParameters.ContainsKey('Output')){$Output='test-data/extracts/global-landcover.osm.pbf'}
+    if(-not $PSBoundParameters.ContainsKey('WorkDirectory')){$WorkDirectory='test-output/extraction/global-landcover'}
+}
 . "$PSScriptRoot/Use-Toolchain.ps1"
 $rbtFamilyLogs="$rbtRepoRoot/test-data/download-logs";[IO.Directory]::CreateDirectory($rbtFamilyLogs)|Out-Null
 $rbtFamilyRecord="$rbtFamilyLogs/independent-osm-$Family-run.json"

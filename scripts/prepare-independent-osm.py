@@ -20,10 +20,22 @@ common=base.common
 read=common.read;write=common.write;sha=common.sha;now=common.now
 
 def family_recipe(family,config,area_rules):
-    if family!='cemeteries' or config.get('formatVersion')!=1:raise ValueError('Independent OSM family requires an implemented/reviewed recipe')
+    if family not in ('cemeteries','landcover') or config.get('formatVersion')!=1:raise ValueError('Independent OSM family requires an implemented/reviewed recipe')
     recipe=config['families'][family]
-    if set(recipe['filters'])!={'nwr/landuse=cemetery','nwr/amenity=grave_yard','nwr/cemetery','nwr/memorial=graveyard'} or len(recipe['filters'])!=4 or set(recipe['completeLayers'])!={'cemetery_polygon','cemetery_label'} or len(recipe['completeLayers'])!=2 or recipe.get('contextScope')!='complete-parent-input':raise ValueError('Cemetery filter/scope changed; review source coverage before claiming complete layers')
     if recipe['areaRulesSha256']!=sha(area_rules):raise ValueError('Mapping snapshot changed; review independent source coverage')
+    if family=='cemeteries':
+        if set(recipe['filters'])!={'nwr/landuse=cemetery','nwr/amenity=grave_yard','nwr/cemetery','nwr/memorial=graveyard'} or len(recipe['filters'])!=4 or set(recipe['completeLayers'])!={'cemetery_polygon','cemetery_label'} or len(recipe['completeLayers'])!=2 or recipe.get('contextScope')!='complete-parent-input':raise ValueError('Cemetery filter/scope changed; review source coverage before claiming complete layers')
+    else:
+        if recipe.get('mappingTable')!='landcover_polygon' or set(recipe.get('completeLayers',[]))!={'landcover_polygon','landcover_label'} or len(recipe['completeLayers'])!=2 or recipe.get('contextScope')!='complete-parent-input' or recipe.get('minzoom')!=4 or recipe.get('maxzoom')!=13 or 'filters' in recipe:raise ValueError('Land-cover mapping/scope/zooms changed; review complete context first')
+        tables=[row for row in read(area_rules) if row['table']==recipe['mappingTable']]
+        if len(tables)!=1 or not tables[0].get('mapping'):raise ValueError('Missing unique land-cover inclusion mapping')
+        # Inclusion only: preserve all matching whole ways/relations and their
+        # dependencies. SQL eligibility is applied later by the real profile.
+        filters=[]
+        for key,values in sorted(tables[0]['mapping'].items()):
+            if not values or any(any(c in value for c in ',\n\r') for value in [key,*values]):raise ValueError('Unsupported land-cover filter syntax')
+            filters.append('nwr/'+key+('' if '__any__' in values else '='+','.join(sorted(values))))
+        recipe=dict(recipe,filters=filters)
     return recipe
 
 def verify_reports(area,river,digest):
@@ -37,7 +49,7 @@ def restore_reports(output,state):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--family',choices=['cemeteries'],required=True)
+    parser.add_argument('--family',choices=['cemeteries','landcover'],required=True)
     parser.add_argument('--input',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--work-directory',type=Path,required=True)

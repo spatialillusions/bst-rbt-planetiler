@@ -31,14 +31,14 @@ class FamilyProofTests(unittest.TestCase):
         return {'status':'partial-development','processingFailures':0,'sdkGeometryFailureCount':0,'profileArtifactSha256':self.profile_sha,'contractSha256':self.contract,'enabledLayers':layers,'sourceCreditsSha256':self.credits,'osmParentSourceSha256':'c'*64,'osmSourceSha256':'d'*64}
     def artifact(self,name,value):
         path=self.root/name;write(path,value);return {'path':str(path),'sha256':sha(path)}
-    def family(self):
-        layers=['cemetery_polygon','cemetery_label'];self.database(layers)
+    def family(self,name='cemeteries'):
+        layers={'cemeteries':['cemetery_polygon','cemetery_label'],'landcover':['landcover_polygon','landcover_label']}[name];self.database(layers)
         build=self.build(layers);build['profileArtifactPath']=str(self.profile)
-        evidence=[self.artifact('family.mbtiles.build.json',build),self.artifact('archive.validation.json',{'status':'pass','errors':0,'archiveBytes':self.archive.stat().st_size,'tiles':1,'layers':{'cemetery_polygon':2}}),self.artifact('metrics.json',{'exitCode':0}),{'path':str(self.profile),'sha256':self.profile_sha}]
+        evidence=[self.artifact('family.mbtiles.build.json',build),self.artifact('archive.validation.json',{'status':'pass','errors':0,'archiveBytes':self.archive.stat().st_size,'tiles':1,'layers':{layers[0]:2}}),self.artifact('metrics.json',{'exitCode':0}),{'path':str(self.profile),'sha256':self.profile_sha}]
         selection={'completeLayers':layers,'contextScope':'complete-parent-input'}
         source=self.root/'subset.osm.pbf'
         evidence.append(self.artifact('subset.osm.pbf.source.json',{'status':'complete','sha256':'d'*64,'parentSourceSha256':'c'*64,'sourceSelection':selection}))
-        self.state={'status':'validated-family-development','family':'cemeteries','sourceSelection':selection,'parentSourceSha256':'c'*64,'signature':{'sourceSha256':'d'*64,'input':str(source)},'artifacts':evidence,'outputBytes':self.archive.stat().st_size,'outputSha256':sha(self.archive)}
+        self.state={'status':'validated-family-development','family':name,'sourceSelection':selection,'parentSourceSha256':'c'*64,'signature':{'sourceSha256':'d'*64,'input':str(source)},'artifacts':evidence,'outputBytes':self.archive.stat().st_size,'outputSha256':sha(self.archive)}
         self.receipt=Path(str(self.archive)+'.family.json');write(self.receipt,self.state)
     def owned(self):
         self.database(['building_polygon'],owned=True)
@@ -57,6 +57,10 @@ class FamilyProofTests(unittest.TestCase):
     def inspect(self):return inspect_family(self.archive,sha,self.contract,self.credits)
     def test_complete_family_and_durable_profile_copy_are_accepted(self):
         self.family();self.assertEqual(set(self.inspect()['layers']),{'cemetery_polygon','cemetery_label'})
+    def test_complete_landcover_is_accepted_but_cannot_claim_a_different_family(self):
+        self.family('landcover');self.assertEqual(set(self.inspect()['layers']),{'landcover_polygon','landcover_label'})
+        self.state['family']='cemeteries';write(self.receipt,self.state)
+        with self.assertRaisesRegex(ValueError,'Unsupported/incomplete'):self.inspect()
     def test_changed_evidence_is_rejected(self):
         self.family();write(self.root/'metrics.json',{'exitCode':1})
         with self.assertRaisesRegex(ValueError,'Evidence SHA'):self.inspect()

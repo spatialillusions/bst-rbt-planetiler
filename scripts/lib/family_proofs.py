@@ -28,7 +28,8 @@ def inspect_family(archive,sha,contract,credits):
         family=Path(str(archive)+'.family.json');owned=Path(str(archive)+'.build.json')
         if family.exists():
             receipt=family;state=read(receipt)
-            if state.get('status')!='validated-family-development' or state.get('family')!='cemeteries' or set(layers)!={'cemetery_label','cemetery_polygon'} or set(state.get('sourceSelection',{}).get('completeLayers',[]))!=set(layers) or state['sourceSelection'].get('contextScope')!='complete-parent-input':raise ValueError('Unsupported/incomplete independent family receipt')
+            supported={'cemeteries':{'cemetery_label','cemetery_polygon'},'landcover':{'landcover_label','landcover_polygon'}}
+            if state.get('status')!='validated-family-development' or state.get('family') not in supported or set(layers)!=supported[state['family']] or set(state.get('sourceSelection',{}).get('completeLayers',[]))!=set(layers) or state['sourceSelection'].get('contextScope')!='complete-parent-input':raise ValueError('Unsupported/incomplete independent family receipt')
             evidence={str(Path(item['path']).resolve()):item['sha256'] for item in state['artifacts']}
             for path,value in evidence.items():verified(path,value,sha)
             def artifact(path):
