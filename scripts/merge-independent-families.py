@@ -13,6 +13,7 @@ import shutil
 
 from lib.family_proofs import inspect_family
 from lib.owned_process import run
+from lib.java_toolchain import java_executable
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_common',ROOT/'scripts/prepare-global-places.py')
@@ -63,7 +64,7 @@ def main():
         with profile.open('xb') as destination,(ROOT/'target/planetiler-rbt-0.1.0-SNAPSHOT.jar').open('rb') as source:shutil.copyfileobj(source,destination)
         sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
         node=next((ROOT/'.tools/node').glob('**/node.exe'),None) if os.name=='nt' else shutil.which('node')
-        java=next((ROOT/'.tools/jdk').glob('**/bin/java.exe'),None) if os.name=='nt' else shutil.which('java')
+        java=java_executable(ROOT)
         if not node or not java:raise ValueError('Initialize pinned Node/JDK')
         paths=[Path(__file__),ROOT/'scripts/lib/family_proofs.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/merge-layer-archives.mjs',ROOT/'scripts/lib/archive-layer-merge.mjs',ROOT/'scripts/lib/mvt-layer-merge.mjs',ROOT/'scripts/lib/output-path.mjs',ROOT/'config/layer-contract.json',ROOT/'config/source-credits.json',ROOT/'config/toolchain-lock.json',profile,sdk]
         pins={str(path):sha(path) for path in paths}

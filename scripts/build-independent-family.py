@@ -13,6 +13,7 @@ import shutil
 import zipfile
 
 from lib.owned_process import run
+from lib.java_toolchain import java_executable
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_family_source',ROOT/'scripts/prepare-independent-osm.py')
@@ -63,7 +64,7 @@ def main():
         if not profile.exists():shutil.copyfile(ROOT/'target/planetiler-rbt-0.1.0-SNAPSHOT.jar',profile)
         with zipfile.ZipFile(profile) as archive:
             if not {'org/releasablebasemaptiles/rbt/RbtMain.class','com/onthegomap/planetiler/VectorTile.class'}<=set(archive.namelist()):raise ValueError('Profile artifact is not the packaged RBT/precision build')
-        sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=next((ROOT/'.tools/jdk').glob('**/bin/java.exe'),None) if os.name=='nt' else shutil.which('java')
+        sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=java_executable(ROOT)
         if not java:raise ValueError('Initialize the pinned JDK')
         pins=[Path(__file__),ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/source-geometry-exceptions.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
         identities={str(p):sha(p) for p in pins}

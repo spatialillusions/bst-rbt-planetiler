@@ -11,6 +11,7 @@ import sys
 import time
 
 from lib.building_shards import Assembly, canonical, file_sha, validate_plan
+from lib.java_toolchain import java_executable
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_shard_common',ROOT/'scripts/prepare-global-places.py')
@@ -98,7 +99,7 @@ def main():
         profile=work/'frozen-profile.jar'
         if not profile.exists():shutil.copyfile(ROOT/'target/planetiler-rbt-0.1.0-SNAPSHOT.jar',profile)
         sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
-        java=next((ROOT/'.tools/jdk').glob('**/bin/java.exe'),None) if os.name=='nt' else shutil.which('java')
+        java=java_executable(ROOT)
         if not java:raise ValueError('Initialize the pinned JDK first')
         pins=[Path(__file__),ROOT/'scripts/lib/building_shards.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'config/layer-contract.json',ROOT/'config/source-credits.json',ROOT/'config/toolchain-lock.json',ROOT/'config/geo-environment-win-64.lock',ROOT/'config/auxiliary-sources.json',profile,sdk,plan_path]
         if args.raw_manifest:

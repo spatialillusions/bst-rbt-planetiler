@@ -1,6 +1,10 @@
 # Dot-source in a build/session: . ./scripts/Use-Toolchain.ps1
 $rbtRepoRoot = [IO.Path]::GetFullPath("$PSScriptRoot/..")
-$rbtJavaExe = Get-ChildItem "$rbtRepoRoot/.tools/jdk" -Filter java.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+. "$PSScriptRoot/Resolve-SharedJava.ps1"
+$rbtSharedJava = Resolve-SharedJava
+$rbtJavaExe = if ($rbtSharedJava) { Get-Item -LiteralPath $rbtSharedJava } else {
+    Get-ChildItem "$rbtRepoRoot/.tools/jdk" -Filter java.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+}
 $rbtNodeExe = Get-ChildItem "$rbtRepoRoot/.tools/node" -Filter node.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $rbtMavenCmd = Get-ChildItem "$rbtRepoRoot/.tools/maven" -Filter mvn.cmd -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $rbtJavaExe -or -not $rbtNodeExe -or -not $rbtMavenCmd) { throw 'Run scripts/Initialize-Toolchain.ps1 first' }

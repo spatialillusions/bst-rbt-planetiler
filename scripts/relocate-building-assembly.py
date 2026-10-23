@@ -15,6 +15,7 @@ import shutil
 from lib.building_relocation import digest,rebase_signature,transition
 from lib.building_shards import Assembly,file_sha,validate_plan
 from lib.owned_process import run
+from lib.java_toolchain import java_executable
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_relocation_common',ROOT/'scripts/prepare-global-places.py')
@@ -76,7 +77,7 @@ def main():
                 shards=work/'shards';candidate=shards/(pending+'.mbtiles');build=Path(str(candidate)+'.build.json');selection=shards/(pending+'.selection.json')
                 state=read(build);run_id='bldg_'+digest(original)[:12]+'_'+pending;metrics=ROOT/'test-output/performance'/run_id/'metrics.json'
                 if file_sha(candidate)!=pause.get('pendingArchiveSha256') or state.get('status')!='partial-development' or state.get('processingFailures')!=0 or state.get('sdkGeometryFailureCount')!=0 or state.get('osmPbfSourceRead') is not False or state.get('profileArtifactSha256')!=file_sha(work/'frozen-profile.jar') or state.get('buildingSelection',{}).get('sha256')!=file_sha(selection) or read(selection)!=assembly.jobs[pending]['selection'] or read(metrics).get('exitCode')!=0:raise ValueError('Pending owner identity/generation gate failed')
-                report=record/'pending-owner.validation.json';profile=work/'frozen-profile.jar';sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=next((ROOT/'.tools/jdk').glob('**/bin/java.exe'))
+                report=record/'pending-owner.validation.json';profile=work/'frozen-profile.jar';sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=java_executable(ROOT)
                 def guard():
                     if shutil.disk_usage(record).free<reserve:raise RuntimeError('Relocation consumed reserved free space')
                 run([java,'-Xmx2g','--enable-native-access=ALL-UNNAMED','--sun-misc-unsafe-memory-access=allow','-Drbt.profile.sha256='+file_sha(profile),'-cp',str(profile)+os.pathsep+str(sdk),'org.releasablebasemaptiles.rbt.ValidateArchive',candidate,report,'--allow-empty-owned-building-shard'],record,'validate-pending',os.environ.copy(),guard,ROOT)
