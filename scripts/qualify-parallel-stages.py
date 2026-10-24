@@ -79,6 +79,11 @@ def main():
     if any(sha(Path(path)) != digest for path, digest in pins.items()):
         raise ValueError('Qualification input changed')
     updates = {str(p.relative_to(classes)).replace('\\', '/'): p.read_bytes() for p in classes.rglob('*.class')}
+    # Isolated overlays must carry their current notices/resources too. The
+    # frozen base is not assumed to include newly added upstream license files.
+    main_resources = ROOT/'src/main/resources'
+    updates.update({str(p.relative_to(main_resources)).replace('\\', '/'): p.read_bytes()
+                    for p in main_resources.rglob('*') if p.is_file()})
     with zipfile.ZipFile(base) as original:
         contents = {name: original.read(name) for name in original.namelist()}
     changed = sorted(name for name, value in updates.items() if contents.get(name) != value); contents.update(updates)
