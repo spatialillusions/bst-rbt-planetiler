@@ -1,5 +1,7 @@
 # Sweden core-layer acceptance checklist
 
+**Restart update:** [Unexpected restart recovery](unexpected-restart-recovery.md) supersedes the core v2 running snapshot below. Fresh core v3 is running; no country core is accepted until its complete QA/resource/publication gates pass.
+
 24 October 2026. All **59 core layers** are listed below. This is the country acceptance ledger for [SE-02 through SE-05](country-to-planet-validation.md), not a list of implementations claimed complete. Source preparation is recorded in [member-completion operations](country-member-completion-operations.md). Contours are outside this core goal.
 
 Each row needs source/coverage evidence, whole-archive QA, same-input controls where applicable, and review in all five supplied styles. Classify the final country result as populated, legitimately absent with source/eligibility evidence, or untested. Zero output alone does not establish legitimate absence.

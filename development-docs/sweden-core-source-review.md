@@ -1,5 +1,7 @@
 # Sweden core source-defect review and fresh retry
 
+**Later recovery:** The unexpected 13:36 UTC restart interrupted core v2 and destroyed live resource/metrics records. [Recovery operations](unexpected-restart-recovery.md) retain that evidence and start fresh core v3 with the same reviewed source/settings. This document?s v2 launch is historical, not a completed family.
+
 24 October 2026. The first complete-country core generation finished with **two rejected processing failures**, not a memory failure. It produced an unaccepted **1,222,713,344-byte** archive in 1,480.015 seconds, with **14,857,113,600 peak committed job bytes**. Its subsequent diagnostic scan passes **346,896 tiles / 21,953,879 instances**, zero archive errors. Passing that scan does not change the original rejected build or publish it as a supported family.
 
 ## Independently established source defects

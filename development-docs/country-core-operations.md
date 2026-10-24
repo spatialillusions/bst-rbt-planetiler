@@ -1,5 +1,7 @@
 # Country core generation and supported assembly
 
+**Current run:** [Unexpected restart recovery](unexpected-restart-recovery.md) supersedes the older v2 running observation below. The fresh v3 controller started at 13:47:50 UTC (PID 2404), with unchanged country/profile/review/dam identities. The v2 output is unaccepted because the restart destroyed its resource/metrics receipts.
+
 24 October 2026. `scripts/build-country-core.py` implements the **54-layer** component needed alongside buildings (one), land cover (two) and cemeteries (two). It uses the complete verified country OSM parent and the original downloaded auxiliary snapshots. It does not claim global geometry closure or original-ABT parity.
 
 ## Completed phases
@@ -22,8 +24,8 @@ The controller uses the established default core settings explicitly, including 
   --input test-data/extracts/sweden-processing-v2.osm.pbf `
   --expected-parent-sha256 bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed `
   --dam-context test-data/prepared/dam-context/sweden-v3.sqlite `
-  --output test-output/candidates/sweden-core-v2.mbtiles `
-  --work-directory test-output/country-core-runs/sweden-v2/work `
+  --output test-output/candidates/sweden-core-v3.mbtiles `
+  --work-directory test-output/country-core-runs/sweden-v3/work `
   --heap 24g --memory-mib 32768 --threads 4 `
   --maximum-seconds 43200 --minimum-host-free-mib 8192 `
   --reserve-host-mib 16384 --reserve-other-mib 10240 `
