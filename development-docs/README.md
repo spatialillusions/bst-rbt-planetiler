@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Geodata now uses [central storage under D:/geodata](geodata-storage-operations.md), with repository compatibility links, shared versioned inputs and separate project outputs. Use the junction-aware qualified profile recorded there for fresh conversions.
+
 Latest country input: [completed member repair/publication](country-member-completion-operations.md), [59-layer acceptance ledger](sweden-layer-validation.md), and fresh [dam context](dam-context-operations.md). Sweden building/cemetery data QA passes; the complete basemap remains open.
 
 Latest country work: [verified building owner reuse](building-owner-export-operations.md) and [required-member input recovery](country-input-operations.md). Source selection and full-archive acceptance are separate gates.

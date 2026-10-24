@@ -4,6 +4,7 @@ Run inside run-windows-large-job.py (4 GiB / heap 2g is suitable for Sweden).
 The source database is opened read-only; the fresh output must be under test-output.
 This verifies union geometry bytes, not a complete MVT build or whole-planet capacity.
 """
+from lib.storage_paths import repository_relative
 import argparse
 import gzip
 import hashlib
@@ -40,7 +41,7 @@ def main():
         raise ValueError('Expected a successful terminal core build with zero processing failures')
     database = Path(state['deferredGeometry']['water']['database']).resolve()
     identity = (database.stat().st_size, database.stat().st_mtime_ns)
-    sources = [Path(__file__).resolve(), core,
+    sources = [Path(__file__).resolve(), ROOT/'scripts/lib/storage_paths.py', core,
                ROOT/'src/main/java/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion.java',
                ROOT/'src/test/java/org/releasablebasemaptiles/rbt/WaterUnionReplay.java',
                ROOT/'.tools/planetiler/planetiler-d88cf89.jar']
@@ -90,7 +91,7 @@ def main():
               'sourcePins': pins, 'captureSha256': sha(capture), 'captureBytes': capture.stat().st_size,
               'components': len(roots), 'compileCommand': compile_command, 'elapsedSeconds': time.monotonic()-started,
               'runs': [{k: v for k, v in r.items() if k != 'components'} for r in runs],
-              'artifacts': {str(p.relative_to(ROOT)): {'sha256': sha(p), 'bytes': p.stat().st_size} for p in output.rglob('*') if p.is_file()}}
+              'artifacts': {str(repository_relative(p)): {'sha256': sha(p), 'bytes': p.stat().st_size} for p in output.rglob('*') if p.is_file()}}
     (output/'verification.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
     print('Exact ordered WKB matches for every selected component.', flush=True)
 

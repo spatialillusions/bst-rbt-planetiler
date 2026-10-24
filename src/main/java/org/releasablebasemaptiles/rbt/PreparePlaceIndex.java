@@ -11,9 +11,9 @@ public final class PreparePlaceIndex {
   private PreparePlaceIndex() {}
   public static void main(String[] args) throws Exception {
     if (args.length!=2) throw new IllegalArgumentException("Usage: PreparePlaceIndex SOURCE_MANIFEST OUTPUT.sqlite");
-    var mapper=new ObjectMapper();Path sourceManifest=Path.of(args[0]),output=Path.of(args[1]).toAbsolutePath().normalize();
-    Path allowed=Path.of("test-data/prepared").toAbsolutePath().normalize();
-    if (!output.startsWith(allowed) && !output.startsWith(Path.of("test-output").toAbsolutePath().normalize())) throw new IllegalArgumentException("Index output must be under test-data/prepared or test-output");
+    var mapper=new ObjectMapper();Path sourceManifest=Path.of(args[0]),output=GeneratedPaths.canonical(Path.of(args[1]));
+    Path allowed=GeneratedPaths.canonical(Path.of("test-data/prepared"));
+    if (!output.startsWith(allowed) && !output.startsWith(GeneratedPaths.canonical(Path.of("test-output")))) throw new IllegalArgumentException("Index output must be under test-data/prepared or test-output");
     Files.createDirectories(output.getParent());
     Path realParent=output.getParent().toRealPath();
     if (!realParent.startsWith(allowed.toRealPath()) && !realParent.startsWith(Path.of("test-output").toRealPath())) throw new IllegalArgumentException("Index output junction escapes generated directories");

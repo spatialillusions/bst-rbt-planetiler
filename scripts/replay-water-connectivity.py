@@ -4,6 +4,7 @@ Run under the Windows aggregate job wrapper with a fresh test-output directory.
 The original source database is opened read-only. This checks every compact ID,
 including isolated polygons and connected groups spanning processing batches.
 """
+from lib.storage_paths import repository_relative
 import argparse
 import hashlib
 import json
@@ -38,7 +39,7 @@ def main():
     sources = [ROOT/'src/main/java/org/releasablebasemaptiles/rbt/geometry/ParallelWaterConnectivity.java',
                ROOT/'src/main/java/org/releasablebasemaptiles/rbt/geometry/IntComponents.java',
                ROOT/'src/test/java/org/releasablebasemaptiles/rbt/WaterConnectivityReplay.java']
-    pins = {str(p): sha(p) for p in [Path(__file__).resolve(), ROOT/'scripts/lib/java_toolchain.py', core, sdk, java, java.with_name('javac.exe'), *sources]}
+    pins = {str(p): sha(p) for p in [Path(__file__).resolve(), ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/java_toolchain.py', core, sdk, java, java.with_name('javac.exe'), *sources]}
     output.mkdir(parents=True); classes = output/'classes'; classes.mkdir()
     command = [str(java.with_name('javac.exe')), '--source-path', str(output/'empty-source-path'), '-implicit:none',
                '-cp', str(sdk), '-d', str(classes), *map(str, sources)]
@@ -63,7 +64,7 @@ def main():
     result = {'status': 'exact-original-roots-match', 'sourcePins': pins, 'database': str(database),
               'databaseBytes': identity[0], 'databaseMtimeNs': identity[1], 'expected': expected,
               'elapsedSeconds': time.monotonic()-started, 'runs': runs,
-              'artifacts': {str(p.relative_to(ROOT)): {'sha256': sha(p), 'bytes': p.stat().st_size} for p in output.rglob('*') if p.is_file()}}
+              'artifacts': {str(repository_relative(p)): {'sha256': sha(p), 'bytes': p.stat().st_size} for p in output.rglob('*') if p.is_file()}}
     (output/'verification.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
 
 

@@ -1,6 +1,7 @@
 """Verify auxiliary content and safely extract archives without altering raw downloads."""
 from __future__ import annotations
 
+from lib.storage_paths import repository_relative
 import argparse
 import csv
 import fnmatch
@@ -56,7 +57,7 @@ def extract_verified(archive: Path, destination: Path):
             if temporary.stat().st_size != member.file_size:
                 raise ValueError(f"Wrong extracted size: {member.filename}")
             temporary.replace(target)
-            result.append({"path": str(target.relative_to(ROOT)), "bytes": member.file_size, "crc32": f"{member.CRC:08x}"})
+            result.append({"path": str(repository_relative(target)), "bytes": member.file_size, "crc32": f"{member.CRC:08x}"})
     return result
 
 
@@ -102,7 +103,7 @@ def inspect_vector(path: Path, load, deep: bool):
             checked_geometry += 1
         if checked_geometry >= 10:
             break
-    result = {"path": str(path.relative_to(ROOT)), "sourceLayer": selected[0], "logicalLayer": load.get("aux_layer_name") or entry_logical_name(load), "featureCount": layer.GetFeatureCount(), "fields": fields, "sampleGeometriesDecoded": checked_geometry, "crs": spatial.ExportToWkt() if spatial else None}
+    result = {"path": str(repository_relative(path)), "sourceLayer": selected[0], "logicalLayer": load.get("aux_layer_name") or entry_logical_name(load), "featureCount": layer.GetFeatureCount(), "fields": fields, "sampleGeometriesDecoded": checked_geometry, "crs": spatial.ExportToWkt() if spatial else None}
     dataset = None
     if deep and path.suffix.lower() == ".gpkg":
         with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
@@ -160,7 +161,7 @@ def inspect_text(entry, path: Path):
         raise ValueError(f"Source has no data records: {path}")
     if invalid_coordinates:
         raise ValueError(f"Out-of-range/unparseable coordinates: {invalid_coordinates} in {path}")
-    return {"path": str(path.relative_to(ROOT)), "rows": rows, "headers": header, "delimiter": delimiter, "missingCoordinates": missing_coordinates, "invalidCoordinates": invalid_coordinates, "unwrappedLongitudes": unwrapped_longitudes, "coordinatePolicy": "Raw values preserved; geographic adapters must wrap unwrapped longitude before projection"}
+    return {"path": str(repository_relative(path)), "rows": rows, "headers": header, "delimiter": delimiter, "missingCoordinates": missing_coordinates, "invalidCoordinates": invalid_coordinates, "unwrappedLongitudes": unwrapped_longitudes, "coordinatePolicy": "Raw values preserved; geographic adapters must wrap unwrapped longitude before projection"}
 
 
 def prepare(entry, deep: bool):
@@ -185,7 +186,8 @@ def prepare(entry, deep: bool):
         member = resolve_member(entry, load, destination, raw)
         validations.append(inspect_text(entry, member) if entry["format"] in ("txt", "csv") else inspect_vector(member, load, deep))
     from osgeo import gdal
-    result = {"id": entry["id"], "status": "complete", "deep": deep, "rawPath": str(raw.relative_to(ROOT)), "rawSha256": digest, "upstreamCommit": sidecar["upstreamCommit"], "members": members, "validations": validations, "gdalVersion": gdal.VersionInfo(), "pythonVersion": sys.version, "completedUtc": datetime.now(timezone.utc).isoformat()}
+    result = {"id": entry["id"], "status": "complete", "deep": deep, "rawPath": str(repository_relative(raw)), "rawSha256": digest, "upstreamCommit": sidecar["upstreamCommit"], "members": members, "validations": validations, "gdalVersion": gdal.VersionInfo(), "pythonVersion": sys.version, "completedUtc": datetime.now(timezone.utc).isoformat()}
+    result["storagePathsHelperSha256"] = sha256(ROOT/"scripts/lib/storage_paths.py")
     write_json(report_path, result)
     print(f"PREPARED {entry['id']}: {len(validations)} logical inputs", flush=True)
     return result

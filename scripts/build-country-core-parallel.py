@@ -135,7 +135,7 @@ def main():
         dam = args.dam_context.resolve(); dam_proof = core.verify_dam(dam, core.dam_identity(ROOT, actual['sha256'], profile, OPTIONS['tagCompatibility']))
         java = java_executable(ROOT); sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
         if not java: raise ValueError('Initialize the pinned JDK')
-        paths = [Path(__file__), controller, ROOT/'scripts/lib/generated_files.py', ROOT/'scripts/lib/core_family.py', ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/owned_process.py',
+        paths = [Path(__file__), controller, ROOT/'scripts/lib/generated_files.py', ROOT/'scripts/lib/core_family.py', ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/owned_process.py',
                  ROOT/'scripts/prepare-global-places.py', ROOT/'scripts/run-windows-large-job.py', ROOT/'scripts/lib/windows_large_job.py',
                  ROOT/'scripts/lib/windows_job.py', ROOT/'scripts/lib/java_toolchain.py', ROOT/'scripts/Run-Rbt.ps1', ROOT/'scripts/Measure-Rbt.ps1',
                  ROOT/'scripts/Use-Toolchain.ps1', ROOT/'scripts/Resolve-SharedJava.ps1', manifest, profile, sdk, Path(java), Path(java).parent.parent/'release',

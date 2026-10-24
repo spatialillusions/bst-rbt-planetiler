@@ -3,6 +3,7 @@
 Uses validated source manifests; preserves fields, feature IDs and feature counts.
 Never replaces raw inputs. Existing generated packages are rebuilt on input change.
 """
+from lib.storage_paths import repository_relative
 import argparse
 import hashlib
 import json
@@ -45,7 +46,7 @@ def prepare(source_id):
     destination.mkdir(parents=True, exist_ok=True)
     output = destination / "selected.gpkg"
     manifest = destination / "selected.source.json"
-    signature = {"sourceManifestSha256": digest(source_manifest), "selected": [v["logicalLayer"] for v in selected], "targetCrs": "EPSG:4326", "gdalVersion": gdal.VersionInfo("RELEASE_NAME")}
+    signature = {"sourceManifestSha256": digest(source_manifest), "selected": [v["logicalLayer"] for v in selected], "targetCrs": "EPSG:4326", "gdalVersion": gdal.VersionInfo("RELEASE_NAME"), "storagePathsHelperSha256": digest(ROOT/'scripts/lib/storage_paths.py')}
     if manifest.exists() and output.exists():
         old = read(manifest)
         if old.get("signature") == signature and old.get("bytes") == output.stat().st_size and old.get("status") == "complete":
@@ -84,7 +85,7 @@ def prepare(source_id):
         if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
             raise ValueError("GeoPackage integrity failure")
     temporary.replace(output)
-    report = {"status": "complete", "signature": signature, "path": str(output.relative_to(ROOT)), "bytes": output.stat().st_size, "sha256": digest(output), "layers": counts}
+    report = {"status": "complete", "signature": signature, "path": str(repository_relative(output)), "bytes": output.stat().st_size, "sha256": digest(output), "layers": counts}
     manifest.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 

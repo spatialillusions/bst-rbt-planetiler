@@ -138,7 +138,7 @@ public final class ValidateArchive {
       else if(args[i].equals("--scan-order")&&i+1<args.length)scanOrder=args[++i];
       else throw new IllegalArgumentException("Unknown validation option: "+args[i]);
     }
-    Path output=Path.of(args[1]).toAbsolutePath().normalize(),root=Path.of("test-output").toAbsolutePath().normalize();
+    Path output=GeneratedPaths.canonical(Path.of(args[1])),root=GeneratedPaths.canonical(Path.of("test-output"));
     if(!output.startsWith(root))throw new IllegalArgumentException("Validation reports must be under test-output");
     Files.createDirectories(output.getParent());if(!output.getParent().toRealPath().startsWith(root.toRealPath()))throw new IllegalArgumentException("Report directory escapes test-output");
     var report=scan(Path.of(args[0]),new LayerContract(Path.of("config/layer-contract.json")),allowEmpty,threads,scanOrder);

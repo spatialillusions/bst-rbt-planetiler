@@ -115,7 +115,7 @@ def main():
             raise ValueError('Original extraction was not the declared parent/selection')
         ids = diagnostic/'missing-way-ids.txt'
         paths = [Path(__file__), ROOT/'scripts/check-country-merge-inputs.py', ROOT/'scripts/lib/country_completion.py',
-                 ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/owned_process.py', ROOT/'scripts/lib/windows_job.py',
+                 ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/owned_process.py', ROOT/'scripts/lib/windows_job.py',
                  ROOT/'scripts/run-windows-memory-bounded.py', ROOT/'scripts/prepare-global-places.py', ROOT/'scripts/check-osm-context.py',
                  ROOT/'config/osm-area-rules.json', ROOT/'config/osm-relation-member-rules.json', ROOT/'config/geo-environment-win-64.lock',
                  args.config.resolve(), ROOT/spec['outline']['path'], osmium, supplement_report, resource_path,

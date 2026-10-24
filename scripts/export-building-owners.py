@@ -134,7 +134,7 @@ def main():
                         'sourceState': source_state, 'owners': owners, 'sourcePinCopies': copies}
             write(snapshot_path, snapshot); write(work/'capacity.json', capacity)
         paths = [Path(__file__), ROOT/'scripts/lib/building_owner_export.py', ROOT/'scripts/lib/building_shards.py',
-                 ROOT/'scripts/lib/family_proofs.py', ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/prepare-global-places.py',
+                 ROOT/'scripts/lib/family_proofs.py', ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/prepare-global-places.py',
                  ROOT/'scripts/lib/owned_process.py', ROOT/'scripts/lib/java_toolchain.py', ROOT/'scripts/lib/windows_job.py',
                  ROOT/'scripts/run-windows-memory-bounded.py', ROOT/'config/layer-contract.json', ROOT/'config/source-credits.json',
                  ROOT/'config/toolchain-lock.json', args.config.resolve(), snapshot_path, frozen,

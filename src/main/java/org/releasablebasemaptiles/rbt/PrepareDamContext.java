@@ -24,12 +24,12 @@ public final class PrepareDamContext {
     var args=Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom",0).withDefault("maxzoom",0);
     Path source=Path.of(args.getString("osm_path","Complete parent OSM PBF",null)).toAbsolutePath().normalize();
     Path input=Path.of(args.getString("target_input","Optional verified dam-target PBF",source.toString())).toAbsolutePath().normalize();
-    Path output=Path.of(args.getString("output","Fresh dam dependency index",null)).toAbsolutePath().normalize();
-    Path work=Path.of(args.getString("work_directory","Fresh context preparation working directory",null)).toAbsolutePath().normalize();
+    Path output=GeneratedPaths.canonical(Path.of(args.getString("output","Fresh dam dependency index",null)));
+    Path work=GeneratedPaths.canonical(Path.of(args.getString("work_directory","Fresh context preparation working directory",null)));
     Path root=Path.of("").toAbsolutePath().normalize();
     long maximumInput=args.getLong("maximum_target_input_bytes","Maximum unpartitioned target PBF bytes; filter a planet first",1024L*1024*1024);
     if(maximumInput<1 || maximumInput>4L*1024*1024*1024 || Files.size(input)>maximumInput)throw new IllegalArgumentException("Dam target PBF exceeds this unpartitioned stage's input budget; prepare a verified dam-only source first");
-    if(!work.startsWith(root.resolve("test-output")) || !(output.startsWith(root.resolve("test-output")) || output.startsWith(root.resolve("test-data/prepared"))) || output.startsWith(work) || Files.exists(work) || Files.exists(output) || Files.exists(Path.of(output+".source.json")))throw new IllegalArgumentException("Choose fresh generated context output/work paths; index must be outside work");
+    if(!work.startsWith(GeneratedPaths.canonical(root.resolve("test-output"))) || !(output.startsWith(GeneratedPaths.canonical(root.resolve("test-output"))) || output.startsWith(GeneratedPaths.canonical(root.resolve("test-data/prepared")))) || output.startsWith(work) || Files.exists(work) || Files.exists(output) || Files.exists(Path.of(output+".source.json")))throw new IllegalArgumentException("Choose fresh generated context output/work paths; index must be outside work");
     if(!"world".equals(args.getString("bounds","Target context must be complete","world")))throw new IllegalArgumentException("Dam target preparation requires world bounds");
     String coordinates=args.getString("node_coordinates","OSM node coordinates","imposm");
     if(!java.util.Set.of("imposm","planetiler").contains(coordinates))throw new IllegalArgumentException("Unknown node coordinate mode");

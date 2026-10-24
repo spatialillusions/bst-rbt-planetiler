@@ -45,7 +45,7 @@ def main():
         raise ValueError('Retain old diagnostic products and choose fresh work')
     source = base/'country.staging.osm.pbf'; checkpoint = read(base/'extraction.complete.json')
     spec = read(args.config); parent = (ROOT/spec['input']).resolve(); osmium_tool = ROOT/'.tools/geo/Library/bin/osmium.exe'
-    paths = [Path(__file__), ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/owned_process.py', ROOT/'scripts/lib/windows_job.py',
+    paths = [Path(__file__), ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/owned_process.py', ROOT/'scripts/lib/windows_job.py',
              ROOT/'scripts/run-windows-memory-bounded.py', args.config.resolve(), osmium_tool,
              base/'extraction.complete.json', Path(str(source)+'.area-check.json'), Path(str(source)+'.river-check.json')]
     pins = {str(p): sha(p) for p in paths}

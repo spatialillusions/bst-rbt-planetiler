@@ -68,7 +68,7 @@ def main():
         java=java_executable(ROOT)
         if not node or not java:raise ValueError('Initialize pinned Node/JDK')
         paths=[Path(__file__),ROOT/'scripts/lib/family_proofs.py',ROOT/'scripts/lib/building_owner_export.py',ROOT/'scripts/lib/building_shards.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/merge-layer-archives.mjs',ROOT/'scripts/lib/archive-layer-merge.mjs',ROOT/'scripts/lib/mvt-layer-merge.mjs',ROOT/'scripts/lib/output-path.mjs',ROOT/'config/layer-contract.json',ROOT/'config/source-credits.json',ROOT/'config/toolchain-lock.json',profile,sdk]
-        paths += [ROOT/'scripts/lib/core_family.py',ROOT/'scripts/lib/country_osm.py']
+        paths += [ROOT/'scripts/lib/core_family.py',ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py']
         pins={str(path):sha(path) for path in paths}
         maximum=int(args.maximum_output_gib*1024**3);scratch=int(args.maximum_scratch_gib*1024**3);reserve=int((args.reserve_free_gib+args.additional_reserved_gib)*1024**3)
         capacity={'checkedUtc':common.now(),'freeBytes':shutil.disk_usage(work).free,'maximumOutputBytes':maximum,'maximumScratchBytes':scratch,'reservedFreeBytes':int(args.reserve_free_gib*1024**3),'additionalReservedBytes':int(args.additional_reserved_gib*1024**3),'requiredBytes':maximum+scratch+reserve}

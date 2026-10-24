@@ -154,7 +154,7 @@ def main():
     if args.worker: worker(args.worker); return
     if not args.output_directory: parser.error('--output-directory is required')
     work = args.output_directory.resolve(); names = args.only.split(',')
-    if work.exists() or work == ROOT/'test-output' or not work.is_relative_to(ROOT/'test-output'):
+    if work.exists() or work == (ROOT/'test-output').resolve() or not work.is_relative_to((ROOT/'test-output').resolve()):
         raise ValueError('Use fresh test-output directory')
     if not 1 <= args.threads <= 8 or len(names) != len(set(names)) or not set(names) <= set(SOURCES):
         raise ValueError('Invalid adapter worker/source settings')

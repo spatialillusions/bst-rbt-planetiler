@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import re
+from .storage_paths import repository_relative
 
 
 def read(path):return json.loads(Path(path).read_text(encoding='utf-8-sig'))
@@ -55,7 +56,8 @@ def load_spec(path,root):
     for key in ['input','outline']:
         value=spec[key]['path'] if key=='outline' else spec[key]
         target=(root/value).resolve()
-        if not target.is_relative_to(root.resolve()) or not target.is_file():raise ValueError('Country input/outline must exist within the repository')
+        repository_relative(target, root)
+        if not target.is_file():raise ValueError('Country input/outline must exist within the configured repository/data roots')
     if sha(root/spec['outline']['path'])!=spec['outline']['sha256']:raise ValueError('Frozen country outline changed')
     if outline_bounds(root/spec['outline']['path'])!=outline:raise ValueError('Country outline envelope differs from declared coordinates')
     if spec.get('spatialContext')!='processing-bounds-not-global-closure':raise ValueError('Declare the finite country context honestly')

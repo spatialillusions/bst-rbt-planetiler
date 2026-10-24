@@ -70,7 +70,7 @@ public final class CompareBuildingPaintOrder {
   }
   public static void main(String[] args) throws Exception {
     if(args.length!=3)throw new IllegalArgumentException("Usage: CompareBuildingPaintOrder REFERENCE.mbtiles CANDIDATE.mbtiles REPORT.json");
-    Path reference=Path.of(args[0]),candidate=Path.of(args[1]),output=Path.of(args[2]).toAbsolutePath().normalize(),root=Path.of("test-output").toAbsolutePath().normalize();
+    Path reference=Path.of(args[0]),candidate=Path.of(args[1]),output=GeneratedPaths.canonical(Path.of(args[2])),root=GeneratedPaths.canonical(Path.of("test-output"));
     if(!output.startsWith(root))throw new IllegalArgumentException("Report must be under test-output");Files.createDirectories(output.getParent());
     if(!output.getParent().toRealPath().startsWith(root.toRealPath())||Files.exists(output))throw new IllegalArgumentException("Choose a fresh generated report path");
     Path lock=Path.of("config/building-paint-order-style-lock.json");var pins=JSON.readTree(lock.toFile());

@@ -61,8 +61,8 @@ public final class BuildingShardPlan {
     var args=Arguments.fromArgsOrConfigFile(argv);String input=args.getString("bounds","Source parent bounds or world","world");
     Envelope bounds=input.equalsIgnoreCase("world")||input.equalsIgnoreCase("planet")?null:args.bounds("bounds","Source parent bounds");
     var plan=create(bounds,args.getInteger("ownership_zoom","Ownership zoom",4),args.getInteger("minzoom","Minimum building zoom",11),args.getInteger("maxzoom","Maximum building zoom",13),args.getDouble("halo_pixels","Source halo at minimum zoom",8));
-    Path output=Path.of(args.getString("output","Fresh generated plan JSON","test-output/building-shards/plan.json")).toAbsolutePath().normalize();
-    Path generated=Path.of("test-output").toAbsolutePath().normalize();
+    Path output=GeneratedPaths.canonical(Path.of(args.getString("output","Fresh generated plan JSON","test-output/building-shards/plan.json")));
+    Path generated=GeneratedPaths.canonical(Path.of("test-output"));
     if(!output.startsWith(generated)||output.equals(generated))throw new IllegalArgumentException("Plan must be under test-output");
     Files.createDirectories(generated);Path ancestor=output.getParent();while(!Files.exists(ancestor))ancestor=ancestor.getParent();
     if(!ancestor.toRealPath().startsWith(generated.toRealPath()))throw new IllegalArgumentException("Plan parent escapes generated root");

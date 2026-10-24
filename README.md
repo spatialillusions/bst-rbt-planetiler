@@ -4,7 +4,7 @@ Country-scale work follows [Sweden, Europe, then planet](development-docs/countr
 
 A development implementation of the Releasable Basemap Tiles schema using Planetiler. The base converter targets the supplied RBT MBTiles' 59 non-contour layers and five TileServer GL styles. External contours and mountain peaks are an optional extension.
 
-Implementation and visual parity are incomplete. Start with the [handover and phased plan](development-docs/README.md), then the [execution log and working commands](development-docs/execution-log.md). Large inputs and generated maps stay outside Git under `test-data/` and `test-output/`.
+Implementation and visual parity are incomplete. Start with the [handover and phased plan](development-docs/README.md), then the [execution log and working commands](development-docs/execution-log.md). Large inputs and generated maps stay outside Git. Shared data lives under `D:\geodata`; this project's prepared inputs and outputs use `D:\geodata\projects\bst-rbt-planetiler\inputs` and `outputs`. Repository paths `test-data/` and `test-output/` remain compatibility links. See [storage layout, migration and recovery](development-docs/geodata-storage-operations.md).
 
 The supplied `D:\geodata\Contours\contours.mbtiles` contains `contours` and `peaks` vector layers at zooms 9–13. Its generator is in `D:\GitHub\bst-rbt-vectorvector`. Investigate using these layers to approach the reference RBT contour appearance, with mountain peaks as an additional feature. Contour generation stays in that project. The base conversion must remain usable without this file: terrain integration must be opt-in, accept a configurable source path, and introduce no mandatory contour dependency.
 

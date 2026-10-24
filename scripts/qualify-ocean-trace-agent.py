@@ -37,7 +37,7 @@ def main():
     parser.add_argument('--output-directory', type=Path, required=True)
     parser.add_argument('--source-repair', action='store_true', help='Also observe SDK source repair WKB and branch markers')
     args = parser.parse_args(); work = args.output_directory.resolve(); profile = args.profile.resolve()
-    if work.exists() or work == ROOT/'test-output' or not work.is_relative_to(ROOT/'test-output'):
+    if work.exists() or work == (ROOT/'test-output').resolve() or not work.is_relative_to((ROOT/'test-output').resolve()):
         raise ValueError('Use fresh generated output')
     sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'; java = Path(java_executable(ROOT))
     if sha(sdk) != '356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e':

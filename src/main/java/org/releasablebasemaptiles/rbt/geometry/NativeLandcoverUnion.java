@@ -46,8 +46,8 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     helper=Path.of(operation.equals("mixed")?"scripts/geometry-kernel-worker.py":"scripts/landcover-union-worker.py").toAbsolutePath();
     this.maximumVertices = maximumVertices;
     if (maximumVertices < 1 || maximumVertices > 100_000_000) throw new IllegalArgumentException("Invalid native land-cover vertex budget");
-    Path generated = Path.of("test-output").toAbsolutePath().normalize();
-    root = root.toAbsolutePath().normalize();
+    Path generated = org.releasablebasemaptiles.rbt.GeneratedPaths.canonical(Path.of("test-output"));
+    root = org.releasablebasemaptiles.rbt.GeneratedPaths.canonical(root);
     if (!root.startsWith(generated)) throw new IOException("Native union evidence escapes generated output");
     Files.createDirectories(root);
     if (!root.toRealPath().startsWith(generated.toRealPath())) throw new IOException("Native union evidence escapes generated output");

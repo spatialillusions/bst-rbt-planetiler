@@ -55,7 +55,7 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
     java.lang.reflect.Field c=FeatureRenderer.class.getDeclaredField("config"),s=FeatureRenderer.class.getDeclaredField("stats"),d=FeatureRenderer.class.getDeclaredField("consumer");
     c.setAccessible(true);s.setAccessible(true);d.setAccessible(true);
     config=(PlanetilerConfig)c.get(serial);stats=(Stats)s.get(serial);destination=(Consumer<RenderedFeature>)d.get(serial);
-    Path generated=Path.of("test-output").toAbsolutePath().normalize();root=directory.toAbsolutePath().normalize();
+    Path generated=org.releasablebasemaptiles.rbt.GeneratedPaths.canonical(Path.of("test-output"));root=org.releasablebasemaptiles.rbt.GeneratedPaths.canonical(directory);
     if(!root.startsWith(generated)||Files.exists(root))throw new IllegalArgumentException("Use fresh generated finish-render spool");
     Files.createDirectories(root);if(!root.toRealPath().startsWith(generated.toRealPath()))throw new IOException("Finish spool escapes generated output");
     work=new OrderedWorkQueue<>("finish-render",threads,vertexBudget);
