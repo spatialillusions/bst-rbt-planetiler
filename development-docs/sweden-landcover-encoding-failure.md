@@ -17,7 +17,7 @@ at CemeteryTinyPolygons.append
 
 The experimental shared renderer retains its historical cemetery class name while operating on land cover. The SDK catches that post-processing error and falls back to the raw high-precision feature list. The later strict encoder then rejects **“Geometry scale differs from layer extent”**. Preserve that strict assertion; changing extents or silently accepting fallback raw features would hide the real failure.
 
-The failed background handoff correctly detected the unsuccessful predecessor and stopped without launching core. Its PID 18944 is terminal and `handoff-state.json` remains failed. The 54-layer core has independent verified inputs, so after verifying slot release and **all 111 frozen identities**, its unchanged command was started separately at **2026-10-24T12:22:20Z**, controller PID **3384**. See `test-output/country-core-runs/sweden-v1/independent-core-run.json`, its logs and `work/native-run.json`; current handles supersede these observations. That core run remains unaccepted until full publication/QA.
+The failed background handoff correctly stopped without launching core. Its PID 18944 is terminal and `handoff-state.json` remains failed. The independent core v1 then ran at 12:22 and rejected two source-processing failures at 12:47. [Original assembly/source review](sweden-core-source-review.md) establishes both malformed source rings, retains the failed v1 manifest and diagnostic QA, and starts a fresh core v2 at **13:17 UTC**, PID **16976**, with exact reviews and refreshed matching context. Current records under `test-output/country-core-runs/sweden-v2` supersede old live-PID observations. No core family is accepted yet.
 
 ## Repair phases
 

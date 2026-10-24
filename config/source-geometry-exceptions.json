@@ -222,6 +222,28 @@
       "reason": "Bogatici Dam has four complete closed outer member ways plus one unclosed three-node way 1434840839. Imposm ring.tryClose refuses fewer than four nodes, buildRings discards that fragment and retains complete rings, matching the SDK partial-ring policy. All nodes and ways are present.",
       "acceptance": "Preserve four closed rings and the explicit reviewed partial-source diagnostic for this exact complete base input. This is not final geometry or RBT parity acceptance.",
       "evidence": "development-docs/source-difference-register.md"
+    },
+    {
+      "inputSha256": "312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e",
+      "source": "osm",
+      "type": "relation",
+      "id": 10626307,
+      "errorContains": "error building multipolygon 10626307: no rings to process after fixing",
+      "reason": "Complete required members/nodes are present. Actual original Imposm parser, geographic cache codec and PrepareRelation reject the exact frozen subgraph with linestrings do not form ring. The SDK gives the scoped no-rings diagnostic. This is a reviewed original-compatible source omission, not a generic geometry waiver.",
+      "evidence": "development-docs/sweden-core-source-review.md",
+      "acceptance": "Diagnosed source defect for this exact country snapshot/development output only. Unknown IDs, inputs and geometry errors still reject publication; full parity remains open.",
+      "equivalentSubgraphSha256": "d5cddc99e9c38bf7d2fbe71eed9622e2ad4d030be74e372cf4973b3de68f2d89"
+    },
+    {
+      "inputSha256": "312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e",
+      "source": "osm",
+      "type": "relation",
+      "id": 20082614,
+      "errorContains": "error building multipolygon 20082614: no rings to process after fixing",
+      "reason": "Complete required members/nodes are present. Actual original Imposm parser, geographic cache codec and PrepareRelation reject the exact frozen subgraph with linestrings do not form ring. The SDK gives the scoped no-rings diagnostic. This is a reviewed original-compatible source omission, not a generic geometry waiver.",
+      "evidence": "development-docs/sweden-core-source-review.md",
+      "acceptance": "Diagnosed source defect for this exact country snapshot/development output only. Unknown IDs, inputs and geometry errors still reject publication; full parity remains open.",
+      "equivalentSubgraphSha256": "d5cddc99e9c38bf7d2fbe71eed9622e2ad4d030be74e372cf4973b3de68f2d89"
     }
   ]
 }

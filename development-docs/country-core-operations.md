@@ -13,7 +13,7 @@
 
 ## Production Sweden run
 
-The validated input is `test-data/extracts/sweden-processing-v2.osm.pbf`, **2,802,062,483 bytes**, SHA **`312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e`**. Its original planet parent is **`bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed`**. The prepared dam index is `test-data/prepared/dam-context/sweden-v2.sqlite`, SHA **`9843561b593118273cb65e96460b6a19664db4d571acfc84243f45b1e7738bf5`**; it matches packaged profile **`cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183`** and the recorded default `reference-2026-09` policy. It cannot be reused after changing those identities.
+The validated input is `test-data/extracts/sweden-processing-v2.osm.pbf`, **2,802,062,483 bytes**, SHA **`312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e`**. Its original planet parent is **`bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed`**. After the [two independently reviewed source defects](sweden-core-source-review.md), the matching dam index is `test-data/prepared/dam-context/sweden-v3.sqlite`, SHA **`d40667584c00a3da717068ed06e8e812cd145c7392da3f4bf90ff0aba8413037`**. It matches profile **`cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183`**, `reference-2026-09`, and current review SHA **`fe54afecd6bc774cb3444e81bfde509112c9612e3a2dccf994e453eb0218914d`**. The historical v2 index does not match the new review identity.
 
 The controller uses the established default core settings explicitly, including Imposm node coordinates, Planetiler multipolygon joining/grids, JTS geometry kernels, Tippecanoe point/line ordering and no experimental native repair or land-cover partition. The separate land-cover pilot retains its named upstream-compatible experimental settings. Preserve this distinction in final provenance and fidelity comparisons.
 
@@ -21,9 +21,9 @@ The controller uses the established default core settings explicitly, including 
 .tools/geo/python.exe scripts/build-country-core.py `
   --input test-data/extracts/sweden-processing-v2.osm.pbf `
   --expected-parent-sha256 bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed `
-  --dam-context test-data/prepared/dam-context/sweden-v2.sqlite `
-  --output test-output/candidates/sweden-core-v1.mbtiles `
-  --work-directory test-output/country-core-runs/sweden-v1/work `
+  --dam-context test-data/prepared/dam-context/sweden-v3.sqlite `
+  --output test-output/candidates/sweden-core-v2.mbtiles `
+  --work-directory test-output/country-core-runs/sweden-v2/work `
   --heap 24g --memory-mib 32768 --threads 4 `
   --maximum-seconds 43200 --minimum-host-free-mib 8192 `
   --reserve-host-mib 16384 --reserve-other-mib 10240 `
@@ -35,7 +35,9 @@ The controller supplies Sweden processing emission bounds `9.75,54.5,25.0,69.6`,
 
 Do not launch this 32-GiB stage alongside the current 32-GiB land-cover stage. The exclusive slot rejects that overlap. The small control was reduced to **2g/4 GiB** with **42 GiB reserved** for the 32-GiB land-cover job plus 10-GiB building allowance, and 16 GiB for Windows: a 62-GiB admission envelope on the measured 63.6-GiB usable host. Retain the original 4g/8-GiB control as data evidence, not the recommended overlapping budget.
 
-Run/work records are under `test-output/country-core-runs/sweden-v1`. The one-shot handoff started at **11:51:44Z**, PID **18944**, and correctly failed at **12:16:06Z** after the [land-cover failure](sweden-landcover-encoding-failure.md). It is terminal and launched no core child. Because the core consumes independent verified inputs, the unchanged command above was started separately at **2026-10-24T12:22:20Z**, controller PID **3384**, after slot release and all **111 frozen helper/runtime/config/source/auxiliary identities** were verified. Read `independent-core-run.json`, `independent-core-command.json`, the independent logs and `work/native-run.json`; old `run.json` describes the failed handoff. Live records supersede these observations. Do not launch another writer or edit the active core's pinned dependencies. Include this independent controller/child tree in any workstation pause inventory. Failed handoff evidence remains intact and is not relabelled as successful recovery.
+Current run/work records are under **`test-output/country-core-runs/sweden-v2`**. The fresh controller started at **13:17:16Z**, PID **16976**, after the [review, diagnostic QA and 202-test gate](sweden-core-source-review.md). It is verified live. Read `run.json`, `command.json` and `work/native-run.json` before acting. Do not launch another writer or edit its pins; include this owned controller/child tree in any workstation pause inventory.
+
+Historical `sweden-v1` records remain intact: handoff PID 18944 failed at 12:16 after land cover; independent controller 3384 ran at 12:22 and rejected two processing failures at 12:47. Its 346,896-tile diagnostic QA passes, but the failed manifest is not promoted or rewritten. The fresh v2 run must independently satisfy every publication gate.
 
 ## Remaining country gates
 

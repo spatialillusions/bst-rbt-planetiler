@@ -10,6 +10,18 @@ import org.junit.jupiter.api.io.TempDir;
 
 class SourceGeometryReviewsTest {
   @TempDir Path temporary;
+  @Test void reviewedSwedenFailuresRemainBoundToExactInputIdsAndSdkGeometryCauses() throws Exception {
+    var input="312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e";
+    var reviews=SourceGeometryReviews.load(Path.of("config/source-geometry-exceptions.json"),input);
+    assertEquals(java.util.Set.of(10626307L,20082614L),reviews.keySet());
+    for(long id:reviews.keySet()) {
+      var geometry=new com.onthegomap.planetiler.geo.GeometryException("osm_invalid_multipolygon",reviews.get(id));
+      assertTrue(RbtProfile.matchesDiagnosedSourceFailure(id,new IllegalArgumentException("Cannot calculate projected source area",geometry),reviews));
+      assertFalse(RbtProfile.matchesDiagnosedSourceFailure(id,new IllegalArgumentException(reviews.get(id)),reviews));
+      assertFalse(RbtProfile.matchesDiagnosedSourceFailure(id,new com.onthegomap.planetiler.geo.GeometryException("other","unrelated failure"),reviews));
+    }
+    assertTrue(SourceGeometryReviews.load(Path.of("config/source-geometry-exceptions.json"),"d5cddc99e9c38bf7d2fbe71eed9622e2ad4d030be74e372cf4973b3de68f2d89").isEmpty());
+  }
   @Test void reviewsRequireExactParentSourceRelationAndIdSpecificDiagnostic() throws Exception {
     Path file=temporary.resolve("reviews.json");var entry=Map.of("inputSha256","parent","source","osm","type","relation","id",123,"errorContains","multipolygon 123: no rings");
     new ObjectMapper().writeValue(file.toFile(),Map.of("exceptions",List.of(entry)));
