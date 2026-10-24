@@ -1,0 +1,343 @@
+{
+  "kind": "country-core-integration-checkpoint-v1",
+  "status": "controller-and-native-integration-verified-country-core-handoff-waiting",
+  "recordedUtc": "2026-10-24T11:53:52.181499+00:00",
+  "declaredCoreLayers": 54,
+  "nativeControl": {
+    "tiles": 20,
+    "features": 118,
+    "populatedLayers": 15,
+    "heapVariants": [
+      "4g/8-GiB",
+      "2g/4-GiB"
+    ],
+    "allCompressedTilePayloadsIdentical": true,
+    "cacheVerified": true,
+    "changedHeapRejected": true,
+    "originalAbtParityAccepted": false
+  },
+  "assemblyControl": {
+    "tiles": 2185,
+    "features": 182361,
+    "errors": 0,
+    "declaredLayers": 56,
+    "populatedLayers": 17
+  },
+  "tests": {
+    "status": "pass",
+    "testsRun": 87,
+    "excludedExclusiveSlotTests": [
+      "test_large_windows_job.LargeWindowsJobTest.test_actual_32g_kernel_admission_and_exclusive_heavy_slot",
+      "test_large_windows_job.LargeWindowsJobTest.test_aggregate_refusal_and_orphan_cleanup_with_real_children",
+      "test_large_windows_job.LargeWindowsJobTest.test_impossible_reservation_rejects_before_child_or_job",
+      "test_large_windows_job.LargeWindowsJobTest.test_repeated_host_sampling_has_bounded_retained_memory"
+    ],
+    "elapsedSeconds": 86.86000000000058,
+    "priorExpandedTierProof": "test-output/large-job-preflight-v6/result.json"
+  },
+  "actualSwedenInputs": {
+    "countrySha256": "312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e",
+    "damSha256": "9843561b593118273cb65e96460b6a19664db4d571acfc84243f45b1e7738bf5",
+    "auxiliaryManifests": 13,
+    "auxiliaryFiles": 28
+  },
+  "handoff": {
+    "pid": 18944,
+    "predecessorPid": 20552,
+    "pins": 111,
+    "statusAtCheckpoint": "waiting-landcover",
+    "commandRecord": "test-output/country-core-runs/sweden-v1/request.json",
+    "admissionGiB": {
+      "heap": 24,
+      "aggregateCommit": 32,
+      "WindowsReservation": 16,
+      "otherJobReservation": 10
+    }
+  },
+  "buildingPinsVerified": 21,
+  "limitations": [
+    "Synthetic native control uses real auxiliary snapshots but is not original-ABT parity or actual country output",
+    "Country land-cover generation and actual core handoff remain incomplete",
+    "Global closure, final country assembly, per-layer legitimate absence, five-style/native acceptance and Europe/planet output remain open",
+    "The first native drivers retain their initial empty-layer inspection rejection; successful read-only recovery is separate evidence",
+    "Four unchanged exclusive-slot tests deliberately excluded during active primary run; previous full-suite proof retained",
+    "No live partial archive or mutable receipt was hashed"
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/build-country-core.py",
+      "bytes": 14508,
+      "sha256": "096917a7b3cf69d3ee2eee8415a6da2934a084d161e59c3fe77842a61c52395c"
+    },
+    {
+      "path": "scripts/lib/core_family.py",
+      "bytes": 13330,
+      "sha256": "c2d44c20fd120ec663e5e520856cbab43c290ee2158af1cda0e8095d7a16c1aa"
+    },
+    {
+      "path": "scripts/lib/family_proofs.py",
+      "bytes": 11530,
+      "sha256": "b975c9316dcd5cb4b7f288c9c4fc8de60882ba8c872dd2969e1fb648ccc3f791"
+    },
+    {
+      "path": "scripts/merge-independent-families.py",
+      "bytes": 9734,
+      "sha256": "7b296474859bbc4bb260d6c04e04abad48c8572c1501cf1a2833003cfaa22f96"
+    },
+    {
+      "path": "test/tooling/test_country_core.py",
+      "bytes": 13877,
+      "sha256": "0565d0913acbd2652485e09a82ab62803728f08a1527d48b2465565d4d700e8f"
+    },
+    {
+      "path": "test-output/country-core-preflight-v1/auxiliary-inventory.json",
+      "bytes": 11382,
+      "sha256": "d66c67fb1d31354650f5b0ea5137dcbaaa5734fbe834c17c01ea64f73618db36"
+    },
+    {
+      "path": "test-output/country-core-tests-v1/result.json",
+      "bytes": 639,
+      "sha256": "97411f9bc19bc753494eaac5e3d5c77a2a825ea73562430d8db379fe822f9866"
+    },
+    {
+      "path": "test-output/country-core-tests-v1/suite.log",
+      "bytes": 16463,
+      "sha256": "52498b4c1e058392785ce82787771e0be13ff7b715e2efdf16bfc7ae1cf0ffb6"
+    },
+    {
+      "path": "test-output/country-core-tests-v1/runner.py",
+      "bytes": 897,
+      "sha256": "19437c59bc74fd7efd6444faed325f8bd299390f3e90281e031f13025423cd2b"
+    },
+    {
+      "path": "test-output/country-core-assembly-control-v1/resource.json",
+      "bytes": 2530,
+      "sha256": "74419499686d3f1419a80011b44c17103de4310ddfa109d21eabe0f19efd54c6"
+    },
+    {
+      "path": "test-output/country-core-assembly-control-v1/command.json",
+      "bytes": 776,
+      "sha256": "84fb83d9d54cda022e80ba39d1c1e7250231773ddba36f6bee7a7d8f94c19e0e"
+    },
+    {
+      "path": "test-output/country-core-assembly-control-v1/work/wire.validation.json",
+      "bytes": 2993,
+      "sha256": "aad2c36e64b5e57de4f0676e62d8d8c7b7900c1fe4727ef19f3bc9606f010d15"
+    },
+    {
+      "path": "test-output/country-core-assembly-control-v1/work/archive.validation.json",
+      "bytes": 1135,
+      "sha256": "0ff54690402d2f62c3d804bf88535d6b92608d2bd69816ca0627caf899d9c2c9"
+    },
+    {
+      "path": "test-output/candidates/core-family-assembly-control-v1.mbtiles",
+      "bytes": 15458304,
+      "sha256": "6ed61fc8bf3f716dc1fa8d2ed41b265fb5429440e2bed99a260fabbc13c74891"
+    },
+    {
+      "path": "test-output/candidates/core-family-assembly-control-v1.mbtiles.merge.json",
+      "bytes": 22012,
+      "sha256": "614f8a8bf5d83fcaef11369db6ce603a5948628595532493c15348714f676f0d"
+    },
+    {
+      "path": "test-output/country-core-runs/sweden-v1/request.json",
+      "bytes": 19668,
+      "sha256": "08bb1237ee91b2c84a565f215cdc4f66374b79f262594b6a1b778d7e7b6ae8df"
+    },
+    {
+      "path": "test-output/country-core-runs/sweden-v1/run.json",
+      "bytes": 214,
+      "sha256": "6ac7fef2a0cde615d7ae421cf70e408e6f3265c43275bac9f1d53d6d2ede25b1"
+    },
+    {
+      "path": "test-output/country-core-runs/sweden-v1/handoff.py",
+      "bytes": 3993,
+      "sha256": "b0727554d67913cf75c39a76ff3b176f19bc3212c99185330c2a31aed3786036"
+    },
+    {
+      "path": "test-output/country-core-native-v1/original.osm",
+      "bytes": 954,
+      "sha256": "4be4c58bd0de05a6649fe863c07bffc0561d4aa8dc629fd3fb3ac43f5f08deb1"
+    },
+    {
+      "path": "test-output/country-core-native-v1/recipe.json",
+      "bytes": 857,
+      "sha256": "d0f0814fa372c9d12349e076bc7f6777ccbac795bbd8547ea10f068b89b24030"
+    },
+    {
+      "path": "test-output/country-core-native-v1/driver.py",
+      "bytes": 4243,
+      "sha256": "b9d1bbd99afbc10a18ab0b93cff1bdc2e6eaabe0ae9ffe8ee2babe6c400fdfc3"
+    },
+    {
+      "path": "test-output/country-core-native-v1/driver-state.json",
+      "bytes": 4306,
+      "sha256": "274d7e4d4fc2612df6680778a575588b03009358e5ebef553b4438da2f33ceec"
+    },
+    {
+      "path": "test-output/country-core-native-v1/dam.sqlite.source.json",
+      "bytes": 2191,
+      "sha256": "24c1c516c64d912940d1e9b9fb0d2b0d19e7d89119d98f8a46794a45103470a0"
+    },
+    {
+      "path": "test-output/country-core-native-v1/core/generate.memory.json",
+      "bytes": 4572,
+      "sha256": "c96adf6c5c5aea5b97cfcb4e79ad98f74d7b6acd124597d96d93319a4d69c295"
+    },
+    {
+      "path": "test-output/country-core-native-v1/core/validate.memory.json",
+      "bytes": 2679,
+      "sha256": "da9c7bad3846055ad90f713899b5860070d2813db0eec0508c30dcd97842c93a"
+    },
+    {
+      "path": "test-output/country-core-native-v1/core/archive.validation.json",
+      "bytes": 1037,
+      "sha256": "6a36da77d4bb8ed7fb1d94df4e222ad487eb253fc8b7fc37772d7fe0d0aef34a"
+    },
+    {
+      "path": "test-output/country-core-native-v1/family-inspection-after-fix.json",
+      "bytes": 11746,
+      "sha256": "4433ee6606bd57e3013c42baa6f6b36862525fe8d5c210fd96366d9c7919b80b"
+    },
+    {
+      "path": "test-output/candidates/country-core-native-v1.mbtiles",
+      "bytes": 155648,
+      "sha256": "adda16cf78ab8ac2b652ff21bf62e3b001752d9ab6e1ef7444604949d64d2b12"
+    },
+    {
+      "path": "test-output/candidates/country-core-native-v1.mbtiles.core.json",
+      "bytes": 35355,
+      "sha256": "dc7b9b5e3f9591ef46fb55cba8b82304b4029826dc4f956f7cd416573b9e3d1e"
+    },
+    {
+      "path": "test-output/candidates/country-core-native-v1.mbtiles.build.json",
+      "bytes": 58855,
+      "sha256": "3e8ee4af997cac4b9cf760fa7bda1642bc4651724eb2372f84ba961e4da8334c"
+    },
+    {
+      "path": "test-output/performance/core_33bfb6291de4/metrics.json",
+      "bytes": 7766,
+      "sha256": "dd59274d353d0d860d04d55dfd12df0531761959ef2c3466d3995007c80a2afa"
+    },
+    {
+      "path": "test-output/country-core-native-v1/core/frozen-profile.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    },
+    {
+      "path": "test-output/country-core-native-v1/country.osm.pbf.source.json",
+      "bytes": 10541,
+      "sha256": "432ec30fa5ae23f0c9e72b86fb952ea530b3ab439c06f9c5cde94276665fb639"
+    },
+    {
+      "path": "test-output/country-core-native-v1/core/request.json",
+      "bytes": 20308,
+      "sha256": "25766e644c1ef7d8ccacde482daf3609c003f37ca6e29130dd4c6a050299deb7"
+    },
+    {
+      "path": "test-output/country-core-native-v2/original.osm",
+      "bytes": 954,
+      "sha256": "4be4c58bd0de05a6649fe863c07bffc0561d4aa8dc629fd3fb3ac43f5f08deb1"
+    },
+    {
+      "path": "test-output/country-core-native-v2/recipe.json",
+      "bytes": 857,
+      "sha256": "58ab60b82a3eda7c692089624aba756d6929afd6af72fe3c7c8d5279aad4a0fc"
+    },
+    {
+      "path": "test-output/country-core-native-v2/driver.py",
+      "bytes": 4243,
+      "sha256": "d2e79526e611748b110a73a1f800f72f8c53840407e815a90ac7a9e51d5a8619"
+    },
+    {
+      "path": "test-output/country-core-native-v2/driver-state.json",
+      "bytes": 4304,
+      "sha256": "9129b7b3b8af3312388bf68bc5b745ea07bec05e4b624a09be9f94bb88233eb7"
+    },
+    {
+      "path": "test-output/country-core-native-v2/dam.sqlite.source.json",
+      "bytes": 2191,
+      "sha256": "d003b050aa4ff20285eac1e576cd57a3cd13f1edaee3cfe09e2476ea901a78dc"
+    },
+    {
+      "path": "test-output/country-core-native-v2/core/generate.memory.json",
+      "bytes": 4572,
+      "sha256": "fb81cbb623ea3564df35aadfa4e65e0ca0a204ff62d0cae996ccf1bc96d147e6"
+    },
+    {
+      "path": "test-output/country-core-native-v2/core/validate.memory.json",
+      "bytes": 2677,
+      "sha256": "d560fc53c3dfcffbafae749755d069d0b0f9ee3c742e4d8e9678d6f106b2e78f"
+    },
+    {
+      "path": "test-output/country-core-native-v2/core/archive.validation.json",
+      "bytes": 1037,
+      "sha256": "6bd5a1cd19bf2f7f9ca8123fd249c52110c216ee50dac83dec9b34ae3a5b9a37"
+    },
+    {
+      "path": "test-output/country-core-native-v2/family-inspection-after-fix.json",
+      "bytes": 11746,
+      "sha256": "239d828a2b8afba95ab51e9df1c62993706333291d1d98ec14692ec24921b42b"
+    },
+    {
+      "path": "test-output/candidates/country-core-native-v2.mbtiles",
+      "bytes": 155648,
+      "sha256": "adda16cf78ab8ac2b652ff21bf62e3b001752d9ab6e1ef7444604949d64d2b12"
+    },
+    {
+      "path": "test-output/candidates/country-core-native-v2.mbtiles.core.json",
+      "bytes": 35355,
+      "sha256": "215b789333192a9bfd7f95e9852239d6730efbf9b38910aeac10876cde9155b5"
+    },
+    {
+      "path": "test-output/candidates/country-core-native-v2.mbtiles.build.json",
+      "bytes": 58855,
+      "sha256": "b179b9fafd91ba54dcde07d2d5eeff74d287462abf0814b9e5fe3d62f6b6a9c5"
+    },
+    {
+      "path": "test-output/performance/core_e2aca31555f1/metrics.json",
+      "bytes": 7762,
+      "sha256": "4ef6d7c898fbebdfc19de96720ea2fd7edcf8445013d4bdb4195fd46397803e6"
+    },
+    {
+      "path": "test-output/country-core-native-v2/core/frozen-profile.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    },
+    {
+      "path": "test-output/country-core-native-v2/country.osm.pbf.source.json",
+      "bytes": 10541,
+      "sha256": "771449a6d53dfbd188c588b5ddbd482946f0fdfac7f8ccf25ce6d93c79c18593"
+    },
+    {
+      "path": "test-output/country-core-native-v2/core/request.json",
+      "bytes": 20308,
+      "sha256": "77ea7840f3f15070894cf0d5e07922e78675570d3b3350cb92ec5f94224944d0"
+    },
+    {
+      "path": "test-output/country-core-native-v2/inspection-recovery-v1/result.json",
+      "bytes": 448,
+      "sha256": "8fc9c9540a6b15cdca5cd51e4f4f1f2535806d433f82c1e342c23f5d9e9c087c"
+    },
+    {
+      "path": "test-output/country-core-native-v2/inspection-recovery-v1/cache.stdout.log",
+      "bytes": 104,
+      "sha256": "a36a343c9d3fadf8f8625c66ec8e730fc34932c97e0e29ef509ab6492b1fe309"
+    },
+    {
+      "path": "test-output/country-core-native-v2/inspection-recovery-v1/budget.stderr.log",
+      "bytes": 480,
+      "sha256": "1abedc5f70c1f0ecb1f71e54f2eef7e4c637188772dc56ccaeb96b2e826cda66"
+    },
+    {
+      "path": "test-output/country-core-evidence-v1/live-observations.json",
+      "bytes": 3387,
+      "sha256": "356f8f26ede4483e917bb00c27e0a78ab2ebcb5c2f6b875ea9e4f7ee1cbb87ec"
+    },
+    {
+      "path": "test-output/country-core-evidence-v1/building-pins.json",
+      "bytes": 3107,
+      "sha256": "34c06f20782359e3201d26f2e0d24be15ed87de33305a097757991c5fdbd1295"
+    }
+  ]
+}

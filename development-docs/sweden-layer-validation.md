@@ -4,7 +4,7 @@
 
 Each row needs source/coverage evidence, whole-archive QA, same-input controls where applicable, and review in all five supplied styles. Classify the final country result as populated, legitimately absent with source/eligibility evidence, or untested. Zero output alone does not establish legitimate absence.
 
-Build components: supported building-owner subset (one layer); land cover (two); cemeteries (two, preserving the required ranking/containment context); remaining core profile (54). The 54-layer core runner and its supported assembly receipt still need implementation. Family boundaries must be disjoint and all final payloads conserved. The [expanded-memory land-cover pilot](expanded-windows-memory-operations.md) started on 24 October at 11:32 UTC after exact regional payload conservation passed; generation/QA/publication are still pending.
+Build components: supported building-owner subset (one layer); land cover (two); cemeteries (two, preserving the required ranking/containment context); remaining core profile (54). The [54-layer controller and supported assembly receipt](country-core-operations.md) now pass real native generation, unchanged cache, budget-drift rejection and disjoint-assembly controls. Its actual country run is queued behind successful land-cover completion. Family boundaries must be disjoint and all final payloads conserved. The [expanded-memory land-cover pilot](expanded-windows-memory-operations.md) started on 24 October at 11:32 UTC after exact regional payload conservation passed; generation/QA/publication are still pending.
 
 | Layer | Geometry | Contract zooms | Component | Current Sweden acceptance |
 | --- | --- | --- | --- | --- |

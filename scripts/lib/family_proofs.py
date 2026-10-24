@@ -25,8 +25,37 @@ def inspect_family(archive,sha,contract,credits):
         metadata=dict(connection.execute('SELECT name,value FROM metadata'))
         vectors=json.loads(metadata['json'])['vector_layers'];layers=[row['id'] for row in vectors]
         if not layers or len(set(layers))!=len(layers) or 'contours' in layers or metadata.get('format')!='pbf':raise ValueError('Invalid family vector metadata')
-        family=Path(str(archive)+'.family.json');owned=Path(str(archive)+'.build.json')
-        if family.exists():
+        family=Path(str(archive)+'.family.json');owned=Path(str(archive)+'.build.json');core=Path(str(archive)+'.core.json')
+        if core.exists():
+            from lib.core_family import publication_context
+            if family.exists():raise ValueError('Archive has ambiguous family receipts')
+            receipt=core;state=read(receipt)
+            evidence={str(Path(item['path']).resolve()):item['sha256'] for item in state['artifacts']}
+            for path,value in evidence.items():verified(path,value,sha)
+            if str(owned.resolve()) not in evidence:raise ValueError('Missing core build proof')
+            build=read(owned);profile=build['profileArtifactSha256']
+            if not any(Path(p).suffix=='.jar' and value==profile for p,value in evidence.items()):raise ValueError('Durable core profile evidence missing')
+            declared=state.get('signature',{}).get('layers',[])
+            if not set(layers)<=set(declared):raise ValueError('Core vector metadata exceeds declared ownership')
+            build_gate(build,profile,contract,declared)
+            context=publication_context(state,build,declared,contract,credits)
+            # Country core owns all 54 layers even where some have no eligible
+            # features. Keep emitted vector metadata separate from ownership.
+            layers=declared
+            source_path=Path(str(state['signature']['input'])+'.source.json').resolve()
+            if str(source_path) not in evidence:raise ValueError('Missing durable core source receipt')
+            source=read(source_path)
+            if source.get('status')!='complete' or source.get('sha256')!=state['signature']['sourceSha256'] or source.get('parentSourceSha256')!=state['signature']['parentSourceSha256'] or source.get('processingBounds')!=state['signature']['processingBounds'] or source.get('spatialContext')!=state['sourceContext']:raise ValueError('Core country source context differs')
+            reports=[read(p) for p in map(Path,evidence) if p.name=='archive.validation.json']
+            metrics=[read(p) for p in map(Path,evidence) if p.name=='metrics.json']
+            resources=[p for p in map(Path,evidence) if p.name in ['generate.memory.json','validate.memory.json']]
+            if len(reports)!=1 or len(metrics)!=1 or metrics[0].get('exitCode')!=0 or len(resources)!=2:raise ValueError('Core QA/metrics/resource evidence missing')
+            for resource_path in resources:
+                resource=read(resource_path);kernel=resource.get('kernel',{})
+                expected_limit=(state['signature']['memoryMiB'] if resource_path.name=='generate.memory.json' else 4096)*1024**2
+                if resource.get('status')!='complete' or resource.get('exitCode')!=0 or kernel.get('limitFlags')!=0x2200 or kernel.get('processCommitLimitBytes')!=0 or kernel.get('aggregateCommitLimitBytes')!=expected_limit or resource.get('minimumHostFreeBytes')!=state['signature']['minimumHostFreeMiB']*1024**2:raise ValueError('Core resource proof failed')
+            report=reports[0];kind='country-core-family'
+        elif family.exists():
             receipt=family;state=read(receipt)
             supported={'cemeteries':{'cemetery_label','cemetery_polygon'},'landcover':{'landcover_label','landcover_polygon'}}
             if state.get('status')!='validated-family-development' or state.get('family') not in supported or set(layers)!=supported[state['family']] or set(state.get('sourceSelection',{}).get('completeLayers',[]))!=set(layers) or state['sourceSelection'].get('contextScope')!='complete-parent-input':raise ValueError('Unsupported/incomplete independent family receipt')

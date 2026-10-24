@@ -46,7 +46,8 @@ Run records contain the full copyable command. The example's placeholder is not 
 - [x] Fresh 24g/32-GiB regional control: all **2,181 compressed tile blobs and coordinates identical**, **182,243 instances**, zero QA errors; resource receipt completes in **74.266 seconds**, literal kernel peak **2,592,305,152 bytes**, minimum sampled available physical memory **45,029,216,256 bytes**. These measurements include concurrent building work and are not an isolated performance comparison.
 - [ ] Fresh Sweden land-cover generation, complete QA and supported publication.
 - [ ] Measure paging, mapped/resident memory and scratch peaks for the country stage; resource receipt counters alone do not provide all these measurements.
-- [ ] Complete the remaining 54-layer country controller, supported assembly, same-input controls and five-style acceptance.
+- [x] Implement the [54-layer country controller and supported core assembly](country-core-operations.md); native controls pass, and actual country generation is queued behind land cover.
+- [ ] Complete actual 54-layer country generation, final country assembly, same-input controls and five-style acceptance.
 
 Native tests originally used 10–20-second harness waits and had intermittent startup/cleanup timeouts. The persistent aggregate diagnostic completed normally in 2.593 seconds, with one allocation rejected (`[0, 23]`). The test harness now allows startup delay and the worker's documented deadline plus cleanup interval. Longer harness waits do not change resource limits or output assertions; retain failing logs alongside the final full-suite result.
 
