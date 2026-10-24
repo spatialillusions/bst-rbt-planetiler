@@ -16,6 +16,35 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 
 class CemeteryTinyPolygonsTest {
+  @Test void sdkQuantizedPolygonHasNoCommandsAndMustNotBreakTheTileAccumulator() throws Exception {
+    String previous=System.getProperty("rbt.tiny_polygon_reduction");
+    try {
+      System.setProperty("rbt.tiny_polygon_reduction","cemeteries");
+      // Exercise the actual SDK command encoder, with a valid nonempty input
+      // smaller than the intermediate precision. This is an encoder component
+      // reproducer, not a claim that the full clipping stage emitted this ring.
+      var polygon=GeoUtils.JTS_FACTORY.createPolygon(new Coordinate[]{new Coordinate(1,1),new Coordinate(1.00000001,1),new Coordinate(1.00000001,1.00000001),new Coordinate(1,1.00000001),new Coordinate(1,1)});
+      assertFalse(polygon.isEmpty());assertTrue(polygon.isValid());
+      var empty=new com.onthegomap.planetiler.VectorTile.Feature("cemetery_polygon",0,com.onthegomap.planetiler.VectorTile.encodeGeometry(polygon,CemeteryTinyPolygons.scale(9)),java.util.Map.of("area",1));
+      assertEquals(0,empty.geometry().commands().length);
+      assertTrue(empty.geometry().decodeSignedArea().isEmpty());
+      assertEquals("GeometryCollection",empty.geometry().decodeSignedArea().getGeometryType());
+      // The separately captured original C++ empty-feature control emits no
+      // commands and leaves the running tiny-polygon area unchanged.
+      var raw=new ArrayList<com.onthegomap.planetiler.VectorTile.Feature>();
+      for(int marker=2;marker<=258;marker++)raw.add(render(rectangle(1000.25,1000.25,.125,9),9,marker,0).getFirst().vectorTileFeature());
+      var expected=CemeteryTinyPolygons.process(raw,9,Stats.inMemory(),100000,.0625);
+      assertEquals(1,expected.size());
+      raw.addFirst(empty);
+      long before=CemeteryTinyPolygons.diagnostics().getOrDefault("emptyCommandTileFeatures",0L);
+      var actual=CemeteryTinyPolygons.process(raw,9,Stats.inMemory(),100000,.0625);
+      assertEquals(expected,actual,"An empty command stream cannot alter valid rings or the cross-feature area accumulator");
+      assertEquals(before+1,CemeteryTinyPolygons.diagnostics().get("emptyCommandTileFeatures"));
+      assertThrows(IllegalArgumentException.class,()->CemeteryTinyPolygons.process(List.of(empty.copyWithNewGeometry(empty.geometry().rescale(0))),9,Stats.inMemory(),100000,.0625));
+      var point=com.onthegomap.planetiler.VectorTile.encodeGeometry(GeoUtils.JTS_FACTORY.createPoint(new Coordinate(1,1)),CemeteryTinyPolygons.scale(9));
+      assertThrows(IllegalArgumentException.class,()->CemeteryTinyPolygons.process(List.of(empty.copyWithNewGeometry(point)),9,Stats.inMemory(),100000,.0625),"Nonempty unsupported geometry must still fail");
+    } finally {if(previous==null)System.clearProperty("rbt.tiny_polygon_reduction");else System.setProperty("rbt.tiny_polygon_reduction",previous);}
+  }
   @Test void landcoverModeUsesItsOwnZoomRangeAndDoesNotEnableOtherLayers() {
     String previous=System.getProperty("rbt.tiny_polygon_reduction");
     try {

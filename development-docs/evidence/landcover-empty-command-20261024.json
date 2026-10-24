@@ -1,0 +1,233 @@
+{
+  "kind": "landcover-empty-command-repair-v1",
+  "status": "component-repair-tests-and-regional-conservation-pass-country-queued",
+  "recordedUtc": "2026-10-24T14:03:09.683436+00:00",
+  "tests": {
+    "java": 203,
+    "failures": 0,
+    "skips": 0,
+    "seconds": 61.156,
+    "peakCommittedJobBytes": 1451376640
+  },
+  "regional": {
+    "tiles": 2181,
+    "features": 182243,
+    "errors": 0,
+    "mismatchedCompressedTiles": 0,
+    "seconds": 66.109,
+    "peakCommittedJobBytes": 2239373312,
+    "emptyCommandTileFeatures": 0
+  },
+  "sourceScope": "Genuine SDK encoder component reproducer; exact failed Sweden tile not yet captured/verified",
+  "rendererProfileSha256": "03d4893f8b3de474aba3887de789772f19401c8bb84d994c5d034a2e5fb35e51",
+  "changedProfileEntries": [
+    "org/releasablebasemaptiles/rbt/geometry/CemeteryTinyPolygons.class"
+  ],
+  "handoffPidAtLaunch": 8432,
+  "queuedPins": 79,
+  "countryGenerationHeap": "24g",
+  "countryJobCapBytes": 34359738368,
+  "limitations": [
+    "Country retry queued, not yet successful",
+    "No original/context/style/Europe/planet acceptance implied",
+    "Regional case contains no empty-command features",
+    "Earlier red-v1/v2 setup failures retained separately from genuine red-v3 geometry failure"
+  ],
+  "artifacts": [
+    {
+      "path": "config/tiny-polygon-oracle.json",
+      "bytes": 2132,
+      "sha256": "df04337855c843307d52d237f4735519ee0c9bfe75860e7f6aad174a7e270d54"
+    },
+    {
+      "path": "src/main/java/org/releasablebasemaptiles/rbt/geometry/CemeteryTinyPolygons.java",
+      "bytes": 10234,
+      "sha256": "1efc2a613255a791f52eaaa2905772066a73734ef1dbd5c25e2d8d20055c5dcc"
+    },
+    {
+      "path": "src/test/java/org/releasablebasemaptiles/rbt/geometry/CemeteryTinyPolygonsTest.java",
+      "bytes": 9973,
+      "sha256": "01833adba558e6a565168c1d4ec9b9cd73112ad2d09b9f91cb3fc6e2fcdbb8b0"
+    },
+    {
+      "path": "src/test/resources/fixtures/tiny-polygon-original-kernel.json.gz",
+      "bytes": 155639,
+      "sha256": "f0ec02ee9cae39be89981954748ffd0efcc7af6b9e9fa71121082bcbf85fe446"
+    },
+    {
+      "path": "src/test/resources/fixtures/tiny-polygon-original-kernel.metadata.json",
+      "bytes": 1074,
+      "sha256": "d2550095ff4285377f996aef0026e64b530a3766ca6b6be64fae8b8edf1e59db"
+    },
+    {
+      "path": "test-data/extracts/stockholm-landcover-v1.osm.pbf.source.json",
+      "bytes": 6157,
+      "sha256": "1695ecc0c80abe097c7e5a253b3e22c438755989cb1dd439c54d76b4058fabbc"
+    },
+    {
+      "path": "test-output/candidates/regional-empty-commands-v1.mbtiles",
+      "bytes": 13344768,
+      "sha256": "87fe5858db2d6f59dc9f57366cd9906e771f0c72aebeec182619370d0ff3299a"
+    },
+    {
+      "path": "test-output/candidates/regional-empty-commands-v1.mbtiles.build.json",
+      "bytes": 22213,
+      "sha256": "433ee61ba697d77ae7487d899f38beed15521e97b8bbcd4c1d0d90fd21374870"
+    },
+    {
+      "path": "test-output/candidates/regional-empty-commands-v1.mbtiles.family.json",
+      "bytes": 13883,
+      "sha256": "c3432c0ceac1cdc5112347588aef7ef7c59844a9f43db98620211cfa09807c4b"
+    },
+    {
+      "path": "test-output/country-family-runs/regional-empty-commands-v1/command.json",
+      "bytes": 1857,
+      "sha256": "5c9bd8c878eef8c39ae997d7819fbfe73bfe774c7e96ff62785c508d4826a182"
+    },
+    {
+      "path": "test-output/country-family-runs/regional-empty-commands-v1/exact-payload-control.json",
+      "bytes": 577,
+      "sha256": "594921bb662663d4aed946e9e5531fc9e815c6cc0f2c7e517d3820cfd7067408"
+    },
+    {
+      "path": "test-output/country-family-runs/regional-empty-commands-v1/resource.json",
+      "bytes": 3233,
+      "sha256": "71483ddcf8e771a78c46af1a9682f411b14a697a2277ba464a23df2cdfe11195"
+    },
+    {
+      "path": "test-output/country-family-runs/regional-empty-commands-v1/stdout.log",
+      "bytes": 113,
+      "sha256": "f9a14b493e1c7969720eec29dbed920957fba7c27001073e5da60de903f65dd3"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-landcover-upstream-v2/command.json",
+      "bytes": 1990,
+      "sha256": "72f1b86c2d469a9676da8ba94c2fde1b5a9d9e63270285b5ade23ac72fd36a42"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-landcover-upstream-v2/handoff-request.json",
+      "bytes": 12837,
+      "sha256": "734f249e54a8bf6200d5d91811d5e33496156fb92bd848db609e8bfa7d5e5542"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-landcover-upstream-v2/handoff.py",
+      "bytes": 5065,
+      "sha256": "bf14d21c343797fcfab139cc9b23394f1dc4da265ee53f52184ec3daae9807a8"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-landcover-upstream-v2/run.json",
+      "bytes": 408,
+      "sha256": "56c16d3723c5587cf9e75602b2edda7991ed1b3ed670959ae3fd6cd842b9e994"
+    },
+    {
+      "path": "test-output/independent-families/regional-empty-commands-v1/archive.validation.json",
+      "bytes": 745,
+      "sha256": "6b80e65e6d18b0ac3232595d07b85eb22cedfda6f2fb0f79cc301bf402103e46"
+    },
+    {
+      "path": "test-output/independent-families/regional-empty-commands-v1/frozen-profile.jar",
+      "bytes": 487726,
+      "sha256": "03d4893f8b3de474aba3887de789772f19401c8bb84d994c5d034a2e5fb35e51"
+    },
+    {
+      "path": "test-output/independent-families/sweden-landcover-upstream-v2/frozen-profile.jar",
+      "bytes": 487726,
+      "sha256": "03d4893f8b3de474aba3887de789772f19401c8bb84d994c5d034a2e5fb35e51"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/command.json",
+      "bytes": 2164,
+      "sha256": "c752eea6f4befdcd78257149a1bd3ff36ad7e751c5e450326d50a6ef794aa677"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/compile.commands.json",
+      "bytes": 4481,
+      "sha256": "b7b75ebe0c085ea052ba246c83b9774f8ca066933ff12f1a38c896cf993d4367"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/profile.identity.json",
+      "bytes": 369,
+      "sha256": "7f82306d6c4244320a9e2cc07b1f08385da8a9010553ec633eb7c486a1a57bab"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/profile.jar",
+      "bytes": 487697,
+      "sha256": "c30756609d8afa455b4ac3dbfe7737f3142f71c7055e81c4809a7bca3d529e29"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/renderer-profile-isolation.json",
+      "bytes": 518,
+      "sha256": "5fdbecb478878308a3ff996e58a6e663e8906a434950e8834135691eb0b5746c"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/renderer-profile.jar",
+      "bytes": 487726,
+      "sha256": "03d4893f8b3de474aba3887de789772f19401c8bb84d994c5d034a2e5fb35e51"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/resource.json",
+      "bytes": 3849,
+      "sha256": "47df8658a5aa4318a9e99835e1f490ec7f6ac77cb5c4bc0a00de3853f3936332"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/stdout.log",
+      "bytes": 4659925,
+      "sha256": "e3a2a634f4ef1f92ac7fe5555de38e15acd5cf93ee074ccd0727c4759431cd48"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-green-v1/verified-compilation.json",
+      "bytes": 3095,
+      "sha256": "ab0c489a4426322b09a03302b0ddd46ad88bdd4824a4dc252327329874c2fbd3"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v1/command.json",
+      "bytes": 2151,
+      "sha256": "1039052e1549c698e34b59f10ec1b64c700590f3ee47865270b786903a8e88ab"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v1/resource.json",
+      "bytes": 3836,
+      "sha256": "4ad100def2efad501c57ca883a1e5bba9ce6a71d02c9e44e2001b10f4abc33a8"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v1/stdout.log",
+      "bytes": 2765358,
+      "sha256": "b6512733322d9ce84776aba57405277e05c7454dea9c42b802852f0d790caafe"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v2/command.json",
+      "bytes": 2133,
+      "sha256": "15217c9ec5fb530f9dcbfb51045d3e9c42bae41cd097ba28cc1cc2772c0ec47c"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v2/resource.json",
+      "bytes": 3815,
+      "sha256": "7e9aaf5738227ebc3f40a340fa6c37a1240f49d9100346e49969c32fe88f3bbd"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v2/stdout.log",
+      "bytes": 1904220,
+      "sha256": "62f85589b8af0ffce096ea9368a54e30163f3f0679fa64657a1023ac390d0705"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v3/command.json",
+      "bytes": 2133,
+      "sha256": "9360c255cd01a3ecbce7650696c543ed809cf530a4496700023823676e15b058"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v3/resource.json",
+      "bytes": 3815,
+      "sha256": "9c778e12631fb7acaa47d07c5211f753e7d148a423920ef6fbbbf43926b3d955"
+    },
+    {
+      "path": "test-output/landcover-empty-commands-red-v3/stdout.log",
+      "bytes": 1904378,
+      "sha256": "34cf8f1cc9e4242bffdb724787a3f60ebd884732f0e5e0be2454f7f567d5d8ef"
+    },
+    {
+      "path": "test-output/performance/ifamily_landcover_e2c1f39c39bf/metrics.json",
+      "bytes": 13705,
+      "sha256": "975392f7933d4aa10da19e0c56f120ede63e6917229fd5bc84db4768cc855d69"
+    }
+  ]
+}

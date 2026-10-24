@@ -15,14 +15,14 @@ import org.locationtech.jts.simplify.DouglasPeuckerSimplifier;
 /** Shared experimental renderer, originally cemetery-only; broader clipping/order parity remains open. */
 public final class CemeteryTinyPolygons {
   private CemeteryTinyPolygons() {}
-  private static final LongAdder INPUTS=new LongAdder(), REDUCED=new LongAdder(), DROPPED=new LongAdder(), OUTPUTS=new LongAdder();
+  private static final LongAdder INPUTS=new LongAdder(), REDUCED=new LongAdder(), DROPPED=new LongAdder(), OUTPUTS=new LongAdder(), EMPTY_COMMANDS=new LongAdder();
   public static boolean enabled(String layer,int zoom) {
     String mode=System.getProperty("rbt.tiny_polygon_reduction","off");
     return zoom<13 && (mode.equals("cemeteries") && layer.equals("cemetery_polygon") && zoom>=9 ||
       mode.equals("landcover") && layer.equals("landcover_polygon") && zoom>=4);
   }
-  public static void reset() { INPUTS.reset(); REDUCED.reset(); DROPPED.reset(); OUTPUTS.reset(); }
-  public static Map<String,Long> diagnostics() { return Map.of("inputTileFeatures",INPUTS.sum(),"featuresWithReducedRings",REDUCED.sum(),"droppedTileFeatures",DROPPED.sum(),"outputTileFeatures",OUTPUTS.sum()); }
+  public static void reset() { INPUTS.reset(); REDUCED.reset(); DROPPED.reset(); OUTPUTS.reset(); EMPTY_COMMANDS.reset(); }
+  public static Map<String,Long> diagnostics() { return Map.of("inputTileFeatures",INPUTS.sum(),"featuresWithReducedRings",REDUCED.sum(),"droppedTileFeatures",DROPPED.sum(),"outputTileFeatures",OUTPUTS.sum(),"emptyCommandTileFeatures",EMPTY_COMMANDS.sum()); }
   public static int scale(int zoom) {
     if (zoom<4 || zoom>=13) throw new IllegalArgumentException("Raw polygon precision is supported only at z4–12");
     return 32-zoom-12;
@@ -109,6 +109,12 @@ public final class CemeteryTinyPolygons {
     var reducer=new TinyPolygonReducer(zoom,12,2,0);var output=new ArrayList<VectorTile.Feature>();double factor=(1L<<(32-zoom))/256d;
     for(var feature:ordered) {
       INPUTS.increment();if(feature.geometry().scale()!=scale(zoom))throw new IllegalArgumentException("Raw cemetery precision was lost before tile processing");
+      // The renderer can quantize a nonempty clipped source to no commands.
+      // SDK decoding then returns EMPTY_GEOMETRY (a GeometryCollection), not a
+      // polygon. The original reducer's verified empty-feature case emits
+      // nothing without touching its accumulator. Check the command stream
+      // itself; an arbitrary non-polygonal decode remains an error below.
+      if(feature.geometry().commands().length==0){EMPTY_COMMANDS.increment();DROPPED.increment();continue;}
       Geometry raw=TippecanoePolygonGrid.enabled()?feature.geometry().decodeSignedArea():feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
       var commands=new ArrayList<TinyPolygonReducer.Command>();append(raw,factor,commands);var reduced=reducer.reduce(commands);
       if(reduced.reducedAway())REDUCED.increment();

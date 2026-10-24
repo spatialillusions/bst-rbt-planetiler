@@ -1,5 +1,7 @@
 # Sweden core-layer acceptance checklist
 
+**Land-cover update:** [Scoped empty-command repair](landcover-empty-command-repair.md) passes 203 Java tests and preserves all 2,181 regional tile blobs. Full Sweden land-cover v2 is queued after successful core v3 publication; this does not accept either country family or any final layer/style gate.
+
 **Restart update:** [Unexpected restart recovery](unexpected-restart-recovery.md) supersedes the core v2 running snapshot below. Fresh core v3 is running; no country core is accepted until its complete QA/resource/publication gates pass.
 
 24 October 2026. All **59 core layers** are listed below. This is the country acceptance ledger for [SE-02 through SE-05](country-to-planet-validation.md), not a list of implementations claimed complete. Source preparation is recorded in [member-completion operations](country-member-completion-operations.md). Contours are outside this core goal.
