@@ -2,6 +2,8 @@
 
 24 October 2026. Sweden is the recommended next complete basemap scope, followed by Europe as the larger capacity gate, then the planet. Continue the [focused regional fidelity regressions](regional-label-and-edge-fidelity.md) alongside the country work. The final resource goal remains [complete faithful output on the existing 64 GiB machine](planet-hardware-goal.md); longer runtime is acceptable.
 
+US-specific coverage is a separate mandatory acceptance suite: [US regressions and larger-area verification](us-regression-and-large-area-verification.md). Sweden/Europe capacity work continues, while small US native comparisons qualify installation, domestic-name and road branches before planet acceptance. A complete Europe/planet original ABT run is not required.
+
 ## Input and comparison rules
 
 - Prefer extracts from the already frozen local OSM planet, retaining its exact snapshot. Do not silently replace it with a newer country download. The [Geofabrik Europe catalogue](https://download.geofabrik.de/europe.html), checked 24 October, lists Sweden at approximately 892 MB and Europe at 32.9 GB compressed PBF; these illustrate the substantial size step, not an estimate of our extracts, scratch usage or runtime.
@@ -23,7 +25,7 @@ Purpose: exercise the full pipeline across a country, including large lakes/fore
   - [ ] Verify consistent country building export and all source/context integration before SE-02.
 - [ ] **SE-02:** Produce a fresh Swedish candidate through every applicable non-contour family and final layer assembly. Track all 59 core layers explicitly: populated, legitimately absent for this geography, or untested. A land-cover-only archive does not pass this step.
 - [ ] **SE-03:** Run complete decoded archive QA, source-loss/repair audits, coverage checks, layer-payload conservation and metadata/credit checks. Unexpected omissions or unexplained failures block acceptance; retain reproducible counterexamples.
-- [ ] **SE-04:** Compare exact small same-input native controls within representative city, forest, large-lake, coastline/island and border locations. Prepare a bounded complete-country original ABT run if preflight measurements support it; record precisely which original stages and layers actually ran.
+- [ ] **SE-04:** Compare exact small same-input native controls within representative city, forest, large-lake, coastline/island and border locations. Record precisely which original stages/layers ran; no complete-country or larger original ABT run is required. Apply the smaller-output, context, partition and source-accounting checks in the [large-area verification plan](us-regression-and-large-area-verification.md).
 - [ ] **SE-05:** Render the supplied five styles at representative low/high zooms and inspect labels, patterns, coastlines, forest/lake seams and tile edges. Keep historical-reference snapshot differences separate from converter defects.
 - [ ] **SE-06:** Measure all preprocessing, family generation, assembly and QA: total/process/native/WSL memory, paging, scratch/output high-water marks and elapsed time. Confirm practical operation within the existing host's RAM/disk reservations and safe stop/resume behavior.
 
@@ -42,7 +44,7 @@ Exit gate: verified complete Europe output, explained context differences, teste
 
 ## Stage 3: planet
 
-- [ ] **WORLD-01:** Retain the existing Tokyo/dense-built-up, antimeridian, polar, disputed-boundary and connected-water controls. European coverage does not exercise every global geometry/source case.
+- [ ] **WORLD-01:** Complete the US-specific US-03 through US-06 gates and retain the existing Tokyo/dense-built-up, antimeridian, polar, disputed-boundary and connected-water controls. European coverage does not exercise every global geometry/source case.
 - [ ] **WORLD-02:** Freeze the production source/profile/settings and complete the remaining global families, measured largest-group capacity checks and final assembly using fresh output/work paths.
 - [ ] **WORLD-03:** Verify the complete global archive, global coverage, all required layers, source diagnostics, stratified visual/data controls, metadata and reproducible handover. Record the full end-to-end resource figures against ABT's documented hardware guidance.
 

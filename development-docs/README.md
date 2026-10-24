@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+US-specific original comparisons follow the [US source regression and large-area verification plan](us-regression-and-large-area-verification.md). Its source inventories do not represent completed original/candidate tile comparisons.
+
 Start the scale-up work with [Sweden, Europe and planet gates](country-to-planet-validation.md) and the [Sweden preparation operations/recovery handover](country-input-operations.md).
 
 **Next validation sizes:** [Sweden, Europe, then the planet](country-to-planet-validation.md). Sweden will test complete basemap integration; Europe will test substantially larger geometry groups and measured capacity before the full-world build. Current focused fidelity work and the independent building job continue.

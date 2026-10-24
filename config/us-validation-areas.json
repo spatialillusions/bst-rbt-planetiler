@@ -1,0 +1,71 @@
+{
+  "formatVersion": 1,
+  "kind": "planned-source-branch-validation-v1",
+  "status": "definitions-only-native-and-candidate-comparisons-pending",
+  "targetAbtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "parent": {
+    "path": "test-data/openstreetmap/planet-260921.osm.pbf",
+    "bytes": 94983340321,
+    "sha256": "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed"
+  },
+  "sources": {
+    "disdi": {
+      "path": "test-data/prepared/adapters/disdi/selected.gpkg",
+      "manifest": "test-data/prepared/adapters/disdi/selected.source.json",
+      "sha256": "1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d"
+    },
+    "usgs": {
+      "path": "test-data/prepared/auxiliary/usgs_domestic_names/Text/DomesticNames_National.txt",
+      "manifest": "test-data/prepared/auxiliary/usgs_domestic_names/prepared.json",
+      "sha256": "933d1c59d5533a371b9d7fafc9ec623288f9cf899579b8ae7e519be571d359c7"
+    }
+  },
+  "areas": [
+    {
+      "id": "us-potomac-quantico-v1",
+      "processingBounds": [-77.7, 38.4, -76.3, 39.5],
+      "comparisonBounds": [-77.65, 38.45, -76.9, 39.1],
+      "existingOsm": "test-data/extracts/washington.osm.pbf",
+      "existingOsmSha256": "1b90957c5909003728a9f840511dd757b36d0c388ac38670078dc89a57341c38",
+      "requiredDisdiSites": [
+        {"objectId": 75, "siteName": "Fort Belvoir"},
+        {"objectId": 777, "siteName": "Marine Corps Base Quantico"}
+      ],
+      "requireOfficialHydrographicRows": true,
+      "branches": ["DISDI polygons and labels", "USGS Potomac tributary names", "US interstate/federal/state roads", "OSM shooting-range eligibility controls"],
+      "contextScope": "existing regional parent, not global closure"
+    },
+    {
+      "id": "us-fort-irwin-v1",
+      "processingBounds": [-117.35, 34.8, -115.85, 35.95],
+      "comparisonBounds": [-117.15, 35.0, -116.1, 35.7],
+      "requiredDisdiSites": [{"objectId": 195, "siteName": "Fort Irwin"}],
+      "requireOfficialHydrographicRows": true,
+      "branches": ["large training installation boundary and label", "arid hydrographic classes", "OSM and auxiliary source separation"],
+      "contextScope": "planned finite regional parent, not global closure"
+    },
+    {
+      "id": "us-niagara-v1",
+      "processingBounds": [-80.5, 41.8, -77.5, 44.4],
+      "comparisonBounds": [-79.2, 42.65, -78.7, 43.35],
+      "requiredDisdiSites": [],
+      "requireOfficialHydrographicRows": true,
+      "branches": ["USGS/NGA/Natural Earth water labels", "USA/Canada road classification", "connected water and border context"],
+      "contextScope": "planned finite regional parent; full lake connectivity must be tested separately"
+    },
+    {
+      "id": "us-guantanamo-label-v1",
+      "processingBounds": [-75.35, 19.7, -74.95, 20.15],
+      "comparisonBounds": [-75.22, 19.85, -75.1, 20.02],
+      "requiredDisdiSites": [],
+      "requireOfficialHydrographicRows": false,
+      "branches": ["explicit original military label at -75.16,19.9175 without a MIRTA polygon"],
+      "contextScope": "auxiliary label exception; OSM input not required for this layer-only control"
+    }
+  ],
+  "additionalControls": [
+    "USGS out-of-range Aleutian longitudes with exact source feature IDs and normalized coordinates",
+    "non-US negative controls for domestic-only source branches",
+    "tagged shooting ranges are not automatically eligible for original final POI export"
+  ]
+}
