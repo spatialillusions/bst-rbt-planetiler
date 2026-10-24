@@ -47,7 +47,8 @@ try {
    for(const side of ['reference','candidate']) {
     const layer=selected[side],group=new Map(),sequence=[];
     for(const feature of layer?.features??[]) {
-     const key=hash(layer.extent+'\n'+attributeSignature(feature.properties,feature.propertyTypes)+'\n'+geometrySignature(feature,layer.extent));
+     const carrierTypes=JSON.stringify(Object.entries(feature.propertyTypes).sort(([a],[b])=>a.localeCompare(b)));
+     const key=hash(layer.extent+'\n'+attributeSignature(feature.properties,feature.propertyTypes)+'\n'+carrierTypes+'\n'+geometrySignature(feature,layer.extent));
      const ids=group.get(key)??[];ids.push(String(feature.id));group.set(key,ids);sequence.push(key);
     }
     report[side+'Features']+=layer?.features.length??0;groups[side]=group;sequences[side]=sequence;

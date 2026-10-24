@@ -1,5 +1,5 @@
 {
-  "status": "parallel-water-kernels-and-regional-controls-pass-country-trial-running",
+  "status": "country-water-threading-qualified-full-parity-open",
   "profileSha256": "ca0b752af2d7b365bcc51c9f5de35a6c943bc4e95c7f896e6808a61e93371f6a",
   "javaTests": 210,
   "countryUnionComponents": 5657,
@@ -38,12 +38,12 @@
   },
   "negativeComparisonControl": "test-output/water-threading-negative-v1/negative-control.json",
   "countryTrial": "test-output/country-core-runs/sweden-v5-water-parallel",
-  "countryTrialStatus": "running",
+  "countryTrialStatus": "complete-water-payloads-conserved-two-ocean-residuals-open",
   "limitations": [
     "Complete RBT/style/context/planet fidelity remains open.",
-    "Country publication and whole-country post-build comparison are pending.",
     "The rejected first connectivity cache/scheduling experiment is retained under water-parallel-verification-v2; its eight-worker diagnostic was stopped, not accepted.",
-    "cpu-observation.json supersedes an incorrectly labelled empty paired-delta observation; it uses lifetime CPU from the eight new country threads."
+    "cpu-observation.json supersedes an incorrectly labelled empty paired-delta observation; it uses lifetime CPU from the eight new country threads.",
+    "Full country generation/publication/water-byte conservation now pass. Two ocean geometry residuals remain open before full-profile promotion."
   ],
   "artifacts": {
     "test-output/water-parallel-country-v1/compile.log": {
@@ -1145,16 +1145,30 @@
     "test-output/water-parallel-development-v1/InputExtracter.java": {
       "sha256": "bfe398934909df781b3c45daac434ceb2fa75758a7a5318f686b33be5522b91a",
       "bytes": 4516
+    },
+    "scripts/compare-water-threading.mjs": {
+      "sha256": "a1c3f58a02df2566bd7a98fea2fff48a3398b6e76112b97e388a89c4f99cc1fa",
+      "bytes": 6581
+    },
+    "test-output/water-parallel-verification-v4/water-typed-content-control.json": {
+      "sha256": "67bddaf90edd52fec3b8a06cb78406385930d55c6822a4aa6f6db39e81e44285",
+      "bytes": 3202
     }
   },
   "countryGeneration": {
-    "status": "complete-full-validation-running",
+    "status": "complete-with-full-qa-and-supported-publication",
     "elapsedSeconds": 820.563,
     "peakAggregateCommittedBytes": 16135856128,
     "effectiveWaterWorkers": 8,
     "sourceWorkers": 4,
     "rbtJoinsWallSecondsFromLog": 153,
     "previousRbtJoinsWallSecondsFromLog": 297,
-    "scope": "Generation only; full country QA/publication/content comparison pending."
-  }
+    "scope": "Generation only metrics; full QA and water conservation additionally pass in country qualification evidence."
+  },
+  "countryQualification": "development-docs/evidence/water-country-qualification-20261024.json",
+  "countryWaterOccupiedTiles": 191452,
+  "countryWaterFeatureInstances": 447667,
+  "countryWaterLayerPayloadBytesConserved": true,
+  "completeCompressedCoreTileBlobsIdentical": 346894,
+  "completeCoreTilesCompared": 346896
 }

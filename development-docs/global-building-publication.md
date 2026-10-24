@@ -52,4 +52,4 @@ The original Overture selection contains 512 files / 276,863,520,053 bytes from 
 - [ ] Qualify Europe and the complete planet basemap under the current 64-GiB machine budget.
 - [ ] Compose supplied contours/peaks through the separately documented terrain process.
 
-Successful publication released the serialized coordinator to Sweden core v4, which has subsequently passed full QA/publication. Sweden land-cover v3 is now the active primary job. Neither uses the new experimental water-worker profile until separately frozen and qualified.
+Successful publication released the serialized coordinator to Sweden core v4 and then land-cover v3; both have now passed full QA/publication and the coordinator is terminal. A separately frozen water-worker profile also passes country water conservation in core v5, with two ocean residuals tracked before full-profile promotion. These changes do not alter the original published family artifacts.

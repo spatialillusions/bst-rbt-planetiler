@@ -1,0 +1,145 @@
+{
+  "status": "published-country-water-threading-qualified-ocean-residuals-open",
+  "output": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\sweden-core-v5-water-parallel.mbtiles",
+  "outputBytes": 1222717440,
+  "producerOutputSha256": "0e215237ba37b5ceed9305d0ece692a7cf8c64bf138bdb7b6cb95cce202a9fcc",
+  "parityAccepted": false,
+  "completedUtc": "2026-10-24T16:46:37.251206+00:00",
+  "signedCoreArtifactsVerified": 8,
+  "tiles": 346896,
+  "featureInstances": 21953879,
+  "qaErrors": 0,
+  "layerCountsEqualToBaseline": true,
+  "waterOccupiedTiles": 191452,
+  "waterFeatureInstances": 447667,
+  "waterLayerPayloadBytesConserved": true,
+  "waterIdChanges": 0,
+  "waterSequenceChangedTiles": 0,
+  "entireCompressedTilesIdentical": 346894,
+  "entireCompressedTilesCompared": 346896,
+  "oceanResidualXyz": [
+    [
+      5,
+      17,
+      9
+    ],
+    [
+      6,
+      33,
+      18
+    ]
+  ],
+  "generationResource": {
+    "elapsedSeconds": 820.5630000000001,
+    "kernel": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 34359738368,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 16135856128,
+      "peakProcessMemoryUsedBytes": 15951392768
+    },
+    "exitCode": 0
+  },
+  "validationResource": {
+    "elapsedSeconds": 92.10900000000038,
+    "kernel": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 4294967296,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 1312194560,
+      "peakProcessMemoryUsedBytes": 1299480576
+    },
+    "exitCode": 0
+  },
+  "stageComparison": {
+    "rbtJoinsWallSeconds": {
+      "old": 297,
+      "new": 153
+    },
+    "rbtJoinsCpuSeconds": {
+      "old": 309,
+      "new": 503
+    },
+    "generationGuardedElapsedSeconds": {
+      "old": 983.157,
+      "new": 820.5630000000001
+    },
+    "peakGenerationCommittedBytes": {
+      "old": 14692126720,
+      "new": 16135856128
+    }
+  },
+  "limitations": [
+    "Water threading is qualified on this country; full RBT/style/context/planet acceptance is still open.",
+    "Two ocean geometry residuals prevent claiming whole-core byte identity or unconditional full-profile promotion.",
+    "Source-only old/new profile runs have identical captured inputs and original ocean payloads; reversing/canonicalizing old coalescer inputs does not reproduce the full-country residual. Cause remains open.",
+    "The first comparison helper normalized numeric carriers via its shared attribute helper. Exact raw water payload conservation independently establishes carrier equality; a strengthened comparator now includes explicit carrier types and passes a carrier-only negative control.",
+    "Metrics are paired local runs, not an isolated/repeated whole-planet benchmark."
+  ],
+  "artifacts": {
+    "test-output/water-country-v5-comparison-v1/byte-difference-details.json.gz": {
+      "sha256": "0938be08052eb8bdbc6c48c520c5ecfdbed7494d156b2db03280339715121ecc",
+      "bytes": 1120924
+    },
+    "test-output/water-country-v5-comparison-v1/byte-difference-diagnosis.json": {
+      "sha256": "d08098d0ebc00a478adcd7b9d40a29f3325ea53f0735f271c1f883e28ce82b7e",
+      "bytes": 8019
+    },
+    "test-output/water-country-v5-comparison-v1/compare-water-threading-before-wire-type-fix.mjs": {
+      "sha256": "7dc8b3a127841c49c7fc1dd8909fa160d95050d0c879868076c148349ef6e4ee",
+      "bytes": 6448
+    },
+    "test-output/water-country-v5-comparison-v1/compare.json": {
+      "sha256": "276a74dbdae2387171643c00ec479474c4a55ff07d49e36844bf484560fb62a9",
+      "bytes": 3330
+    },
+    "test-output/water-country-v5-comparison-v1/country-qualification.json": {
+      "sha256": "2d874e86a800876a00802d963f8a620b9d90af07fb07db31d6a118351435be25",
+      "bytes": 2808
+    },
+    "test-output/water-country-v5-comparison-v1/FeatureGroup.java": {
+      "sha256": "fc5dd739d6558cc4be7acd91c454aeec26bbadb0efd6908fc4be09d819a6359a",
+      "bytes": 25644
+    },
+    "test-output/water-country-v5-comparison-v1/full-core-tile-byte-control.json": {
+      "sha256": "d2c6fca0d00bb0a0128ff794f4bcbd87ad631273f65aaed532be997bb970b819",
+      "bytes": 877
+    },
+    "test-output/water-country-v5-comparison-v1/inspect-byte-differences.mjs": {
+      "sha256": "016277a4b5885840e8a9abe99078c706f627873bed8fa87c3bb588f69acf6782",
+      "bytes": 2861
+    },
+    "test-output/water-country-v5-comparison-v1/profile-entry-delta.json": {
+      "sha256": "1d945a5a2e46b5fcdb418032f49cf0ec0ba1c283ff5da176cc0075726c31d328",
+      "bytes": 1820
+    },
+    "test-output/water-country-v5-comparison-v1/published.core.json": {
+      "sha256": "e4dd27eba2f2d1a38320097a1045d51c2e20bc9f76745da8e670735ae1932076",
+      "bytes": 35563
+    },
+    "test-output/water-country-v5-comparison-v1.resource.json": {
+      "sha256": "8dd33ba9f8af7bf5218d4ac2929d37b7b27a3eeee82480e990517e187deae1e8",
+      "bytes": 2386
+    },
+    "test-output/country-core-runs/sweden-v5-water-parallel/work/generate.memory.json": {
+      "sha256": "df9d9d07266598687f0bb5f4397d6957d5ee9b0313d2778884368d04d794f75f",
+      "bytes": 4598
+    },
+    "test-output/country-core-runs/sweden-v5-water-parallel/work/validate.memory.json": {
+      "sha256": "814a9a1119fa345e595dcb6f4d3376d1ecdfe8c0cac9d368333b2b267dd02ed9",
+      "bytes": 2729
+    },
+    "test-output/country-core-runs/sweden-v5-water-parallel/work/archive.validation.json": {
+      "sha256": "b64964ee22ae9ebbdffc3e291bc71df989d56181a2cd0b567d971c26de1b3c2a",
+      "bytes": 2227
+    },
+    "test-output/country-core-runs/sweden-v5-water-parallel/command.json": {
+      "sha256": "48f349cb45b35429906188154cb951f72218946ebdc0e13c68b95c60116e5bbe",
+      "bytes": 1265
+    },
+    "test-output/country-core-runs/sweden-v5-water-parallel/run.json": {
+      "sha256": "7b0fccb488250674871b412e6cd1f941766eb8484a79edc3a3a4c7f42ccb151f",
+      "bytes": 1092
+    }
+  }
+}
