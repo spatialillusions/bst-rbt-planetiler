@@ -15,13 +15,13 @@ US-specific coverage is a separate mandatory acceptance suite: [US regressions a
 
 ## Stage 1: complete Sweden basemap
 
-Purpose: exercise the full pipeline across a country, including large lakes/forests, archipelagos/coastlines, populated cities, sparse northern areas and borders. The existing Stockholm exact comparisons remain regression controls rather than the complete country acceptance suite.
+Purpose: exercise the full pipeline across a country, including large lakes/forests, archipelagos/coastlines, populated cities, sparse northern areas and borders. The existing Stockholm exact comparisons remain regression controls rather than the complete country acceptance suite. Use the explicit [59-layer country ledger](sweden-layer-validation.md) to record each component and acceptance result.
 
 - [ ] **SE-01:** Prepare a checksum-pinned Swedish processing input from the local frozen planet; verify complete dependencies and record border/context limits. Inventory every auxiliary adapter and the required building coverage.
   - [x] Freeze the local parent identity, Sweden outline and processing/comparison bounds.
   - [x] Implement/test bounded native preparation and launch it; see [operations and recovery](country-input-operations.md).
   - [x] Audit prepared auxiliary file identities and committed Sweden-covering building availability.
-  - [ ] Finish extraction, required-member checks and final provenance publication.
+  - [x] Finish extraction/member completion, required-member checks, object-count/overlap verification, final provenance and cache verification; see [completion operations](country-member-completion-operations.md).
   - [x] Complete the first extraction and run its actual member audit; retain rejection for 72 missing required river ways and launch dependency recovery from the identical parent. This does not complete country input publication.
   - [x] Implement/test short-read committed-owner export and supported family inspection/merge; see [operations](building-owner-export-operations.md). The Sweden building subset passes full QA/publication and cache verification; other core families remain open.
   - [x] Verify the country-covering whole-owner building export, original tile digests, full QA and supported family publication.

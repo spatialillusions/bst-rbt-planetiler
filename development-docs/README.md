@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Latest country input: [completed member repair/publication](country-member-completion-operations.md), [59-layer acceptance ledger](sweden-layer-validation.md), and fresh [dam context](dam-context-operations.md). Sweden building/cemetery data QA passes; the complete basemap remains open.
+
 Latest country work: [verified building owner reuse](building-owner-export-operations.md) and [required-member input recovery](country-input-operations.md). Source selection and full-archive acceptance are separate gates.
 
 Use the [64-GB host memory budget](host-memory-budget.md) for fresh heavy-run admission: 24-GiB initial Java heap, with whole-job and Windows/concurrent reservations. Existing frozen running jobs keep their signed settings.

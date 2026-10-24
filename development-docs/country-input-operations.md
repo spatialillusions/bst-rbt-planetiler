@@ -1,5 +1,7 @@
 # Sweden input preparation and country handover
 
+**Latest input is ready:** [Same-snapshot repair and publication](country-member-completion-operations.md) completed `sweden-processing-v2.osm.pbf` after the first extraction audit rejected missing river ways. Its exact 72-way supplement, full node/required-member checks, object-count/overlap verification and cache pass are recorded there. The rejected v1 work below remains historical evidence.
+
 24 October 2026. Follow [Sweden → Europe → planet](country-to-planet-validation.md). This workflow implements the input-preparation portion of **SE-01**. It does not launch the Swedish tile build or accept a country archive. [Launch evidence](evidence/sweden-preparation-20261024.json) records this checkpoint; live records below supersede historical PID/count observations.
 
 ## Frozen selection and parent
@@ -82,8 +84,8 @@ Before reusing these owners, implement a consistent owner export with profile/so
 
 For the next fresh heavy generation stage, follow the [64-GB host memory policy](host-memory-budget.md): start with a 24-GiB Java heap and reserved native/concurrent/Windows headroom. This does not change this already running input preparation's 12-GiB signed limit.
 
-1. Finish and verify this input, then mark only the relevant **SE-01** subtasks complete. Preserve the source-context limitation.
-2. Prepare fresh filtered Swedish dam targets and a matching dam index with the current frozen profile. Existing global dam receipts bind an older profile/source and cannot silently substitute for the new input.
+1. Use the completed v2 input and its verified **SE-01** member proofs; retain the finite source-context limitation.
+2. Use the completed fresh Swedish dam targets and matching `sweden-v2.sqlite` index with frozen profile `cc5ed155...`; see [dam operations](dam-context-operations.md). Existing global dam receipts bind another profile/source and cannot substitute.
 3. Use the [completed and verified building owner export](building-owner-export-operations.md) and implement the supported country/core-family build/assembly provenance path. Create the **59-core-layer** checklist and account for each as populated, legitimately absent, or untested.
 4. Admit and generate the complete Sweden candidate with full auxiliary sources and recorded context/settings. Continue exact Stockholm/Tokyo controls alongside it; no native country execution may bypass the current small-oracle limits.
 5. Complete SE-03–06: whole-archive QA/source-loss audit, identical-input native controls, all five supplied styles, border/context comparisons and end-to-end memory/disk/runtime/recovery measurements. Resolve material failures before Europe.

@@ -1,0 +1,479 @@
+{
+  "kind": "sweden-input-context-and-family-checkpoint-v1",
+  "status": "input-context-cemetery-data-validated-complete-country-still-pending",
+  "observedUtc": "2026-10-24T10:54:37.441889+00:00",
+  "tests": {
+    "python": 81,
+    "status": "pass",
+    "newJavaOrNodeSuiteRun": false,
+    "lastVerifiedJava": 199,
+    "lastVerifiedNode": 39,
+    "actualJavaDamConsumer": "pass; real target/envelope, absent target, wrong source/profile and unchanged index",
+    "countryNativeRegression": "actual smart parent-gap reproduction, same-snapshot recovery/merge, entire tiny object union, conflicts, cache/budget and both recovery boundaries"
+  },
+  "country": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\sweden-processing-v2.osm.pbf",
+    "bytes": 2802062483,
+    "sha256": "312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e",
+    "counts": {
+      "changesets": 0,
+      "nodes": 328651611,
+      "ways": 29842927,
+      "relations": 872436
+    },
+    "parentPlanetSha256": "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed",
+    "missingRequiredAreaWays": 0,
+    "missingIgnoredUnmappedAreaWays": 6,
+    "missingRequiredRiverWays": 0,
+    "nodeReferences": "complete",
+    "completion": {
+      "baseSha256": "5773ef9048ff33d4fb533cc12eb11566f40d76ad6b658187bdc73f8684f3af89",
+      "supplementSha256": "04167b20c1ed8ff223470aab6d8f6312c8b46104fd8c14f2a4625a414283393c",
+      "missingWaysRecovered": 72,
+      "objectConservation": {
+        "supplement": {
+          "nodes": 7607,
+          "ways": 72,
+          "relations": 0,
+          "changesets": 0
+        },
+        "identicalOverlap": {
+          "nodes": 21,
+          "ways": 0
+        },
+        "requestedWays": [
+          25116857,
+          25116879,
+          25116923,
+          25116987,
+          25117015,
+          67231505,
+          67291213,
+          195947380,
+          308018123,
+          333974304,
+          333974305,
+          333974307,
+          333974311,
+          391862110,
+          398491291,
+          398491292,
+          406915832,
+          452856585,
+          452856587,
+          452856588,
+          458824988,
+          458824990,
+          461735376,
+          539193471,
+          602264442,
+          602266000,
+          602266001,
+          757913911,
+          757913912,
+          757913913,
+          757913914,
+          757913915,
+          757913916,
+          757913917,
+          780110377,
+          780110378,
+          823184736,
+          823184737,
+          892406870,
+          892406871,
+          892406873,
+          892406874,
+          892592556,
+          892592562,
+          892668402,
+          892668404,
+          892668419,
+          892668421,
+          903675208,
+          903675209,
+          904648132,
+          904648133,
+          917823008,
+          917823009,
+          967761025,
+          969460906,
+          969460909,
+          1107304522,
+          1176911404,
+          1176911406,
+          1184789798,
+          1184789799,
+          1192822362,
+          1192822365,
+          1226896383,
+          1286669543,
+          1286669544,
+          1290631810,
+          1355983174,
+          1355983175,
+          1392972464,
+          1392972465
+        ],
+        "newObjects": {
+          "nodes": 7586,
+          "ways": 72,
+          "relations": 0,
+          "changesets": 0
+        },
+        "scope": "Exact metadata/tags/coordinates/references for overlapping supplement objects; full-input counts checked separately",
+        "status": "pass",
+        "baseSha256": "5773ef9048ff33d4fb533cc12eb11566f40d76ad6b658187bdc73f8684f3af89",
+        "supplementSha256": "04167b20c1ed8ff223470aab6d8f6312c8b46104fd8c14f2a4625a414283393c"
+      },
+      "expectedObjectCounts": {
+        "changesets": 0,
+        "nodes": 328651611,
+        "ways": 29842927,
+        "relations": 872436
+      }
+    },
+    "spatialContext": {
+      "scope": "processing-bounds-not-global-closure",
+      "globalClosureProven": false,
+      "note": "Required members repaired; no global dissolve/rank/containment closure claim."
+    },
+    "cacheVerification": "pass"
+  },
+  "supplement": {
+    "bytes": 78591,
+    "sha256": "04167b20c1ed8ff223470aab6d8f6312c8b46104fd8c14f2a4625a414283393c",
+    "missingWays": 72
+  },
+  "dam": {
+    "targetsBytes": 620866,
+    "targetsSha256": "4d5a86dcb9074f70edb87c801db35a2563051ef020f57642bc0b2cd51ff3eaa6",
+    "indexBytes": 1208320,
+    "indexSha256": "9843561b593118273cb65e96460b6a19664db4d571acfc84243f45b1e7738bf5",
+    "counts": {
+      "envelopes": 13519,
+      "targets": 7810
+    },
+    "identity": {
+      "tagCompatibility": "reference-2026-09",
+      "mappingSha256": "09a09d6e6c072edae8e96ec8a554940150d666eabd4b6f17f8777f8081d839e9",
+      "sourceSha256": "312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e",
+      "sdkSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+      "profileSha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183",
+      "sourceReviewConfigSha256": "911aba38f700126e4d752ca777d0a582023a26907956714cf1aaf9d16b6534a5",
+      "nodeCoordinates": "imposm",
+      "version": "dam-target-envelopes-v1"
+    },
+    "sourceGeometryAudit": "pass",
+    "targetFailureCount": 0
+  },
+  "cemeteries": {
+    "archive": "test-output/candidates/sweden-cemeteries-v1.mbtiles",
+    "bytes": 8622080,
+    "sha256": "52a8605cf34c0efc9b578da38c35229e3a3a90897dfef28f5d101915bf46ff43",
+    "tiles": 22693,
+    "featuresByLayer": {
+      "cemetery_label": 64537,
+      "cemetery_polygon": 64364
+    },
+    "errors": 0,
+    "profileSha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183",
+    "processingFailures": 0,
+    "sdkGeometryFailureCount": 0,
+    "completeGlobalSourceSha256": "4ac3efd8a9b12229a79a3f70b7bb3d8b81355b39ec8be6a840d86cab64e79813",
+    "globalParentBaseSha256": "51a9ab9c66c29c3e8c37ea1457c42b54d8ac7f3f2a69dc798adb63bb18f36d1e",
+    "bounds": "9.75,54.5,25.0,69.6",
+    "globalDiagnostics": {
+      "includedParts": 700142,
+      "properlyContainedParts": 97560
+    },
+    "generationElapsedSeconds": 78.034819,
+    "javaPeakWorkingSetBytes": 2001260544,
+    "heap": "2g",
+    "nativeStyleParity": "pending"
+  },
+  "landcoverSource": {
+    "path": "test-data/extracts/sweden-landcover-v1.osm.pbf",
+    "bytes": 847747060,
+    "sha256": "0c027f16fbb18adad7cdcf32690197c51ebd6440568f167e1e4f74ade1366916",
+    "parentCountrySha256": "312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e",
+    "selection": {
+      "completeLayers": [
+        "landcover_polygon",
+        "landcover_label"
+      ],
+      "contextScope": "complete-parent-input",
+      "auxiliaryOnlyLayers": [],
+      "auxiliaryOnlyMaxzoom": -1
+    },
+    "missingRequiredAreaWays": 0,
+    "missingIgnoredAreaWays": 0,
+    "missingRequiredRiverWays": 0,
+    "tilesGenerated": false
+  },
+  "resourceProofs": {
+    "recovery": {
+      "elapsedSeconds": 1148.3439999999973,
+      "aggregateCommitLimitBytes": 8589934592,
+      "literalKernelPeakJobMemoryUsedBytes": 1523257344
+    },
+    "damTargets": {
+      "elapsedSeconds": 20.030999999988126,
+      "aggregateCommitLimitBytes": 8589934592,
+      "literalKernelPeakJobMemoryUsedBytes": 2324086784
+    },
+    "damIndex": {
+      "elapsedSeconds": 11.531000000002678,
+      "aggregateCommitLimitBytes": 4294967296,
+      "literalKernelPeakJobMemoryUsedBytes": 1824821248
+    },
+    "cemeteryWholeOperation": {
+      "elapsedSeconds": 83.875,
+      "aggregateCommitLimitBytes": 8589934592,
+      "literalKernelPeakJobMemoryUsedBytes": 2303889408
+    },
+    "landcoverSource": {
+      "elapsedSeconds": 90.59300000000803,
+      "aggregateCommitLimitBytes": 8589934592,
+      "literalKernelPeakJobMemoryUsedBytes": 2399711232
+    }
+  },
+  "independentBuildingProgress": {
+    "status": "running",
+    "completedOwners": 909,
+    "totalOwners": 1024,
+    "latestOwner": "z5_x28_y12",
+    "latestOwnedTiles": 13931,
+    "updatedUtc": "2026-10-24T10:54:08.465015+00:00"
+  },
+  "openGates": [
+    "Implement/test larger aggregate memory tier before 24-GiB-heavy country generation",
+    "Country land-cover emission and larger whole-group fidelity/resource checks",
+    "Implement supported 54-layer core generation/receipt with complete auxiliaries",
+    "Whole 59-layer country assembly, source/structural QA and five-style/native/context acceptance",
+    "US-specific original auxiliary/road comparisons",
+    "Europe and complete verified planet"
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/complete-country-members.py",
+      "bytes": 18026,
+      "sha256": "b6c7c5f4313f96c0ac3eec8e1b6020295bd3bcc530a3052f3c1ce598d2237bf7"
+    },
+    {
+      "path": "scripts/check-country-merge-inputs.py",
+      "bytes": 1981,
+      "sha256": "c79fcf9dc3c38be7ccf1218af52d5ffbe9fc2002d806a0ce70f424fbdfef2296"
+    },
+    {
+      "path": "scripts/lib/country_completion.py",
+      "bytes": 3076,
+      "sha256": "c86c27367a5226009c87d9e1c8466c16c365264e161fc5a6b02b039036e912ad"
+    },
+    {
+      "path": "scripts/Start-CountryCompletion.ps1",
+      "bytes": 3300,
+      "sha256": "22c9c390f9084a8692e08f04cd05652537a852bddf4f0816c20ee2258435ad5b"
+    },
+    {
+      "path": "test/tooling/test_country_completion.py",
+      "bytes": 9141,
+      "sha256": "abbbb8f5ab4b3523ede0012b43b68041199db3e8a36d68a8e00a868ee9fd8b4c"
+    },
+    {
+      "path": "test-output/country-completion-preflight-v3/native-tests.log",
+      "bytes": 540,
+      "sha256": "e5111469448c2629e110640b2c2512818ab186c3075b0ca2576c69acf71691c0"
+    },
+    {
+      "path": "test-output/country-completion-preflight-v3/python-suite.log",
+      "bytes": 808,
+      "sha256": "f42d0ead40ccdf7bae015539a6ed3ad22d4cb835aeaa14de25a88895c4ad5551"
+    },
+    {
+      "path": "test-output/country-completion-preflight-v3/sweden-cache.log",
+      "bytes": 110,
+      "sha256": "2499b13f09d77b07beb63295fa33017811bdcd0aff8a6dffa4aca154dc0af841"
+    },
+    {
+      "path": "test-output/extraction/sweden-member-completion-v1/diagnostic.json",
+      "bytes": 5380,
+      "sha256": "a9063fe6fee1c627e49194561c656e492b506cc5604ce300f8ef0e17c7cf92c6"
+    },
+    {
+      "path": "test-output/extraction/sweden-member-completion-v1/resource.json",
+      "bytes": 1274,
+      "sha256": "89aa55218f4fad6300cc81504b5609e02eb42d71970af94565e9fdc61780e279"
+    },
+    {
+      "path": "test-data/extracts/sweden-processing-v2.osm.pbf.source.json",
+      "bytes": 16581,
+      "sha256": "d9844480216f24084e93f646c4d2e0002c1c8aa152f169ec96922ab5fb53dc3b"
+    },
+    {
+      "path": "test-data/extracts/sweden-processing-v2.osm.pbf.area-check.json",
+      "bytes": 639,
+      "sha256": "657c0364569ce9b69618822e1bf9944c88dc6836f317d1c19a66102459054d63"
+    },
+    {
+      "path": "test-data/extracts/sweden-processing-v2.osm.pbf.river-check.json",
+      "bytes": 905,
+      "sha256": "ec4387ab9d6a78b0f59bf245f9bfe144f4c4c70fffe4b1665df4a0120eeae944"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/merge.complete.json",
+      "bytes": 1809,
+      "sha256": "77edbf344992b9a5c964283bd5e0c02a8d5d759bdb6567ca71657942847937da"
+    },
+    {
+      "path": "test-data/extracts/sweden-dam-targets-v1.osm.pbf.source.json",
+      "bytes": 4609,
+      "sha256": "d95650738c858eeffbccc68d010e6c5a40a0241bc43da3c81a49707cf0d90cfc"
+    },
+    {
+      "path": "test-output/extraction/sweden-dam-targets-v1/resource.json",
+      "bytes": 1432,
+      "sha256": "12a6cc8a258e399e032fc442ca06fbf0eb1fe8949f02b433bfccf57cf01a9f2d"
+    },
+    {
+      "path": "test-data/prepared/dam-context/sweden-v2.sqlite.source.json",
+      "bytes": 2189,
+      "sha256": "29d248ee1ea716ace4bae8005dcf8ac452f1813d2e97f41b14bddb2dda2488bf"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v1/launch-error.json",
+      "bytes": 175,
+      "sha256": "d11234375c41668be25052358d6664c57e771f9f0c9de49874eba41b16c58966"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/command.json",
+      "bytes": 1920,
+      "sha256": "83a6f189118962663706ff090b67f5f9c3f318e44e0d2716d5bc13df0096680f"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/resource.json",
+      "bytes": 2235,
+      "sha256": "fcdbe42b1b884d90108efefc33c80edb7922fa8645a094efee0e813f212447f6"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/consumer.log",
+      "bytes": 941,
+      "sha256": "271612f317d8cdeafb8372fd14951175d4d7bfa8d805eea5717aa9f66c31d543"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/consumer.memory.json",
+      "bytes": 1611,
+      "sha256": "ad4e93ab72c83806c7dbcd6c8bc5ea26ddc1d12088a446fe230682c416a4713b"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/ProbeSwedenDamContext.java",
+      "bytes": 2520,
+      "sha256": "aa9bb35067a7f793bc5def548ed7f42073b315e78e7aaf6b14b6d6f98df595f9"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/classes/ProbeSwedenDamContext.class",
+      "bytes": 5362,
+      "sha256": "ea9ef920c13b3d10e994d8764a7ab0d152ebc8fe745770319aa25faaaa1bd06c"
+    },
+    {
+      "path": "test-output/dam-context-runs/sweden-v2/consumer-compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/dam-context/sweden-v2/target-geometry-audit.json",
+      "bytes": 806,
+      "sha256": "6837ff0b54e90ffb83ee05634d8aca1d534834417b78657eaee6b1f498322226"
+    },
+    {
+      "path": "test-data/prepared/dam-context/sweden-v2.sqlite",
+      "bytes": 1208320,
+      "sha256": "9843561b593118273cb65e96460b6a19664db4d571acfc84243f45b1e7738bf5"
+    },
+    {
+      "path": "test-output/candidates/sweden-cemeteries-v1.mbtiles.family.json",
+      "bytes": 12714,
+      "sha256": "b92efd20cb661aeeeafc2c206117244b1478897df3e8b3ebcab9e66f88d44a6e"
+    },
+    {
+      "path": "test-output/candidates/sweden-cemeteries-v1.mbtiles.build.json",
+      "bytes": 11352,
+      "sha256": "5eb557910ef8d5090f642bb4034b988dc7d7f5ebee1291005eb0ac86897cb7ce"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-cemeteries-v1/resource.json",
+      "bytes": 1773,
+      "sha256": "5b3801adbdfaf21ad909f39910c7433e500ad7dee8825006dc26afac0bb0b14d"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-cemeteries-v1/command.json",
+      "bytes": 1304,
+      "sha256": "589ef66c8f4233a28befe3304cfab33c308f261d1f143b2532020657b1feba2e"
+    },
+    {
+      "path": "test-data/extracts/sweden-landcover-v1.osm.pbf.source.json",
+      "bytes": 6202,
+      "sha256": "4cf1cafe42aa00c984b67fd969718ea70702b6849b9061e9158b12c0961637b7"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-landcover-source-v1/resource.json",
+      "bytes": 1531,
+      "sha256": "644a293b7f9957d572954c7b196b531b0a70bbfcdf147e710d542e29cd714a32"
+    },
+    {
+      "path": "test-output/independent-families/sweden-cemeteries-v1/archive.validation.json",
+      "bytes": 737,
+      "sha256": "cf19154840a7c236911c035de6e13e41456e9b00ddd5c5bf50c26e881a54c812"
+    },
+    {
+      "path": "test-output/performance/ifamily_cemeteries_cec9c49cfe81/metrics.json",
+      "bytes": 15623,
+      "sha256": "80e1eb0dbe6f2d22d89f472e34b75359f40278140051d43806dd79e1359609dc"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/base-fileinfo-4c10c512066542c88a35e7b3d3263d31.memory.json",
+      "bytes": 1224,
+      "sha256": "a3d08e711fa8ac80e3b133dbe0f68fa8a57086c0f7395bab25a84d93e2b5121c"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/merge-inputs-572af1207b4e426b9e413716c615cada.memory.json",
+      "bytes": 1866,
+      "sha256": "73970998bf369c1ffd9a3828ee1c13f1e2c4d6c3e8ec3e5ba18b2ae9423a2aee"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/merge-inputs-77d6a7af3ea1448cb09efff45d37afcb.json",
+      "bytes": 1696,
+      "sha256": "1218596daac505e0f8cf4ceda762c365d8ad3d8ed9fbb88e3cc244a383eaa3bf"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/base-fileinfo-4c10c512066542c88a35e7b3d3263d31.stdout.log",
+      "bytes": 2012,
+      "sha256": "10d1495d83d3e293908f3285fb6b81b96ee34de43936e0b21dce629dcd8e2ec8"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/merge-c17277be588948ce9aff8832184deb20.memory.json",
+      "bytes": 1465,
+      "sha256": "22d9b9dccfeb63eded51f18b8461c8c618c08fa86ad740f75ef79dbed6f3c627"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/node-references-f417e372f3dc496fb64765f113d6c4e8.memory.json",
+      "bytes": 1192,
+      "sha256": "edcfc17aa15c333a5072f3d288af2e91638ff6ffafa558d70577cb96926a87a9"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/context-cc910d1d2a90419988d3a67cd3db4602.memory.json",
+      "bytes": 1385,
+      "sha256": "599bdb8d4a4dd93b380794e431c610ed1d869a9f1ef34c96aee0fb7bea1f13d2"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/fileinfo-df377867fe8647c2be15363a591378eb.memory.json",
+      "bytes": 1222,
+      "sha256": "70b74f537038181e4cf091c476040b5d571d1013ddca39bb27fc12cc238b92ba"
+    },
+    {
+      "path": "test-output/extraction/sweden-publish-v2/fileinfo-df377867fe8647c2be15363a591378eb.stdout.log",
+      "bytes": 1786,
+      "sha256": "de0a827b14c6c26c0f8a825ca1c93ab25016cf59648239d43b559a62e4f78fb0"
+    }
+  ]
+}
