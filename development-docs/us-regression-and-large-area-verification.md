@@ -1,5 +1,7 @@
 # US source regressions and verification beyond native ABT capacity
 
+**Later 24 October:** The [complete military-family native comparison](military-native-comparison.md) now executes unchanged original SQL and both exports/bundling over all 825 frozen DISDI polygons. It identifies and corrects curve linearization with versioned data, matching every original label instance; buffer/order/polygon/style and other US branches remain open. Earlier pending-native statements below describe the broader US suite, not this newly completed targeted execution.
+
 24 October 2026. The user requested broader US tests because European samples cannot exercise US-specific auxiliary data. Keep [Sweden → Europe → planet](country-to-planet-validation.md) as the capacity progression, and run this independent geographic/source acceptance suite before promoting a complete planet candidate. Full Europe/planet output from original ABT is not a prerequisite. Small original comparisons and checks on larger converter outputs remain required.
 
 ## What the original schema actually does

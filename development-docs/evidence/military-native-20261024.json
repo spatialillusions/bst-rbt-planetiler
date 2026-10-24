@@ -1,0 +1,433 @@
+{
+  "kind": "military-original-comparison-checkpoint-v1",
+  "status": "curve-correction-verified-military-residuals-and-country-repair-open",
+  "recordedUtc": "2026-10-24T12:41:46.404890+00:00",
+  "nativeScope": "Complete frozen DISDI polygon family, unchanged original military SQL and original exports/bundle; unrelated radar tables intentionally empty; no OSM import or raw FileGDB import/parity claim",
+  "nativeCounts": {
+    "sourcePolygons": 825,
+    "sqlLabels": 826,
+    "tiles": 18919,
+    "labelInstances": 4484,
+    "polygonInstances": 18906,
+    "qaErrors": 0
+  },
+  "nativeResourcePeakBytes": 644923392,
+  "nativeResourcePeakField": "supervision.lastLiveKernel.memory.peak, confirmed by terminalService.MemoryPeak and execution.aggregateResourceFinal.memory.peak",
+  "linearSource": {
+    "status": "complete",
+    "kind": "gdal-linearized-disdi-v1",
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\prepared\\adapters\\disdi-linear-v3\\selected.gpkg",
+    "bytes": 12718080,
+    "sha256": "2e5da04794f8a30eeb91f109c98cff740675c2e1558e01f2369a7bab642a1856",
+    "sourceSha256": "1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d",
+    "sourceManifestSha256": "2f93d715a9c0c176547d80f28d4ffa56d4b176d6ab00215c3ad7bab64e0dbc18",
+    "adapterSha256": "9d3ee98559935c0c1fb9846b2b89a9f5ae4786524aba8de069042e028a5f8b83",
+    "gdalVersion": "3.13.3",
+    "arcStepDegrees": 4,
+    "layers": [
+      {
+        "layer": "MirtaLocations",
+        "features": 831,
+        "curvedSourceFeatures": 0,
+        "geometryStreamSha256": "c98c9d7bfcc603b9f7466b1215c9d7b2a03d5224b77257c91d7b60be75ce13fe",
+        "idValueStreamSha256": "251dfc181f9adfd932406419f3708ceb6dad0906dba859ddb96574772f68453e"
+      },
+      {
+        "layer": "MirtaLocations_A",
+        "features": 825,
+        "curvedSourceFeatures": 121,
+        "geometryStreamSha256": "39d4d39cf4318e8ba06ddcc0291bffb7dee84125fdb218f69ecee1ac82edcad0",
+        "idValueStreamSha256": "eb7f002a76a6b990a15fd27be8a5903a9484b7c9541eb201a423b2606e55a4dd"
+      }
+    ],
+    "scope": "Complete unchanged IDs/fields/values with explicit GDAL curve approximation; original native row/tile comparison still required"
+  },
+  "correctedProfileSha256": "2646193bac0a2adf3e9774b502f88be0d5e9340a39147330230815618f293620",
+  "correctedComparison": {
+    "matchedLabels": 4484,
+    "referenceOnlyLabels": 0,
+    "candidateOnlyLabels": 1,
+    "labelSequenceDifferentTiles": 6,
+    "matchedPolygons": 7825,
+    "referenceOnlyPolygons": 11081,
+    "candidateOnlyPolygons": 11091,
+    "candidateOnlyTiles": 7
+  },
+  "defaultPreservation": {
+    "status": "pass",
+    "exactCompressedTileBlobs": 18926,
+    "scope": "Only optional source override added; every default military tile coordinate/blob conserved; metadata excluded"
+  },
+  "tests": {
+    "java": 201,
+    "javaSkipped": 0,
+    "javaResult": {
+      "exitCode": 0,
+      "scopedNativeLibraryDirectory": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin"
+    },
+    "python": {
+      "status": "pass",
+      "testsRun": 90,
+      "excludedExclusiveSlotTests": [
+        "test_large_windows_job.LargeWindowsJobTest.test_actual_32g_kernel_admission_and_exclusive_heavy_slot",
+        "test_large_windows_job.LargeWindowsJobTest.test_aggregate_refusal_and_orphan_cleanup_with_real_children",
+        "test_large_windows_job.LargeWindowsJobTest.test_impossible_reservation_rejects_before_child_or_job",
+        "test_large_windows_job.LargeWindowsJobTest.test_repeated_host_sampling_has_bounded_retained_memory"
+      ],
+      "elapsedSeconds": 94.375,
+      "priorExpandedTierProof": "test-output/large-job-preflight-v6/result.json"
+    }
+  },
+  "countryStatus": {
+    "landcover": "failed-raw-polygon-postprocessing",
+    "firstErrorTile": [
+      12,
+      2274,
+      1012
+    ],
+    "core": "independently-running-after-failed-handoff",
+    "controllerPid": 3384,
+    "buildingCommittedInventory": {
+      "owners": 1024,
+      "tiles": 4542765,
+      "readSeconds": 0.0,
+      "scope": "Short inventory query only; no live archive hashing or validation claim"
+    },
+    "buildingValidation": "running-not-published"
+  },
+  "limitations": [
+    "No raw FileGDB/OSM import certification; native military run begins at the shared preserved GeoPackage",
+    "Numerical label values/positions match; numeric protobuf carrier identity and sequence/buffer/polygon/style acceptance remain open",
+    "USGS/US-road/shooting-range and final world-window acceptance remain open",
+    "Optional linear DISDI source is not yet adopted by the frozen country controller/default source inventory",
+    "Sweden land-cover failed below its RAM cap; no extent assertion relaxed or unsupported raw shape dropped",
+    "No live country/building partial archive or mutable observation was hashed; live state copied to separate snapshots"
+  ],
+  "artifacts": [
+    {
+      "path": "config/abt-military-oracle.json",
+      "bytes": 1380,
+      "sha256": "7a18d54758a4e080ca9c631ccce35a273813612f752f60cde53c72ec24493f6f"
+    },
+    {
+      "path": "scripts/wsl/run-military-oracle.py",
+      "bytes": 12009,
+      "sha256": "067cf567ecd5488b8d00af951051610517ff93046d8e15df49c3357d83034fe4"
+    },
+    {
+      "path": "scripts/wsl/export-military-oracle.py",
+      "bytes": 7064,
+      "sha256": "179f6573751514bc93ced9386acc29c872655e35a96d378b8510f24976535fa0"
+    },
+    {
+      "path": "scripts/prepare-linear-disdi.py",
+      "bytes": 5251,
+      "sha256": "9d3ee98559935c0c1fb9846b2b89a9f5ae4786524aba8de069042e028a5f8b83"
+    },
+    {
+      "path": "src/main/java/org/releasablebasemaptiles/rbt/RbtSources.java",
+      "bytes": 12214,
+      "sha256": "55ad4e7c77adf8d544c610caacff5b338d8dc4b1631685a4bbf8e1bd6575e571"
+    },
+    {
+      "path": "src/test/java/org/releasablebasemaptiles/rbt/RbtSourcesTest.java",
+      "bytes": 2685,
+      "sha256": "a49852b83979c10a14540ee97442bb91316523273ad67393751a236852ed029d"
+    },
+    {
+      "path": "test/tooling/test_military_oracle.py",
+      "bytes": 3504,
+      "sha256": "67334d01bc5e15163fc4686d64187d9b41254e012c16ed1c19ab512a51e810e0"
+    },
+    {
+      "path": "src/test/resources/fixtures/military-curved-disdi-native.json",
+      "bytes": 174402,
+      "sha256": "d9b647b40365ce18e8f5162eb6390adaff716a55d7726288a36f33831e059023"
+    },
+    {
+      "path": "test-output/military-native-global-v1/command.json",
+      "bytes": 810,
+      "sha256": "662bf34a8a2a24cee0daf34f96abbac9833a8d3eeda4a6183e5953943661781b"
+    },
+    {
+      "path": "test-output/military-native-global-v1/execution.json",
+      "bytes": 69581,
+      "sha256": "a4dadc5c73ccb04b1069870c3a2c3f96a7053a737269c48241a25ce120eb6c7f"
+    },
+    {
+      "path": "test-output/military-native-global-v1/supervision.json",
+      "bytes": 4949,
+      "sha256": "f4ad2f62395cc3687c178d0af0b29f2bf639fcb0d70c75b13c0fd758afd9c232"
+    },
+    {
+      "path": "test-output/military-native-global-v1/reference-export/execution.json",
+      "bytes": 15335,
+      "sha256": "6ee6187fea5cd21203eb7aef03634bc43cbddfc3649874c95592f2d83d678678"
+    },
+    {
+      "path": "test-output/military-native-global-v1/reference-export/bundled/military.mbtiles",
+      "bytes": 5554176,
+      "sha256": "f44522fb911cd364c3cb17f99fcac09b468926082ee6c76b3b9a5fbd1c5dde71"
+    },
+    {
+      "path": "test-output/military-native-global-v1/us_military_installations_polygon.rows.json",
+      "bytes": 23619775,
+      "sha256": "6404637c2f00d23726f6497a3b072e87fd75bf3fd5f1a769dd7d8d3e7fc9f8fd"
+    },
+    {
+      "path": "test-output/military-native-global-v1/us_military_installations_label.rows.json",
+      "bytes": 108188,
+      "sha256": "2667bb813263a1232986b4c73dff3cdd3d20df641edff9379c6b6513526f9f8f"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/profile.jar",
+      "bytes": 488568,
+      "sha256": "2646193bac0a2adf3e9774b502f88be0d5e9340a39147330230815618f293620"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/build.json",
+      "bytes": 1107,
+      "sha256": "640398de846d1ac0d32f3462609b07f2ca99cfdb135e5deef88fb15647f9b8a8"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/RunIsolatedTests.java",
+      "bytes": 1210,
+      "sha256": "2581b547500397599834acc161365cc6c0ec4811e6c02fe25b86a1097a8895ed"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/tests-command.json",
+      "bytes": 2093,
+      "sha256": "902334bbee239a78fd74fe571b02936da01d2a402aad61a3339f65739639e6c8"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/java-tests.log",
+      "bytes": 2758145,
+      "sha256": "cf15427225c7c5f6bbd79de6549d11a84c55b5cc21c6bab251653cbbe2fe1787"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/java-tests-env-fixed.log",
+      "bytes": 2757219,
+      "sha256": "8cc40b7a6a6f9a4e9ce4777d6028e2bf66e7638566f72fb4b15087d39f74943d"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/java-tests-env-fixed.memory.json",
+      "bytes": 3829,
+      "sha256": "eeabe1b94341273b145d023f22499594179d3edb669be0e77762b6a9e0660a9b"
+    },
+    {
+      "path": "test-output/military-profile-linear-v1/java-tests-env-fixed.result.json",
+      "bytes": 110,
+      "sha256": "5a4892cf7eb0639572eb9612126da3f7bc99bc4190a8dd135e832efef6fdd344"
+    },
+    {
+      "path": "test-output/military-python-tests-v1/result.json",
+      "bytes": 628,
+      "sha256": "a99055bfd8800d9c2d614b07e8728c7cbddd34e8e0cde2e5e641c1857ac576ec"
+    },
+    {
+      "path": "test-output/military-python-tests-v1/suite.log",
+      "bytes": 17058,
+      "sha256": "48f93114a7d4409715afa5f5dca0aa56d38ae7a87e0b19c349e9e94f27d24ff9"
+    },
+    {
+      "path": "test-output/military-default-preservation-v1/result.json",
+      "bytes": 184,
+      "sha256": "47331915f8db0ba3cf5a58b322123a1b24032815646f3452c8ce5d047603432a"
+    },
+    {
+      "path": "test-output/military-default-preservation-v1/resource.json",
+      "bytes": 2723,
+      "sha256": "5bf57ff68c7998d1730d88918af7bc6e6c2e605b6dc34d185195fcfd5269b133"
+    },
+    {
+      "path": "test-data/prepared/adapters/disdi-linear-v3/selected.gpkg",
+      "bytes": 12718080,
+      "sha256": "2e5da04794f8a30eeb91f109c98cff740675c2e1558e01f2369a7bab642a1856"
+    },
+    {
+      "path": "test-data/prepared/adapters/disdi-linear-v3/selected.source.json",
+      "bytes": 1346,
+      "sha256": "f2dfc634e1040baf7d651b0eb4bd51d9412a728c3f36aa0c0649ad597f9de99d"
+    },
+    {
+      "path": "test-output/military-comparison-v1/curve-area-probe.json",
+      "bytes": 276,
+      "sha256": "3b5e1264f46b0efd3b26050c5aaa16a5093fc483cf27afb7ba24a002b16f2f95"
+    },
+    {
+      "path": "test-output/military-comparison-v1/ProbeMilitaryCurve.java",
+      "bytes": 937,
+      "sha256": "8ba86e633e2406dc064944b524283b95a91b8fed93c48d16bf1bedcd8cba9c82"
+    },
+    {
+      "path": "test-output/military-comparison-v1/label-diagnosis.json",
+      "bytes": 62872,
+      "sha256": "44d0fcd23700f8d8eebdcf4c7650f7e70a1cf8307fd98b1bfa3744b21cd82f0c"
+    },
+    {
+      "path": "test-output/military-comparison-v3/label-residuals.json",
+      "bytes": 3117,
+      "sha256": "6a16f5787256fb12e857d0b0c8705f00a846430ccb880e6b027f8e18baab5fa3"
+    },
+    {
+      "path": "test-output/military-qa-v1/reference.validation.json",
+      "bytes": 799,
+      "sha256": "7ef751defa3e3b9bbdcdec6f432a2f3ca5d897a5b5f2add64e99226d040d3cfb"
+    },
+    {
+      "path": "test-output/military-qa-v1/candidate.validation.json",
+      "bytes": 767,
+      "sha256": "12095fc12a90c72f3b826c5bc77b9f5947d40a561941e1ee83f731d26a16a11d"
+    },
+    {
+      "path": "test-output/military-qa-v3/archive.validation.json",
+      "bytes": 767,
+      "sha256": "77a2a2d7414fe12f63d3b04582f659004637e66b52fe652e4533874a91717eb5"
+    },
+    {
+      "path": "test-output/military-qa-v3/resource.json",
+      "bytes": 2661,
+      "sha256": "99ff77695392d6fcc9e14ac558729c61f4bd77f34cd054cae48a5d997547cefc"
+    },
+    {
+      "path": "test-output/country-family-runs/sweden-landcover-upstream-v1/resource.json",
+      "bytes": 3245,
+      "sha256": "7d48e0108405fd12cd8c43be425dbf752852e49c35dae5fe08f6e60dcd8a538d"
+    },
+    {
+      "path": "test-output/performance/ifamily_landcover_7d99803d196a/stdout.log",
+      "bytes": 43138,
+      "sha256": "d509493ec2cfb91b9335dde8968d7b8d678ac13926f07cce1b5362c656101530"
+    },
+    {
+      "path": "test-output/performance/ifamily_landcover_7d99803d196a/stderr.log",
+      "bytes": 3322,
+      "sha256": "8a57907c004c2d15a4f5e0f5f5d5a43d5de8bc40a82f13c2dd40ddf313ba02c7"
+    },
+    {
+      "path": "test-output/performance/ifamily_landcover_7d99803d196a/metrics.json",
+      "bytes": 436645,
+      "sha256": "cb69588e3c147de74ddd838e08f94a7b4b596e99bf19ac0d0c25a390b82360bf"
+    },
+    {
+      "path": "test-output/country-core-runs/sweden-v1/handoff-state.json",
+      "bytes": 298,
+      "sha256": "887c5e9e69f0575916a7726d059a0944e532899ba1ada3d0f46827904c2e7ea2"
+    },
+    {
+      "path": "test-output/country-core-runs/sweden-v1/independent-core-run.json",
+      "bytes": 1399,
+      "sha256": "4935ceea6194dd79bb9f07b4a8e6fa6511d41d1795812d0800aa916c38d580ad"
+    },
+    {
+      "path": "test-output/country-core-runs/sweden-v1/independent-core-command.json",
+      "bytes": 1384,
+      "sha256": "5efb826582f894597744fd0f477c1ac1d1966151096470e51ada982bd9d26380"
+    },
+    {
+      "path": "test-output/military-checkpoint-v1/live-observations.json",
+      "bytes": 8021,
+      "sha256": "6d399a4811bf990363080e0014625a622a4784ae443fe3fd287b68939d696cfd"
+    },
+    {
+      "path": "test-output/military-checkpoint-v1/frozen-pins.json",
+      "bytes": 21162,
+      "sha256": "36dfd02493bc08ef55f7968b67e14bb71bd5a8ee95c07f93fb072065b7221991"
+    },
+    {
+      "path": "test-output/military-checkpoint-v1/landcover-failure-summary.json",
+      "bytes": 3697,
+      "sha256": "73d0ad7648f403edcbcb09e5eee7501ff848528a86657dd179e949f0fcffffba"
+    },
+    {
+      "path": "test-output/military-candidate-global-v1/command.json",
+      "bytes": 1354,
+      "sha256": "1d3d513886fb32d6c6d94601ce66b32d2b85b8aa68130107d748892221817460"
+    },
+    {
+      "path": "test-output/military-candidate-global-v1/resource.json",
+      "bytes": 2704,
+      "sha256": "3af52e915310d782d27d07c09a6718f23a5e7c5c1a8584ea47755c65e494ca2b"
+    },
+    {
+      "path": "test-output/military-comparison-v1/comparison.json",
+      "bytes": 13593,
+      "sha256": "b52ef36b649206c2d2082b679c53e058b93d29a14f5181734f02421e1dad8868"
+    },
+    {
+      "path": "test-output/military-comparison-v1/resource.json",
+      "bytes": 2477,
+      "sha256": "bc641f9e557fad16f75cb753ef66321ccba8850a9650e1dfe38eda8612368c15"
+    },
+    {
+      "path": "test-output/candidates/military-global-v1.mbtiles",
+      "bytes": 3866624,
+      "sha256": "ef69a4d9f391e95a3920467cf7d652852b696c062ea85294abbe9331226f6848"
+    },
+    {
+      "path": "test-output/candidates/military-global-v1.mbtiles.build.json",
+      "bytes": 4561,
+      "sha256": "8926268b35369a8064c58478569ed70f9aedb2ded739015c39cd1caf77888566"
+    },
+    {
+      "path": "test-output/military-candidate-global-v2/command.json",
+      "bytes": 1464,
+      "sha256": "097b23dbc4eee49fb7f5ea362b5c05653d047d14a1621e7bc0c798339fbf8460"
+    },
+    {
+      "path": "test-output/military-candidate-global-v2/resource.json",
+      "bytes": 2768,
+      "sha256": "c1987993a8f3a55327d62b786d98bd2b0e19f93b15f4d77ea8bce019f4045a0d"
+    },
+    {
+      "path": "test-output/military-comparison-v2/comparison.json",
+      "bytes": 13594,
+      "sha256": "3ca39eca17f72c523a9b9a7b3d28f08ab3f02fef5f84fab20d10ceaf4baceeaf"
+    },
+    {
+      "path": "test-output/military-comparison-v2/resource.json",
+      "bytes": 2477,
+      "sha256": "f6f8f49c3307a92e3cdf362b733b7f85ab09060c29b15b004c6fc10c956c7603"
+    },
+    {
+      "path": "test-output/candidates/military-global-v2.mbtiles",
+      "bytes": 3858432,
+      "sha256": "60bcf1673be7fe9465d00fde27141f1bfd284ebfaf8407273f931afadd4ec279"
+    },
+    {
+      "path": "test-output/candidates/military-global-v2.mbtiles.build.json",
+      "bytes": 4614,
+      "sha256": "669b52ca7d3e7df073bf0750f0e9751d76063f471633a2674b2351204c58a57d"
+    },
+    {
+      "path": "test-output/military-candidate-global-v3/command.json",
+      "bytes": 1703,
+      "sha256": "66e7183e2fc1fc4fb6f1d4f82669bf86a7b35b137e7df816355fe930cfa68cc5"
+    },
+    {
+      "path": "test-output/military-candidate-global-v3/resource.json",
+      "bytes": 3007,
+      "sha256": "35e58470ef6fb2cb17dd5a7511fda66a13c1132535808ab604bc1938364065a8"
+    },
+    {
+      "path": "test-output/military-comparison-v3/comparison.json",
+      "bytes": 13592,
+      "sha256": "5ce9cae42567691696ee6240636028dd77cf77b0fb1efbfcb1167ec9f783a3ba"
+    },
+    {
+      "path": "test-output/military-comparison-v3/resource.json",
+      "bytes": 2464,
+      "sha256": "eb5ee81f1db28e0c3fd2b8605c3280691ef59852d1f49d51a856253348d9183a"
+    },
+    {
+      "path": "test-output/candidates/military-global-v3.mbtiles",
+      "bytes": 3858432,
+      "sha256": "14a7f6547a2bfdebb3ed423973fefce7aeb38e9ddbd5e5ea984480d6fb79c293"
+    },
+    {
+      "path": "test-output/candidates/military-global-v3.mbtiles.build.json",
+      "bytes": 4608,
+      "sha256": "bef5afb12bb4712e41b3d8e5a12caf11eb6d1b98e0fdb142baa2f3b39d8cc244"
+    }
+  ]
+}

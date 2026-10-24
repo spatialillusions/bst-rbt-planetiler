@@ -4,7 +4,7 @@
 
 Each row needs source/coverage evidence, whole-archive QA, same-input controls where applicable, and review in all five supplied styles. Classify the final country result as populated, legitimately absent with source/eligibility evidence, or untested. Zero output alone does not establish legitimate absence.
 
-Build components: supported building-owner subset (one layer); land cover (two); cemeteries (two, preserving the required ranking/containment context); remaining core profile (54). The [54-layer controller and supported assembly receipt](country-core-operations.md) now pass real native generation, unchanged cache, budget-drift rejection and disjoint-assembly controls. Its actual country run is queued behind successful land-cover completion. Family boundaries must be disjoint and all final payloads conserved. The [expanded-memory land-cover pilot](expanded-windows-memory-operations.md) started on 24 October at 11:32 UTC after exact regional payload conservation passed; generation/QA/publication are still pending.
+Build components: supported building-owner subset (one layer); land cover (two); cemeteries (two, preserving the required ranking/containment context); remaining core profile (54). The [54-layer controller and supported assembly receipt](country-core-operations.md) pass real native generation, unchanged cache, budget-drift rejection and disjoint-assembly controls. Its actual country run started independently at **12:22 UTC** after the land-cover run failed. Family boundaries must be disjoint and all final payloads conserved. The [land-cover encoding failure and repair phases](sweden-landcover-encoding-failure.md) record a non-polygonal raw tile at z12/x2274/y1012 followed by the strict extent failure. No successful land-cover family is published.
 
 | Layer | Geometry | Contract zooms | Component | Current Sweden acceptance |
 | --- | --- | --- | --- | --- |
@@ -33,8 +33,8 @@ Build components: supported building-owner subset (one layer); land cover (two);
 | `heliport_point` | point | 9-13 | Core profile (54 layers) | Untested: country output/QA/style evidence pending |
 | `hydrographic_label` | point | 0-13 | Core profile (54 layers) | Untested: country output/QA/style evidence pending |
 | `inland_water_intermittent_polygon` | polygon | 8-13 | Core profile (54 layers) | Untested: country output/QA/style evidence pending |
-| `landcover_label` | point | 4-13 | Land-cover family | Upstream pilot running with 24g heap / 32-GiB aggregate cap; country QA/publication/style/native acceptance pending |
-| `landcover_polygon` | polygon | 4-13 | Land-cover family | Upstream pilot running with 24g heap / 32-GiB aggregate cap; country QA/publication/style/native acceptance pending |
+| `landcover_label` | point | 4-13 | Land-cover family | Country pilot failed during polygon tile post-processing/encoding; no supported publication; repair/retry/QA/style/native acceptance pending |
+| `landcover_polygon` | polygon | 4-13 | Land-cover family | Country pilot failed during polygon tile post-processing/encoding; exact first-error tile retained; repair/retry/QA/style/native acceptance pending |
 | `lock_label` | point | 9-13 | Core profile (54 layers) | Untested: country output/QA/style evidence pending |
 | `lock_line` | linestring | 9-13 | Core profile (54 layers) | Untested: country output/QA/style evidence pending |
 | `ocean_polygon` | polygon | 0-13 | Core profile (54 layers) | Untested: country output/QA/style evidence pending |

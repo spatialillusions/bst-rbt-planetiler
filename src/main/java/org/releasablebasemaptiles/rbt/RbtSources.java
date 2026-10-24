@@ -41,7 +41,10 @@ public final class RbtSources {
   public static List<Map<String,Object>> register(Planetiler builder, Set<String> enabled, Arguments args,LayerContract contract) throws Exception {
     var inputs = new java.util.ArrayList<Map<String,Object>>();
     if (enabled.stream().anyMatch(Set.of("us_military_installations_polygon", "us_military_installations_label")::contains)) {
-      Path data = selectedSource("disdi"); builder.addGeoPackageSource("disdi", data, null); inputs.add(describe("disdi", data, Path.of("test-data/prepared/adapters/disdi/selected.source.json")));
+      String override=args.getString("disdi_path","Optional verified versioned DISDI adapter","");
+      Path manifest=override.isEmpty()?Path.of("test-data/prepared/adapters/disdi/selected.source.json"):Path.of(args.getString("disdi_manifest","Versioned DISDI adapter receipt",null));
+      Path data=override.isEmpty()?selectedSource("disdi"):verifiedDisdi(Path.of(override),manifest);
+      builder.addGeoPackageSource("disdi", data, null); inputs.add(describe("disdi", data, manifest));
     }
     if (enabled.contains("physical_labels")) {
       Path data = selectedSource("ne_physical_centerlines"); builder.addGeoPackageSource("physical_centerlines", data, null); inputs.add(describe("ne_physical_centerlines", data, Path.of("test-data/prepared/adapters/ne_physical_centerlines/selected.source.json")));
@@ -104,6 +107,18 @@ public final class RbtSources {
       } else throw new IllegalArgumentException("Unknown building source mode: "+mode);
     }
     return List.copyOf(inputs);
+  }
+
+  static Path verifiedDisdi(Path data,Path manifest) throws Exception {
+    var state=new ObjectMapper().readTree(manifest.toFile());
+    if(!"complete".equals(state.path("status").asText()) || !"gdal-linearized-disdi-v1".equals(state.path("kind").asText()) ||
+      state.path("bytes").asLong()!=Files.size(data) || !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(data).equals(state.path("sha256").asText()) ||
+      !"1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d".equals(state.path("sourceSha256").asText()) || state.path("arcStepDegrees").asDouble()!=4)
+      throw new IllegalArgumentException("Versioned DISDI adapter identity/linearization receipt differs");
+    var layers=new java.util.HashMap<String,Long>();
+    for(var layer:state.path("layers"))if(layers.put(layer.path("layer").asText(),layer.path("features").asLong())!=null)throw new IllegalArgumentException("Duplicate DISDI layer receipt");
+    if(!layers.equals(Map.of("MirtaLocations",831L,"MirtaLocations_A",825L)))throw new IllegalArgumentException("Versioned DISDI adapter has incomplete source coverage");
+    return data;
   }
 
   private static Map<String,Object> describe(String id, Path data, Path manifest) throws Exception {

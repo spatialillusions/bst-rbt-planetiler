@@ -1,0 +1,36 @@
+{
+  "formatVersion": 1,
+  "kind": "original-abt-military-oracle-v1",
+  "targetAbtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "source": {
+    "path": "test-data/prepared/adapters/disdi/selected.gpkg",
+    "bytes": 12607488,
+    "sha256": "1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d",
+    "sourceLayer": "MirtaLocations_A",
+    "expectedPolygonRows": 825
+  },
+  "layers": [
+    "us_military_installations_polygon",
+    "us_military_installations_label"
+  ],
+  "sql": "rbt-schema/carto_sql/023_military.sql",
+  "resourceLimits": {
+    "inputBytes": 16777216,
+    "memoryBytes": 4294967296,
+    "swapBytes": 0,
+    "tasks": 512,
+    "seconds": 1740,
+    "workBytes": 2147483648,
+    "reserveFreeBytes": 21474836480,
+    "captureRows": 2000,
+    "captureBytes": 67108864
+  },
+  "scope": "Complete frozen DISDI polygon family, unchanged original military SQL and original exports/bundle; unrelated radar tables intentionally empty; no OSM import or raw FileGDB import/parity claim",
+  "expectedChecks": [
+    "825 imported polygons, all unchanged source geometry/value rows retained",
+    "825 SQL polygons and 826 labels including one Guantanamo exception",
+    "original two-layer export/bundle and full tile QA",
+    "same-input candidate, all zooms 9-13, geographic cases and feature sequence",
+    "private database stopped and cgroup empty"
+  ]
+}

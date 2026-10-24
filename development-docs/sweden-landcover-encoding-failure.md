@@ -1,0 +1,33 @@
+# Sweden land-cover encoding failure and next repair
+
+24 October 2026. The fresh upstream-compatible Sweden land-cover experiment ended **failed** at **2026-10-24T12:16:06Z**, after **2,608.875 seconds**. Do not reuse its unreceipted archive as a validated family. Original source, profile, commands, logs, metrics and failed output are retained under the `sweden-landcover-upstream-v1` paths in [expanded-memory operations](expanded-windows-memory-operations.md).
+
+## What the evidence proves
+
+The private job cap was **32 GiB**, with a 24g heap; literal peak committed job memory was **14,092,062,720 bytes**, approximately **13.1 GiB**. This is a geometry-processing failure, not evidence that the host needs more RAM. The generation reached tile encoding after native whole-group unions; no whole-group vertex/native-memory limit was relaxed.
+
+The first concrete failure is in stdout at **tile z12/x2274/y1012**:
+
+```text
+Caught error postprocessing features landcover_polygon {x=2274 y=1012 z=12}
+Raw polygon tile processing failed
+Caused by: IllegalArgumentException: Decoded raw cemetery geometry is not polygonal
+at CemeteryTinyPolygons.append
+```
+
+The experimental shared renderer retains its historical cemetery class name while operating on land cover. The SDK catches that post-processing error and falls back to the raw high-precision feature list. The later strict encoder then rejects **“Geometry scale differs from layer extent”**. Preserve that strict assertion; changing extents or silently accepting fallback raw features would hide the real failure.
+
+The failed background handoff correctly detected the unsuccessful predecessor and stopped without launching core. Its PID 18944 is terminal and `handoff-state.json` remains failed. The 54-layer core has independent verified inputs, so after verifying slot release and **all 111 frozen identities**, its unchanged command was started separately at **2026-10-24T12:22:20Z**, controller PID **3384**. See `test-output/country-core-runs/sweden-v1/independent-core-run.json`, its logs and `work/native-run.json`; current handles supersede these observations. That core run remains unaccepted until full publication/QA.
+
+## Repair phases
+
+- [x] Preserve the first-error tile, complete failure chain, failed resource/metrics records and source/profile identity.
+- [x] Verify the primary worker is terminal and the handoff did not launch a duplicate writer; start the independent core with unchanged frozen inputs and memory guards.
+- [ ] **LC-F01:** Obtain a bounded exact raw-command reproducer for the failing tile. Inspect retained feature-store availability read-only before using any SDK constructor that might truncate files. An empty `feature.db` directory is not proof that reusable sorted data exists. Existing managed generation has no verified resume path for this failure.
+- [ ] **LC-F02:** Determine whether signed-area decoding produces an empty collection, orphan rings or another non-polygonal result. Compare the exact command stream with original Tippecanoe clipping/tiny-polygon handling. Do not assume every non-polygonal decode can be dropped.
+- [ ] **LC-F03:** Implement the smallest source-preserving correction and an independent failing regression. If the original removes a zero-area/collapsed ring, establish that result with an actual original function/CLI expectation and record the diagnostic count. Do not discard an unsupported shape merely to produce an archive.
+- [ ] **LC-F04:** Run all relevant Java/Python/native controls and preserve every **2,181 regional tile blob / 7,981 labels** where behavior should be unchanged. Diagnose any newly changed valid output and ensure formerly matching original polygons are not lost.
+- [ ] **LC-F05:** Use a fresh frozen profile and fresh Sweden run/work/output paths. Prefer a small complete-context reproducer first, then rerun the complete country family with unchanged source data and geometry budgets. Any retained-store reuse needs its own source/settings/store/closure proof and tests before it is called recovery.
+- [ ] **LC-F06:** Require successful generation, zero unexplained losses, full archive QA and the supported family receipt, then combine it with the independent country core, cemetery and building components. Country/style/native acceptance remains open.
+
+The global building coordinator has committed **1,024 / 1,024 owners** and is running its full assembled-archive QA. This is not yet a published/accepted global family. Keep its 21 frozen pins, active partial archive and independent validator intact; never hash that live partial archive as a static artifact or hold a long SQLite read transaction on it.
