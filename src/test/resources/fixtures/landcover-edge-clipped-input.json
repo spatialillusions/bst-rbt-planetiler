@@ -1,0 +1,20 @@
+{
+  "scope": "Actual clipped converter geometry before winding normalization and intermediate MVT serialization; expected tile comes independently from original ABT.",
+  "xyz": [
+    12,
+    2244,
+    1214
+  ],
+  "sourceSha256": "b4f9eb4612f6e56d2be409af21f33de07beef24b5d09b2b7618865efbc3878b4",
+  "capturedProfileSha256": "8fa552d3533427eade6f4b6d2e757717cc4e86709e2a48981255c9b7ebf16e13",
+  "originalReceiptSha256": "7d0b5dddfa66029d32e595768fa60c015085e77872513b09fd3611cc0aaeef2a",
+  "license": "OpenStreetMap contributors, ODbL 1.0; see landcover-regional-edge.osm.pbf.metadata.json.",
+  "rawWkbHex": "0000000003000000010000000a407050000000000040705000000000004070500000000000405a074d9999a00040700f00000000004059cc0800000000406fe1fe000000004059100800000000406fce00000000004057760800000000406fa6fe000000004056aa000000000040700e00000000004054ee040000000040703c00000000004054ee040000000040705000000000004054a333cace200040705000000000004070500000000000",
+  "rawScale": 8,
+  "attributes": {
+    "area": 61290936,
+    "subclass": "forest",
+    "z_level": 12
+  },
+  "captureHelperSha256": "6269dd4a62ee9ae862bd6e2c6e95a513e3c1352e65dec1a681160dd995cec9d1"
+}

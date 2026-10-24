@@ -1,5 +1,7 @@
 # Managed land-cover options and reproducibility
 
+**24 October update:** [regional label/edge operations](regional-label-and-edge-fidelity.md) adds the eighth signed option, `--point-placement=planetiler|imposm` / `-PointPlacement`, default `planetiler`. Use `imposm` for the explicit updated original-ABT comparison. All eight fields must be present in new build receipts; older frozen profiles and helper signatures require fresh output/work pairs. The previous 23 October control results below remain historical evidence for their original seven-option artifact.
+
 23 October 2026. `build-independent-family.py` and `Start-IndependentFamily.ps1` now expose the optional source/union/renderer combination used by the [original neighbourhood comparison](neighborhood-landcover-native-operations.md). This completes the argument/signature portion of NLC-11. It does not adopt experimental defaults or authorize an unverified global result.
 
 ## Settings and defaults
@@ -12,9 +14,10 @@
 | `--landcover-union` | `-LandcoverUnion` | `jts` |
 | `--polygon-grid` | `-PolygonGrid` | `planetiler` |
 | `--point-grid` | `-PointGrid` | `planetiler` |
+| `--point-placement` | `-PointPlacement` | `planetiler` |
 | `--tiny-polygon-reduction` | `-TinyPolygonReduction` | `off` |
 
-All seven resolved values enter `signature.profileOptions`, the signature digest and the generation command. Before the runner signs a successful family receipt, the generated `.build.json` must report exactly those seven values. A missing field or an ignored option rejects the build. Use the newly verified compatible frozen profile; an older JAR without the new receipt fields cannot supply this proof.
+All eight resolved values enter `signature.profileOptions`, the signature digest and the generation command. Before the runner signs a successful family receipt, the generated `.build.json` must report exactly those eight values. A missing field or an ignored option rejects the build. Use the newly verified compatible frozen profile; an older JAR without the new receipt fields cannot supply this proof.
 
 The signature also pins the launcher, Java resolver/release/executable, all external OSM mapping files, profile, SDK and existing source/config/helper inputs. If GEOS union or the PostGIS-compatible simplifier is requested, it additionally pins the native worker, memory helper, GIS environment lock, Python executable/runtime DLLs and both GEOS DLLs. Native helper identity checks and process limits remain active. This is the existing Windows GIS environment, not a portable Linux managed converter implementation.
 

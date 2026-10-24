@@ -40,13 +40,13 @@ class IndependentFamilyProfileOptionsTest(unittest.TestCase):
         return family.profile_options(args)
 
     def test_original_combination_is_forwarded_and_wrong_family_or_grid_rejects(self):
-        requested=['--tag-compatibility=upstream','--multipolygon-segments=imposm','--landcover-simplifier=postgis','--landcover-union=geos','--polygon-grid=tippecanoe','--point-grid=tippecanoe','--tiny-polygon-reduction=landcover']
+        requested=['--tag-compatibility=upstream','--multipolygon-segments=imposm','--landcover-simplifier=postgis','--landcover-union=geos','--polygon-grid=tippecanoe','--point-grid=tippecanoe','--point-placement=imposm','--tiny-polygon-reduction=landcover']
         options=self.options(requested)
         self.assertEqual(set(requested),set(family.profile_arguments(options)))
         for bad,kind in [(['--tiny-polygon-reduction=landcover'],'landcover'),(['--tiny-polygon-reduction=landcover','--polygon-grid=tippecanoe'],'cemeteries'),(['--tiny-polygon-reduction=cemeteries'],'landcover'),(['--landcover-union=geos'],'cemeteries'),(['--landcover-simplifier=postgis'],'cemeteries')]:
             with self.assertRaises(ValueError):self.options(bad,kind)
         defaults=self.options()
-        self.assertEqual({'tagCompatibility':'reference-2026-09','multipolygonSegments':'planetiler','landcoverSimplifier':'jts','landcoverUnion':'jts','polygonGrid':'planetiler','pointGrid':'planetiler','tinyPolygonReduction':'off'},defaults)
+        self.assertEqual({'tagCompatibility':'reference-2026-09','multipolygonSegments':'planetiler','landcoverSimplifier':'jts','landcoverUnion':'jts','polygonGrid':'planetiler','pointGrid':'planetiler','pointPlacement':'planetiler','tinyPolygonReduction':'off'},defaults)
         self.assertFalse(family.native_profile_pins(defaults))
         self.assertTrue(family.native_profile_pins(options))
 

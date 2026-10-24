@@ -1,0 +1,383 @@
+{
+  "formatVersion": 1,
+  "recordedUtc": "2026-10-24T08:45:25.348100+00:00",
+  "status": "verified-regional-improvement",
+  "parityAccepted": false,
+  "profileSha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183",
+  "sourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+  "sourceParentSha256": "6ba1c36436677eb268a62bae401502c6bf27a663bcd7bb4a6a17bd3e943fce18",
+  "profileOptions": {
+    "tagCompatibility": "upstream",
+    "multipolygonSegments": "imposm",
+    "landcoverSimplifier": "postgis",
+    "landcoverUnion": "geos",
+    "polygonGrid": "tippecanoe",
+    "pointGrid": "tippecanoe",
+    "pointPlacement": "imposm",
+    "tinyPolygonReduction": "landcover"
+  },
+  "referenceScope": "Entire original complete-Stockholm land-cover pair; same input/world bounds/z4-13, not all basemap layers or global context",
+  "referenceComparison": {
+    "tiles": 2181,
+    "missingTiles": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "layers": {
+      "landcover_label": {
+        "reference": 7981,
+        "candidate": 7981,
+        "equivalentFeatures": 7981,
+        "extraReference": 0,
+        "extraCandidate": 0,
+        "tilesWithSequenceChanges": 0
+      },
+      "landcover_polygon": {
+        "reference": 174279,
+        "candidate": 174262,
+        "equivalentFeatures": 174017,
+        "extraReference": 262,
+        "extraCandidate": 245,
+        "tilesWithSequenceChanges": 492
+      }
+    }
+  },
+  "oneWorkerLayers": {
+    "landcover_label": {
+      "reference": 7981,
+      "candidate": 7981,
+      "equivalentFeatures": 7981,
+      "extraReference": 0,
+      "extraCandidate": 0,
+      "tilesWithSequenceChanges": 0
+    },
+    "landcover_polygon": {
+      "reference": 174279,
+      "candidate": 174262,
+      "equivalentFeatures": 174017,
+      "extraReference": 262,
+      "extraCandidate": 245,
+      "tilesWithSequenceChanges": 489
+    }
+  },
+  "windingMonotonicity": {
+    "scope": "Exact canonical per-tile multiset check against one entire original execution",
+    "lostOriginalMatches": 0,
+    "gainedOriginalMatches": 150,
+    "removedPreviouslyUnmatched": 1,
+    "newlyUnmatched": 1,
+    "examples": [],
+    "status": "pass"
+  },
+  "cacheControls": {
+    "status": "pass",
+    "results": [
+      {
+        "case": "cached",
+        "exitCode": 0
+      },
+      {
+        "case": "changed-placement",
+        "exitCode": 1
+      }
+    ],
+    "archiveUnchangedSha256": "87fe5858db2d6f59dc9f57366cd9906e771f0c72aebeec182619370d0ff3299a"
+  },
+  "tests": {
+    "java": 199,
+    "javaFailures": 0,
+    "javaSkipped": 0,
+    "pythonTooling": 65,
+    "nodeTooling": 39,
+    "pythonNodeScope": "Passed after eighth managed option; final orientation/SDK edits are Java-only. Final Java/default/regional checks use the packaged final profile."
+  },
+  "ordinaryControlSummary": {
+    "stockholm": {
+      "tiles": 1843,
+      "byteIdenticalTiles": 1843,
+      "layers": {
+        "landcover_label": {
+          "reference": 7300,
+          "candidate": 7300,
+          "equivalentFeatures": 7300,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        },
+        "landcover_polygon": {
+          "reference": 171087,
+          "candidate": 171087,
+          "equivalentFeatures": 171087,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        }
+      }
+    },
+    "tokyo": {
+      "tiles": 118,
+      "byteIdenticalTiles": 118,
+      "layers": {
+        "landcover_label": {
+          "reference": 1637,
+          "candidate": 1637,
+          "equivalentFeatures": 1637,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        },
+        "landcover_polygon": {
+          "reference": 27166,
+          "candidate": 27166,
+          "equivalentFeatures": 27166,
+          "extraReference": 0,
+          "extraCandidate": 0,
+          "tilesWithSequenceChanges": 0
+        }
+      }
+    }
+  },
+  "buildingManager": {
+    "observedUtc": "2026-10-24T08:45:24.8172556Z",
+    "managerLive": true,
+    "pid": 21472,
+    "creationUtc": "2026-10-24T07:58:35.2046310Z",
+    "commandLine": "\"D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe\" \"D:\\GitHub\\bst-rbt-planetiler\\scripts/build-building-shards.py\" --plan \"test-output/building-shards/global-buildings/plan.json\" --raw-manifest \"test-data/prepared/overture-inputs/global/manifest.json\" --output \"test-output/candidates/global-buildings.mbtiles\" --work-directory \"test-output/building-shards/global-buildings/work\" --threads 12 --heap 4g --reserve-free-gib 64 --maximum-scratch-gib 16 --maximum-output-gib 64 ",
+    "completedOwners": 804,
+    "totalOwners": 1024,
+    "latestOwner": "z5_x25_y3",
+    "progressUpdatedUtc": "2026-10-24T08:45:01.641474+00:00"
+  },
+  "buildingFrozenPins": {
+    "count": 21,
+    "allUnchanged": true,
+    "sourceAudit": "test-output/building-recovery/evening-resume-20261024-v1/audit.json"
+  },
+  "originalEdgeScope": "Complete source relation graph plus tagged member ways; original SQL, explicit polygon-only export/bundle. Empty label export rejected v1; v2 is a fresh successful run.",
+  "retainedFailures": [
+    "test-output/point-and-edge-final-build-v1.log: first late input/incorrect orientation assertion",
+    "test-output/final-geometry-validation-v1: corrected input, incorrect conflict-direction assertion",
+    "test-output/edge-winding-focused-test-v1.log: command did not invoke Maven; shell exit alone was invalid evidence",
+    "test-output/edge-winding-focused-test-v2.log: ordinary SDK decoder assertion exposed mismatch; separate signed-area raw decoder added, ordinary assertions retained"
+  ],
+  "remaining": [
+    "262 original-only and 245 candidate-only polygon instances",
+    "492 polygon tile-sequence differences against two-worker original",
+    "Native ring/command texture differences and broad five-style acceptance",
+    "52 individually scoped original assembly rejections and separate default Tokyo built-up repair case",
+    "Broad original-context/default adoption and complete-planet capacity/family assembly/QA"
+  ],
+  "artifacts": [
+    {
+      "path": "test-output/point-and-edge-regional-v1/original-comparison.json",
+      "bytes": 13122,
+      "sha256": "9446d8427a2a9d7bf6156685ff2e4974f83701594cd9e327c86026627b31bb3c"
+    },
+    {
+      "path": "test-output/point-and-edge-regional-v1/original-one-worker-comparison.json",
+      "bytes": 13121,
+      "sha256": "750160bcb0fe5b1d0df75f99814eb04b6209f9465c59e2fe34630ba89c0bfc97"
+    },
+    {
+      "path": "test-output/point-and-edge-regional-v1/before-comparison.json",
+      "bytes": 13148,
+      "sha256": "07810b9e8cf32dd79b0c71b68bc322d0f2f7b4139ac14d2b9ba8a217dec46a6e"
+    },
+    {
+      "path": "test-output/point-and-edge-regional-v1/winding-monotonicity.json",
+      "bytes": 251,
+      "sha256": "e549409d05809bb7d52ccad4d64a70f9ad956bf359254512e0279e7e8a418411"
+    },
+    {
+      "path": "test-output/point-and-edge-regional-v1/cache-controls.json",
+      "bytes": 263,
+      "sha256": "a02ca54dd20c034e3677aac9b08cbb77b1d63c91b3c13abd0ea9e3524c9ffcbb"
+    },
+    {
+      "path": "test-output/point-and-edge-regional-v1/building-snapshot.json",
+      "bytes": 837,
+      "sha256": "7cc60a88e388b06303787e93db1f23f7cabcdac156319b642840c21c9e87eb50"
+    },
+    {
+      "path": "test-output/candidates/regional-point-and-edge-v1.mbtiles.family.json",
+      "bytes": 13883,
+      "sha256": "abe65c9489e179fa4d4c7fb01b073424be9a3dff9ff94c2f12371bb75c739883"
+    },
+    {
+      "path": "test-output/candidates/regional-point-and-edge-v1.mbtiles.build.json",
+      "bytes": 22176,
+      "sha256": "7171542050edcbe79fcacdacd3de73a2a8be6ede340b3c2829c4cf583c5ae683"
+    },
+    {
+      "path": "test-output/candidates/regional-point-and-edge-v1.mbtiles",
+      "bytes": 13344768,
+      "sha256": "87fe5858db2d6f59dc9f57366cd9906e771f0c72aebeec182619370d0ff3299a"
+    },
+    {
+      "path": "test-output/final-geometry-validation-v2/complete.json",
+      "bytes": 50,
+      "sha256": "e165b0fd2b7e1e34268bc5ce6de123ab7866c059cf414f1b1fbafa10ce198cd0"
+    },
+    {
+      "path": "test-output/final-geometry-validation-v2/java-build.stdout.log",
+      "bytes": 2780221,
+      "sha256": "984dbb91aef46233f3e76fa840d861e3cddd21404f63028c7398d2cb518948bc"
+    },
+    {
+      "path": "test-output/point-placement-controls-v1/python-suite.stderr.log",
+      "bytes": 170,
+      "sha256": "f8fe67d90cae555ccf0090f3a557cd1a6a2194ffa89e1ec8cf335cf85c198269"
+    },
+    {
+      "path": "test-output/point-placement-controls-v1/node-suite.stdout.log",
+      "bytes": 9612,
+      "sha256": "898f625daaab9faaea6b5773fea74c834a3e2f0dc0dbbb645f5c3fee29483bf0"
+    },
+    {
+      "path": "test-output/edge-winding-focused-test-v3.log",
+      "bytes": 3548,
+      "sha256": "f77c00d6bb3ed5fa78509e1f86895064996b8afe9b20ea917bbf91fbd0b2c63a"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v2/candidate-comparison.json",
+      "bytes": 3578,
+      "sha256": "d2b3551f5633cc0c6706b2acf1a14f642fbc83806c88a692cac4808d5bf611ea"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v2/source-world32-diagnostic.json",
+      "bytes": 570,
+      "sha256": "672bcd26f053cd140d212fc2f83ea2452468f7099b06dd4f38174d25047966a7"
+    },
+    {
+      "path": "test-output/point-and-edge-controls-v1/stockholm.comparison.json",
+      "bytes": 2432,
+      "sha256": "be5a46140a6754abef6992ebd64d9406c6a3673c905d6c1143805a2049f66e18"
+    },
+    {
+      "path": "test-output/point-and-edge-controls-v1/stockholm.validation.json",
+      "bytes": 744,
+      "sha256": "0e9c2ab636e2e354c9a295ec0120fd2204501eaa492588fec105d777f8465e5a"
+    },
+    {
+      "path": "test-output/point-and-edge-controls-v1/tokyo.comparison.json",
+      "bytes": 2417,
+      "sha256": "1c014422825f5954fa03d416b06f1b5eaf7cff88ba7074859d098207c560d2bb"
+    },
+    {
+      "path": "test-output/point-and-edge-controls-v1/tokyo.validation.json",
+      "bytes": 736,
+      "sha256": "a5301bca431c21c1c64e8b2a17f97bf1c735a08a36efcfe4da773519eedd0b47"
+    },
+    {
+      "path": "test-output/abt-oracle/point-placement-v1/execution.json",
+      "bytes": 870672,
+      "sha256": "b1346c2212d67f1b9b78791f4580b338f6073d4255bb8fe78332c619615ab1c5"
+    },
+    {
+      "path": "test-output/abt-oracle/point-placement-v1/supervision.json",
+      "bytes": 5193,
+      "sha256": "ddb38532af8be9aad15579f2f093d1d4d7bb164e790f7290a3b119245e3d32e8"
+    },
+    {
+      "path": "test-output/abt-oracle/point-placement-v1/original-landcover.mbtiles",
+      "bytes": 49152,
+      "sha256": "08555e12e0179b4e028fc7e4c459dd0e174d3d61b978e6055dc4b756722f27a7"
+    },
+    {
+      "path": "test-output/abt-oracle/point-placement-v1/archive.validation.json",
+      "bytes": 742,
+      "sha256": "bd65cfa804e6b65e752767055d5048cc593490211a02e685bdc2a1fab293d342"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v1/execution.json",
+      "bytes": 1931267,
+      "sha256": "ec9bce31b7bffef81b44cacd67e430a6980fd25393df623b2ba6554a39d3acee"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v1/supervision.json",
+      "bytes": 5249,
+      "sha256": "d5bfe9eb0595246c4bf3f5331012eca17318b846f0eab51212eef659d307f780"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v2/execution.json",
+      "bytes": 1942698,
+      "sha256": "7d0b5dddfa66029d32e595768fa60c015085e77872513b09fd3611cc0aaeef2a"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v2/supervision.json",
+      "bytes": 5229,
+      "sha256": "163f726e147738c05673acec304d4e3ba5f9c3646c4ec72faeaca9613b690ba7"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v2/original-landcover.mbtiles",
+      "bytes": 73728,
+      "sha256": "0375e57a4c41f600c605d435d0fb4ea2d735ba06dd62c44e2d564dc36dad7619"
+    },
+    {
+      "path": "test-output/abt-oracle/regional-edge-v2/archive.validation.json",
+      "bytes": 713,
+      "sha256": "a862e2317552a358d09bf48b5b7136d809dfed901002695b1e1dd79f3b26139e"
+    },
+    {
+      "path": "D:/GitHub/bst-rbt-planetiler/test-output/performance/ifamily_landcover_dafef01ea4dd/metrics.json",
+      "bytes": 12952,
+      "sha256": "3f3c1e6d19d9460e952f25fcad8f739f49a43d906ebd3098dda0a612394f6305"
+    },
+    {
+      "path": "D:/GitHub/bst-rbt-planetiler/test-output/independent-families/regional-point-and-edge-v1/archive.validation.json",
+      "bytes": 745,
+      "sha256": "c76885e112412f09c3d482c5efd244af16f59e39e949afddbcf89da52e9365f1"
+    },
+    {
+      "path": "D:/GitHub/bst-rbt-planetiler/test-data/extracts/stockholm-landcover-v1.osm.pbf.source.json",
+      "bytes": 6157,
+      "sha256": "1695ecc0c80abe097c7e5a253b3e22c438755989cb1dd439c54d76b4058fabbc"
+    },
+    {
+      "path": "D:/GitHub/bst-rbt-planetiler/test-output/independent-families/regional-point-and-edge-v1/frozen-profile.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    },
+    {
+      "path": "src/test/resources/fixtures/landcover-point-placement-source-points.json",
+      "bytes": 10251,
+      "sha256": "6c875876db32bd81cdb80db58fb4436a1bb0425bc574d7e9679f922d471e7dcc"
+    },
+    {
+      "path": "src/test/resources/fixtures/landcover-point-placement-original-tiles.json.gz",
+      "bytes": 4249,
+      "sha256": "37cfb6e43c38024992ca0833ce92c37028009ca6d032752876ed539be6134626"
+    },
+    {
+      "path": "src/test/resources/fixtures/landcover-edge-clipped-input.json",
+      "bytes": 1157,
+      "sha256": "da8f4330d18cc3ac3d2cb2e6a5c43ff4e0405ccaf56d7b56cfada8e84f7d1ba6"
+    },
+    {
+      "path": "src/test/resources/fixtures/landcover-regional-edge-original-tiles.json.gz",
+      "bytes": 47773,
+      "sha256": "ca748a96aa1f8693ad37324cf53ea3e052c98be22aadb14a2d0452758f6d0e61"
+    },
+    {
+      "path": "src/test/resources/fixtures/landcover-regional-edge.osm.pbf",
+      "bytes": 28250,
+      "sha256": "b4f9eb4612f6e56d2be409af21f33de07beef24b5d09b2b7618865efbc3878b4"
+    },
+    {
+      "path": "src/test/resources/fixtures/landcover-regional-edge.osm.pbf.metadata.json",
+      "bytes": 577,
+      "sha256": "5aa31edcb5244288cd4e1f5c86717e992fcb5f88bbd9e2e8785efda38dd513a4"
+    },
+    {
+      "path": "config/abt-landcover-edge-fixtures.json",
+      "bytes": 1610,
+      "sha256": "a1e2bd6c2c525df50fad28629275c9e59eaa99728d66a2af07252bb8cea6fbde"
+    }
+  ],
+  "repositoryChecks": {
+    "repository": "pass: 151 JSON / 37 core Markdown files / 176 vendored files / 59 layers / 50 core tasks",
+    "contract": "pass: 168 original source files / 59 layers unchanged",
+    "powerShellParse": "pass: Prepare-PlanetilerPatch.ps1 and Start-IndependentFamily.ps1",
+    "whitespace": "git diff --check pass with cr-at-eol configuration"
+  }
+}

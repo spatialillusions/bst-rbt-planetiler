@@ -20,4 +20,16 @@ public final class RbtNodeCoordinates {
   public static double latitude(long encoded) { return (encoded&0xffffffffL)/FACTOR-180; }
   public static double worldX(long encoded) { return GeoUtils.getWorldX(longitude(encoded)); }
   public static double worldY(long encoded) { return GeoUtils.getWorldY(latitude(encoded)); }
+
+  /** Recover a decoded node value after its geographic/world/geographic round trip.
+   * Only a few floating-point ULPs may move: new intersections from polygon repair
+   * must not be rounded onto the much coarser Imposm node lattice.
+   */
+  public static double recoverDecodedCoordinate(double value) {
+    if (!Double.isFinite(value) || value < -180 || value > 180) return value;
+    double integer = Math.rint((value + 180) * FACTOR);
+    if (integer < 0 || integer > 0xffffffffL) return value;
+    double decoded = integer / FACTOR - 180;
+    return Math.abs(decoded - value) <= 16 * Math.ulp(180.0) ? decoded : value;
+  }
 }

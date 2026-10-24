@@ -15,6 +15,14 @@ foreach ($file in $manifest.files) {
     if ($file.path -notlike '*.java') { continue }
     $text = [IO.File]::ReadAllText($source).Replace("`r`n", "`n")
     if ($file.path -like '*/VectorTile.java') {
+        $text = Replace-ExactlyOnce $text '  private static Geometry decodeCommands(GeometryType geomType, int[] commands, double SCALE) throws GeometryException {' @'
+  private static Geometry decodeCommands(GeometryType geomType, int[] commands, double SCALE) throws GeometryException {
+    return decodeCommands(geomType, commands, SCALE, false);
+  }
+
+  private static Geometry decodeCommands(GeometryType geomType, int[] commands, double SCALE, boolean signedWinding) throws GeometryException {
+'@
+        $text = Replace-ExactlyOnce $text '            boolean ccw = Orientation.isCCW(coordSeq);' '            boolean ccw = signedWinding ? org.locationtech.jts.algorithm.Area.ofRingSigned(coordSeq) < 0 : Orientation.isCCW(coordSeq);'
         $text = Replace-ExactlyOnce $text '  private static final double SIZE = 256d;' @'
   private static final double SIZE = 256d;
   private final int outputScale;
@@ -41,6 +49,13 @@ foreach ($file in $manifest.files) {
         VectorTileProto.Tile.Feature.Builder featureBuilder = VectorTileProto.Tile.Feature.newBuilder()
 '@
         $text = Replace-ExactlyOnce $text '    public VectorGeometry unscale() {' @'
+    /** Interpret intermediate raw polygon rings by the native signed-area rule.
+     * Ordinary decode() keeps upstream orientation and assertion behavior.
+     */
+    public Geometry decodeSignedArea() throws GeometryException {
+      return decodeCommands(geomType, commands, (EXTENT << scale) / SIZE, true);
+    }
+
     /** Rescale commands without interpreting them as a different geographic extent. */
     public VectorGeometry rescale(int targetScale) {
       if (targetScale < 0 || targetScale > 17) throw new IllegalArgumentException("Invalid target scale");

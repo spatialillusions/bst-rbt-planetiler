@@ -468,6 +468,7 @@ public final class RbtProfile implements Profile {
       "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
       "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748"));
     metadata.put("rbt:polygon_repair_order",Boolean.getBoolean("rbt.canonical_polygon_repair")?"canonical":"planetiler");
+    if ("imposm".equals(System.getProperty("rbt.point_placement", "planetiler"))) metadata.put("rbt:point_placement", "imposm");
     metadata.put("rbt:building_owned_shard",Boolean.toString(buildingOwnedShard));
     return Map.copyOf(metadata);
   }

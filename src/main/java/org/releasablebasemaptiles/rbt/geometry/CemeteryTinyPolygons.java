@@ -28,11 +28,19 @@ public final class CemeteryTinyPolygons {
     return 32-zoom-12;
   }
   private static long round(double value) { return (long)(value<0?Math.ceil(value-.5):Math.floor(value+.5)); }
+  private static boolean counterClockwise(LineString ring) {
+    // A clipped self-intersecting ring can have a different highest-vertex
+    // orientation from its signed area. The native reducer uses signed area;
+    // disagreeing here can turn an exterior into an orphan hole and drop it.
+    return TippecanoePolygonGrid.enabled() ?
+      org.locationtech.jts.algorithm.Area.ofRingSigned(ring.getCoordinateSequence()) < 0 :
+      Orientation.isCCW(ring.getCoordinateSequence());
+  }
   private static Geometry orient(Geometry geometry) {
     if (geometry instanceof Polygon polygon) {
-      var shell=(LinearRing)polygon.getExteriorRing(); if (!Orientation.isCCW(shell.getCoordinateSequence())) shell=(LinearRing)shell.reverse();
+      var shell=(LinearRing)polygon.getExteriorRing(); if (!counterClockwise(shell)) shell=(LinearRing)shell.reverse();
       var holes=new LinearRing[polygon.getNumInteriorRing()];
-      for(int i=0;i<holes.length;i++) { holes[i]=(LinearRing)polygon.getInteriorRingN(i); if(Orientation.isCCW(holes[i].getCoordinateSequence()))holes[i]=(LinearRing)holes[i].reverse(); }
+      for(int i=0;i<holes.length;i++) { holes[i]=(LinearRing)polygon.getInteriorRingN(i); if(counterClockwise(holes[i]))holes[i]=(LinearRing)holes[i].reverse(); }
       return geometry.getFactory().createPolygon(shell,holes);
     }
     if (geometry instanceof MultiPolygon) {
@@ -101,7 +109,7 @@ public final class CemeteryTinyPolygons {
     var reducer=new TinyPolygonReducer(zoom,12,2,0);var output=new ArrayList<VectorTile.Feature>();double factor=(1L<<(32-zoom))/256d;
     for(var feature:ordered) {
       INPUTS.increment();if(feature.geometry().scale()!=scale(zoom))throw new IllegalArgumentException("Raw cemetery precision was lost before tile processing");
-      Geometry raw=feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
+      Geometry raw=TippecanoePolygonGrid.enabled()?feature.geometry().decodeSignedArea():feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
       var commands=new ArrayList<TinyPolygonReducer.Command>();append(raw,factor,commands);var reduced=reducer.reduce(commands);
       if(reduced.reducedAway())REDUCED.increment();
       if(reduced.commands().isEmpty()){DROPPED.increment();continue;}

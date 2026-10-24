@@ -38,10 +38,19 @@ class RealLandcoverExportTest {
     return layer+":"+id+":"+values+":"+geometry.norm().toText();
   }
   @Test void all97OriginalFeaturesMatchExactAttributesCanonicalPathsAndLayerSequence() throws Exception {
-    checkOriginal("landcover-real-named.osm.pbf",97,27,false,"landcover-real-original-tiles.json.gz");
+    checkOriginal("landcover-real-named.osm.pbf",97,27,false,false,"landcover-real-original-tiles.json.gz");
   }
   @Test void all1312NeighborhoodFeaturesMatchOneCompleteRecordedOriginalSequence() throws Exception {
-    checkOriginal("landcover-stockholm-neighborhood.osm.pbf",1312,29,true,"landcover-neighborhood-original-tiles.json.gz","landcover-neighborhood-original-one-worker-tiles.json.gz");
+    checkOriginal("landcover-stockholm-neighborhood.osm.pbf",1312,29,true,false,"landcover-neighborhood-original-tiles.json.gz","landcover-neighborhood-original-one-worker-tiles.json.gz");
+  }
+  @Test void all47PointPlacementFeaturesMatchOriginalPathsAttributesAndSequence() throws Exception {
+    checkOriginal("landcover-point-placement.osm.pbf",47,26,true,true,"landcover-point-placement-original-tiles.json.gz");
+  }
+  @Test void recoveredPlacementPreservesAll97NamedOriginalFeatureInstances() throws Exception {
+    checkOriginal("landcover-real-named.osm.pbf",97,27,false,true,"landcover-real-original-tiles.json.gz");
+  }
+  @Test void recoveredPlacementPreservesAll1312NeighborhoodOriginalFeatureInstances() throws Exception {
+    checkOriginal("landcover-stockholm-neighborhood.osm.pbf",1312,29,true,true,"landcover-neighborhood-original-tiles.json.gz","landcover-neighborhood-original-one-worker-tiles.json.gz");
   }
   private static TreeMap<String,List<String>> expectedFeatures(JsonNode tile,ObjectMapper json) {
     var result=new TreeMap<String,List<String>>();
@@ -51,15 +60,15 @@ class RealLandcoverExportTest {
     }
     return result;
   }
-  private void checkOriginal(String source,int featureCount,int tileCount,boolean pointGrid,String... expected) throws Exception {
+  private void checkOriginal(String source,int featureCount,int tileCount,boolean pointGrid,boolean recoverNodes,String... expected) throws Exception {
     Assumptions.assumeTrue(Files.isRegularFile(Path.of(NativePolygonRepair.defaultPython())));
-    var properties=new HashMap<String,String>();for(String property:List.of("rbt.point_grid","rbt.polygon_grid","rbt.multipolygon_segments","rbt.tiny_polygon_reduction","rbt.landcover_simplifier","rbt.landcover_union","rbt.geometry_repair_directory"))properties.put(property,System.getProperty(property));
+    var properties=new HashMap<String,String>();for(String property:List.of("rbt.point_grid","rbt.point_placement","rbt.polygon_grid","rbt.multipolygon_segments","rbt.tiny_polygon_reduction","rbt.landcover_simplifier","rbt.landcover_union","rbt.geometry_repair_directory"))properties.put(property,System.getProperty(property));
     try {
       var output=temporary.resolve("real-native.mbtiles");
       RbtMain.main(new String[]{"--osm-path=src/test/resources/fixtures/"+source,"--output="+output,
         "--layers=landcover_polygon,landcover_label","--minzoom=4","--maxzoom=13","--bounds=world","--threads=2",
         "--tag-compatibility=upstream","--multipolygon-segments=imposm","--polygon-grid=tippecanoe","--tiny-polygon-reduction=landcover",
-        "--landcover-simplifier=postgis","--landcover-union=geos","--point-grid="+(pointGrid?"tippecanoe":"planetiler")});
+        "--landcover-simplifier=postgis","--landcover-union=geos","--point-grid="+(pointGrid?"tippecanoe":"planetiler"),"--point-placement="+(recoverNodes?"imposm":"planetiler")});
       var json=new ObjectMapper();var fixtures=new ArrayList<JsonNode>();
       String sourceSha=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(Path.of("src/test/resources/fixtures/"+source))));
       for(String name:expected)try(var input=new java.util.zip.GZIPInputStream(Files.newInputStream(Path.of("src/test/resources/fixtures/"+name)))){

@@ -1,5 +1,7 @@
 # Complete regional land-cover oracle and remaining mismatches
 
+**24 October, regional labels and forest edges verified:** [Label/edge operations](regional-label-and-edge-fidelity.md) now matches **all 7,981 original regional labels** and recovers **150 additional exact original polygon instances**, with zero previously matching polygons lost and no missing tiles. Complete polygon parity remains open: **262 reference-only / 245 candidate-only instances**, plus ordering/visual/global gates. The final managed archive passes complete QA; checks pass **199 Java / 65 Python / 39 Node**, and every **1,961 ordinary Stockholm/Tokyo tile blob** remains unchanged. [Evidence](evidence/regional-label-and-edge-20261024.json). Building manager 21472 is confirmed live at **804/1,024 owners**, observed 2026-10-24T08:45:24.8172556Z, with all **21 frozen pins** unchanged. No new global land-cover run was launched.
+
 23 October 2026. Original ABT now executes import, unchanged land-cover SQL, original OGR/Tippecanoe export and original bundling on the **complete frozen 13,636,782-byte Stockholm land-cover parent**. Both original worker variants finish, stop their private databases and leave no cgroup processes. The converter finishes on exactly the same PBF, with all experimental modes explicit. **Regional fidelity is not accepted.** [Evidence](evidence/regional-landcover-oracle-20261023.json).
 
 | Phase | Status | Evidence / next work |

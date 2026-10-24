@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "landcover-regional-edge",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          7472640
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/landcover-regional-edge.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 28250,
+          "sha256": "b4f9eb4612f6e56d2be409af21f33de07beef24b5d09b2b7618865efbc3878b4"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Complete unchanged source relation 7472640 graph implicated by missing original tile 12/2244/1214 in the complete Stockholm comparison. This isolates source/simplification/renderer behavior; it does not establish regional dissolve closure. Original raw assembly staging contract remains separate from downstream SQL/export evidence."
+    }
+  ]
+}

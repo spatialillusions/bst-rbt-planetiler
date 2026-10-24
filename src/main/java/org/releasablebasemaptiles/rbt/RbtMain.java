@@ -35,6 +35,10 @@ public final class RbtMain {
     String pointGrid=args.getString("point_grid","Point renderer grid: planetiler or experimental tippecanoe","planetiler");
     if(!Set.of("planetiler","tippecanoe").contains(pointGrid))throw new IllegalArgumentException("Unknown point grid mode");
     System.setProperty("rbt.point_grid",pointGrid);
+    String pointPlacement=args.getString("point_placement","Polygon label placement: planetiler or experimental imposm node-lattice recovery","planetiler");
+    if(!Set.of("planetiler","imposm").contains(pointPlacement))throw new IllegalArgumentException("Unknown point placement mode");
+    if(pointPlacement.equals("imposm")&&!nodeCoordinates.equals("imposm"))throw new IllegalArgumentException("Imposm point placement requires --node-coordinates=imposm");
+    System.setProperty("rbt.point_placement",pointPlacement);
     String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off, cemeteries or landcover","off");
     if(!Set.of("off","cemeteries","landcover").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
     if(tinyPolygons.equals("landcover")&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover reduction pilot requires --polygon-grid=tippecanoe");
@@ -175,6 +179,7 @@ public final class RbtMain {
     manifest.put("polygonRepairOrder",polygonRepairOrder);
     manifest.put("polygonGrid",polygonGrid);
     manifest.put("pointGrid",pointGrid);
+    manifest.put("pointPlacement",pointPlacement);
     manifest.put("tinyPolygonReduction",tinyPolygons);
     manifest.put("landcoverSimplifier",landcoverSimplifier);
     manifest.put("landcoverSourceRepair",org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.diagnostics());

@@ -1,0 +1,16 @@
+{
+  "scope": "complete actual relation 7472640 graph implicated by missing regional tile 12/2244/1214",
+  "parentSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
+  "bytes": 28250,
+  "sha256": "b4f9eb4612f6e56d2be409af21f33de07beef24b5d09b2b7618865efbc3878b4",
+  "relationIds": [
+    7472640
+  ],
+  "memberCounts": {
+    "nodes": 3696,
+    "ways": 45,
+    "relations": 1
+  },
+  "nodeAndMemberReferences": "complete, osmium check-refs -r",
+  "license": "OpenStreetMap contributors, ODbL 1.0; unchanged tags/coordinates from frozen Stockholm input."
+}

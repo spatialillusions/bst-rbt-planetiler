@@ -36,6 +36,7 @@ PROFILE_OPTIONS=(
     ('landcover-union','landcoverUnion',('jts','geos'),'jts'),
     ('polygon-grid','polygonGrid',('planetiler','tippecanoe'),'planetiler'),
     ('point-grid','pointGrid',('planetiler','tippecanoe'),'planetiler'),
+    ('point-placement','pointPlacement',('planetiler','imposm'),'planetiler'),
     ('tiny-polygon-reduction','tinyPolygonReduction',('off','cemeteries','landcover'),'off'),
 )
 
