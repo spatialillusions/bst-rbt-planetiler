@@ -1,5 +1,7 @@
 # Empty-command land-cover repair and country retry
 
+**Later scheduling update:** Core v3 hit the host physical-memory floor during the global building scan, so the v2 handoff correctly launched no land-cover worker. [Serial recovery](country-cache-headroom-retry.md) now queues core v4 and land-cover v3 after successful building publication, with the same tested renderer, inputs, options and 24g/32-GiB limits. The repair/test/conservation results below remain valid; the v2 launch plan is historical.
+
 24 October 2026. A bounded SDK encoder component now reproduces the **same `Decoded raw cemetery geometry is not polygonal` exception** as the earlier Sweden failure. The fix passes **203 Java tests** and preserves **every one of 2,181 regional compressed tile payloads**. The full country retry is queued; this is not yet proof that the exact failed Sweden tile is fixed or that country land cover is accepted.
 
 ## Defect and correction

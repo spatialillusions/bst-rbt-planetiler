@@ -1,5 +1,7 @@
 # Recovery after the 24 October unexpected restart
 
+**Later capacity observation:** The fresh core v3 subsequently stopped at the host physical-memory guard during building-cache pressure. [Serial retry operations](country-cache-headroom-retry.md) supersede its earlier running status and queue core v4/land cover v3 after complete building QA. The restart evidence and recovery copies below remain historical evidence.
+
 Windows booted again at **13:36:53 UTC**. Kernel-Power event 41 and EventLog event 6008 report an unclean shutdown. The event has bugcheck code zero; it does not establish the cause. Do not attribute this to RAM capacity or the converter without further evidence. The current host exposes **66,661,012 KiB usable physical memory** (about 63.6 GiB).
 
 ## Preserved state and recovery rules

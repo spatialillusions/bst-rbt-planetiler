@@ -1,5 +1,7 @@
 # Sweden core-layer acceptance checklist
 
+**Current scheduling update:** [Cache/headroom recovery](country-cache-headroom-retry.md) supersedes earlier running/queued observations. Core v3 hit the host free-memory guard; land cover v2 was never launched. Fresh core v4 and land cover v3 are queued serially after complete building publication. No final country-layer acceptance is claimed.
+
 **Land-cover update:** [Scoped empty-command repair](landcover-empty-command-repair.md) passes 203 Java tests and preserves all 2,181 regional tile blobs. Full Sweden land-cover v2 is queued after successful core v3 publication; this does not accept either country family or any final layer/style gate.
 
 **Restart update:** [Unexpected restart recovery](unexpected-restart-recovery.md) supersedes the core v2 running snapshot below. Fresh core v3 is running; no country core is accepted until its complete QA/resource/publication gates pass.

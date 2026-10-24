@@ -1,5 +1,7 @@
 # Sweden land-cover encoding failure and next repair
 
+**Current country retry:** [Serial cache/headroom recovery](country-cache-headroom-retry.md) supersedes earlier v2 queued observations. Core v3 hit the host RAM floor during the building scan; land-cover v2 did not launch. Fresh patched land cover v3 waits for successful global building publication and core v4, with unchanged source/settings and 40-GiB admission headroom.
+
 **Repair update:** [Empty-command repair](landcover-empty-command-repair.md) reproduces the same exception with an actual SDK encoder component, applies the scoped zero-command correction, passes 203 Java tests and preserves all 2,181 regional tile blobs. Fresh country v2 land cover is queued behind successful core v3 publication. The exact failed tile and full country acceptance remain unverified; the earlier failure evidence below remains historical.
 
 24 October 2026. The fresh upstream-compatible Sweden land-cover experiment ended **failed** at **2026-10-24T12:16:06Z**, after **2,608.875 seconds**. Do not reuse its unreceipted archive as a validated family. Original source, profile, commands, logs, metrics and failed output are retained under the `sweden-landcover-upstream-v1` paths in [expanded-memory operations](expanded-windows-memory-operations.md).

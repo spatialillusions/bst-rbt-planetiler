@@ -1,5 +1,7 @@
 # Country core generation and supported assembly
 
+**Current scheduling:** [Cache/headroom recovery](country-cache-headroom-retry.md) supersedes the v3 running paragraph below. Core v3 hit the host 8-GiB physical-memory floor, so fresh core v4 is queued after successful global building publication and 40-GiB available-physical admission. The 24g/32-GiB tier, source/review/profile/dam identities and all runtime guards remain unchanged.
+
 **Current run:** [Unexpected restart recovery](unexpected-restart-recovery.md) supersedes the older v2 running observation below. The fresh v3 controller started at 13:47:50 UTC (PID 2404), with unchanged country/profile/review/dam identities. The v2 output is unaccepted because the restart destroyed its resource/metrics receipts.
 
 24 October 2026. `scripts/build-country-core.py` implements the **54-layer** component needed alongside buildings (one), land cover (two) and cemeteries (two). It uses the complete verified country OSM parent and the original downloaded auxiliary snapshots. It does not claim global geometry closure or original-ABT parity.
@@ -24,8 +26,8 @@ The controller uses the established default core settings explicitly, including 
   --input test-data/extracts/sweden-processing-v2.osm.pbf `
   --expected-parent-sha256 bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed `
   --dam-context test-data/prepared/dam-context/sweden-v3.sqlite `
-  --output test-output/candidates/sweden-core-v3.mbtiles `
-  --work-directory test-output/country-core-runs/sweden-v3/work `
+  --output test-output/candidates/sweden-core-v4.mbtiles `
+  --work-directory test-output/country-core-runs/sweden-v4/work `
   --heap 24g --memory-mib 32768 --threads 4 `
   --maximum-seconds 43200 --minimum-host-free-mib 8192 `
   --reserve-host-mib 16384 --reserve-other-mib 10240 `
