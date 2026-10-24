@@ -1,0 +1,539 @@
+{
+  "kind": "parallel-auxiliary-adapter-qualification-v1",
+  "status": "feature-exact-serial-parallel-control",
+  "recordedUtc": "2026-10-24T20:54:37.017181+00:00",
+  "parityAccepted": false,
+  "canonicalAdaptersReplaced": false,
+  "layers": 14,
+  "features": 26771,
+  "peakConcurrentProcesses": 4,
+  "serialResourceSeconds": 40.04699999999866,
+  "parallelResourceSeconds": 27.5470000000023,
+  "serialPeakCommittedJobBytes": 125120512,
+  "parallelPeakCommittedJobBytes": 282390528,
+  "jobCapBytes": 4294967296,
+  "maximumParallelAssemblyTaskSeconds": 1.1719999999986612,
+  "scope": "Complete original-adapter and serial-control FID/order/typed field/null/CRS/exact WKB equality; country job and tooling tests overlapped, cache conditions differ; not isolated speedup or converter/style adoption",
+  "artifacts": {
+    "test-output/parallel-vector-adapters-v1.resource.json": {
+      "bytes": 2208,
+      "sha256": "251421036adcd4805b429f30763429b6cd219cf412c703767e8f7ad4046c3ac0"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1.resource.json": {
+      "bytes": 2223,
+      "sha256": "3705ffb90bff3d1e6f2f6958472fc02fd0d86ad15fa3ba51f9254400e9e3d010"
+    },
+    "test-output/parallel-vector-adapters-v1/verification.json": {
+      "bytes": 229382,
+      "sha256": "cfa8fb6fe25dd4ad0005c4742a76f0ffd58d6a6f603876d7ed908f3a4bc5bb22"
+    },
+    "test-output/parallel-vector-adapters-v1/frozen-controller.py": {
+      "bytes": 12123,
+      "sha256": "836471cb6f3b515189ab6db48ccb94cff828f67920d08b1dd3689d0f2be78c1e"
+    },
+    "test-output/parallel-vector-adapters-v1/disdi-MirtaLocations.job.json": {
+      "bytes": 609,
+      "sha256": "7d98399eb1054d6279e6d7ff67e41bbc3cf8a2abf4c6c382eac2629ab92e92ab"
+    },
+    "test-output/parallel-vector-adapters-v1/disdi-MirtaLocations_A.job.json": {
+      "bytes": 619,
+      "sha256": "a85c94f3b1bd08b51a7be78d32b26b30d023061da03919ef61977a335eb703e3"
+    },
+    "test-output/parallel-vector-adapters-v1/merge-disdi.job.json": {
+      "bytes": 1612,
+      "sha256": "3a425c9ceb830f6e8255f60df311aeabbfaa074406aa399bd22a7f77bafc1c32"
+    },
+    "test-output/parallel-vector-adapters-v1/merge-natural_earth_10m.job.json": {
+      "bytes": 8673,
+      "sha256": "6af8ece970d1bc3149b4e9bdecab5e39334f6f50db565f2fc8e9ea6760f07f2a"
+    },
+    "test-output/parallel-vector-adapters-v1/merge-ne_physical_centerlines.job.json": {
+      "bytes": 1140,
+      "sha256": "ca9c6c2093d61d40cbe53f0b47182cead415ba1599781c46dfcb58bc7690f5df"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_admin_0_countries.job.json": {
+      "bytes": 730,
+      "sha256": "08a05ee813d89c7682e173a362c56c38f0b3b38d81057e66a46f62aed2f352d9"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.job.json": {
+      "bytes": 780,
+      "sha256": "9d48c1761adea4a8218feb2a737d17924218ba0534ef9a0f13368c5fea472c15"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_geography_marine_polys.job.json": {
+      "bytes": 755,
+      "sha256": "73024d563b4d4d1f1a1a8d488ca90632e21bdb0a9b99c4c268335b12f02fbb0e"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_geography_regions_polys.job.json": {
+      "bytes": 761,
+      "sha256": "789a3b13d6698feb818dc1eee94de4564593c0dafe2680f719d2d044825cd659"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_glaciated_areas.job.json": {
+      "bytes": 721,
+      "sha256": "3ca6dd749d46dee28e4f50d5adfa375ba4ae31f0b6578d3cf1d2c78efc22e28a"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_lakes.job.json": {
+      "bytes": 671,
+      "sha256": "c60ea677e078b3efffd5f7bbffcdad7bd9241c2721b1af7133b3d6fb8d6f3075"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_land.job.json": {
+      "bytes": 664,
+      "sha256": "8c2b762c8d45bfbda74f95a578d76b4e1d616d6c2f51a663b7a81792d17c04c4"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_populated_places.job.json": {
+      "bytes": 726,
+      "sha256": "fc24968ed6203adc644eb4771863de2a1dc201efb444a8638d3f8f0daaca710d"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_urban_areas.job.json": {
+      "bytes": 702,
+      "sha256": "ec6dd470711365302648c224bc2375e47c88d7d3f201933aed999cbfb75d4094"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_50m_lakes.job.json": {
+      "bytes": 670,
+      "sha256": "5ebc93a9036ccc73bb7e169aa10bd63f9c3b89684f92999fb27c2f9ac47d097d"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_50m_ocean.job.json": {
+      "bytes": 668,
+      "sha256": "43cd6a6df0a08af792d5a71d2be7bfddfbd86f4f5b86397ba4c80454e71e8250"
+    },
+    "test-output/parallel-vector-adapters-v1/ne_physical_centerlines-ne_physical_centerlines.job.json": {
+      "bytes": 747,
+      "sha256": "c90d40599a9a08e719f44253a9bf68c371936d4085dc722a40a270b384be473c"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-disdi-MirtaLocations.job.json": {
+      "bytes": 2973,
+      "sha256": "126ec9c58746893b96300cbb695a0bc12835023f76fb8db6efe76fa5c92388c8"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-disdi-MirtaLocations_A.job.json": {
+      "bytes": 3251,
+      "sha256": "a8992f57b39e59b8168c0a423c40a84321befe430ccb8bc59df1e356c0ef755e"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_admin_0_countries.job.json": {
+      "bytes": 23607,
+      "sha256": "493726b125fb482bc7eed9c0fb02c977034d6e7a38f7687141a6727d2a05abeb"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.job.json": {
+      "bytes": 2002,
+      "sha256": "5520de3e8554f443f11fb694f4cdabdd4515af48d159d2fd6a3766a14ea91a5a"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_geography_marine_polys.job.json": {
+      "bytes": 6229,
+      "sha256": "dda257d85165ee715600acdf62c3e0a814600a8e38819bc2ca70cd0bea17d8cc"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_geography_regions_polys.job.json": {
+      "bytes": 6239,
+      "sha256": "c5aacc6f80285d3a6285b336348497ad5139bb7727d9c4c5bb0ad6d713047a27"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_glaciated_areas.job.json": {
+      "bytes": 1956,
+      "sha256": "28514f4fd38ff32a90f55e6f8199afc8881a7fcb2e1c56b2818c1e21ed4efbba"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_lakes.job.json": {
+      "bytes": 6689,
+      "sha256": "be41f0dc4503f5de1b6b1194054697910f9640891b544dd3f2cd33699a29a583"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_land.job.json": {
+      "bytes": 1646,
+      "sha256": "0b418fb8c868a2627642f16919cfed22a676799efb6cf1aa9150bb1f3734d31f"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_populated_places.job.json": {
+      "bytes": 19534,
+      "sha256": "b1e888ba3904c1591166a461a817ef9ae8d0cf4365268b363fca34e57e1c0592"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_urban_areas.job.json": {
+      "bytes": 1814,
+      "sha256": "ed5c8ea4659032e0a6c0968a2de91b26ef3a0efd16415e4f74ea5c18ae629642"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_50m_lakes.job.json": {
+      "bytes": 6427,
+      "sha256": "51fe1251da17b091c3c576ebd90bc1551fd700fdc36859ee6ba925c8c9550ddf"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_50m_ocean.job.json": {
+      "bytes": 1649,
+      "sha256": "322733ca16f3b1ba10bdaa6a285b64fd80e2985c8ed6160ff8ac069cf8d0d471"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-ne_physical_centerlines-ne_physical_centerlines.job.json": {
+      "bytes": 6429,
+      "sha256": "120a2cd2aed95b599d9f73cfddf69619a776663f1e1208a9f70fa03e64f7afee"
+    },
+    "test-output/parallel-vector-adapters-v1/disdi-MirtaLocations.result.json": {
+      "bytes": 2468,
+      "sha256": "8ffba800db3f24bd1c290622352a24dfa5fadbb250d1cc5bae0fe8bf52895d64"
+    },
+    "test-output/parallel-vector-adapters-v1/disdi-MirtaLocations_A.result.json": {
+      "bytes": 2737,
+      "sha256": "8e3bdc8d27c580d02b4549f50a0d7fbb7bb2b128f1ed47e20101c6ddd7ad9dcd"
+    },
+    "test-output/parallel-vector-adapters-v1/merge-disdi.result.json": {
+      "bytes": 240,
+      "sha256": "60ffcaf8cf73212b7add8212e14df16e7ba48bc6c36bef63bd9b7959bbebdd7e"
+    },
+    "test-output/parallel-vector-adapters-v1/merge-natural_earth_10m.result.json": {
+      "bytes": 239,
+      "sha256": "1c92dd8aef2486059413c2ff00ed670166d1576b1bd166f0eb36163a3fdf6307"
+    },
+    "test-output/parallel-vector-adapters-v1/merge-ne_physical_centerlines.result.json": {
+      "bytes": 238,
+      "sha256": "abb16197305a6aab4e1552f0d7f4c90890ad1ced8e34968a62c435cce5efa205"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_admin_0_countries.result.json": {
+      "bytes": 22989,
+      "sha256": "9de8f1d36cb2078514b362816b384a864e4853e7ffc1f4c25226697e521aab00"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.result.json": {
+      "bytes": 1346,
+      "sha256": "d3520de3cb4eb7d4f447e670307574333c67b43a8391d0d24307cce64226a78e"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_geography_marine_polys.result.json": {
+      "bytes": 5592,
+      "sha256": "ba379b6a4a7d29981cf75ab4fdb75092f5354fe4abc173fb03bd045820c9ef5c"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_geography_regions_polys.result.json": {
+      "bytes": 5597,
+      "sha256": "a0b18ef5cdac668691d8701d075ea083d25ac20f8e1dd2ba14381ed6ae5d3017"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_glaciated_areas.result.json": {
+      "bytes": 1345,
+      "sha256": "eee4d4510b9931a9bf55dbceca2072883173d25d419012a53ab35b97c761d962"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_lakes.result.json": {
+      "bytes": 6105,
+      "sha256": "fca1c71b9cdaaab1190f0c09efae4ff58764abc37d60c4f2ed8b9b5acce6c3e8"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_land.result.json": {
+      "bytes": 1083,
+      "sha256": "fd5960a46186353cfd20346a25df8c02f57b91f66d4496f9173a4eb40b06ec3e"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_populated_places.result.json": {
+      "bytes": 18919,
+      "sha256": "2fea64dae9ef2ae774f547ef151ab07ce9c7332dde8f91e705870fedaf165e73"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_10m_urban_areas.result.json": {
+      "bytes": 1218,
+      "sha256": "9753da8ad731c083b0cb5decc1fc8878121f4536e686ff9a103abd6a688d8aa6"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_50m_lakes.result.json": {
+      "bytes": 5859,
+      "sha256": "4b038c5c2b7726301ec2694bf9f9494b7160776a8be385f4f9bf24b99cf799ae"
+    },
+    "test-output/parallel-vector-adapters-v1/natural_earth_10m-ne_50m_ocean.result.json": {
+      "bytes": 1083,
+      "sha256": "9b208cb11b0396f9b94c479a006aaabb3c11d5a4fac6429a54e0067b625576d8"
+    },
+    "test-output/parallel-vector-adapters-v1/ne_physical_centerlines-ne_physical_centerlines.result.json": {
+      "bytes": 5795,
+      "sha256": "e547da2af0ccf2491095246fc1d46a0f46ad354cc206f9f5e3087d9f85adb402"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-disdi-MirtaLocations.result.json": {
+      "bytes": 2468,
+      "sha256": "6bd839f539f85797b03c2a8673944bc4d5bc118ae0a648dace6ca6556fcc3d67"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-disdi-MirtaLocations_A.result.json": {
+      "bytes": 2737,
+      "sha256": "99b54cbc25d866ccc67e6e7d0046a4a7936a2ae11cfd7f2a8fb45065d5e43576"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_admin_0_countries.result.json": {
+      "bytes": 22989,
+      "sha256": "6cf3715dfc65280ba02fea124a6b54fe3d2804eaf700b68e2195a4c76854978b"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.result.json": {
+      "bytes": 1346,
+      "sha256": "57a1c9892b6ea21d8d117633162a2c05f39feba2d5215ecd280597f9da60600e"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_geography_marine_polys.result.json": {
+      "bytes": 5579,
+      "sha256": "6cf09a5602bee6cdd5cb13e159124d14c9e5dd3dae63867345e3d676b042b2e0"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_geography_regions_polys.result.json": {
+      "bytes": 5596,
+      "sha256": "3bb34322798616b836a8dbd162b678e22568abe8c6e96578bf4a436df9f4664c"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_glaciated_areas.result.json": {
+      "bytes": 1347,
+      "sha256": "21df974e71f061fd913db70a732d2f3c18f51040f44cea82c172eb07631d8073"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_lakes.result.json": {
+      "bytes": 6103,
+      "sha256": "3a919b5eda2bb1461386dbf9f0544e83f6e8664df1df9636ab16010f3e143694"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_land.result.json": {
+      "bytes": 1084,
+      "sha256": "1cdac802ce476d782969f465075f3c8dc13d40eaa67c20ce220aa30ed36222d2"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_populated_places.result.json": {
+      "bytes": 18905,
+      "sha256": "48c613e3a961953d02664b0d832017aa28166fa7e081add067c5d602fdfbf145"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_10m_urban_areas.result.json": {
+      "bytes": 1219,
+      "sha256": "28557dfdd7d9a230ecfd012cb4d6a2705e178f7059794bb58c6e35573d74d614"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_50m_lakes.result.json": {
+      "bytes": 5845,
+      "sha256": "684fe187ccfebcf7ff11bebe943fdc522a9df7f7293a1c3a5b1c7ba6f72bca2b"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-natural_earth_10m-ne_50m_ocean.result.json": {
+      "bytes": 1084,
+      "sha256": "c04bcdc3e395457fde405e5e9c6fd974d25c6ca71101205ed0451ccc830d3f49"
+    },
+    "test-output/parallel-vector-adapters-v1/verify-ne_physical_centerlines-ne_physical_centerlines.result.json": {
+      "bytes": 5795,
+      "sha256": "6fb5f5b7f70d8adff1f35d8baed883d70634000299cee556c8b08b27359dfe70"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verification.json": {
+      "bytes": 229390,
+      "sha256": "ec24e1304c3ea8ed55f830b588ca4020cdcc50676ddad6318255c5880ef996cd"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/frozen-controller.py": {
+      "bytes": 12123,
+      "sha256": "836471cb6f3b515189ab6db48ccb94cff828f67920d08b1dd3689d0f2be78c1e"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/disdi-MirtaLocations.job.json": {
+      "bytes": 639,
+      "sha256": "ddca7df98beb29c0272e077919f12c704998003c2aca4d0f1b006b6e886b7460"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/disdi-MirtaLocations_A.job.json": {
+      "bytes": 649,
+      "sha256": "0dcc561f633ff9d745d7dd1d6eb5952e70537472b0e5ff071810fa63cd1a7832"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/merge-disdi.job.json": {
+      "bytes": 1702,
+      "sha256": "46e47f3263facea3ef402c62459a2831ab9eb65be212c34da2225f3820e7c5a5"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/merge-natural_earth_10m.job.json": {
+      "bytes": 9033,
+      "sha256": "19b50d799dfa89a2c5a790f8f2e96979076074adf5d350545882d624b94435eb"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/merge-ne_physical_centerlines.job.json": {
+      "bytes": 1200,
+      "sha256": "bdd3e6c6826f773080acc27dcb93d91658e2ce12cc6bd45aa28637242128673f"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_admin_0_countries.job.json": {
+      "bytes": 760,
+      "sha256": "c21c3e7fc98f962d8ecf4dee30f88937e6153fe26a45db55fba3ded85304e62b"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.job.json": {
+      "bytes": 810,
+      "sha256": "283fd31d3ca1effdf9d1b60be93126e91040ac75be1a919243e759dec874fcab"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_geography_marine_polys.job.json": {
+      "bytes": 785,
+      "sha256": "88329a06e8d97d8a19eed713a74daecf0f2315d45f247c2afa44cb2fde71ebd9"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_geography_regions_polys.job.json": {
+      "bytes": 791,
+      "sha256": "f1d4e0299035efb90bbb071d6a3e2f953351a34aa840a9c6164111e862462624"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_glaciated_areas.job.json": {
+      "bytes": 751,
+      "sha256": "38921091e36ccd81b39dc1f7d8ff558556e082cf9a086117155da50422317600"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_lakes.job.json": {
+      "bytes": 701,
+      "sha256": "ccb500ed1780debed11f3c8239807409f1adcc431905180de67ca3499362a148"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_land.job.json": {
+      "bytes": 694,
+      "sha256": "4de8f9f1e86083bf9117c49aec2605fc4dae8db32c4bf397316daae90e6c6173"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_populated_places.job.json": {
+      "bytes": 756,
+      "sha256": "59ea5855b07117503015361ba8f98fe075a75e6ff53f4e2cdb2cd3d5bdb0c51d"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_urban_areas.job.json": {
+      "bytes": 732,
+      "sha256": "aad33331160731623163217550ef1eeb3dcfcc1834f5c6489455d6db7c20d75b"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_50m_lakes.job.json": {
+      "bytes": 700,
+      "sha256": "946467933b0a153e4beccafff0832e372ee389a89866234742662dcb82205406"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_50m_ocean.job.json": {
+      "bytes": 698,
+      "sha256": "9660dd51d3218ff109c45f53cdc9d0234b69aa0bf33fcb41e382aa3010568872"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/ne_physical_centerlines-ne_physical_centerlines.job.json": {
+      "bytes": 777,
+      "sha256": "8cbc19c5c6d367c48b50a0e8bb61b925d43e8d5b32f7b6f46de1df9b4178f42c"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-disdi-MirtaLocations.job.json": {
+      "bytes": 3003,
+      "sha256": "23952fd121b0b9aebbadbafec3d49e81609f5d27ccd16ff6ea2668c5b305a376"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-disdi-MirtaLocations_A.job.json": {
+      "bytes": 3281,
+      "sha256": "4f98c9154c858146ca6b57496e21f3208d603ecab224408666c974efa071f622"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_admin_0_countries.job.json": {
+      "bytes": 23637,
+      "sha256": "19a891af2fb540d19c49e905b75b49e0724e56078c04e70824f4e346bb7bddb3"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.job.json": {
+      "bytes": 2032,
+      "sha256": "bf863e9729279c34f979f7400e6794183561b0eb83070fb76502f12660a93298"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_geography_marine_polys.job.json": {
+      "bytes": 6259,
+      "sha256": "f926e46eaa8bf85cf971885b77971db50e0f85c668b68c196169c5da1e008969"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_geography_regions_polys.job.json": {
+      "bytes": 6269,
+      "sha256": "e7da6c955dbc9cdaceddbb799236ca038cf7b046e2725ea0bb53d94e48823884"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_glaciated_areas.job.json": {
+      "bytes": 1986,
+      "sha256": "f8035cb575bff380dddaab663ec121d022d8104e36b2baf2e8ccd011382adcfa"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_lakes.job.json": {
+      "bytes": 6719,
+      "sha256": "e579c2a5ef060c398437dd3910358b6da90c1daffce48eee0c4154241a8abbcc"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_land.job.json": {
+      "bytes": 1676,
+      "sha256": "52edaa90bfab346256c9cd7b41b35c9858648f3789d494c45b77522b13c3a92b"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_populated_places.job.json": {
+      "bytes": 19564,
+      "sha256": "c99d8f91a7a0bde273ea0d182eb93e772362611c12103028688c07d093265b2e"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_urban_areas.job.json": {
+      "bytes": 1844,
+      "sha256": "72f4a0842d4a988b92928d88c610020b5f51baf48efe164062e2599926167a99"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_50m_lakes.job.json": {
+      "bytes": 6457,
+      "sha256": "9248032e319bd5b5a967d0e67631c76a90c0541df281a749e7aa56748f8aa3d1"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_50m_ocean.job.json": {
+      "bytes": 1679,
+      "sha256": "810b9cc9d68432ded8fd1f18d60f11ae71a2f21a23b04ca4ef6e349564882c19"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-ne_physical_centerlines-ne_physical_centerlines.job.json": {
+      "bytes": 6459,
+      "sha256": "6d93a216e5071823626ea0596a00e21a7a6b54ebce122768f40e17852bc54595"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/disdi-MirtaLocations.result.json": {
+      "bytes": 2468,
+      "sha256": "0cf589a00c0f4ec2b90f89beedad2e7c81faf4c48cd1d7d9d83ec1ea2cb6919b"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/disdi-MirtaLocations_A.result.json": {
+      "bytes": 2737,
+      "sha256": "adc48a8f18c9cf3207db6c539c0ad94b25186163f8c3952a505b36de1a744c20"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/merge-disdi.result.json": {
+      "bytes": 240,
+      "sha256": "0583aa404532a57f11dcd83767c7044b51bed35ec9894527a816c134dade048e"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/merge-natural_earth_10m.result.json": {
+      "bytes": 238,
+      "sha256": "6e95544526e523d2a0e569daa97d91454057aff12762b1db645b14180e90565c"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/merge-ne_physical_centerlines.result.json": {
+      "bytes": 240,
+      "sha256": "51ae2793d0372d99d78ce3ab9ded911d58272099f2fa140c7190e44bb878e03e"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_admin_0_countries.result.json": {
+      "bytes": 22990,
+      "sha256": "91dd389ce1d5c0d9af445be0f11c83f3fa0ab672cf2ee4bef62f14bf59685121"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.result.json": {
+      "bytes": 1345,
+      "sha256": "5ab888196c96fefb7965e7c92693505953e14ecd436cc7b5ef15415596341d98"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_geography_marine_polys.result.json": {
+      "bytes": 5592,
+      "sha256": "f8c0724b31105c7af8fff045201d498305005c9db29a6bb28ebd349538ec8a8d"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_geography_regions_polys.result.json": {
+      "bytes": 5597,
+      "sha256": "3b21557c2100ed2d397f24a5d7be5a4a02bffc4cb5d365caf800d96aeace124c"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_glaciated_areas.result.json": {
+      "bytes": 1346,
+      "sha256": "471e86f12894496b76581859110c396da8c139c30e02b11bb17aba2fd1f31ee8"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_lakes.result.json": {
+      "bytes": 6118,
+      "sha256": "12c34dc8acf8ed619d57d90a55e73ada5083463a69ee1c770b8af1d9e0d54702"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_land.result.json": {
+      "bytes": 1082,
+      "sha256": "9cdf5d0d2bc599225d62a0ed765cfc1e28dd29abbfa443fd99edd9efd59100e9"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_populated_places.result.json": {
+      "bytes": 18919,
+      "sha256": "115821f32404bc1a0ea1a9e9a0525e291775f98ea62ef25293e3c3d1622e4cd0"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_10m_urban_areas.result.json": {
+      "bytes": 1219,
+      "sha256": "ad05df4bccdb568825147e9ece1660dce12175e15c35744176e5136a663a4e84"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_50m_lakes.result.json": {
+      "bytes": 5857,
+      "sha256": "621b781e62ccf9f4a96e4a1056e3cbc727c0b1f4dee94a836b885fdb32a7db94"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/natural_earth_10m-ne_50m_ocean.result.json": {
+      "bytes": 1068,
+      "sha256": "46ae69b003e0d9cbe5fb3fd7c5ea8b2a0d7952647ac83cd6cdf3ff7588daca5b"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/ne_physical_centerlines-ne_physical_centerlines.result.json": {
+      "bytes": 5794,
+      "sha256": "4769c9570588821925902825a659fac253e1a57ebd6ab38343d1b2ec991a2601"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-disdi-MirtaLocations.result.json": {
+      "bytes": 2468,
+      "sha256": "746d3780050fd985f1555649c982543385fa7dcdaeae23b645ccb9cc6034b1be"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-disdi-MirtaLocations_A.result.json": {
+      "bytes": 2738,
+      "sha256": "df3df92e657d661f138e518562136e6b1533c797b55dab9b21e9b07da39c3162"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_admin_0_countries.result.json": {
+      "bytes": 22990,
+      "sha256": "86319cb365b5a5ae27cbe807d222701c1289f09eba369e2c4bcfed0374fc827f"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_antarctic_ice_shelves_polys.result.json": {
+      "bytes": 1346,
+      "sha256": "2fdebc4ecd3140479e04f450b11a92f75428c0f4d4951ad891b262cfcbd7678d"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_geography_marine_polys.result.json": {
+      "bytes": 5579,
+      "sha256": "36976be2b7db85cc3126b19c655f9caf7609b028cff9c3a7d5fcd4d8cc7b2a2e"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_geography_regions_polys.result.json": {
+      "bytes": 5597,
+      "sha256": "16beb71f9a1572abafb8f81ca3bc8e535b0065ec21de3c28bcfa7a6f9a434ec4"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_glaciated_areas.result.json": {
+      "bytes": 1346,
+      "sha256": "c48108e26ee935208aca6df4831bbe65647b5122c8ecf6164b4c682b1c393e1e"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_lakes.result.json": {
+      "bytes": 6106,
+      "sha256": "3c46e0bb92ddd8b94f2296beb51aaf331a0b149c76d5f7b71ff4ba833ce5ae5b"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_land.result.json": {
+      "bytes": 1084,
+      "sha256": "e7fe2c414ca57585cc1987311e991327ea75511a1b7f40eb25cc3649a20c62e7"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_populated_places.result.json": {
+      "bytes": 18918,
+      "sha256": "024a0283b82c821cfaddea464db6db3004cc69c91c0bc785495254544b607de7"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_10m_urban_areas.result.json": {
+      "bytes": 1218,
+      "sha256": "7d5a3660bdfcfcd877910617656583f513f86c0fb571ddce149c08c346520ee6"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_50m_lakes.result.json": {
+      "bytes": 5844,
+      "sha256": "a488499af653805b8d4bde375850aa66346ff4f5b7f66a4d46a819049f5c8ad9"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-natural_earth_10m-ne_50m_ocean.result.json": {
+      "bytes": 1083,
+      "sha256": "2ff501150188f3cd5fb173992f6f18a46d1efa2d9d3939e9d67474798622a7e4"
+    },
+    "test-output/parallel-vector-adapters-serial-control-v1/verify-ne_physical_centerlines-ne_physical_centerlines.result.json": {
+      "bytes": 5794,
+      "sha256": "cf6ab9171fac93a8f7071a6c92a77cc0343aeee7fa458faec5b393f69d1f3ba0"
+    }
+  }
+}

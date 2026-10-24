@@ -70,4 +70,13 @@ class NativeLandcoverUnionTest {
       assertTrue(Files.isRegularFile(worker.directory().resolve("failed-request.json")));
     }
   }
+
+  @Test void abortClosesWithoutSubmittingToTerminatedIoAndRecordsFailedSession() throws Exception {
+    var worker=worker(1000);var directory=worker.directory();
+    worker.abort();assertDoesNotThrow(worker::close);assertDoesNotThrow(worker::close);
+    var session=new com.fasterxml.jackson.databind.ObjectMapper().readTree(directory.resolve("session.json").toFile());
+    assertEquals("failed",session.path("status").asText());
+    assertTrue(session.path("error").asText().contains("aborted after shared pool failure"));
+    assertEquals(false,worker.summary().get("processAlive"));
+  }
 }

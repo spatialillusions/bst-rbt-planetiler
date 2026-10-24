@@ -41,6 +41,7 @@ public final class NativeGeometryWorkers {
     final AtomicInteger active=new AtomicInteger(),peak=new AtomicInteger();
     long completed;
     volatile boolean failed;
+    final java.util.concurrent.atomic.AtomicReference<Exception> firstFailure=new java.util.concurrent.atomic.AtomicReference<>();
     Pool(int count) {
       if(count<1 || count>8)throw new IllegalArgumentException("Native worker count must be 1..8; each has a 2-GiB process cap");
       this.count=count;workerVertices=Math.max(2_000_000,Integer.getInteger("rbt.geometry_native_vertices",2_000_000));
@@ -64,7 +65,7 @@ public final class NativeGeometryWorkers {
         Geometry result=operation.equals("union")?slot.worker.union(input,context):slot.worker.makeValid(input.getFirst(),context);
         if(result.getNumPoints()>maximumVertices)throw new IllegalStateException("Native output exceeds caller's vertex budget");
         synchronized(this){completed++;}return result;
-      } catch(Exception error){failed=true;for(var peer:slots)if(peer.worker!=null)peer.worker.abort();throw error;}
+      } catch(Exception error){firstFailure.compareAndSet(null,error);failed=true;for(var peer:slots)if(peer.worker!=null)peer.worker.abort();throw error;}
       finally{active.decrementAndGet();available.add(slot);}
     }
     private void retire(Slot slot) throws Exception {
@@ -79,6 +80,10 @@ public final class NativeGeometryWorkers {
         if(active.get()!=0)throw new IllegalStateException("Native calls failed to stop after abort");
       }
       Exception failure=null;for(var slot:slots)try{retire(slot);}catch(Exception error){if(failure==null)failure=error;else failure.addSuppressed(error);}
+      if(firstFailure.get()!=null) {
+        var original=new java.io.IOException("Native geometry pool failed; first worker failure retained",firstFailure.get());
+        if(failure!=null)original.addSuppressed(failure);throw original;
+      }
       if(failure!=null)throw failure;
     }
   }

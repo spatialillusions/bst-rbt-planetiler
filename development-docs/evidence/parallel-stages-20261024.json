@@ -1,14 +1,14 @@
 {
   "kind": "workflow-parallelism-qualification-v1",
-  "status": "complete-two-native-country-conservation-six-worker-receipt-sharing-failure",
-  "recordedUtc": "2026-10-24T20:36:55.744839+00:00",
+  "status": "regional-and-two-six-native-country-conservation-core-v6-running",
+  "recordedUtc": "2026-10-24T21:10:16.875110+00:00",
   "parityAccepted": false,
   "profileSha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a",
   "sourceSnapshotFilesVerified": 367,
   "tests": {
-    "java": 224,
+    "java": 225,
     "node": 45,
-    "python": 102,
+    "python": 115,
     "failures": 0,
     "skips": 0
   },
@@ -547,5 +547,10 @@
     "nativeWorkers": 6,
     "aggregateCapGiB": 32
   },
-  "countryQualification": "development-docs/evidence/landcover-country-threading-20261024.json"
+  "countryQualification": "development-docs/evidence/landcover-country-threading-20261024.json",
+  "acceptedCountryProfileSha256": "7423b90ceb7e77e1a5eee1abb1d0ee8a377dbbf0bf93b91fb63aac51e17f2726",
+  "countrySixNativeWorkerEvidence": "development-docs/evidence/landcover-country-threading-20261024.json",
+  "monitoringRecoveryEvidence": "development-docs/evidence/parallel-monitoring-recovery-20261024.json",
+  "auxiliaryAdapterEvidence": "development-docs/evidence/parallel-auxiliary-adapters-20261024.json",
+  "liveCountryCoreWork": "test-output/country-core-runs/sweden-v6-all-parallel/work"
 }

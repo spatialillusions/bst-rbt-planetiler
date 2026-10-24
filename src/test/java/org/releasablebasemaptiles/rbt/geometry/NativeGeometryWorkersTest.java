@@ -42,7 +42,9 @@ class NativeGeometryWorkersTest {
    var point=new WKTReader().read("POINT(0 0)");
    assertThrows(IllegalArgumentException.class,()->NativeGeometryWorkers.apply("union",List.of(point),"invalid union input",2_000_000));
    assertThrows(IllegalStateException.class,()->NativeGeometryWorkers.apply("make-valid",List.of(point),"poisoned pool",2_000_000));
-   try{NativeGeometryWorkers.close();}catch(Exception expected){/* The aborted protocol is intentionally unsuccessful. */}
+   var failure=assertThrows(java.io.IOException.class,NativeGeometryWorkers::close);
+   assertTrue(failure.getMessage().contains("first worker failure retained"));
+   assertInstanceOf(IllegalArgumentException.class,failure.getCause());
    var summary=NativeGeometryWorkers.diagnostics();assertEquals(true,summary.get("failed"));var sessions=(List<?>)summary.get("closedSessions");assertEquals(1,sessions.size());
    for(var item:sessions){var session=(Map<?,?>)item;assertEquals(false,session.get("processAlive"));assertFalse(ProcessHandle.of(((Number)session.get("pid")).longValue()).map(ProcessHandle::isAlive).orElse(false));}
   }finally {

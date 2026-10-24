@@ -33,7 +33,9 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private final DataOutputStream output;
   private final Process process;
   private long completedCalls;
-  private boolean failed, closed;
+  private volatile boolean failed;
+  private boolean closed;
+  private final java.util.concurrent.atomic.AtomicReference<Exception> firstFailure = new java.util.concurrent.atomic.AtomicReference<>();
 
   public NativeLandcoverUnion(Path root, int maximumVertices) throws Exception {
     this(root,maximumVertices,"union");
@@ -157,22 +159,26 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     json.writerWithDefaultPrettyPrinter().writeValue(directory.resolve("session.json").toFile(),state);
   }
   private void fail(Exception error) {
+    firstFailure.compareAndSet(null,error);
     failed = true; process.destroyForcibly();
-    try { process.waitFor(10,TimeUnit.SECONDS); session("failed",error); } catch (Exception evidence) { error.addSuppressed(evidence); }
+    try { process.waitFor(10,TimeUnit.SECONDS); session("failed",firstFailure.get()); } catch (Exception evidence) { error.addSuppressed(evidence); }
     io.shutdownNow();
     try { calls.close(); } catch (IOException evidence) { error.addSuppressed(evidence); }
     try { input.close(); output.close(); } catch (IOException evidence) { error.addSuppressed(evidence); }
   }
   public Path directory() { return directory; }
   /** Interrupt a failed enclosing pipeline without waiting for the synchronized call lock. */
-  public void abort() {process.destroyForcibly();io.shutdownNow();}
+  public void abort() {
+    firstFailure.compareAndSet(null,new IOException("Native worker aborted after shared pool failure"));
+    failed=true;process.destroyForcibly();io.shutdownNow();
+  }
   public Map<String,Object> summary() throws IOException {
     return Map.of("directory",directory.toString(),"completedCalls",completedCalls,"helperSha256",helperSha,"memoryHelperSha256",memoryHelperSha,
       "callsSha256",NativePolygonRepair.sha(directory.resolve("calls.jsonl")),"worker",json.readTree(directory.resolve("worker.json").toFile()),"pid",process.pid(),"processAlive",process.isAlive());
   }
   @Override public synchronized void close() throws Exception {
     if (closed) return; closed = true;
-    if (failed) return;
+    if (failed) {fail(firstFailure.get());return;}
     try {
       exchange(() -> { output.writeInt(0); output.flush(); return true; },10);
       if (!process.waitFor(10,TimeUnit.SECONDS) || process.exitValue()!=0) throw new IOException("Native union worker failed to close normally");

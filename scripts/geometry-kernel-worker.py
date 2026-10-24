@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+import time
 from lib.native_memory import MEMORY_LIMIT, memory_budget
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,24 @@ LEGACY = ROOT/'scripts/landcover-union-worker.py'
 spec = importlib.util.spec_from_file_location('frozen_landcover_geos', LEGACY)
 legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)
+
+
+def write_json(path, value):
+    """Atomic receipt publication tolerating short Windows reader/scanner locks.
+
+    Retry only sharing/access-denied replacement errors, with at most .71s backoff.
+    Keep the original frozen GEOS helper and operation implementation unchanged.
+    """
+    temporary = path.with_suffix('.partial.json')
+    temporary.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
+    for attempt in range(8):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError as error:
+            if getattr(error, 'winerror', None) not in (5, 32, 33) or attempt == 7:
+                raise
+            time.sleep(min(.01 * 2**attempt, .2))
 
 
 def main():
@@ -39,7 +58,7 @@ def main():
         geos = legacy.Geos()
         state.update(status='running', geosVersion=geos.version, geosLibrarySha256=geos.library_sha256,
                      geosCoreLibrarySha256=geos.core_library_sha256, environmentLockSha256=geos.environment_lock_sha256)
-        legacy.write_json(receipt, state); source, output = sys.stdin.buffer, sys.stdout.buffer
+        write_json(receipt, state); source, output = sys.stdin.buffer, sys.stdout.buffer
         legacy.frame(output, json.dumps(state).encode()); output.flush()
         while True:
             code = struct.unpack('>I', legacy.exact(source, 4))[0]
@@ -53,11 +72,11 @@ def main():
             raw, result = geos.request(source, count, args.maximum_vertices, 'union' if code == 1 else 'make-valid')
             state['calls'] += 1; result['call'] = state['calls']
             state.update(lastCall=result, peakCommittedMemoryBytes=peak())
-            legacy.write_json(receipt, state)
+            write_json(receipt, state)
             legacy.frame(output, raw); legacy.frame(output, json.dumps(result).encode()); output.flush()
-        state.update(status='complete', peakCommittedMemoryBytes=peak()); legacy.write_json(receipt, state)
+        state.update(status='complete', peakCommittedMemoryBytes=peak()); write_json(receipt, state)
     except BaseException as error:
-        state.update(status='failed', error=str(error), peakCommittedMemoryBytes=peak()); legacy.write_json(receipt, state)
+        state.update(status='failed', error=str(error), peakCommittedMemoryBytes=peak()); write_json(receipt, state)
         raise
 
 

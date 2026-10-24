@@ -1,5 +1,16 @@
 # Complete Sweden land-cover parallelism qualification
 
+**Latest accepted configuration:** corrected six-native-worker v4 conserves the entire same archive, all 188,178 tile payloads / 10,619,606 instances, every source level and all 81,016 native operation/context/WKB records. It completes in **930.547s (15.5 minutes)** with **13,204,742,144 peak committed bytes (12.30 GiB)**, versus 1,322.203s for two native workers and 2,095.907s for the earlier serial build. All six children close normally. Profile v14 is `7423b90ceb7e77e1a5eee1abb1d0ee8a377dbbf0bf93b91fb63aac51e17f2726`; source/join/render/native/QA workers are **8/6/6/6/8**, heap **18g**, aggregate cap **32 GiB**. [Recovery and next core handover](parallel-execution-recovery.md) records two rejected monitoring failures and their regression controls. Complete verification is `test-output/native-receipt-recovery-v1/complete.json` plus its archive/native reports.
+
+| Configuration | Guarded country generation/controller/QA | Peak aggregate commit |
+| --- | ---: | ---: |
+| Earlier serial converter | 2,095.907s | 9.90 GiB |
+| Two-native-worker v1 | 1,322.203s | 14.49 GiB |
+| Corrected six-native-worker v4 | 930.547s | 12.30 GiB |
+
+These are complete unchanged-data configuration measurements. Source concurrency, heap, cache and overlapping helper work differ; the figures do not isolate one algorithm. Six workers reduce elapsed time about **29.6%** against two and **55.6%** against the earlier serial build. The entire output SHA remains `3e743948f89a51d8815b6716ddd89ae48e2320e1a8f678a163f8606334cb2aea`. The two-worker evidence below remains the first accepted country control.
+
+
 24 October 2026. The two-native-worker implementation conserves the **entire Sweden MBTiles file**, including all **188,178 tile payloads / 10,619,606 instances**, while reducing guarded generation/controller/QA time from **2,095.907s to 1,322.203s** (about 37%). Every source level and every native input/output operation agrees. This qualifies converter preservation for this LC configuration, not original RBT/style parity or planet capacity.
 
 ## Inputs and accepted output
@@ -53,7 +64,7 @@ The new finish renderer uses **18,045 bounded batched spools**, renders **2,817,
 - [x] Regional configuration control: eight SDK source workers, six join/render/native workers, 2g heap / 16-GiB aggregate cap. All **2,181 compressed payloads / 1,149 native requests / source levels** match, six native children are observed and close successfully. The 33.547s regional resource measurement overlaps the Python test suite and is not an isolated speed comparison.
 - [x] Admit fresh Sweden trial with **18g heap + 12 GiB reserved native processes + 2 GiB overhead = 32 GiB**. Observe 53.84 GiB available host physical memory before launch.
 - [x] Retain failed `sweden-landcover-parallel-v2-six-native` without publication: after 796.907s, Windows denied replacement of a worker status JSON. This caused EOF, an aborted native pool and incomplete output. Peak aggregate commit was 12,949,405,696 bytes; neither RAM capacity nor native geometry preservation is qualified by this failed run.
-- [ ] Compare every payload/source/native operation against the qualified two-worker candidate. Accept the six-worker configuration only if preservation, aggregate resource and useful throughput checks pass; retain a failed/slower experiment.
+- [x] Corrected v4 preserves every payload/source/native operation against the qualified two-worker candidate, within the aggregate cap and with useful elapsed improvement. The failed v2 and v3 experiments remain separate and unpublished.
 - [ ] Qualify complete-country core joins and composition, remaining source-preparation/terrain paths, representative original/US/style/context fixtures, Europe and largest tasks before a planet build.
 
 ## Operational handover
@@ -62,4 +73,4 @@ Two-worker country work: `test-output/independent-families/sweden-landcover-para
 
 The rejected trial uses work `test-output/independent-families/sweden-landcover-parallel-v2-six-native`, resource `test-output/sweden-landcover-parallel-v2-six-native.resource.json`, and matching candidate/log names. Inspect current receipts and actual process identities before pausing or restarting; do not reuse historical PIDs. The profile, native helpers and running producer are frozen inputs. Development documentation and independent new tools may be edited without changing those inputs.
 
-After a fresh corrected primary becomes terminal, run the complete archive comparison with `compare-generated-archives-parallel.mjs --require-sequence`, then `compare-landcover-threading.py` using both `.build.json` files and that comparison report. Use fresh report/work/receipt paths. Capture Node stdout/stderr through Python or disable only Node's known SQLite experimental-warning class to avoid PowerShell treating that warning as a native-command error; the comparison's own report and resource child exit code are the actual checks.
+The corrected v4 primary and both complete comparisons are now terminal successes. For a future relevant code/configuration change, run the complete archive comparison with `compare-generated-archives-parallel.mjs --require-sequence`, then `compare-landcover-threading.py` using both `.build.json` files and that comparison report. Use fresh report/work/receipt paths. Capture Node stdout/stderr through Python or disable only Node's known SQLite experimental-warning class to avoid PowerShell treating that warning as a native-command error; the comparison's own report and resource child exit code are the actual checks.

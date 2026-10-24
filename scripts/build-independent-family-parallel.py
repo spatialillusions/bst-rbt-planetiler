@@ -18,6 +18,7 @@ import zipfile
 
 from lib.owned_process import run
 from lib.java_toolchain import java_executable
+from lib.generated_files import apparent_bytes
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_family_source',ROOT/'scripts/prepare-independent-osm.py')
@@ -29,8 +30,6 @@ def generated(path):
     path=path.resolve()
     if not path.is_relative_to((ROOT/'test-output').resolve()):raise ValueError('Independent candidate/work paths must be under test-output')
     return path
-
-def apparent_bytes(path):return sum(p.stat().st_size for p in path.rglob('*') if p.is_file()) if path.exists() else 0
 
 # CLI name, build-receipt field, allowed values, unchanged profile default.
 PROFILE_OPTIONS=(
@@ -136,7 +135,7 @@ def main():
         else:shutil.copyfile(Path(__file__),controller)
         sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=java_executable(ROOT)
         if not java:raise ValueError('Initialize the pinned JDK')
-        pins=[Path(__file__),controller,ROOT/'scripts/geometry-kernel-worker.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
+        pins=[Path(__file__),controller,ROOT/'scripts/geometry-kernel-worker.py',ROOT/'scripts/lib/generated_files.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
         pins += [ROOT/'scripts/Start-IndependentFamily.ps1',ROOT/'scripts/Resolve-SharedJava.ps1',ROOT/'scripts/lib/java_toolchain.py',Path(java),Path(java).parent.parent/'release']
         pins += sorted(p for p in (ROOT/'vendor/rbt-schema/import/osm').rglob('*') if p.is_file())
         pins += native_profile_pins(options)
