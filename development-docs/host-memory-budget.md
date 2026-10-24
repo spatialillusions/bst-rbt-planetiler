@@ -13,7 +13,7 @@ The planning totals are 58/60 GiB, below the measured usable RAM. Heap is **incl
 
 Apply the heap explicitly on a **fresh signed run**, using the existing independent-family `-Heap 24g` / `--heap 24g` options, or `RBT_HEAP=24g` scoped to an appropriate direct managed launch. Do not globally change the environment or rewrite helper defaults: small regression fixtures do not need large heaps. The future complete-country runner must record its chosen budget in its own provenance.
 
-Whole-job allowances in this table are **planning reservations**, not newly enforced kernel limits. The currently tested private Windows wrapper accepts at most **16 GiB aggregate committed memory**; it cannot enforce the proposed 32/44-GiB tier yet. Implement and test a versioned larger resource tier or wait until the active country pins can safely change before admitting a run that requires that enforcement. Commit limits, resident working sets and physical-memory headroom are different measurements; retain all relevant evidence.
+The new [expanded Windows resource tier](expanded-windows-memory-operations.md) enforces **32 GiB aggregate committed memory** for fresh primary runs, with an exclusive heavy-job slot and an **8-GiB minimum host-free guard**. Native tests query the actual 32-GiB kernel limit and exercise concurrent-worker rejection, aggregate allocation refusal and descendant cleanup. The legacy 16-GiB helpers remain unchanged. The 44-GiB exclusive tier remains unqualified for a real build. Commit limits, resident working sets and physical-memory headroom are different measurements; retain all relevant evidence.
 
 Before a fresh heavy launch:
 
@@ -24,8 +24,8 @@ Before a fresh heavy launch:
 
 ## Existing jobs at this checkpoint
 
-The Sweden native extraction retains its signed **12-GiB aggregate commit cap**, **8-GiB minimum host-free guard** and frozen recipe/helpers. It has entered the third/final Osmium pass. The separate building coordinator retains its signed **4-GiB Java heap** and frozen profile; latest observed progress is **831/1,024 owners**. Live records supersede those observations.
+The Sweden input and required-member repair are published and verified; those native stages are finished. The separate building coordinator retains its signed **4-GiB Java heap** and frozen profile; latest observed progress is **938/1,024 owners** at 2026-10-24T11:28:18Z. Live records supersede that observation. The expanded tier does not change its pins or live limits.
 
-A host sample observed approximately **44.5 GiB available physical memory**, 30% load, and a 4-GiB pagefile with 74 MiB in use. This is one sample, not a peak or an isolated benchmark. No evidence from that sample justifies discarding/restarting the ongoing extraction or changing the building signature. Neither job was restarted or given a different live limit by this policy update. Their receipt integrity and recovery boundaries remain intact.
+A fresh sample observed approximately **46.4 GiB available physical memory** and a 4-GiB pagefile with 72 MiB in use. This is one sample, not a peak or an isolated benchmark. Inspect actual workloads again before every heavy launch. Existing completed-stage receipts and the building coordinator's recovery boundaries remain intact.
 
-The new budgets apply at the next appropriate fresh heavy-run boundary. No new Sweden tile, Europe or planet build was launched by this update.
+The fresh 24g/32-GiB regional control preserves all **2,181 compressed tile blobs**. The Sweden upstream land-cover pilot started at **2026-10-24T11:32:37Z** after that control passed; see its [operations and evidence](expanded-windows-memory-operations.md). Starting that two-layer pilot does not establish successful country generation or acceptance. Europe and a new full-planet build remain pending.
