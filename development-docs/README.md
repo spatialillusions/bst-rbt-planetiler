@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Latest country work: [verified building owner reuse](building-owner-export-operations.md) and [required-member input recovery](country-input-operations.md). Source selection and full-archive acceptance are separate gates.
+
 Use the [64-GB host memory budget](host-memory-budget.md) for fresh heavy-run admission: 24-GiB initial Java heap, with whole-job and Windows/concurrent reservations. Existing frozen running jobs keep their signed settings.
 
 US-specific original comparisons follow the [US source regression and large-area verification plan](us-regression-and-large-area-verification.md). Its source inventories do not represent completed original/candidate tile comparisons.

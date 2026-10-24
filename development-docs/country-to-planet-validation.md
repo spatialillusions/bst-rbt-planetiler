@@ -22,7 +22,10 @@ Purpose: exercise the full pipeline across a country, including large lakes/fore
   - [x] Implement/test bounded native preparation and launch it; see [operations and recovery](country-input-operations.md).
   - [x] Audit prepared auxiliary file identities and committed Sweden-covering building availability.
   - [ ] Finish extraction, required-member checks and final provenance publication.
-  - [ ] Verify consistent country building export and all source/context integration before SE-02.
+  - [x] Complete the first extraction and run its actual member audit; retain rejection for 72 missing required river ways and launch dependency recovery from the identical parent. This does not complete country input publication.
+  - [x] Implement/test short-read committed-owner export and supported family inspection/merge; see [operations](building-owner-export-operations.md). The Sweden building subset passes full QA/publication and cache verification; other core families remain open.
+  - [x] Verify the country-covering whole-owner building export, original tile digests, full QA and supported family publication.
+  - [ ] Finish all remaining source/context integration before SE-02.
 - [ ] **SE-02:** Produce a fresh Swedish candidate through every applicable non-contour family and final layer assembly. Track all 59 core layers explicitly: populated, legitimately absent for this geography, or untested. A land-cover-only archive does not pass this step.
 - [ ] **SE-03:** Run complete decoded archive QA, source-loss/repair audits, coverage checks, layer-payload conservation and metadata/credit checks. Unexpected omissions or unexplained failures block acceptance; retain reproducible counterexamples.
 - [ ] **SE-04:** Compare exact small same-input native controls within representative city, forest, large-lake, coastline/island and border locations. Record precisely which original stages/layers ran; no complete-country or larger original ABT run is required. Apply the smaller-output, context, partition and source-accounting checks in the [large-area verification plan](us-regression-and-large-area-verification.md).

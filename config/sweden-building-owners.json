@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "kind": "committed-building-owner-export-v1",
+  "id": "sweden-buildings-v1",
+  "sourcePaths": [
+    "test-output/candidates/global-buildings.mbtiles.partial.mbtiles",
+    "test-output/candidates/global-buildings.mbtiles"
+  ],
+  "parentSignatureSha256": "ea7ee7eae946055c867e60d39b387c94d4bc6cb103dea2ff641ebd5865c1d500",
+  "parentPlanCanonicalSha256": "75dc1894a70feb7367febd67bdcb1abfacb84bf42c85d3dca47ad4f47f3a4ed6",
+  "profileArtifactSha256": "de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715",
+  "sourceManifest": "test-data/prepared/overture-inputs/global/manifest.json",
+  "sourceManifestSha256": "a7467ce4e861286debb33d8e6688da069c03b8f7bacfece6bb7692ecd61af176",
+  "comparisonBounds": [
+    10.5,
+    55.0,
+    24.25,
+    69.1
+  ],
+  "owners": [
+    "z5_x16_y7",
+    "z5_x16_y8",
+    "z5_x16_y9",
+    "z5_x16_y10",
+    "z5_x17_y7",
+    "z5_x17_y8",
+    "z5_x17_y9",
+    "z5_x17_y10",
+    "z5_x18_y7",
+    "z5_x18_y8",
+    "z5_x18_y9",
+    "z5_x18_y10"
+  ],
+  "scope": "Whole ownership cells covering Sweden comparison bounds; not a clipped country polygon"
+}

@@ -41,6 +41,10 @@ The private worker self-assigns to its job before creating the native child. The
 
 ## Completion and recovery
 
+**24 October audit result:** the first native extraction finished, but country publication was rejected by the required-member audit. Preserved staging is **2,801,967,673 bytes**, SHA `5773ef9048ff33d4fb533cc12eb11566f40d76ad6b658187bdc73f8684f3af89`. Node references pass and mapped-area required missing count is zero; there are six missing members of unmapped/ignored area relations, which is not an all-relation-completeness claim. Waterway relation **8411603 (Merkys / Mieracanka)** lacks **72 required way members**. Native extraction itself succeeded in 2,061 seconds with an approximately 4.38-GiB kernel job-memory peak; the subsequent audit exited 1 for source completeness, not memory pressure. Do not resume/relabel this rejected staged input as ready.
+
+The [Osmium smart strategy](https://docs.osmcode.org/osmium/latest/osmium-extract.html) guarantees selected direct-intersection relation completion, not arbitrary transitive closure of every retained relation. A separate native-tested diagnostic (`scripts/diagnose-country-member-gaps.py`) is recovering the exact missing ways/nodes from the **identical frozen planet**, without dropping the relation or refreshing OSM. Work: `test-output/extraction/sweden-member-completion-v1`, initial private memory worker **8380**, 8-GiB aggregate commit / three-hour deadline / 2-GiB work cap. Its `run.json`, live process and resource receipt are authoritative. The native tiny control verifies raw way/node tags and exact missing IDs and rejects a different parent fingerprint. This produces a dependency supplement only: a fresh merge, node/member audit and country publication receipt still must be implemented/completed.
+
 The ordered stages are extraction → staged SHA/checkpoint → node references → disk-bounded area/waterway member verification → extended file information → final SHA/provenance publication. Each native stage has its own resource receipt and logs. The manager rechecks pinned helpers/tools/recipe after stages and before publication.
 
 Successful publication creates:
@@ -80,7 +84,7 @@ For the next fresh heavy generation stage, follow the [64-GB host memory policy]
 
 1. Finish and verify this input, then mark only the relevant **SE-01** subtasks complete. Preserve the source-context limitation.
 2. Prepare fresh filtered Swedish dam targets and a matching dam index with the current frozen profile. Existing global dam receipts bind an older profile/source and cannot silently substitute for the new input.
-3. Implement/verify building owner export and the supported country/core-family build/assembly provenance path. Create the **59-core-layer** checklist and account for each as populated, legitimately absent, or untested.
+3. Use the [completed and verified building owner export](building-owner-export-operations.md) and implement the supported country/core-family build/assembly provenance path. Create the **59-core-layer** checklist and account for each as populated, legitimately absent, or untested.
 4. Admit and generate the complete Sweden candidate with full auxiliary sources and recorded context/settings. Continue exact Stockholm/Tokyo controls alongside it; no native country execution may bypass the current small-oracle limits.
 5. Complete SE-03–06: whole-archive QA/source-loss audit, identical-input native controls, all five supplied styles, border/context comparisons and end-to-end memory/disk/runtime/recovery measurements. Resolve material failures before Europe.
 

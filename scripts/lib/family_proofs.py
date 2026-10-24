@@ -79,6 +79,12 @@ def inspect_family(archive,sha,contract,credits):
             if owners!=state['ownership']['owners'] or tile_sum!=state['ownership']['tiles']:raise ValueError('Building owner totals differ')
             if report.get('tiles')!=tile_sum:raise ValueError('Whole building QA tile count differs')
             kind='owned-building-family';context={'scope':'complete ownership plan','owners':owners}
+            if state['ownership'].get('scope')=='complete-selected-owner-plan':
+                from lib.building_owner_export import verify_subset_context
+                context=verify_subset_context(connection,state,metadata,sha)
+                kind='verified-selected-building-owners'
+            elif 'sourceExport' in state or 'rbt:ownership_scope' in metadata:
+                raise ValueError('Selected building owner receipt has undeclared scope')
         else:raise ValueError('Archive lacks a supported complete family receipt')
         if state.get('outputBytes')!=size or state.get('outputSha256')!=digest:raise ValueError('Published family archive identity differs')
         if report.get('status')!='pass' or report.get('errors')!=0 or report.get('archiveBytes')!=size or not set(report.get('layers',{}))<=set(layers):raise ValueError('Whole-family QA identity/scope failed')
