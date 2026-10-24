@@ -1,5 +1,7 @@
 # Sweden core-layer acceptance checklist
 
+**Independent hydrographic progress:** [The USGS/NGA/NE native control](us-hydrographic-native-comparison.md) covers all 16 domestic classes and complete shared NE context; its projection repair, complete tile controls and ten style images pass. This is separate from pending Sweden core/publication and does not accept any country row below. Numeric carriers and default-grid adoption remain explicit gates.
+
 **Current scheduling update:** [Cache/headroom recovery](country-cache-headroom-retry.md) supersedes earlier running/queued observations. Core v3 hit the host free-memory guard; land cover v2 was never launched. Fresh core v4 and land cover v3 are queued serially after complete building publication. No final country-layer acceptance is claimed.
 
 **Land-cover update:** [Scoped empty-command repair](landcover-empty-command-repair.md) passes 203 Java tests and preserves all 2,181 regional tile blobs. Full Sweden land-cover v2 is queued after successful core v3 publication; this does not accept either country family or any final layer/style gate.

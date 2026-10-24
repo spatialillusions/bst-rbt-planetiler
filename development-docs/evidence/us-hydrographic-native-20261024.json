@@ -1,0 +1,2164 @@
+{
+  "kind": "original-us-hydrographic-and-projection-controls-v1",
+  "status": "targeted-original-controls-and-source-fix-verified-with-explicit-name-and-carrier-residuals",
+  "recordedUtc": "2026-10-24T15:30:14.500475+00:00",
+  "parityAccepted": false,
+  "scope": "Hydrographic label component only; exact raw USGS/NGA selected records, complete shared prepared NE context, actual original import/whole SQL/export/bundle and candidate controls",
+  "actualSourceCounts": {
+    "usgsImported": 6164,
+    "ngaImported": 27,
+    "neMarineImported": 306,
+    "neLakesImported": 1355,
+    "nativeOutputUsgs": 102,
+    "nativeOutputNga": 15,
+    "nativeOutputNe": 944,
+    "realUsgsClassesPresent": 16
+  },
+  "actualSqlComparison": {
+    "nativeRows": 1061,
+    "candidateRows": 1061,
+    "exactRows": 1059,
+    "referenceOnly": 2,
+    "candidateOnly": 2,
+    "reason": "Equal winning NGA priority at two coordinates; same-input original repeat is stable, reversed record order changes the original Niagara choice"
+  },
+  "actualMvt": {
+    "tiles": 7472,
+    "nativeInstances": 8488,
+    "candidateInstances": 8488,
+    "exactCanonicalInstances": 8475,
+    "nameOnlyDifferentInstances": 13,
+    "unexplainedFeatureGeometryZoomDifferences": 0,
+    "schemaErrors": 0
+  },
+  "carrierDifferences": {
+    "scalerank:int->sint": 7846,
+    "min_label:int->double": 5521,
+    "min_label:float->double": 389
+  },
+  "nativeRepeat": {
+    "sameSqlRows": 1061,
+    "sameCompressedTileBlobs": 7472,
+    "featureSequenceEquivalent": true
+  },
+  "projectionDefect": {
+    "beforeFixReferenceOnly": 20,
+    "beforeFixCandidateOnly": 10,
+    "nativeRule": "Clamp finite USGS longitude to +/-360 before wrapping; leave malformed/nonfinite inputs for source rejection",
+    "afterFixTiles": 7163,
+    "afterFixInstances": 7881,
+    "afterFixCanonicalEquivalent": true,
+    "afterFixFeatureSequenceEquivalent": true,
+    "sameActualSourceCompressedTileBlobs": 7472
+  },
+  "styles": {
+    "sites": [
+      "Columbia River z13",
+      "Pamlico Sound z10"
+    ],
+    "styles": 5,
+    "pngPairs": 10,
+    "allEncodedPngHashesIdentical": true,
+    "coverageAndServedBytesVerified": true,
+    "limitation": "Component label archives; other 58 vector layers absent; not full-basemap style acceptance"
+  },
+  "tests": {
+    "pythonFull": 99,
+    "pythonFailures": 0,
+    "pythonSkips": 0,
+    "pythonSeconds": 86.013,
+    "pythonExitCode": 0,
+    "productionSelfTestExitCode": 0,
+    "javaProfileChanged": false,
+    "priorJava203ResultUnchanged": true
+  },
+  "resources": {
+    "nativeCgroupCapBytes": 4294967296,
+    "nativeFirstRunPeakBytes": 592973824,
+    "nativeExecutions": 4,
+    "privateDatabaseAndCgroupCleanupPass": true,
+    "finalWindowsControlCapBytes": 4294967296,
+    "finalWindowsControlPeakCommittedBytes": 1476534272,
+    "finalWindowsControlSeconds": 13.531
+  },
+  "protectedWork": {
+    "buildingPinsVerified": 21,
+    "queuedCountryPinsVerified": 135,
+    "activePartialArchiveHashed": false,
+    "globalValidatorAndCountrySequence": "Live in retained checkpoint snapshot; inspect actual processes before relying on historical PIDs"
+  },
+  "remaining": [
+    "Native numeric-carrier fidelity",
+    "Point-grid default qualification/adoption across all point layers",
+    "US roads and actual original shooting-range eligibility",
+    "Military polygon/buffer/order residuals and broader styles",
+    "Country/global publication, context/stress checks, final all-layer/style acceptance and Europe/planet progression"
+  ],
+  "artifacts": [
+    {
+      "path": "config/abt-hydrographic-oracle.json",
+      "bytes": 1336,
+      "sha256": "551484c4779e8dbc0113bef08a3452d071fb9baa10e183b9906e4ece2cc9099f"
+    },
+    {
+      "path": "scripts/compare-hydrographic-rows.py",
+      "bytes": 2710,
+      "sha256": "4a3380560cdac2871a32fc2e8e85b1757c4d2c30e9cd120a8e53203cf6377e5a"
+    },
+    {
+      "path": "scripts/prepare-hydrographic-case-output.py",
+      "bytes": 4595,
+      "sha256": "fb07d73a774063d1e97b3b12cb86a58a1fda4d294672ff1d5cef13330b16418a"
+    },
+    {
+      "path": "scripts/prepare-hydrographic-oracle-case.py",
+      "bytes": 7516,
+      "sha256": "9c4f40cfb72330f645b759f8d881cb715f31e558a6546ab7c9956d6ad8e6deb0"
+    },
+    {
+      "path": "scripts/prepare-hydrographic.py",
+      "bytes": 11818,
+      "sha256": "40561a4edde520df4cd99c55522a1beee63ecc31b70a877a6e789562878865d7"
+    },
+    {
+      "path": "scripts/wsl/export-hydrographic-oracle.py",
+      "bytes": 7020,
+      "sha256": "a2f1b402aeb066a9b1940b711da01252d69c240be8810fe3fad27f54bafa22ad"
+    },
+    {
+      "path": "scripts/wsl/import-hydrographic-oracle.py",
+      "bytes": 2950,
+      "sha256": "89f1fbf62998d4fc81a061f2b5e2e356dd9bcff4f254e0e577ee6e277454ede6"
+    },
+    {
+      "path": "scripts/wsl/run-hydrographic-oracle.py",
+      "bytes": 13981,
+      "sha256": "6c89d7de1610fa8ff68af1668705d1ffff99f3dcd749b588b093728940fefac7"
+    },
+    {
+      "path": "src/test/resources/fixtures/hydrographic-wrapped-native.json",
+      "bytes": 20168,
+      "sha256": "b9ae3ff13320cde6f5b0c132d9a25e463f04f7b6d745fbea5431d784fbe486bd"
+    },
+    {
+      "path": "src/test/resources/fixtures/hydrographic-wrapped-native.metadata.json",
+      "bytes": 405,
+      "sha256": "fb861a10a281eb7e8513e0e42b58555ed74c67b1a601dfe4c601fb48bdf97eb8"
+    },
+    {
+      "path": "test/tooling/test_hydrographic_oracle.py",
+      "bytes": 6299,
+      "sha256": "1c0ff0894ef11fc04b27d9929c1aed1ebf6ed3f51ae108b8e22895428c29b570"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-actual-fixed-v1.mbtiles",
+      "bytes": 1437696,
+      "sha256": "26c30f730609b2b38c399f2e24cb86a6d3cc554d2a69a10abf5d9e6b5cb03cf9"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-actual-fixed-v1.mbtiles.build.json",
+      "bytes": 4338,
+      "sha256": "c376ae1ec34f56042d9b2243ca5cf67e1cdce2d63db1860bc4a950249cff9753"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-native-case-v1.mbtiles",
+      "bytes": 1437696,
+      "sha256": "26c30f730609b2b38c399f2e24cb86a6d3cc554d2a69a10abf5d9e6b5cb03cf9"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-native-case-v1.mbtiles.build.json",
+      "bytes": 4334,
+      "sha256": "70eb9e52ec4afdcc281e7467bf80e088e4d8aa9f4a38e6d6cc4bd464c24ac90c"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-wrapped-case-v1.mbtiles",
+      "bytes": 1380352,
+      "sha256": "606be8d6fc285dfc163de52ef4057b4350be6ebe8ca67640310df2eaa58e1f4f"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-wrapped-case-v1.mbtiles.build.json",
+      "bytes": 4346,
+      "sha256": "0c2d8ea1856351d8561daa3de03b19ad79a1451952d60c61a88d7c2c47af06e9"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-wrapped-fixed-v1.mbtiles",
+      "bytes": 1380352,
+      "sha256": "e3b6c16a39388ce1487c9c12899aa2c1898cde1142a8085e41382339c263b053"
+    },
+    {
+      "path": "test-output/candidates/hydrographic-wrapped-fixed-v1.mbtiles.build.json",
+      "bytes": 4347,
+      "sha256": "e3a6cef65e27901a0afab3224622b58f9f027162d389d384e08ca91f14f9c3a5"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/config.json",
+      "bytes": 1437,
+      "sha256": "f84ec619a2b89aa3f29494c4fbfbfe93ccb10df45a5c9270d46fb2f1e58bf1fc"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/server-run.json",
+      "bytes": 251,
+      "sha256": "e4cd86e5738ac7559daa6c4c04af7d4c380d750480ebc43823b84aa46940fb84"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/server.errors.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/server.log",
+      "bytes": 1475,
+      "sha256": "9d981f0c4bfe250388a6d0a5d503514cb8c5a871f52183776570a4eafdda0a5b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-BROWN/iconset-maki-brown.json",
+      "bytes": 146367,
+      "sha256": "a2224f17c9253b3fb5cb10098fb3e373acd2baa03fbde9459d294da0942ab3ff"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-BROWN/sprite.json",
+      "bytes": 4599,
+      "sha256": "e450fa5a0e0563f290264ac3df14a7ce328da16c0605743028870deb12a5de24"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-BROWN/sprite.png",
+      "bytes": 8558,
+      "sha256": "cd6bd7035690bd2aba760d7977eb2b7187216aaca491924785079e21472ca17b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-BROWN/sprite@2x.json",
+      "bytes": 4625,
+      "sha256": "47ba21c1f7d51f4b83f3cddcdf611d804afc8607c1bc569a2518011cc028aeb2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-BROWN/sprite@2x.png",
+      "bytes": 19928,
+      "sha256": "d9722a09a10468b376a3ef1a9d800b6118c152f3c2c1a1f8474d9e8dd6f12d84"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-BROWN/style.json",
+      "bytes": 350426,
+      "sha256": "32d9ddd5fec5e8148e5b8029c8e867f78e7284692716fa7d69b4e0b3c803d81b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-DARK/sprite.json",
+      "bytes": 11344,
+      "sha256": "b8b84ae0dcaad11a17f4b117acc2c5df4c168c23b004cc8ddf363f18b142ae41"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-DARK/sprite.png",
+      "bytes": 238807,
+      "sha256": "8cc27b9e6271801ba048e5a79650dc9d31e52c1ea26cbd0c32fc61797e3a1bf2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-DARK/sprite@2x.json",
+      "bytes": 11514,
+      "sha256": "8c6dbdb5cb636a7d6d1a567cd33d53211820f1468e14c1afc7cc7fdd36e5e210"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-DARK/sprite@2x.png",
+      "bytes": 612201,
+      "sha256": "b22a4f9e082d4e009611e20cfc22e7e545f8d39343b5dfcd93c4e79ffc38b695"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-DARK/style.json",
+      "bytes": 608702,
+      "sha256": "14f8b1bd0b3c94a6d1d472dfadaa9a4eb83d9187f9dee544829cd6f1d9174738"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-GRAY/iconset-maki-gray.json",
+      "bytes": 146369,
+      "sha256": "8cccd721f5096b2270dd4b143c3af2b63115764bbd047fa8db38713c60767ecd"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-GRAY/sprite.json",
+      "bytes": 4599,
+      "sha256": "e450fa5a0e0563f290264ac3df14a7ce328da16c0605743028870deb12a5de24"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-GRAY/sprite.png",
+      "bytes": 8463,
+      "sha256": "b4b46bdcc6bf4949e08110accdfdb68dd7d632d04c05759402b4119e559d601a"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-GRAY/sprite@2x.json",
+      "bytes": 4625,
+      "sha256": "47ba21c1f7d51f4b83f3cddcdf611d804afc8607c1bc569a2518011cc028aeb2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-GRAY/sprite@2x.png",
+      "bytes": 19649,
+      "sha256": "c1ebc243bf8b0790075c7557439bec813a5eafad7acf2accadb56d09a00b8484"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-GRAY/style.json",
+      "bytes": 350492,
+      "sha256": "7eef8ec281ce9d05eee4ce8b9fe74868e5e362eac8c57430e41933fdca316bd6"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-LIGHT/iconset-maki-light.json",
+      "bytes": 146367,
+      "sha256": "e1e695b9ffe7cf48bcee5dd1fb3c159724d58eff009272a6cee3b203ccc2bd7f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-LIGHT/sprite.json",
+      "bytes": 4599,
+      "sha256": "e450fa5a0e0563f290264ac3df14a7ce328da16c0605743028870deb12a5de24"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-LIGHT/sprite.png",
+      "bytes": 8516,
+      "sha256": "1b173eeb7ac99ced96b219a262283070e4925bff4d3c5ef9f6169d496c04b7f0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-LIGHT/sprite@2x.json",
+      "bytes": 4625,
+      "sha256": "47ba21c1f7d51f4b83f3cddcdf611d804afc8607c1bc569a2518011cc028aeb2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-LIGHT/sprite@2x.png",
+      "bytes": 19830,
+      "sha256": "856652c3ca104ed42b58d822204db08016493bc995f5f23fbbb76c386db8fb5f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-LIGHT/style.json",
+      "bytes": 350583,
+      "sha256": "cc1363d67b35f1142617c9f41f81d9685ce2fc7dc70bbfda3f554b48ac3c3e59"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-TOPO/sprite.json",
+      "bytes": 11344,
+      "sha256": "b8b84ae0dcaad11a17f4b117acc2c5df4c168c23b004cc8ddf363f18b142ae41"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-TOPO/sprite.png",
+      "bytes": 233204,
+      "sha256": "c716df2c061f71582aa91a759ae102da96200e330e26233f2290fd9f7db88fe6"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-TOPO/sprite@2x.json",
+      "bytes": 11514,
+      "sha256": "8c6dbdb5cb636a7d6d1a567cd33d53211820f1468e14c1afc7cc7fdd36e5e210"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-TOPO/sprite@2x.png",
+      "bytes": 597087,
+      "sha256": "28bf1d1ae6ffb4a7752a492c4d878a9996e8399c91b2759fc1fb338cd48027c0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/candidate/styles/RBT-TOPO/style.json",
+      "bytes": 607123,
+      "sha256": "2335f37e4f595b7b5d9e20a82fa3b2dae057501fe8d6b4e5ff651e8610410a50"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/cases.json",
+      "bytes": 825,
+      "sha256": "0ba4405e89d3b8e5f1f2b317088f6a76ce8cf9dfcb71124a017866bce668ad63"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-BROWN/candidate.png",
+      "bytes": 7240,
+      "sha256": "24bbee09625f28b463f3b75f7ef986a47936472b881d2ed252bc1d422cdc354a"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-BROWN/difference.png",
+      "bytes": 7453,
+      "sha256": "fca25b71bfde9b1cb43afb3322d6837d5750fdd7934cd1e482c8ff7c46f79895"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-BROWN/overlay.png",
+      "bytes": 8663,
+      "sha256": "2b38aa0d7fe436272fd98b4ed37549068cb93d8dd3d525721bc28094a75a8605"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-BROWN/reference.png",
+      "bytes": 7240,
+      "sha256": "24bbee09625f28b463f3b75f7ef986a47936472b881d2ed252bc1d422cdc354a"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-BROWN/result.json",
+      "bytes": 271,
+      "sha256": "a4316292f11a5ef28afc5625bffea7958f22591978969ba298701f58ca5e702d"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-DARK/candidate.png",
+      "bytes": 18779,
+      "sha256": "0192cb52e4125511bc90b4623d89603d57aa802f6b689a1edff5ef1043a5ec51"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-DARK/difference.png",
+      "bytes": 5616,
+      "sha256": "fe58cf3c878dca55d6566f90e6cb87917356814702c9a947788ea40c62b135fe"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-DARK/overlay.png",
+      "bytes": 11765,
+      "sha256": "75e12997f09b4943004cec8658d798b36941862399f49f3ae28fceae7e51e8ef"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-DARK/reference.png",
+      "bytes": 18779,
+      "sha256": "0192cb52e4125511bc90b4623d89603d57aa802f6b689a1edff5ef1043a5ec51"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-DARK/result.json",
+      "bytes": 270,
+      "sha256": "2105872c0dc27b1d5b35bb3d8fbc5c0465d8d80ae5ff16722817225f57141a0e"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-GRAY/candidate.png",
+      "bytes": 17228,
+      "sha256": "82d984d5bcd0731f33b02ac0e59d8616f2057bbb04e3b3efc4f9707360001729"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-GRAY/difference.png",
+      "bytes": 7332,
+      "sha256": "12a7d9671b7c3457d52acf6fdbe1597ab118955b39914510aaff251ab456bc08"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-GRAY/overlay.png",
+      "bytes": 9345,
+      "sha256": "bae7b7d6a6bd061d5fb5e298ada19cd6b63fe9e31a3ffb34a92a6f2d509b738f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-GRAY/reference.png",
+      "bytes": 17228,
+      "sha256": "82d984d5bcd0731f33b02ac0e59d8616f2057bbb04e3b3efc4f9707360001729"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-GRAY/result.json",
+      "bytes": 270,
+      "sha256": "fefbc558b3b5567df930d4cf3bcf9a5f22cd6b4862e285a55df31f0aad9838d5"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-LIGHT/candidate.png",
+      "bytes": 7243,
+      "sha256": "b46755c86ad9f409f49023c09e4b166876402c8db72310139f8ebf809b1800b8"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-LIGHT/difference.png",
+      "bytes": 7407,
+      "sha256": "ecb366af5360f0a4bcd8f9f70458ed0b212e571d9b6b4dccf17314de46b2a85d"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-LIGHT/overlay.png",
+      "bytes": 8604,
+      "sha256": "50e237d132af5863b0f45112c112bae89bb7f90d366a4d0dc21d08d1c4a3e434"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-LIGHT/reference.png",
+      "bytes": 7243,
+      "sha256": "b46755c86ad9f409f49023c09e4b166876402c8db72310139f8ebf809b1800b8"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-LIGHT/result.json",
+      "bytes": 271,
+      "sha256": "fcdf52662c51e8eef3d3bbfad1edecc804b087fe4d4b3d5ddb1efa757914dde9"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-TOPO/candidate.png",
+      "bytes": 18198,
+      "sha256": "5b3499f32727ac8e17ebc6edeb62a117b7d2e6aa6239d02430eae76edc9eaa09"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-TOPO/difference.png",
+      "bytes": 5508,
+      "sha256": "59a98b9f66d4480b0939beb95db3d7682436b453ecbc0ccbab556c6c480932e7"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-TOPO/overlay.png",
+      "bytes": 10336,
+      "sha256": "97f078aa4f9e0ba4027744fa5c05709e0643feb4fc9a739b6443f6b0eec44cc8"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-TOPO/reference.png",
+      "bytes": 18198,
+      "sha256": "5b3499f32727ac8e17ebc6edeb62a117b7d2e6aa6239d02430eae76edc9eaa09"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/RBT-TOPO/result.json",
+      "bytes": 270,
+      "sha256": "b01efe78d2e3ad7c3ed9645fc31d7746aa3e6da3ecc0407810f43d187443ed09"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/columbia-z13/report.json",
+      "bytes": 3291,
+      "sha256": "ec1320c86143366e18307292eb481e1cf387451a2201861e6e2af16c086d4607"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/manifest.json",
+      "bytes": 1593,
+      "sha256": "8e6dc16a98b0d1f5e08e6e1cf9f062dc00fff5a15320b868f2d08736d229b62f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-run.json",
+      "bytes": 651,
+      "sha256": "e826b35e5c0045a9c970fa305fa21ab5caba3483ba32dc35b30cc36a70aee00b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-BROWN/candidate.png",
+      "bytes": 19407,
+      "sha256": "dc92d75da35c54b067f33834205ad3c92e3e539e55a2131c2b59355857d6e4a2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-BROWN/difference.png",
+      "bytes": 28180,
+      "sha256": "17bf7d48872d39bd8f9053ffea7ab14e49cd46a87c305b4ffcd432bb84749300"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-BROWN/overlay.png",
+      "bytes": 30103,
+      "sha256": "60f31f7c8a567b0d5e68b938bed92ed02ac14369b45b63ffdc2424e5d17a8c27"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-BROWN/reference.png",
+      "bytes": 19407,
+      "sha256": "dc92d75da35c54b067f33834205ad3c92e3e539e55a2131c2b59355857d6e4a2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-BROWN/result.json",
+      "bytes": 271,
+      "sha256": "8f2d3196255127f5ef7522b336ff07adbb1cc935a133010392bd1aaeea97a2e6"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-DARK/candidate.png",
+      "bytes": 40428,
+      "sha256": "cbaf63cf5e942b7d29348e2b65b58a9b14b073027477440a7ad9f4456e02bd39"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-DARK/difference.png",
+      "bytes": 5426,
+      "sha256": "cd7f3edd9a47326c1ffc413bd86e42f0217e9c6443e1a984bbcecc4a69ec6c33"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-DARK/overlay.png",
+      "bytes": 41486,
+      "sha256": "0dfdb26d2599db910f61093bd53b013d7a2d652f7e5ce297d19e129897d6647b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-DARK/reference.png",
+      "bytes": 40428,
+      "sha256": "cbaf63cf5e942b7d29348e2b65b58a9b14b073027477440a7ad9f4456e02bd39"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-DARK/result.json",
+      "bytes": 270,
+      "sha256": "e817f725dd05c38d490b9a56b32a8493d5f239505396bb063f37e69597ac12d0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-GRAY/candidate.png",
+      "bytes": 28908,
+      "sha256": "63b0ae15c13212c80c6ce9cb53b7389ed24d981919887139be88ce16e3fd0927"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-GRAY/difference.png",
+      "bytes": 28065,
+      "sha256": "f971c8f0b55bf8eb5620f4f41075b0e19b2900faa1b5ae0409e197071e0b5924"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-GRAY/overlay.png",
+      "bytes": 30597,
+      "sha256": "5bcbefc2c5c90c4d9d141a85fe3a7df8ab6950db2c0eb9ea589bf0f14a22aacb"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-GRAY/reference.png",
+      "bytes": 28908,
+      "sha256": "63b0ae15c13212c80c6ce9cb53b7389ed24d981919887139be88ce16e3fd0927"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-GRAY/result.json",
+      "bytes": 270,
+      "sha256": "6616dd81a6da85a3cad424f429574ca5c16d7c624ad44958d35ea6b458efdf0e"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-LIGHT/candidate.png",
+      "bytes": 19377,
+      "sha256": "7bc31cf1095458f72ac5f0bed42b2693594c00afdcb17f146ec1e40dae8a66a8"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-LIGHT/difference.png",
+      "bytes": 28136,
+      "sha256": "8440c34a2fe5f9a7c220b5946da2b10fc404151c5072dcc1be1c5c4fe3fca665"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-LIGHT/overlay.png",
+      "bytes": 30044,
+      "sha256": "f16110f4686293c7ae71784132e1d732348734ee22644ed0ef0c938538134aa4"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-LIGHT/reference.png",
+      "bytes": 19377,
+      "sha256": "7bc31cf1095458f72ac5f0bed42b2693594c00afdcb17f146ec1e40dae8a66a8"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-LIGHT/result.json",
+      "bytes": 271,
+      "sha256": "c30fe183723263c92b73ee529c2f8db51c42659141a447a0d0b458e02308112d"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-TOPO/candidate.png",
+      "bytes": 33772,
+      "sha256": "72b363748c31502c77579adb63b1333eb90c8ee60ef80ac7e73fa4db7f0f222f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-TOPO/difference.png",
+      "bytes": 5235,
+      "sha256": "db0f86b31afb85d297c521fe76a2e65593bea29e42f1c090ccf0d9471461164b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-TOPO/overlay.png",
+      "bytes": 38707,
+      "sha256": "664c4e7af2c260b579487887a19727e822a05ef5f33304f7cfffbba16e2743eb"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-TOPO/reference.png",
+      "bytes": 33772,
+      "sha256": "72b363748c31502c77579adb63b1333eb90c8ee60ef80ac7e73fa4db7f0f222f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/RBT-TOPO/result.json",
+      "bytes": 270,
+      "sha256": "1fb985c48c829f00a4665f4a893d217ebc55c6310a06c2ac4da83cc6ca25e301"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico-z10/report.json",
+      "bytes": 3277,
+      "sha256": "3868231d21ac366be12e95fc4b8f23e09fc926d3f2ebf95f93c7aa5e22ea7645"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico.stderr.log",
+      "bytes": 169,
+      "sha256": "39c8848f8bf3dbcd4a9fed0ddc1a06206e54788e2174f98fae84436083a50ea9"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/pamlico.stdout.log",
+      "bytes": 2561,
+      "sha256": "8b367e21e8063f3dbdf2bda8943c44a8c77c1be8d64ae0bb94c91b49baa98bb0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/prepared-historical-reference-manifest.json",
+      "bytes": 1457,
+      "sha256": "59a3e19dd4b688ad72bf3503c0d59f2762cf29e899e393fdba865481afa7a1c5"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/config.json",
+      "bytes": 1465,
+      "sha256": "3b335e723b4d9b16eb663ccb2d5e82859b8db51d5a1a76b795a393e79fa9f94c"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/server-run.json",
+      "bytes": 251,
+      "sha256": "7fed55f364190b1e7f6a0a401aae487312560df73fedeadebef197ce73c1e0df"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/server.errors.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/server.log",
+      "bytes": 1475,
+      "sha256": "5799a53947b04dfe8f8590d28bcbafcb4d8fb1075e973ff4ae6dd42f072b8b3c"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-BROWN/iconset-maki-brown.json",
+      "bytes": 146367,
+      "sha256": "a2224f17c9253b3fb5cb10098fb3e373acd2baa03fbde9459d294da0942ab3ff"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-BROWN/sprite.json",
+      "bytes": 4599,
+      "sha256": "e450fa5a0e0563f290264ac3df14a7ce328da16c0605743028870deb12a5de24"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-BROWN/sprite.png",
+      "bytes": 8558,
+      "sha256": "cd6bd7035690bd2aba760d7977eb2b7187216aaca491924785079e21472ca17b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-BROWN/sprite@2x.json",
+      "bytes": 4625,
+      "sha256": "47ba21c1f7d51f4b83f3cddcdf611d804afc8607c1bc569a2518011cc028aeb2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-BROWN/sprite@2x.png",
+      "bytes": 19928,
+      "sha256": "d9722a09a10468b376a3ef1a9d800b6118c152f3c2c1a1f8474d9e8dd6f12d84"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-BROWN/style.json",
+      "bytes": 350426,
+      "sha256": "32d9ddd5fec5e8148e5b8029c8e867f78e7284692716fa7d69b4e0b3c803d81b"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-DARK/sprite.json",
+      "bytes": 11344,
+      "sha256": "b8b84ae0dcaad11a17f4b117acc2c5df4c168c23b004cc8ddf363f18b142ae41"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-DARK/sprite.png",
+      "bytes": 238807,
+      "sha256": "8cc27b9e6271801ba048e5a79650dc9d31e52c1ea26cbd0c32fc61797e3a1bf2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-DARK/sprite@2x.json",
+      "bytes": 11514,
+      "sha256": "8c6dbdb5cb636a7d6d1a567cd33d53211820f1468e14c1afc7cc7fdd36e5e210"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-DARK/sprite@2x.png",
+      "bytes": 612201,
+      "sha256": "b22a4f9e082d4e009611e20cfc22e7e545f8d39343b5dfcd93c4e79ffc38b695"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-DARK/style.json",
+      "bytes": 608702,
+      "sha256": "14f8b1bd0b3c94a6d1d472dfadaa9a4eb83d9187f9dee544829cd6f1d9174738"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-GRAY/iconset-maki-gray.json",
+      "bytes": 146369,
+      "sha256": "8cccd721f5096b2270dd4b143c3af2b63115764bbd047fa8db38713c60767ecd"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-GRAY/sprite.json",
+      "bytes": 4599,
+      "sha256": "e450fa5a0e0563f290264ac3df14a7ce328da16c0605743028870deb12a5de24"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-GRAY/sprite.png",
+      "bytes": 8463,
+      "sha256": "b4b46bdcc6bf4949e08110accdfdb68dd7d632d04c05759402b4119e559d601a"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-GRAY/sprite@2x.json",
+      "bytes": 4625,
+      "sha256": "47ba21c1f7d51f4b83f3cddcdf611d804afc8607c1bc569a2518011cc028aeb2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-GRAY/sprite@2x.png",
+      "bytes": 19649,
+      "sha256": "c1ebc243bf8b0790075c7557439bec813a5eafad7acf2accadb56d09a00b8484"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-GRAY/style.json",
+      "bytes": 350492,
+      "sha256": "7eef8ec281ce9d05eee4ce8b9fe74868e5e362eac8c57430e41933fdca316bd6"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-LIGHT/iconset-maki-light.json",
+      "bytes": 146367,
+      "sha256": "e1e695b9ffe7cf48bcee5dd1fb3c159724d58eff009272a6cee3b203ccc2bd7f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-LIGHT/sprite.json",
+      "bytes": 4599,
+      "sha256": "e450fa5a0e0563f290264ac3df14a7ce328da16c0605743028870deb12a5de24"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-LIGHT/sprite.png",
+      "bytes": 8516,
+      "sha256": "1b173eeb7ac99ced96b219a262283070e4925bff4d3c5ef9f6169d496c04b7f0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-LIGHT/sprite@2x.json",
+      "bytes": 4625,
+      "sha256": "47ba21c1f7d51f4b83f3cddcdf611d804afc8607c1bc569a2518011cc028aeb2"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-LIGHT/sprite@2x.png",
+      "bytes": 19830,
+      "sha256": "856652c3ca104ed42b58d822204db08016493bc995f5f23fbbb76c386db8fb5f"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-LIGHT/style.json",
+      "bytes": 350583,
+      "sha256": "cc1363d67b35f1142617c9f41f81d9685ce2fc7dc70bbfda3f554b48ac3c3e59"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-TOPO/sprite.json",
+      "bytes": 11344,
+      "sha256": "b8b84ae0dcaad11a17f4b117acc2c5df4c168c23b004cc8ddf363f18b142ae41"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-TOPO/sprite.png",
+      "bytes": 233204,
+      "sha256": "c716df2c061f71582aa91a759ae102da96200e330e26233f2290fd9f7db88fe6"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-TOPO/sprite@2x.json",
+      "bytes": 11514,
+      "sha256": "8c6dbdb5cb636a7d6d1a567cd33d53211820f1468e14c1afc7cc7fdd36e5e210"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-TOPO/sprite@2x.png",
+      "bytes": 597087,
+      "sha256": "28bf1d1ae6ffb4a7752a492c4d878a9996e8399c91b2759fc1fb338cd48027c0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/reference/styles/RBT-TOPO/style.json",
+      "bytes": 607123,
+      "sha256": "2335f37e4f595b7b5d9e20a82fa3b2dae057501fe8d6b4e5ff651e8610410a50"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/render-command.json",
+      "bytes": 587,
+      "sha256": "0e7f617265da4d3695d622a2cd8336431392e8d12232055ca0a6bff6505689c7"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/render-run.json",
+      "bytes": 652,
+      "sha256": "8b8d56feac8dfb1363b241b2b4907330bcf256c17ff91fe81e6df2d85c42422d"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/render.stderr.log",
+      "bytes": 168,
+      "sha256": "2217c5a63fdd896e00793f3a9c13efd472d8dec390fde8a745e37ec4220aa8b0"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/render.stdout.log",
+      "bytes": 2575,
+      "sha256": "d62e77bb332bb97a744154a6d84d89c68f473b3452657fe074a52a47fb09376e"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/server-launches.json",
+      "bytes": 967,
+      "sha256": "dcf4a23505ba36c61286bb779fcca0d6c0af7d0b4f414863f40c1069854021fd"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/server-stop-checkpoint.json",
+      "bytes": 675,
+      "sha256": "b84e73bf4005361ade6efdfb19b4cec4442d94ac0f5e4fce6fb73ef9e772d842"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/start-candidate.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/start-candidate.stdout.log",
+      "bytes": 39,
+      "sha256": "e0d76d82a87c40fb695ca340da1bafb7e6db8fdddf0631ed28e3c627c36f0277"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/start-reference.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/comparisons/hydrographic-native-v1/start-reference.stdout.log",
+      "bytes": 39,
+      "sha256": "610467f2ae982678a0df83f0ec6f8b88a4dc9722a7cd1395d428f70b4753efe9"
+    },
+    {
+      "path": "test-output/hydrographic-candidate-run-v1/command.json",
+      "bytes": 1342,
+      "sha256": "091b7a52aba671df175f59104f0147576cf5f775e9fe7161c01eeef8f8b5565b"
+    },
+    {
+      "path": "test-output/hydrographic-candidate-run-v1/profile.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    },
+    {
+      "path": "test-output/hydrographic-candidate-run-v1/resource.json",
+      "bytes": 2792,
+      "sha256": "1e66355d1973c4097d6dbe7f67a4f0daa4e11e1b8f41edbe9d6ae20806c9551a"
+    },
+    {
+      "path": "test-output/hydrographic-candidate-run-v1/run.json",
+      "bytes": 73,
+      "sha256": "444931d8e859e1a7daf33a28b3fc6e7e1089041e63797b5b7e034441bcbcfcc3"
+    },
+    {
+      "path": "test-output/hydrographic-candidate-run-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-candidate-run-v1/stdout.log",
+      "bytes": 116,
+      "sha256": "de9f765ebefbfaa7b8331ec2f9b65d45f6c8ef31635a5da4c2cb180dd71a638c"
+    },
+    {
+      "path": "test-output/hydrographic-case-adapter-run-v1/command.json",
+      "bytes": 798,
+      "sha256": "35bd654080aa4458d5b39332cfa86dd0670a3acf287bae1d22f3513f500529cd"
+    },
+    {
+      "path": "test-output/hydrographic-case-adapter-run-v1/resource.json",
+      "bytes": 2482,
+      "sha256": "6e58e84522142f293d4df2040f60002a5fca7c830ace552df2989855a4f21ff8"
+    },
+    {
+      "path": "test-output/hydrographic-case-adapter-run-v1/run.json",
+      "bytes": 64,
+      "sha256": "fd96038b90c1d3d54dad214b1d7ce7b01c3f06e995f8151f6d0acf3e7cc193e1"
+    },
+    {
+      "path": "test-output/hydrographic-case-adapter-run-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-case-adapter-run-v1/stdout.log",
+      "bytes": 56,
+      "sha256": "178b28ad382e782a461019a447159ad8505becd7e4f636d910e6fa2ceebb505f"
+    },
+    {
+      "path": "test-output/hydrographic-case-candidate-adapter-v1/labels.parquet",
+      "bytes": 29169,
+      "sha256": "c7a43e461978137ffa59b774c35b37dec0d1800f0d50ca366dab49c80ba42753"
+    },
+    {
+      "path": "test-output/hydrographic-case-candidate-adapter-v1/labels.source.json",
+      "bytes": 1866,
+      "sha256": "fabd062bc0377f0e2e78ff6de459775d6d1b85498bd444303c66924aa2381576"
+    },
+    {
+      "path": "test-output/hydrographic-case-candidate-adapter-v1/rows.json",
+      "bytes": 99977,
+      "sha256": "d7ca2eac4009d592d39c3c3bc23121fe04489927569d7aaeb59d1fb50625798d"
+    },
+    {
+      "path": "test-output/hydrographic-case-candidate-adapter-v2/labels.parquet",
+      "bytes": 29169,
+      "sha256": "c7a43e461978137ffa59b774c35b37dec0d1800f0d50ca366dab49c80ba42753"
+    },
+    {
+      "path": "test-output/hydrographic-case-candidate-adapter-v2/labels.source.json",
+      "bytes": 1866,
+      "sha256": "7c93f35fb7efb89e0d4cd9cdc3ea91fa104e0675844653d0369b8d1baaa178bf"
+    },
+    {
+      "path": "test-output/hydrographic-case-candidate-adapter-v2/rows.json",
+      "bytes": 99977,
+      "sha256": "d7ca2eac4009d592d39c3c3bc23121fe04489927569d7aaeb59d1fb50625798d"
+    },
+    {
+      "path": "test-output/hydrographic-case-preparation-v1/command.json",
+      "bytes": 604,
+      "sha256": "28d861d28305538c76f13799f37bb7c9a1430ae622e83e301e7ebaf6c43b0fee"
+    },
+    {
+      "path": "test-output/hydrographic-case-preparation-v1/resource.json",
+      "bytes": 2283,
+      "sha256": "34e317a9cbeefd55c05114ec0748f00735354ea832922395c780ceb0d6d871e1"
+    },
+    {
+      "path": "test-output/hydrographic-case-preparation-v1/run.json",
+      "bytes": 64,
+      "sha256": "3d175841af98ec736b5127d1f8bba81812fc16000131d60e205571ac8da4ef2c"
+    },
+    {
+      "path": "test-output/hydrographic-case-preparation-v1/stderr.log",
+      "bytes": 249,
+      "sha256": "36cae3b25f883e2fbfc621bafaa7634a8766f6986ac388efdd03139de1708266"
+    },
+    {
+      "path": "test-output/hydrographic-case-preparation-v1/stdout.log",
+      "bytes": 107,
+      "sha256": "ce31ed7cfd5255bcccf588a7f5b53ad3af35b05c3faa71d84e96c2269e5685fe"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/corrected-staging-code.py",
+      "bytes": 2879,
+      "sha256": "29a9d60b1f896e762115cdf365ac369ccf0502af4a3bddd8c142782e7f294c6e"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/corrected-staging.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/corrected-staging.stdout.log",
+      "bytes": 324,
+      "sha256": "19516804f02fb96f52391c791d7b63fcda835f0acec5c845dac86a7c156fb492"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/case.json",
+      "bytes": 122951,
+      "sha256": "64bf570102d0a1adc7cc819c16866ec2ff1dd38493681dbcdcc16ea0d4aaef48"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/command.json",
+      "bytes": 952,
+      "sha256": "4629662047f50fb38f844e186bfdf752bdacb3aa96ef4b740dbadf270aa0ec2b"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/copy-code.py",
+      "bytes": 1189,
+      "sha256": "82614686d5da254edadff2f1c5d852754229a8c3d79973ae707888cbd2a108c6"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/copy.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/copy.stdout.log",
+      "bytes": 101,
+      "sha256": "c27d4741f5e899fd28726c3e0f672c90375a44aa254290d1041b986ee830c00f"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/execution.json",
+      "bytes": 69362,
+      "sha256": "0930445140b194749ffa3e3cab0eff324f62f42d44538a7c9f9c4ded0bead0f3"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/hydrographic_label.rows.json",
+      "bytes": 117486,
+      "sha256": "f3db73f14633bde4d4bb85c350f70be22123ba7eebe84c881c12f3ae82cd00b8"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/imports.json",
+      "bytes": 3816,
+      "sha256": "1d3dd1bee7bd29067ca435f761d5af94dd8be8f6b148a22dd9eb81c6e5a33f89"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/bundled/hydrographic.mbtiles",
+      "bytes": 2093056,
+      "sha256": "8de811b83834625a8e52b35a04591900e5adc6234c368c38f3f0af55990f31c3"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/bundled/joined_bundler.log",
+      "bytes": 2775,
+      "sha256": "2a2fa90f9e0ae71dea0d61be8e84b8f7a569256d9c386c3e7bd73f7067b642af"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/execution.json",
+      "bytes": 12313,
+      "sha256": "756cf59c28e5da4c8ad2429faea2d2af1ac589232d1721e2d73c2209ec101b7c"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/flatgeobuf/hydrographic_label.fgb",
+      "bytes": 149536,
+      "sha256": "50d2bf32a63efa27bdf5ef48c84ae548357fa1900dc1bee1d67eb17a84d62d01"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/logs/hydrographic_label_export_to_fgb.log",
+      "bytes": 750,
+      "sha256": "1070eeadf11cc686cc0582ba1b3202f393020d33fd653ed9a949ddc91583b872"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/logs/hydrographic_label_export_to_mbtiles.log",
+      "bytes": 4873,
+      "sha256": "df43a121cf079c5fca923de6df040fb5fcb3535c72944b06a86d57fc283e4181"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/mbtiles/hydrographic_label.mbtiles",
+      "bytes": 2088960,
+      "sha256": "73a076274797bd995ebfbd6215525834ba78d32989d1f34f0c04b143405e8d8a"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/reference-export/summary.json",
+      "bytes": 685,
+      "sha256": "f1644f525b383460e59a718f65d963dbac7096646790ff638ccffbe0426bbcf8"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/stdout.log",
+      "bytes": 159,
+      "sha256": "8baf538fe899cb3244f7b649df302edbaa5206714f41ea821380d3f61b359d17"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/supervision.json",
+      "bytes": 5035,
+      "sha256": "4f1e8ea72bddcc147de4c070190b832451de1b1ede700026ecf057b05f2cb028"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/repeat/usgs-imported.rows.json",
+      "bytes": 775464,
+      "sha256": "dc1acffb0487a407c6b9f605df247e376fb3bd8cdc60c523a16287b6b49a6dfc"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/result.json",
+      "bytes": 514,
+      "sha256": "a353efb2ad8a298029406e4d7cdfe05ce5f5ac050359d2ef7fb040fb619aa486"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/case.json",
+      "bytes": 122921,
+      "sha256": "71e9344af7c111d16e1b690c02e055cb40b367848e83c418d38f6ae04d841cca"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/command.json",
+      "bytes": 961,
+      "sha256": "663d23ee321f6c4ab1df0f190739ac57cfc8acc39559242201634dd847d512a5"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/copy-code.py",
+      "bytes": 1197,
+      "sha256": "cadc9d1f7ccd21a8c3d5db33b0ba4e887fc67e925719b93f787d8c1f2921fc55"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/copy.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/copy.stdout.log",
+      "bytes": 101,
+      "sha256": "c27d4741f5e899fd28726c3e0f672c90375a44aa254290d1041b986ee830c00f"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/execution.json",
+      "bytes": 69415,
+      "sha256": "8294fe573d01951949b5aa73258c7b2c50b2eff51bbd1d3efa766888e9094f78"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/Hydrographic.txt",
+      "bytes": 2768,
+      "sha256": "41acd20d2fe6615df2c37a8ac6f6fe1ff580a2dbdf86ab5db1ef1cb9c614ba2d"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/hydrographic_label.rows.json",
+      "bytes": 117478,
+      "sha256": "65ec1779339d1ef25ca3516aceb25541c0b53f69cf2ab9034f7de63fa8ca2cd1"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/imports.json",
+      "bytes": 3824,
+      "sha256": "8d4a98c170a82e19121c3be321001e8ffb746d5c574cba5828f634e222911d33"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/bundled/hydrographic.mbtiles",
+      "bytes": 2093056,
+      "sha256": "e541364ebaaba5bb42e477bf938b2e726675847ee4ecd0d5455ebc03a0e7eca4"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/bundled/joined_bundler.log",
+      "bytes": 2777,
+      "sha256": "264c5487f08539c020e82e0518a22fa2f1efcf6cf7f27755fe54e117f7faf021"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/execution.json",
+      "bytes": 12328,
+      "sha256": "12d03c232f7d5473decce7adaea7a5c65a46be9fd0b3459e80f0539bf754f874"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/flatgeobuf/hydrographic_label.fgb",
+      "bytes": 149528,
+      "sha256": "b764a528fdac19998830d5f30fe50261ad93f304d0b14c0197e0b36cb66bc9b9"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/logs/hydrographic_label_export_to_fgb.log",
+      "bytes": 753,
+      "sha256": "fc4dca55d4b808f887b959cec388414a3ead1f7dd95660a552ea870d2dec02da"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/logs/hydrographic_label_export_to_mbtiles.log",
+      "bytes": 4876,
+      "sha256": "2d9eb5dcbb0e5e56245750550b9f7c59fd89383deb2d374d1addea781caf5040"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/mbtiles/hydrographic_label.mbtiles",
+      "bytes": 2080768,
+      "sha256": "a82eb040a5fcd0613ade38d85f0b8cd5faf2a37f6855d3491191d4f530115fd0"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/reference-export/summary.json",
+      "bytes": 686,
+      "sha256": "ac03b9d8ba4b09e91821efe8e53658370bc0487b1ef4759991600724a7ee2827"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/stdout.log",
+      "bytes": 160,
+      "sha256": "3b67e492047c5bfa46d1c8669c3363cb8ffaa2e00d4f72ed7a2f5231bb9c60a9"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/supervision.json",
+      "bytes": 5043,
+      "sha256": "fad89f359b00380a5f6411e43417cff405448fa8c4e51ac192e5d700cb6e7e49"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/reverse/usgs-imported.rows.json",
+      "bytes": 775464,
+      "sha256": "dc1acffb0487a407c6b9f605df247e376fb3bd8cdc60c523a16287b6b49a6dfc"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/row-controls.json",
+      "bytes": 716,
+      "sha256": "4e80e01ec5a7f21fd22cbed2a1fcf3272b718ea3234a1dec35feecfcbda99d24"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/run.json",
+      "bytes": 253,
+      "sha256": "be63e19ff19b8ac63ed11f80ce276db917f6e25325be01fac6c6c26fcd8c158e"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/run.py",
+      "bytes": 3445,
+      "sha256": "bc5645c66f8bda8a75686ba05a75fca5635ac4baa5ed90bb5ba263a00fa5b5e8"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/staging.json",
+      "bytes": 372,
+      "sha256": "ed979eb261a0c255e77927d07c79afc9cf6c0fa23c6583a7a37dd2a7e07cf1bd"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/staging.stderr.log",
+      "bytes": 514,
+      "sha256": "b7d6c6e0413eec7a82816a021dc5bf01accfd1c655bcccb092a1239c2d7bf16e"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/staging.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/case.json",
+      "bytes": 9700,
+      "sha256": "782943371ccca900c48ee0c37b3f595724c4bbc2a438d3c7f21d5b1c928e7a51"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/command.json",
+      "bytes": 966,
+      "sha256": "60e038d7bde08195a7a3ce84e5540230befa7ea588e566741a6603a07f78d91a"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/copy-code.py",
+      "bytes": 1202,
+      "sha256": "96153dca6576cdf039304c36a69142764b3882090f227f975d7f3542cf5a5f11"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/copy.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/copy.stdout.log",
+      "bytes": 101,
+      "sha256": "c27d4741f5e899fd28726c3e0f672c90375a44aa254290d1041b986ee830c00f"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/execution.json",
+      "bytes": 68585,
+      "sha256": "81cd65c88bdff221fd14997cd5cc1f24fc2ec3723c334eb8d56f3c00453d299a"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/hydrographic_label.rows.json",
+      "bytes": 104388,
+      "sha256": "36b7116341e832fd6d5a77fdd665ef68e1f66ad7492a275e1bc002bfcdc61a6d"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/imports.json",
+      "bytes": 3840,
+      "sha256": "b96efff1b431b5c57ca373bedac81a89f4b8e7cbaa928c384d4c5ca9fe7c6ada"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/bundled/hydrographic.mbtiles",
+      "bytes": 2015232,
+      "sha256": "fc2b8a115ea9d43558ce9ac7f4909f76772d6a0e0d2d5e0a23d44f9db2895a65"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/bundled/joined_bundler.log",
+      "bytes": 2693,
+      "sha256": "20f394379fa6bbb29029dae3612e6a0afebba160d10edf42aec2c0e3c443d151"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/execution.json",
+      "bytes": 12012,
+      "sha256": "12727e9a3ad85d42561917c9509f16d5dab9d24727df1fdc6a060d30ccab8a41"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/flatgeobuf/hydrographic_label.fgb",
+      "bytes": 135224,
+      "sha256": "88c821a0fdc7a6fdd61e7f24cc956fc85179a65db5cf52c39a80aad5ef3d83a3"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/logs/hydrographic_label_export_to_fgb.log",
+      "bytes": 761,
+      "sha256": "a0c49158b12173ea1f52d6e3a99c99ef294c2dc345385ce556ed4175787d8d5b"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/logs/hydrographic_label_export_to_mbtiles.log",
+      "bytes": 5084,
+      "sha256": "44f75f83e167312a3e598f413536e57841bca2576fe259c5ef22be5b28e0d823"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/mbtiles/hydrographic_label.mbtiles",
+      "bytes": 1998848,
+      "sha256": "483aa56bc08558144247b5e94cbff8db724f19fa9ef01fdc753662f593beb70b"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/reference-export/summary.json",
+      "bytes": 686,
+      "sha256": "5c91d2c04a2873f308066a95aa4716020d2aa7b542b99befa86150eebe577398"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/stdout.log",
+      "bytes": 162,
+      "sha256": "8186c67bbc7741abe9ca2c01096fc2f3f74afd04e3fc171f06d43f15fe2b1fca"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/supervision.json",
+      "bytes": 5047,
+      "sha256": "601e82a1b616adf24dc13bbbca0567d3700ae699335128c52537845b2be887ae"
+    },
+    {
+      "path": "test-output/hydrographic-extended-controls-v1/synthetic/usgs-imported.rows.json",
+      "bytes": 1182,
+      "sha256": "9d6104821a6104168b302a8206b9462e41fa3a2f5f7998b6ac88fddd66b749bc"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-adapter.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-adapter.stdout.log",
+      "bytes": 56,
+      "sha256": "178b28ad382e782a461019a447159ad8505becd7e4f636d910e6fa2ceebb505f"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-all-tile-comparison.stderr.log",
+      "bytes": 169,
+      "sha256": "4f27248803de9eeb2e78b1f82cd277cc15e53999bcaf30b8bcddb915c85b76e4"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-all-tile-comparison.stdout.log",
+      "bytes": 412,
+      "sha256": "c9ddac25ccf16609974dac7202af7e103db2d1a7b19722ef8f372aa5a0c83ac6"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-exact-payload-control.json",
+      "bytes": 147,
+      "sha256": "a9949d2d20ed78e79eab38c178c7b48f7d75b3c4ddb24fe7c76668157538720b"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-full-qa.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-full-qa.stdout.log",
+      "bytes": 491,
+      "sha256": "f7b3be372d1cf74f6287ff10d081a23b5b7fedaa8b2f76619a6548f25b58a3be"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-generate.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual-generate.stdout.log",
+      "bytes": 117,
+      "sha256": "820082c13a828f0d0ed82130b1abdf1ff2b6d6d4bae5e74159ae9d956f2d85c0"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual.comparison.json",
+      "bytes": 2196,
+      "sha256": "bdd9f0e628344b3dc6ad1dddd8d1738fce8cef894903f053449a0a1b0dd81c3c"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/actual.validation.json",
+      "bytes": 712,
+      "sha256": "7140c69d8db83f4787cd0614c24d26849cab906ee6a46e2f2ede15d193959f81"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/building-progress-snapshot.json",
+      "bytes": 192,
+      "sha256": "ccb8908c345ce8f68684091e7b1fd8f159b512376bcfe4c466bf3285ce182b3b"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/building-stage-snapshot.json",
+      "bytes": 843,
+      "sha256": "d88a2590ea78720eaec01b06ca83547b25a75b4afcc88f8fe1ecd0132f1e865c"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls-command.json",
+      "bytes": 532,
+      "sha256": "407796b43c6e5d01f15afc2c71f764ee71b72a3753f749163f69f8b174f81fd5"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls-resource.json",
+      "bytes": 2200,
+      "sha256": "091f3c86f0dcd226c621d2af21f667c1428a6d1e5616fb7fd8c324180a0218bf"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls-result.json",
+      "bytes": 6548,
+      "sha256": "38ac1860b8c2e22ad7f052133d86dc6fc27c9ee9fa77bf360283869f8b381e7f"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls-run.json",
+      "bytes": 73,
+      "sha256": "41fa3cd51c27c94daeab97eec3148c55ab1fb6cab995628ea33d9ca0284ebb70"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls-stages.json",
+      "bytes": 6195,
+      "sha256": "3ed525d9bacdf40777dbfa021e08bf62407d3da3130f56a4bf1a67e3d0d50332"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/controls.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/country-sequence-snapshot.json",
+      "bytes": 220,
+      "sha256": "b100201b194ac9818f73208eafca654a135d5045be431888b49771db0fec5705"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/live-memory-snapshot.json",
+      "bytes": 180,
+      "sha256": "ae0061b3df97c0222992889ba987c4d01de5d43da408b45c057cb8d5202678d6"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/live-process-snapshot.json",
+      "bytes": 1745,
+      "sha256": "7758784b092a453333efa34a117e60094a0c7b9619f1ebe163ff0086f61baa41"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-pin-check.json",
+      "bytes": 181,
+      "sha256": "b660755f1e8fbd4fa6d33434ded94164ce55edd59fd674192b9b8140c65137e7"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-pin-check.py",
+      "bytes": 1029,
+      "sha256": "ba5e2100408397da9dcd862b160386ad67571b5fd6ffe32a0900395abdfe0f1f"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-pin-check.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-pin-check.stdout.log",
+      "bytes": 171,
+      "sha256": "37a0ec330a56d8ce1bb3e6f4a545a75b0fde301e534c5ad367119716ff7433b5"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-repeat-all-tiles.stderr.log",
+      "bytes": 169,
+      "sha256": "f9b83fb05ea5cb4750037032a786f7f9966ef56c41e8482d23d56c1efcbdbce7"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-repeat-all-tiles.stdout.log",
+      "bytes": 419,
+      "sha256": "1e005f08017dd4037d4aec9b6cb4fd160466bd36a576b76dc578c67ec6ad26ba"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/native-repeat.comparison.json",
+      "bytes": 2257,
+      "sha256": "93638c53064879df3a42da1ea008bdd88b1cb9a2efa74e49cce17a043c96ddc1"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/original-projection.cpp",
+      "bytes": 5748,
+      "sha256": "dc96fe1e617f489cb013cfbd2d6070941e5d5ee54b4e1c9717ff89ce1298193a"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/production-self-test.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/production-self-test.stdout.log",
+      "bytes": 155,
+      "sha256": "bcd24efd14a3cc33bf1bc0d30793ad2c86bcf552404da801746c9cff9789c2b7"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/profile.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/protected-pins-check.json",
+      "bytes": 221,
+      "sha256": "7a14c37746bac9925ad7ec746d90afb04754f96b29a11cd3e238fde25f46b4c1"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/python-all.stderr.log",
+      "bytes": 204,
+      "sha256": "da4c5f3f4cb018967de64e47eae97d20f3527c46d420b8ab6cd2ad24068437fb"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/python-all.stdout.log",
+      "bytes": 622,
+      "sha256": "8eb8ee90fb111bae8195bc2c735d33d4a2a1ea7d4658f540206c7c241f3d76e8"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/run-controls.py",
+      "bytes": 4171,
+      "sha256": "d209a639f16f2759f853b09417cfb95a45f5612ca06e1ba456de5fbc1ac012bc"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/test-runner.py",
+      "bytes": 659,
+      "sha256": "ca6b36029d71362403f70c967b1832e9016cbc1a9c41fd5d4a15644af11f337b"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/tests-result.json",
+      "bytes": 559,
+      "sha256": "d0ebc930e1ef213a593f1ef876457337e019408c14c92dc293989cff7ab25fc9"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/tests-run.json",
+      "bytes": 262,
+      "sha256": "2626cc43c57c61a7921db8b2ec5b7add668628c5987895b42f8d80cdfb1f973f"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/tests.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/tests.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-adapter.command.json",
+      "bytes": 820,
+      "sha256": "0bf72ac2478c702e700e2ba613d678817ddc7b7a4473885d5a1c6a8f91138890"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-adapter.resource.json",
+      "bytes": 2485,
+      "sha256": "640acf088f1444ef9297c75f08a7cb87b92217cab2fb7fd292fd8da19fded92c"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-adapter.run.json",
+      "bytes": 73,
+      "sha256": "a013df451ee0e9f40ec7c52a8a496a60a8ffbd3341fe35a88c14d6f08b087e06"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-adapter.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-adapter.stdout.log",
+      "bytes": 55,
+      "sha256": "2dc87fee63567040671b3191c37d076b8d09f4860db135f38843343974ac8063"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-all-tile-comparison.stderr.log",
+      "bytes": 168,
+      "sha256": "484c799ef6a4597d8eba6c982a8101b95bb2b3b0b6a570bcadd3d1e5449860d6"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-all-tile-comparison.stdout.log",
+      "bytes": 410,
+      "sha256": "f98de351c2fbd4f6452466d4aabbc340347bf421f64b9377b2282ca229470239"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-full-qa.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-full-qa.stdout.log",
+      "bytes": 492,
+      "sha256": "ffbcd0e39d59f6c4a6158a8fee4b9baa4da4a8a9c8bd1dfc0f31b5b249b4ce73"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-generate.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped-generate.stdout.log",
+      "bytes": 118,
+      "sha256": "56fdbf0669d3fbd32bf5b75db50b301ca3e8fc48583c11d44d468f37c784302e"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped.comparison.json",
+      "bytes": 2236,
+      "sha256": "40d44761f8ff80d6ff14a3425abbf9e58a3676937a02d6f235acfac925fb90f2"
+    },
+    {
+      "path": "test-output/hydrographic-fixed-verification-v1/wrapped.validation.json",
+      "bytes": 713,
+      "sha256": "df69571a5d1ff78661eb4e01aa8eb87850713402569b6997819a99882717c839"
+    },
+    {
+      "path": "test-output/hydrographic-focused-tests-v1/result.json",
+      "bytes": 230,
+      "sha256": "cf16e5aca5b10dce44bf7b0a13eadcd5b85e80d950969e071292145e4972a18c"
+    },
+    {
+      "path": "test-output/hydrographic-focused-tests-v1/stderr.log",
+      "bytes": 106,
+      "sha256": "bc02917d91a8d90c645c07979363570a8383fbbef5477cfe0b19a5f01926e8cd"
+    },
+    {
+      "path": "test-output/hydrographic-focused-tests-v1/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/candidate.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/candidate.stdout.log",
+      "bytes": 490,
+      "sha256": "2823edb285fc8b1bb54c6622b887880c1ff17634e7427a1f9a823ddef1f8a660"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/candidate.validation.json",
+      "bytes": 711,
+      "sha256": "5ce580fcd3c4599cdb9f8288bf6a2121e8577bed5ce548dad39cadc5213696b1"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/command.json",
+      "bytes": 506,
+      "sha256": "39b7b8c54cb3bd305f1ba3493635e24a0f49fe1bd968ebccd84fecf8e67967fa"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/comparison.json",
+      "bytes": 6883,
+      "sha256": "7c55c8b99e7f1b162dc1a77692872509cba2fe6cc4973ca395919c5ecc9841fd"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/comparison.stderr.log",
+      "bytes": 169,
+      "sha256": "5c0cc29b9466dda09a965f22f27cb380f33c57e82d03eac332580452eb51ce62"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/comparison.stdout.log",
+      "bytes": 400,
+      "sha256": "0ccb0a5eedf8533612fde67bf59f27b5bf07b0adb61930ceecc683af5596fc46"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/explain.mjs",
+      "bytes": 3500,
+      "sha256": "ba6b29e1fe399904b5d73c0abe98b37e64c43fc284d60ea1f5f34c998e25c1da"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/reference.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/reference.stdout.log",
+      "bytes": 490,
+      "sha256": "039d92333f71b2b58d2d658dee3bc87951058c1b4d1323f9eb4552dc3f7ce129"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/reference.validation.json",
+      "bytes": 739,
+      "sha256": "00c87f276d789f140b66c4f8fa6d355f3b295884a2bbc8f716d41997505c8b85"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/residuals-and-carriers.json",
+      "bytes": 5701,
+      "sha256": "a1681e2b060ad86f2b688ee44e5aae0102e0f9ff68e05372ac998769cf9b219c"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/resource.json",
+      "bytes": 2187,
+      "sha256": "fc54b9df85061d45113027528622be8ee64a35a08f2e33ce44b40502f5228dfb"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/result.json",
+      "bytes": 2364,
+      "sha256": "36d531a905a8a5ed23ebd4b6f3d8ad2a0c668a2a3e65d90600d36248574f2737"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/run.json",
+      "bytes": 64,
+      "sha256": "a45a09d14eada31b12ef3f197aa8d7cac62846b4f03e52c6d28b85a21ebc3a86"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/run.py",
+      "bytes": 1814,
+      "sha256": "49dfd52ae97dbfa56d6db2b9fb2e20c2b8c985d3f9194002df47f54938cbb47f"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-mvt-comparison-v1/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-native-case-v1/case.json",
+      "bytes": 122951,
+      "sha256": "64bf570102d0a1adc7cc819c16866ec2ff1dd38493681dbcdcc16ea0d4aaef48"
+    },
+    {
+      "path": "test-output/hydrographic-native-case-v1/DomesticNames_National.txt",
+      "bytes": 915890,
+      "sha256": "2c7e39dac86711b49817aac2dc2cbe0c2db811d46c3e5fcf4927a2f7d50b0a87"
+    },
+    {
+      "path": "test-output/hydrographic-native-case-v1/Hydrographic.txt",
+      "bytes": 2768,
+      "sha256": "dbdb6e36871b81bcd463b8f9dccf9f2f6c0355f9da36d23b25e79571b4fcbbb9"
+    },
+    {
+      "path": "test-output/hydrographic-native-case-v1/natural-earth.gpkg",
+      "bytes": 63459328,
+      "sha256": "a8409abce9d8a3c56b8c4276ea3bfd5df7424c7140d180f62fac98662623a1f9"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/case-adapter-before.py",
+      "bytes": 4677,
+      "sha256": "50e90fed396f8114838be730b7daae5e071d27522e464bb936d3d0c7cb5bd568"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/command.json",
+      "bytes": 916,
+      "sha256": "03a91f6a30987c2c31b3ca9edf111816737be1fe3e10ae4c9fd99e769ad6d898"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/copy.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/copy.stdout.log",
+      "bytes": 744,
+      "sha256": "4f07425887737eaff329f06f27608694efcd11c7cb1ae33ae160a2fc86e378c3"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/execution.json",
+      "bytes": 69092,
+      "sha256": "ba6af8fd26126608b2cdbc272483864b5c95fdf9751abe3e5a0a9cf570a99b62"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/hydrographic_label.rows.json",
+      "bytes": 117486,
+      "sha256": "f3db73f14633bde4d4bb85c350f70be22123ba7eebe84c881c12f3ae82cd00b8"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/import-logs/ne_10m_geography_marine_polys_ne_10m_geography_marine_polys_import.log",
+      "bytes": 551,
+      "sha256": "3c65febdbca24e2bc9668fae56e413df9504ee5d87c6da9dc40186f02c48c49b"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/import-logs/ne_10m_lakes_ne_10m_lakes_import.log",
+      "bytes": 483,
+      "sha256": "5f8ada705f3dd9bce29e99e85b2234837244dfeda210abd450ca612688f492de"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/import-logs/nga_geonames_hydrographic_nga_geonames_hydrographic_import.log",
+      "bytes": 620,
+      "sha256": "e4f630c589abdb36da331163e1085c4bb18d70d754f9b14662d3efed269f76fb"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/import-logs/usgs_domestic_names_usgs_domestic_names_import.log",
+      "bytes": 618,
+      "sha256": "fb2068f5161370e981812906be8d2e01c5f2323543c50f3ef0237aa049cac980"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/imports.json",
+      "bytes": 3720,
+      "sha256": "089d69246fdfb32d1408594442cf2cc186dc44d464e492a1796bd8c5098fd9e9"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/production-adapter-before.py",
+      "bytes": 10307,
+      "sha256": "edf3d7ee3b6cf75d77ac97da95ff266f8e30144c9e0794260c617763564f894a"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/bundled/hydrographic.mbtiles",
+      "bytes": 2093056,
+      "sha256": "458a959042c046eaafd92e24b5cfceafcfd0455bdf7743def469593ee0fef6f9"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/bundled/joined_bundler.log",
+      "bytes": 2751,
+      "sha256": "668529f5ada322f54fbca95b09c86373a3c2f063be3c58ef74548ea4bbf73b79"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/execution.json",
+      "bytes": 12133,
+      "sha256": "cab71c6985a7c65bef87da9f045157baaf741844283a1d2b5386e7862c4ee73a"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/flatgeobuf/hydrographic_label.fgb",
+      "bytes": 149536,
+      "sha256": "50d2bf32a63efa27bdf5ef48c84ae548357fa1900dc1bee1d67eb17a84d62d01"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/logs/hydrographic_label_export_to_fgb.log",
+      "bytes": 714,
+      "sha256": "6e118d5f931ddbabe885b76ebe4cbf3d4333fb45b4e8ce84928edf736e023a29"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/logs/hydrographic_label_export_to_mbtiles.log",
+      "bytes": 4837,
+      "sha256": "26621bd6c0043dc592b508f54168f26d7099bfe09ab1419a58ada8bcf0d384c0"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/mbtiles/hydrographic_label.mbtiles",
+      "bytes": 2088960,
+      "sha256": "04dbfbf175c1ac9835984f632b7d503e32420075ce17ce3b6c688928cd31d546"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/reference-export/summary.json",
+      "bytes": 686,
+      "sha256": "9a46102b324ed8dc56e16aabf21fbf728652e8662588ae2605c6ed1f0cae9875"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/run.json",
+      "bytes": 212,
+      "sha256": "b0bbd39b9fd8848ebb924e3ff8011dda589b47ce4b5f3634d795b1fa6d2ed02e"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/staging.json",
+      "bytes": 204,
+      "sha256": "111390f4678795494a3d7eee0415ab0c88d0c3a506647b9b61700e4218244f3b"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/staging.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/staging.stdout.log",
+      "bytes": 190,
+      "sha256": "801c81729a293eb8fcb28395c02d6ee8ceca2522e933cd100a4d27159365ae56"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/stdout.log",
+      "bytes": 147,
+      "sha256": "7918d3dda98938862e8d20fedb5ee0d2303dbb9bfe47a882bbec96e204cfe138"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/supervision.json",
+      "bytes": 5005,
+      "sha256": "66948c6fd1894e63ab9ed9935fbe4fe83f68db2bafd2d18c72c84d6e6bc6deae"
+    },
+    {
+      "path": "test-output/hydrographic-native-run-v1/usgs-imported.rows.json",
+      "bytes": 775464,
+      "sha256": "dc1acffb0487a407c6b9f605df247e376fb3bd8cdc60c523a16287b6b49a6dfc"
+    },
+    {
+      "path": "test-output/hydrographic-python-suite-v1/command.json",
+      "bytes": 157,
+      "sha256": "c0db9725096b8cf134d900d234fb4b3ee2bb342b1e309e3a82de1cf531ee5a12"
+    },
+    {
+      "path": "test-output/hydrographic-python-suite-v1/run.json",
+      "bytes": 189,
+      "sha256": "69e7b9a81444765e3ffc6f04885d023daa876548af58d1c1a31f805893f0f7e8"
+    },
+    {
+      "path": "test-output/hydrographic-python-suite-v1/stderr.log",
+      "bytes": 203,
+      "sha256": "91c02fe676a5c3a93dc433028db17f45546cf791a7fc5e4634886276a569fd0a"
+    },
+    {
+      "path": "test-output/hydrographic-python-suite-v1/stdout.log",
+      "bytes": 622,
+      "sha256": "b413790249cfdc6e9f73652d356dae97bfe89e7de2015c30454bd27275162bdb"
+    },
+    {
+      "path": "test-output/hydrographic-row-comparison-v1/command.json",
+      "bytes": 496,
+      "sha256": "bb8535c814cbe13ba2d10a78f520861a5f417b0b93bd742a1164ddc6b178f0b6"
+    },
+    {
+      "path": "test-output/hydrographic-row-comparison-v1/result.json",
+      "bytes": 1202,
+      "sha256": "b04aa0bba25e04376a0f25044a2233d75d8dacf6f6c72b1be868f97e6feb93e5"
+    },
+    {
+      "path": "test-output/hydrographic-source-outcomes-v1/result.json",
+      "bytes": 6744,
+      "sha256": "9469b8197a2de80712c9f005cbc8a606081063b8d7ae4a8ae52bdbe01b2d1abf"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/candidate.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/candidate.stdout.log",
+      "bytes": 491,
+      "sha256": "3a703c2c43cdf9753de5941c2e774b78b59ae3e7fd5231415790986c5a8c9fb2"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/candidate.validation.json",
+      "bytes": 712,
+      "sha256": "f0106a220e8ebe60dbe94268f22f5455ca0bc6bc4f7a63dbeb146648c810e8df"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/command.json",
+      "bytes": 508,
+      "sha256": "29be6b52930a5fd0ad7d5007fe28be52e14e43fb5b13cdd59815128219f62122"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/comparison.json",
+      "bytes": 11136,
+      "sha256": "5cf3683b3c274451508c187cc1ff6729c7dbdf3563947373e967fbceb62c8539"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/comparison.stderr.log",
+      "bytes": 168,
+      "sha256": "c227026f74b6206fc7191b18b96578be40ab2702a47d913a07d669967da8c221"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/comparison.stdout.log",
+      "bytes": 401,
+      "sha256": "d38eca1061918d83f0acb372d1bf159b85422e450e663d84f4a7c6467b1830b3"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/points.mjs",
+      "bytes": 1187,
+      "sha256": "26a0671b5b990a01b24b5ae49b069cd2e2d763b749ab59b05b472fb78646ae12"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/reference.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/reference.stdout.log",
+      "bytes": 491,
+      "sha256": "aaa49c641cfbaa896eee6cddfdf9bbd71b458f59d1086398b0399dad4521bee4"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/reference.validation.json",
+      "bytes": 757,
+      "sha256": "77ef7a622c2ad103cb303c5f77eb92660fbdcb681a86e1d21881a24851bbc09f"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/resource.json",
+      "bytes": 2187,
+      "sha256": "7d09f82e94c410b4b445a7ed6a2f3c28d6cc28c4cac2725146e9411928b66c0b"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/result.json",
+      "bytes": 2420,
+      "sha256": "411038964e3e33be6fe7d1fc9ce32730391bb578d1c5fc6516a1bdeb83572934"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/run.json",
+      "bytes": 73,
+      "sha256": "98ae73c4de81fbdb339c6f4d3a5e99a572dfd18c14a191f943364c48aa8d18bc"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/run.py",
+      "bytes": 1858,
+      "sha256": "ccb8149adac3a34fd460f38c203419344be53b99ac5dc2fb3085995b5941766b"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-wrap-comparison-v1/synthetic-points.json",
+      "bytes": 24688,
+      "sha256": "41e70d3f1e6302464fc6f22322394d954e988e2500318edff6748354d11ab483"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-adapter-run-v1/command.json",
+      "bytes": 805,
+      "sha256": "e16adb60eebed37d14550c3052112dfd39e323c2564074a8e5ab9ae6bb803b94"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-adapter-run-v1/resource.json",
+      "bytes": 2486,
+      "sha256": "7084a81da0715a2e6d01e84379231b674f957227c1c80c6c4a0c44a1d0d82722"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-adapter-run-v1/run.json",
+      "bytes": 64,
+      "sha256": "196cc9209e77cb05d441ede286a278b483e9cff993ac0f2bbb4c61fa6c70251b"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-adapter-run-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-adapter-run-v1/stdout.log",
+      "bytes": 55,
+      "sha256": "2dc87fee63567040671b3191c37d076b8d09f4860db135f38843343974ac8063"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-adapter-v1/labels.parquet",
+      "bytes": 25898,
+      "sha256": "832e22a1236b9d6313a2c9ba24a56b0b6106f907a38cd03c5cd9a02ad52b0be2"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-adapter-v1/labels.source.json",
+      "bytes": 1772,
+      "sha256": "38c06000632e4c85cc8469e9698d4b257a32440e887927ab8af262a358a55844"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-adapter-v1/rows.json",
+      "bytes": 90129,
+      "sha256": "ab11d5f6d1165a84747c2be67dd912807417ee6c0b54161ac0296169b72dc723"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-adapter-v2/labels.parquet",
+      "bytes": 25891,
+      "sha256": "7cc4629c4161e6c22c1f8b3b7c5c3bbb4bdae54607f3f61076eca72055211024"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-adapter-v2/labels.source.json",
+      "bytes": 1772,
+      "sha256": "81d3e82cea012e9a32a0d2f3ecf825ec9133b00d77da9af90a8f624fc02f7b87"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-adapter-v2/rows.json",
+      "bytes": 90120,
+      "sha256": "d5c280495642b058a2d0d03d68fd7223d3b1b4e536c36ebc44a12eeea4075d19"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-run-v1/command.json",
+      "bytes": 1363,
+      "sha256": "6ade3ae6ec1e7e3664700917a0da3dcce222677bc6b35751db055cf42a64d703"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-run-v1/profile.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-run-v1/resource.json",
+      "bytes": 2796,
+      "sha256": "16c32c5d3d68339f80091d1d59dee458b8d8068045f5130526bc0350cc621ef6"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-run-v1/run.json",
+      "bytes": 73,
+      "sha256": "b3efc7b59d94c969685a4891ef88891e92559155e99a3ac75fe01f4014a66e6f"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-run-v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-candidate-run-v1/stdout.log",
+      "bytes": 117,
+      "sha256": "4c6ab76d59c00e499634127b0d0a65c9a70cf1f51ba4d78a98ff21565af55a2f"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-case-v2/case.json",
+      "bytes": 9700,
+      "sha256": "782943371ccca900c48ee0c37b3f595724c4bbc2a438d3c7f21d5b1c928e7a51"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-case-v2/DomesticNames_National.txt",
+      "bytes": 874,
+      "sha256": "b58960fb554b0d5b99891fe3b670058b86b14423191eff3b1cc0626d3a143cb4"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-case-v2/Hydrographic.txt",
+      "bytes": 162,
+      "sha256": "a468295043b85dfb6a41571945ec6bf87c9e7e7c82aa1a727c88c57b53e91345"
+    },
+    {
+      "path": "test-output/hydrographic-wrapped-case-v2/natural-earth.gpkg",
+      "bytes": 63459328,
+      "sha256": "a8409abce9d8a3c56b8c4276ea3bfd5df7424c7140d180f62fac98662623a1f9"
+    },
+    {
+      "path": "test-output/performance/hydrographic_actual_fixed_v1/metrics.json",
+      "bytes": 3284,
+      "sha256": "ec0993b4c18a82f3a1ee6e8dfe3b93bbcc3521a2cea6336b205de52e771b693a"
+    },
+    {
+      "path": "test-output/performance/hydrographic_actual_fixed_v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/performance/hydrographic_actual_fixed_v1/stdout.log",
+      "bytes": 31134,
+      "sha256": "6a61b4fd9f5738db89ed03338461b2c65bc7e69255ca703119fde69039449dd5"
+    },
+    {
+      "path": "test-output/performance/hydrographic_native_case_v1/metrics.json",
+      "bytes": 3658,
+      "sha256": "b8258873d4cc1bac71cb4528746bf37d0155300da83fc583685ca1957f8eb5f4"
+    },
+    {
+      "path": "test-output/performance/hydrographic_native_case_v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/performance/hydrographic_native_case_v1/stdout.log",
+      "bytes": 31126,
+      "sha256": "e99886a074de4a17163ab644644b8ffe4b98b8f62e24e7298643f548cdb3f514"
+    },
+    {
+      "path": "test-output/performance/hydrographic_wrapped_case_v1/metrics.json",
+      "bytes": 3287,
+      "sha256": "da1991d60e29924801f6a1d0f6f767dfb3977ede89e199cdd72b981830956367"
+    },
+    {
+      "path": "test-output/performance/hydrographic_wrapped_case_v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/performance/hydrographic_wrapped_case_v1/stdout.log",
+      "bytes": 31098,
+      "sha256": "90f74dc6ede6ff516109de881e7efa002a000fd7794006241a1a65418ea5ad75"
+    },
+    {
+      "path": "test-output/performance/hydrographic_wrapped_fixed_v1/metrics.json",
+      "bytes": 3297,
+      "sha256": "24618486accbaf5b010e1488c3d4345a6e7a8fd3e12e7af5bba0160df9ab7e15"
+    },
+    {
+      "path": "test-output/performance/hydrographic_wrapped_fixed_v1/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test-output/performance/hydrographic_wrapped_fixed_v1/stdout.log",
+      "bytes": 31088,
+      "sha256": "fd7698793b1e14d9432dab1547cd38c191bc87f0b9d792cf955f1a4af0f7e864"
+    }
+  ]
+}

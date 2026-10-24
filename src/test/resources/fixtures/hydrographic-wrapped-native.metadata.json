@@ -1,0 +1,6 @@
+{
+  "fixtureSha256": "b9ae3ff13320cde6f5b0c132d9a25e463f04f7b6d745fbea5431d784fbe486bd",
+  "nativeBundleSha256": "fc2b8a115ea9d43558ce9ac7f4909f76772d6a0e0d2d5e0a23d44f9db2895a65",
+  "nativeExecutionSha256": "81cd65c88bdff221fd14997cd5cc1f24fc2ec3723c334eb8d56f3c00453d299a",
+  "scope": "Synthetic inputs and actual original SQL/export/bundle MVT coordinates; no candidate-derived expected coordinates"
+}

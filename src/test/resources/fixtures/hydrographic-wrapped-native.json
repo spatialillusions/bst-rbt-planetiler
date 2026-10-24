@@ -1,0 +1,888 @@
+{
+  "kind": "original-usgs-projection-mvt-controls-v1",
+  "targetAbtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "tippecanoeCommit": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "nativeBundleSha256": "fc2b8a115ea9d43558ce9ac7f4909f76772d6a0e0d2d5e0a23d44f9db2895a65",
+  "nativeExecutionSha256": "81cd65c88bdff221fd14997cd5cc1f24fc2ec3723c334eb8d56f3c00453d299a",
+  "sourceScope": "Explicit synthetic eligible wrapped-longitude positives and source-filter negatives with source field names and complete unchanged prepared NE context; not retrieved USGS/NGA records.",
+  "cases": [
+    {
+      "source": {
+        "feature_id": "990000001",
+        "feature_name": "RBT synthetic east wrap",
+        "feature_class": "Stream",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "51",
+        "prim_long_dec": "181.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": [
+        {
+          "z": 9,
+          "x": 1,
+          "y": 171,
+          "geometry": [
+            [
+              [
+                2458,
+                1663
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "stream(s)",
+            "desig_cd": "STM",
+            "name": "RBT synthetic east wrap"
+          }
+        },
+        {
+          "z": 10,
+          "x": 3,
+          "y": 342,
+          "geometry": [
+            [
+              [
+                819,
+                3327
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "stream(s)",
+            "desig_cd": "STM",
+            "name": "RBT synthetic east wrap"
+          }
+        },
+        {
+          "z": 11,
+          "x": 6,
+          "y": 685,
+          "geometry": [
+            [
+              [
+                1638,
+                2557
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "stream(s)",
+            "desig_cd": "STM",
+            "name": "RBT synthetic east wrap"
+          }
+        },
+        {
+          "z": 12,
+          "x": 12,
+          "y": 1371,
+          "geometry": [
+            [
+              [
+                3277,
+                1019
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "stream(s)",
+            "desig_cd": "STM",
+            "name": "RBT synthetic east wrap"
+          }
+        },
+        {
+          "z": 13,
+          "x": 25,
+          "y": 2742,
+          "geometry": [
+            [
+              [
+                9830,
+                8150
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "stream(s)",
+            "desig_cd": "STM",
+            "name": "RBT synthetic east wrap"
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "feature_id": "990000002",
+        "feature_name": "RBT synthetic west wrap",
+        "feature_class": "Lake",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "52",
+        "prim_long_dec": "-181.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": [
+        {
+          "z": 9,
+          "x": 510,
+          "y": 169,
+          "geometry": [
+            [
+              [
+                1638,
+                497
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "lake",
+            "desig_cd": "LK",
+            "name": "RBT synthetic west wrap"
+          }
+        },
+        {
+          "z": 10,
+          "x": 1020,
+          "y": 338,
+          "geometry": [
+            [
+              [
+                3277,
+                994
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "lake",
+            "desig_cd": "LK",
+            "name": "RBT synthetic west wrap"
+          }
+        },
+        {
+          "z": 11,
+          "x": 2041,
+          "y": 676,
+          "geometry": [
+            [
+              [
+                2458,
+                1988
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "lake",
+            "desig_cd": "LK",
+            "name": "RBT synthetic west wrap"
+          }
+        },
+        {
+          "z": 12,
+          "x": 4083,
+          "y": 1352,
+          "geometry": [
+            [
+              [
+                819,
+                3976
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "lake",
+            "desig_cd": "LK",
+            "name": "RBT synthetic west wrap"
+          }
+        },
+        {
+          "z": 13,
+          "x": 8166,
+          "y": 2705,
+          "geometry": [
+            [
+              [
+                6554,
+                15421
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "lake",
+            "desig_cd": "LK",
+            "name": "RBT synthetic west wrap"
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "feature_id": "990000003",
+        "feature_name": "RBT synthetic double east wrap",
+        "feature_class": "Spring",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "53",
+        "prim_long_dec": "540.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": [
+        {
+          "z": 9,
+          "x": 255,
+          "y": 166,
+          "geometry": [
+            [
+              [
+                4096,
+                3215
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 9,
+          "x": 256,
+          "y": 166,
+          "geometry": [
+            [
+              [
+                0,
+                3215
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 10,
+          "x": 511,
+          "y": 333,
+          "geometry": [
+            [
+              [
+                4096,
+                2334
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 10,
+          "x": 512,
+          "y": 333,
+          "geometry": [
+            [
+              [
+                0,
+                2334
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 11,
+          "x": 1023,
+          "y": 667,
+          "geometry": [
+            [
+              [
+                4096,
+                572
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 11,
+          "x": 1024,
+          "y": 667,
+          "geometry": [
+            [
+              [
+                0,
+                572
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 12,
+          "x": 2047,
+          "y": 1334,
+          "geometry": [
+            [
+              [
+                4096,
+                1145
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 12,
+          "x": 2048,
+          "y": 1334,
+          "geometry": [
+            [
+              [
+                0,
+                1145
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 13,
+          "x": 4095,
+          "y": 2668,
+          "geometry": [
+            [
+              [
+                16384,
+                9160
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        },
+        {
+          "z": 13,
+          "x": 4096,
+          "y": 2668,
+          "geometry": [
+            [
+              [
+                0,
+                9160
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "spring(s)",
+            "desig_cd": "SPNG",
+            "name": "RBT synthetic double east wrap"
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "feature_id": "990000004",
+        "feature_name": "RBT synthetic double west wrap",
+        "feature_class": "Canal",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "54",
+        "prim_long_dec": "-540.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": [
+        {
+          "z": 9,
+          "x": 255,
+          "y": 164,
+          "geometry": [
+            [
+              [
+                4096,
+                1613
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 9,
+          "x": 256,
+          "y": 164,
+          "geometry": [
+            [
+              [
+                0,
+                1613
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 10,
+          "x": 511,
+          "y": 328,
+          "geometry": [
+            [
+              [
+                4096,
+                3226
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 10,
+          "x": 512,
+          "y": 328,
+          "geometry": [
+            [
+              [
+                0,
+                3226
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 11,
+          "x": 1023,
+          "y": 657,
+          "geometry": [
+            [
+              [
+                4096,
+                2356
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 11,
+          "x": 1024,
+          "y": 657,
+          "geometry": [
+            [
+              [
+                0,
+                2356
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 12,
+          "x": 2047,
+          "y": 1315,
+          "geometry": [
+            [
+              [
+                4096,
+                616
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 12,
+          "x": 2048,
+          "y": 1315,
+          "geometry": [
+            [
+              [
+                0,
+                616
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 13,
+          "x": 4095,
+          "y": 2630,
+          "geometry": [
+            [
+              [
+                16384,
+                4928
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        },
+        {
+          "z": 13,
+          "x": 4096,
+          "y": 2630,
+          "geometry": [
+            [
+              [
+                0,
+                4928
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "canal",
+            "desig_cd": "CNL",
+            "name": "RBT synthetic double west wrap"
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "feature_id": "990000005",
+        "feature_name": "RBT synthetic in-range",
+        "feature_class": "Bay",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "55",
+        "prim_long_dec": "179.5",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": [
+        {
+          "z": 9,
+          "x": 511,
+          "y": 161,
+          "geometry": [
+            [
+              [
+                1183,
+                3869
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "bay(s)",
+            "desig_cd": "BAY",
+            "name": "RBT synthetic in-range"
+          }
+        },
+        {
+          "z": 10,
+          "x": 1022,
+          "y": 323,
+          "geometry": [
+            [
+              [
+                2367,
+                3641
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "bay(s)",
+            "desig_cd": "BAY",
+            "name": "RBT synthetic in-range"
+          }
+        },
+        {
+          "z": 11,
+          "x": 2045,
+          "y": 647,
+          "geometry": [
+            [
+              [
+                637,
+                3187
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "bay(s)",
+            "desig_cd": "BAY",
+            "name": "RBT synthetic in-range"
+          }
+        },
+        {
+          "z": 12,
+          "x": 4090,
+          "y": 1295,
+          "geometry": [
+            [
+              [
+                1274,
+                2278
+              ]
+            ]
+          ],
+          "extent": 4096,
+          "properties": {
+            "class": "bay(s)",
+            "desig_cd": "BAY",
+            "name": "RBT synthetic in-range"
+          }
+        },
+        {
+          "z": 13,
+          "x": 8180,
+          "y": 2591,
+          "geometry": [
+            [
+              [
+                10195,
+                1837
+              ]
+            ]
+          ],
+          "extent": 16384,
+          "properties": {
+            "class": "bay(s)",
+            "desig_cd": "BAY",
+            "name": "RBT synthetic in-range"
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "feature_id": "990000006",
+        "feature_name": "RBT synthetic rejected variant",
+        "feature_class": "Lake",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Variant",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "56",
+        "prim_long_dec": "182.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": []
+    },
+    {
+      "source": {
+        "feature_id": "990000007",
+        "feature_name": "RBT synthetic rejected summit",
+        "feature_class": "Summit",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "57",
+        "prim_long_dec": "183.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": []
+    },
+    {
+      "source": {
+        "feature_id": "990000008",
+        "feature_name": "",
+        "feature_class": "Stream",
+        "state_name": "",
+        "state_numeric": "",
+        "county_name": "",
+        "county_numeric": "",
+        "map_name": "",
+        "date_created": "",
+        "date_edited": "",
+        "bgn_type": "Official",
+        "bgn_authority": "",
+        "bgn_date": "",
+        "prim_lat_dms": "",
+        "prim_long_dms": "",
+        "prim_lat_dec": "58",
+        "prim_long_dec": "184.125",
+        "source_lat_dms": "",
+        "source_long_dms": "",
+        "source_lat_dec": "",
+        "source_long_dec": ""
+      },
+      "nativeInstances": []
+    }
+  ]
+}

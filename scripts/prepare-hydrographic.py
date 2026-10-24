@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 import duckdb
 
@@ -27,6 +28,28 @@ def sha(path):
 
 def literal(value):
     return "'" + str(value).replace("'", "''") + "'"
+
+
+def source_longitude_sql(column, family):
+    if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',column) or family not in {'usgs_domestic_names','nga_geonames_hydrographic'}:
+        raise ValueError('Unknown hydrographic coordinate column/source')
+    value=f'{column}::DOUBLE'
+    if family=='usgs_domestic_names':
+        # Original Tippecanoe projection.cpp clamps finite longitude to +/-360
+        # before world32 wrapping. USGS geometry is not deduplicated or joined
+        # spatially in SQL 006, so doing this before the SELECT preserves its
+        # output semantics. Keep NULL/nonfinite values invalid for the audit.
+        bounded=f'least(360.0,greatest(-360.0,{value}))'
+        return f"CASE WHEN {value} IS NULL OR NOT isfinite({value}) THEN {value} WHEN {value} BETWEEN -180 AND 180 THEN {value} ELSE (({bounded} + 180) % 360 + 360) % 360 - 180 END"
+    # NGA's coordinate groups and ordering are a separate existing policy.
+    return f"CASE WHEN {value} BETWEEN -180 AND 180 THEN {value} ELSE (({value} + 180) % 360 + 360) % 360 - 180 END"
+
+
+def adapter_folder(region=None, override=None):
+    folder=Path(override).resolve() if override else (ROOT/'test-data/prepared'/('regions/'+region if region else 'adapters')/'hydrographic-label').resolve()
+    if not any(folder.is_relative_to((ROOT/name).resolve()) for name in ['test-data/prepared','test-output']):
+        raise ValueError('Hydrographic output must remain under prepared data or test-output')
+    return folder
 
 
 def query():
@@ -86,6 +109,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--region", help="Use an explicitly bounded NGA REST recovery input")
+    parser.add_argument("--output-directory",type=Path,help="Optional versioned prepared/generated destination; existing mismatched outputs still reject reuse")
     args = parser.parse_args()
     if args.self_test:
         self_test()
@@ -95,6 +119,7 @@ def main():
     expected = next(item["sha256"] for item in provenance["files"] if item["path"] == "carto_sql/006_geonames_hydrographic.sql")
     if sha(RULE) != expected:
         raise ValueError("Pinned hydrographic rule checksum changed")
+    folder=adapter_folder(args.region,args.output_directory)
     started = datetime.now(timezone.utc).isoformat()
     sources = []
     inputs = {}
@@ -125,7 +150,6 @@ def main():
         raise ValueError("Prepare the selected Natural Earth adapter first")
     sources.append({"id": "natural_earth_10m", "path": str(ne), "sha256": sha(ne), "manifestSha256": sha(ne_manifest)})
     signature = {"ruleSha256": sha(RULE), "adapterSha256": sha(Path(__file__)), "sources": sources, "duckdbVersion": duckdb.__version__}
-    folder = ROOT / "test-data/prepared" / ("regions/" + args.region if args.region else "adapters") / "hydrographic-label"
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / "labels.parquet"
     manifest = folder / "labels.source.json"
@@ -146,7 +170,7 @@ def main():
         }.items():
             # OGR reads blank source fields as NULL. Preserve all other text without trimming.
             # USGS includes valid unwrapped Aleutian longitudes; wrap only out-of-range values.
-            longitude = f"CASE WHEN {lon}::DOUBLE BETWEEN -180 AND 180 THEN {lon}::DOUBLE ELSE (({lon}::DOUBLE + 180) % 360 + 360) % 360 - 180 END"
+            longitude = source_longitude_sql(lon,source_id)
             con.execute(f"CREATE VIEW aux_data.{source_id} AS SELECT *,ST_Point({longitude},{lat}::DOUBLE) AS geometry FROM read_csv({literal(inputs[source_id])},delim={literal(delimiter)},header=true,all_varchar=true,nullstr='',strict_mode=true)")
         for layer in ("ne_10m_geography_marine_polys", "ne_10m_lakes"):
             con.execute(f"CREATE VIEW aux_data.{layer} AS SELECT * EXCLUDE(geom),geom AS geometry FROM ST_Read({literal(ne)},layer={literal(layer)})")

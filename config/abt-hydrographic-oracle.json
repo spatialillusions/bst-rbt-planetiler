@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "kind": "original-abt-hydrographic-oracle-v1",
+  "targetAbtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "layers": ["hydrographic_label"],
+  "sql": "rbt-schema/carto_sql/006_geonames_hydrographic.sql",
+  "resourceLimits": {
+    "inputBytes": 134217728,
+    "memoryBytes": 4294967296,
+    "swapBytes": 0,
+    "tasks": 512,
+    "seconds": 1740,
+    "workBytes": 2147483648,
+    "reserveFreeBytes": 21474836480,
+    "captureRows": 10000,
+    "captureBytes": 33554432
+  },
+  "scope": "Raw USGS/NGA row subsets through original auxiliary import models, complete shared prepared NE marine/lake context, unchanged whole hydrographic SQL/export/bundle. Dependency geometry-column normalization, if required, is recorded explicitly. No complete global hydrographic, raw NE packaging or entire ABT orchestrator claim.",
+  "expectedChecks": [
+    "Exact raw record bytes/columns, original OGR auxiliary options and all imported row counts",
+    "All 16 real eligible USGS classes, all selected-area positives/exclusions, complete NGA coordinate groups and global NE name precedence",
+    "Full original output SQL rows and per-layer/bundled MVT QA",
+    "Same raw-input candidate adapter/output, scalar attributes, zoom filters, point anchors and sequence",
+    "Private database stopped and cgroup empty"
+  ]
+}
