@@ -1,14 +1,14 @@
 {
   "kind": "workflow-parallelism-qualification-v1",
-  "status": "regional-native-byte-conservation-two-full-qa-controls-pass-country-running",
-  "recordedUtc": "2026-10-24T19:12:52.417774+00:00",
+  "status": "complete-two-native-country-conservation-six-worker-receipt-sharing-failure",
+  "recordedUtc": "2026-10-24T20:36:55.744839+00:00",
   "parityAccepted": false,
   "profileSha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a",
   "sourceSnapshotFilesVerified": 367,
   "tests": {
     "java": 224,
     "node": 45,
-    "python": 99,
+    "python": 102,
     "failures": 0,
     "skips": 0
   },
@@ -538,9 +538,14 @@
     "performanceScope": "Physical reads plus completion-driven caller merges; warmed archive and brief helper/test overlap; not an isolated algorithm-only experiment"
   },
   "liveCountry": {
-    "scope": "Country LC generation/full QA/publication then complete payload/source/native comparison; not yet accepted",
-    "resource": "test-output/sweden-landcover-parallel-v1.resource.json",
-    "work": "test-output/independent-families/sweden-landcover-parallel-v1",
-    "candidate": "test-output/candidates/sweden-landcover-parallel-v1.mbtiles"
-  }
+    "resource": "test-output/sweden-landcover-parallel-v2-six-native.resource.json",
+    "work": "test-output/independent-families/sweden-landcover-parallel-v2-six-native",
+    "heap": "18g",
+    "sourceThreads": 8,
+    "joinThreads": 6,
+    "finishRenderThreads": 6,
+    "nativeWorkers": 6,
+    "aggregateCapGiB": 32
+  },
+  "countryQualification": "development-docs/evidence/landcover-country-threading-20261024.json"
 }

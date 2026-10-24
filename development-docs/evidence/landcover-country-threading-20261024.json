@@ -1,0 +1,200 @@
+{
+  "kind": "complete-country-landcover-threading-v1",
+  "status": "two-native-workers-exact-conservation-six-worker-trial-rejected-windows-receipt-sharing",
+  "recordedUtc": "2026-10-24T20:36:55.733728+00:00",
+  "parityAccepted": false,
+  "candidate": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\sweden-landcover-parallel-v1.mbtiles",
+  "archiveBytes": 1009152000,
+  "archiveSha256": "3e743948f89a51d8815b6716ddd89ae48e2320e1a8f678a163f8606334cb2aea",
+  "baselineArchiveSha256": "3e743948f89a51d8815b6716ddd89ae48e2320e1a8f678a163f8606334cb2aea",
+  "tiles": 188178,
+  "features": 10619606,
+  "polygonInstances": 10316897,
+  "labelInstances": 302709,
+  "allCompressedPayloadsIdentical": true,
+  "nativeCalls": 81016,
+  "sourceMakeValidCalls": 60732,
+  "wholeGroupUnions": 20284,
+  "sourceRows": 1013979,
+  "sourceAndNativeConservation": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\sweden-landcover-parallel-v1-conservation-v2\\verification.json",
+  "nativeMismatchSignatures": 0,
+  "contextMismatchSignatures": 0,
+  "baselineResourceSeconds": 2095.907,
+  "candidateResourceSeconds": 1322.2029999999977,
+  "baselinePeakCommittedJobBytes": 10631720960,
+  "candidatePeakCommittedJobBytes": 15561007104,
+  "candidateProfileSha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a",
+  "tests": {
+    "java": 224,
+    "node": 45,
+    "python": 102,
+    "failures": 0
+  },
+  "largestNativeInputVertices": 779660,
+  "performanceScope": "Complete unchanged-data country configuration comparison; different cache/load conditions; peak memory increased; not isolated algorithm-only timing",
+  "limitations": [
+    "Original/native/style/US context and final 59-layer composition remain separate",
+    "Two ocean geometry residuals remain open for core profiles",
+    "Largest global connected components and per-call memory/CPU tails are unqualified; no planet admission"
+  ],
+  "artifacts": {
+    "test-data/extracts/sweden-landcover-v1.osm.pbf.source.json": {
+      "bytes": 6202,
+      "sha256": "4cf1cafe42aa00c984b67fd969718ea70702b6849b9061e9158b12c0961637b7"
+    },
+    "test-output/candidates/regional-parallel-six-native-v1.mbtiles.family.json": {
+      "bytes": 19971,
+      "sha256": "dad113190e6bc40f158e4e54091fbc17f2b7c8daa65bac835bf51d3e6c516424"
+    },
+    "test-output/candidates/sweden-landcover-parallel-v1.mbtiles.build.json": {
+      "bytes": 42000,
+      "sha256": "5cb1ce011ec9fe94894e9db753997eeb48a98f7af60085f0da4df32116077b81"
+    },
+    "test-output/candidates/sweden-landcover-parallel-v1.mbtiles.family.json": {
+      "bytes": 16433,
+      "sha256": "c76d412a9a69d57d09d5f118d317ef89ceb277d313becc351970b52daf34658b"
+    },
+    "test-output/independent-families/sweden-landcover-parallel-v1/archive.validation.json": {
+      "bytes": 1188,
+      "sha256": "cdb7a6735df5686d415f6334825448f4f42541d67adf16f0a75e05a0b78b56ac"
+    },
+    "test-output/independent-families/sweden-landcover-parallel-v1/frozen-controller.py": {
+      "bytes": 17731,
+      "sha256": "2f37eaeaae404c99089c5dc74b476c77dfdadbbcf916df3ae6f083c2c1499564"
+    },
+    "test-output/independent-families/sweden-landcover-parallel-v1/frozen-profile.jar": {
+      "bytes": 517702,
+      "sha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/metrics.json": {
+      "bytes": 239701,
+      "sha256": "e3d11f7cd4a687f6d0c18b0bd8da8f2077de7fe620a24b4c253cacc6815bd477"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/native-repairs/shared-native-pool/3c08dc00-49e9-4e59-ab68-ca003e74b085/calls.jsonl": {
+      "bytes": 17512596,
+      "sha256": "702e02494a348dd0a2c0ce0b71043479e0011fb9437fa664d3a3a6893eddebf4"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/native-repairs/shared-native-pool/3c08dc00-49e9-4e59-ab68-ca003e74b085/session.json": {
+      "bytes": 537,
+      "sha256": "6a0d9e7ad7c5490f9cffd96745b837f825573430fb15005ede2ab60c480ce83d"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/native-repairs/shared-native-pool/3c08dc00-49e9-4e59-ab68-ca003e74b085/worker.json": {
+      "bytes": 1078,
+      "sha256": "698d48c618aaa22d78c0c3246c1d41989f47795740ae8db00fad68ec296b0703"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/native-repairs/shared-native-pool/da31182e-dd76-4708-ae61-90f9f3d7a34d/calls.jsonl": {
+      "bytes": 17638250,
+      "sha256": "8fb222c2c4e56c9f3d1bbdba9527986a48c9265b7aded4fdad9314d217ef8f85"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/native-repairs/shared-native-pool/da31182e-dd76-4708-ae61-90f9f3d7a34d/session.json": {
+      "bytes": 537,
+      "sha256": "911216633ae76599252413f00292830a39f88de86a22308f25b6f0ac19b90082"
+    },
+    "test-output/performance/ifamily_landcover_1e39109db033/native-repairs/shared-native-pool/da31182e-dd76-4708-ae61-90f9f3d7a34d/worker.json": {
+      "bytes": 1082,
+      "sha256": "020cb4f1cb9061c91831dfcff684b2141b1cdf2d831e19df4c0334b55301df27"
+    },
+    "test-output/performance/ifamily_landcover_f8e35b9ba59b/native-repairs/source-cascade/57b9e73d-5701-478e-b1e7-c66ad2c00c1b/calls.jsonl": {
+      "bytes": 26124182,
+      "sha256": "16a15c1280ae7116f32cc89f6b09613a21c361b89b56a0eac160b169a39d2b85"
+    },
+    "test-output/performance/ifamily_landcover_f8e35b9ba59b/native-repairs/source-cascade/57b9e73d-5701-478e-b1e7-c66ad2c00c1b/worker.json": {
+      "bytes": 1040,
+      "sha256": "3546a0c6fae5059a785284a47f855d64f28210674b2b46ac46597a9b6cced19d"
+    },
+    "test-output/performance/ifamily_landcover_f8e35b9ba59b/planetiler.rbt-joins-3ebefa4a-6316-4aa6-be05-455c59f87a3a.sqlite.geos/2501ff91-9b92-4230-a1c7-e56472a3cca4/calls.jsonl": {
+      "bytes": 9024569,
+      "sha256": "13f4b5e61241f55443cee541b05ea11c87d799a05f1cb8793543c31bd0e91c51"
+    },
+    "test-output/performance/ifamily_landcover_f8e35b9ba59b/planetiler.rbt-joins-3ebefa4a-6316-4aa6-be05-455c59f87a3a.sqlite.geos/2501ff91-9b92-4230-a1c7-e56472a3cca4/worker.json": {
+      "bytes": 1012,
+      "sha256": "ffa8373e350a3779233070ceeac6f234ca9716c1d40f07ccaf68bce6a79956b1"
+    },
+    "test-output/regional-parallel-six-native-v1.resource.json": {
+      "bytes": 2997,
+      "sha256": "dc97565ac4faf0afe76489d34a395e24c3d8211b7541d7f902b182e4d7911a89"
+    },
+    "test-output/regional-parallel-six-native-verification-v1/archive.comparison.json": {
+      "bytes": 3355,
+      "sha256": "892ece3fb9bab2e90df2e232fd11f746f93d1e70865118372c04da03d71581e3"
+    },
+    "test-output/regional-parallel-six-native-verification-v1/native/verification.json": {
+      "bytes": 8262,
+      "sha256": "819d2918b50e9526bdcd2bb6459497441c75aef97334c1f0f0bf5f8bd5a404b6"
+    },
+    "test-output/sweden-landcover-parallel-v1-conservation/comparator-at-verification-v1.py": {
+      "bytes": 7563,
+      "sha256": "6f41b2ae02aeda7597d48a2e327b8b8390b9ef633fad7450dea3ac05e1b54cb2"
+    },
+    "test-output/sweden-landcover-parallel-v1-conservation/negative-tests-green.log": {
+      "bytes": 106,
+      "sha256": "100bb61e3bf86eeb83e5f541a296ece0524a07de0554290bafa46228f158b90a"
+    },
+    "test-output/sweden-landcover-parallel-v1-conservation/negative-tests-red.log": {
+      "bytes": 6209,
+      "sha256": "df81daa740048471e8d4bf1e303f2b55c19116f6a0c406c51a1a7a48cb46afcc"
+    },
+    "test-output/sweden-landcover-parallel-v1-conservation-v2/native-size-histogram.json": {
+      "bytes": 6754,
+      "sha256": "9787ecad091fed647b34b87f865287b5ff0a503e131408acdcae32dd154d03cd"
+    },
+    "test-output/sweden-landcover-parallel-v1-conservation-v2/python-tooling.log": {
+      "bytes": 830,
+      "sha256": "fabc667cf18fbf9519f962ad49cba2305784846a7d1713bfdf2fb1b60f77f2cb"
+    },
+    "test-output/sweden-landcover-parallel-v1-conservation-v2/verification.json": {
+      "bytes": 6366,
+      "sha256": "acf65d7c298672e3e8031e47e72ac90ab7fbe573576b66b7bd96f70cc9a269c1"
+    },
+    "test-output/sweden-landcover-parallel-v1.comparison.json": {
+      "bytes": 3369,
+      "sha256": "6fca4dcd011323f88cd9bd7b38998195da1ca5d83ff9a9b1aa4a97e8f99b7e61"
+    },
+    "test-output/sweden-landcover-parallel-v1.comparison.resource.json": {
+      "bytes": 2473,
+      "sha256": "e1d89cf8921c07e41560d07e112643c2c302ccc1dd2f8b452dbc4310ec50da30"
+    },
+    "test-output/sweden-landcover-parallel-v1.native-comparison-v2.resource.json": {
+      "bytes": 2491,
+      "sha256": "0bd980242ce5f05b4bc16333762b8872cc0515bea7ed911cff8f86119b42a2ec"
+    },
+    "test-output/sweden-landcover-parallel-v1.resource.json": {
+      "bytes": 3226,
+      "sha256": "e0d61a3a771ae5bdbf10af866789c2de967ce4bcda0b3dbbcf44613e2a3d6afe"
+    },
+    "test-output/sweden-landcover-parallel-v2-six-native.resource.json": {
+      "bytes": 3247,
+      "sha256": "93eaec9a499f818264039bc054cb9e487fd60da5f19a321061637c5a96ed0c89"
+    },
+    "test-output/performance/ifamily_landcover_bf2c484f0a1b/metrics.json": {
+      "bytes": 147001,
+      "sha256": "7bdfbb47dd93cccb657f76e865345a7b0c96777818a4c0b1a5635f8bade3cc39"
+    },
+    "test-output/performance/ifamily_landcover_bf2c484f0a1b/stderr.log": {
+      "bytes": 3539,
+      "sha256": "3e044cfb87f41f12b23175792b04198be650eb75f93f6b43c186cbc0a4f34fd9"
+    },
+    "test-output/performance/ifamily_landcover_bf2c484f0a1b/native-repairs/shared-native-pool/6f35676e-4462-452c-bcdf-0579236c76d1/stderr.log": {
+      "bytes": 1807,
+      "sha256": "d43f1872f76ccc8c058e6946cbd2229764168e506111569a702ee206c8ffaf5b"
+    },
+    "test-output/sweden-six-native-thread-capture-20261024.txt": {
+      "bytes": 91210,
+      "sha256": "15c961b8750e39a80ca797aae7463e30464364d42521b4eb10e0a52134959456"
+    }
+  },
+  "rejectedSixWorkerTrial": {
+    "resource": "test-output/sweden-landcover-parallel-v2-six-native.resource.json",
+    "work": "test-output/independent-families/sweden-landcover-parallel-v2-six-native",
+    "heap": "18g",
+    "sourceThreads": 8,
+    "joinThreads": 6,
+    "finishRenderThreads": 6,
+    "nativeWorkers": 6,
+    "aggregateCapGiB": 32,
+    "status": "failed-not-published",
+    "reason": "Windows access-denied replacing a per-worker status receipt; native EOF then secondary shutdown exception. Geometry preservation not accepted.",
+    "elapsedSeconds": 796.907,
+    "peakCommittedJobBytes": 12949405696
+  }
+}
