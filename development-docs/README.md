@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Start the scale-up work with [Sweden, Europe and planet gates](country-to-planet-validation.md) and the [Sweden preparation operations/recovery handover](country-input-operations.md).
+
 **Next validation sizes:** [Sweden, Europe, then the planet](country-to-planet-validation.md). Sweden will test complete basemap integration; Europe will test substantially larger geometry groups and measured capacity before the full-world build. Current focused fidelity work and the independent building job continue.
 
 **24 October, regional labels and forest edges verified:** [Label/edge operations](regional-label-and-edge-fidelity.md) now matches **all 7,981 original regional labels** and recovers **150 additional exact original polygon instances**, with zero previously matching polygons lost and no missing tiles. Complete polygon parity remains open: **262 reference-only / 245 candidate-only instances**, plus ordering/visual/global gates. The final managed archive passes complete QA; checks pass **199 Java / 65 Python / 39 Node**, and every **1,961 ordinary Stockholm/Tokyo tile blob** remains unchanged. [Evidence](evidence/regional-label-and-edge-20261024.json). Building manager 21472 is confirmed live at **804/1,024 owners**, observed 2026-10-24T08:45:24.8172556Z, with all **21 frozen pins** unchanged. No new global land-cover run was launched.

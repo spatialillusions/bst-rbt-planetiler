@@ -1,0 +1,174 @@
+{
+  "kind": "sweden-input-preparation-checkpoint-v1",
+  "status": "preparation-running-not-country-acceptance",
+  "observedUtc": "2026-10-24T09:24:27.9856582Z",
+  "scaleOrder": [
+    "Sweden",
+    "Europe",
+    "planet"
+  ],
+  "inputRecipe": {
+    "formatVersion": 1,
+    "kind": "country-validation-osm-v1",
+    "id": "sweden-validation-v1",
+    "input": "test-data/openstreetmap/planet-260921.osm.pbf",
+    "inputBytes": 94983340321,
+    "inputSha256": "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed",
+    "strategy": "smart",
+    "strategyOptions": [
+      "types=multipolygon,boundary,waterway"
+    ],
+    "processingBounds": [
+      9.75,
+      54.5,
+      25.0,
+      69.6
+    ],
+    "comparisonBounds": [
+      10.5,
+      55.0,
+      24.25,
+      69.1
+    ],
+    "outline": {
+      "path": "config/regions/sweden-geofabrik-20261024.poly",
+      "sha256": "e43c9b349c79aefc5b561dea6f591118cf78a2e890945fa27f5122d03417d3d1",
+      "bytes": 4541,
+      "bounds": [
+        10.54138,
+        55.02652,
+        24.22472,
+        69.06643
+      ],
+      "sourceUrl": "https://download.geofabrik.de/europe/sweden.poly",
+      "retrievedUtc": "2026-10-24T09:08:25.407830+00:00",
+      "use": "Geographic test selection only; RBT administrative boundaries retain their separate original auxiliary sources."
+    },
+    "spatialContext": "processing-bounds-not-global-closure",
+    "notes": "Complete Swedish selection envelope with surrounding processing rectangle. Overhanging source dependencies are retained. The rectangle includes parts of neighboring countries. All output/source coverage and transitive union context still require country/larger-parent verification."
+  },
+  "launch": {
+    "managerPid": 6848,
+    "workerPid": 2548,
+    "nativePid": 24056,
+    "startedUtc": "2026-10-24T09:12:06.6972246Z"
+  },
+  "tests": {
+    "python": 70,
+    "pythonStatus": "pass",
+    "newJavaOrNodeRun": false,
+    "lastVerifiedJava": 199,
+    "lastVerifiedNode": 39,
+    "launcherAst": "pass"
+  },
+  "sourceAvailability": {
+    "manifests": 11,
+    "files": 26,
+    "bytes": 3868190122,
+    "buildingPinsVerified": 21,
+    "buildingOwners": 12,
+    "wholeOwnerTiles": 382473,
+    "buildingTileCopyOrDigestVerification": false
+  },
+  "buildingProgressAtObservation": {
+    "status": "running",
+    "completedOwners": 816,
+    "totalOwners": 1024,
+    "latestOwner": "z5_x25_y15",
+    "latestOwnedTiles": 14944,
+    "updatedUtc": "2026-10-24T09:17:57.476442+00:00"
+  },
+  "openGates": [
+    "Final extraction/member proofs and publication",
+    "Country dam index",
+    "Verified building export and supported core assembly receipts",
+    "All 59 core layer inventory and country generation",
+    "Whole archive/source QA and exact native controls",
+    "Five-style visual review and larger-context comparisons",
+    "End-to-end country resource measurements",
+    "Europe",
+    "Complete verified planet"
+  ],
+  "artifacts": [
+    {
+      "path": "test-output/sweden-preflight-v1/python-suite.log",
+      "bytes": 797,
+      "sha256": "e82b9198d35b223a54059f29e852df5af15cacd4bc1581b115ee6a7b69faf162"
+    },
+    {
+      "path": "test-output/sweden-preflight-v1/source-readiness.json",
+      "bytes": 12911,
+      "sha256": "a5ddde944a56446f98cf2addb9e2fd26e26a3c0d6e5a6c6966632899118c4c01"
+    },
+    {
+      "path": "test-output/sweden-preflight-v1/launch-observation.json",
+      "bytes": 5824,
+      "sha256": "4934368491a854e53e796cce467c947ced758cb3a3377a05f17d5a3ec6fa2675"
+    },
+    {
+      "path": "test-output/extraction/sweden-processing-v1/capacity.json",
+      "bytes": 502,
+      "sha256": "0a991489f97d7045d442f663dcd2a3d6ebaaab4d83c1b21b8f39ea5af1c90aa4"
+    },
+    {
+      "path": "test-output/extraction/sweden-processing-v1/osmium-config.json",
+      "bytes": 360,
+      "sha256": "287242a16365e437abf789058caf83429201f0ec213032116eff5398e9be9359"
+    },
+    {
+      "path": "scripts/Start-CountryOsm.ps1",
+      "bytes": 2647,
+      "sha256": "af0acc04e9d5f39d862a848d59f1fda9d4fc51b08fe56ea9e4c6da76e72907c7"
+    },
+    {
+      "path": "scripts/prepare-country-osm.py",
+      "bytes": 11478,
+      "sha256": "90162f281d7ed559ce79a0e29f55af24c57a0776a9a6a6af9ca82b3eacde6f94"
+    },
+    {
+      "path": "scripts/lib/country_osm.py",
+      "bytes": 5193,
+      "sha256": "905cd34d61e4e680133804d4be0dab88f7860b4249648fcd6f2fe39d8d0da813"
+    },
+    {
+      "path": "scripts/lib/windows_job.py",
+      "bytes": 4060,
+      "sha256": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e"
+    },
+    {
+      "path": "scripts/run-windows-memory-bounded.py",
+      "bytes": 2656,
+      "sha256": "e283ba6a82324a3862602cac1311d6a8f737d9a98cfc600e9d02e036d9a99d7a"
+    },
+    {
+      "path": "scripts/audit-sweden-readiness.py",
+      "bytes": 5569,
+      "sha256": "15170d39dd1de2b5720277b3e686e82a799d45225f72e75d88e341c7a60ce18f"
+    },
+    {
+      "path": "test/tooling/test_country_osm.py",
+      "bytes": 6720,
+      "sha256": "8be0b11079e667fa6d53d29540c1a99455aab907abbb6bc7521de628d653a9d7"
+    },
+    {
+      "path": "test/tooling/test_windows_memory_job.py",
+      "bytes": 3450,
+      "sha256": "5eec2335ed7f73e4978bd04d3bb28e74efe71ea09ea5c96c2717ea2d994ff23b"
+    },
+    {
+      "path": "config/sweden-validation.json",
+      "bytes": 1375,
+      "sha256": "2c85f07c4dcac1f211f9fda131e406125c64946e0b7ef8e4059e9443bfaa68b6"
+    },
+    {
+      "path": "config/regions/sweden-geofabrik-20261024.poly",
+      "bytes": 4541,
+      "sha256": "e43c9b349c79aefc5b561dea6f591118cf78a2e890945fa27f5122d03417d3d1"
+    },
+    {
+      "path": "config/regions/sweden-geofabrik-20261024.poly.source.json",
+      "bytes": 478,
+      "sha256": "43d2f8b991218e978115e0dcf00f41afffda322290c599d998e5c6abda30de84"
+    }
+  ]
+}

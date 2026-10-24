@@ -16,6 +16,11 @@
 Purpose: exercise the full pipeline across a country, including large lakes/forests, archipelagos/coastlines, populated cities, sparse northern areas and borders. The existing Stockholm exact comparisons remain regression controls rather than the complete country acceptance suite.
 
 - [ ] **SE-01:** Prepare a checksum-pinned Swedish processing input from the local frozen planet; verify complete dependencies and record border/context limits. Inventory every auxiliary adapter and the required building coverage.
+  - [x] Freeze the local parent identity, Sweden outline and processing/comparison bounds.
+  - [x] Implement/test bounded native preparation and launch it; see [operations and recovery](country-input-operations.md).
+  - [x] Audit prepared auxiliary file identities and committed Sweden-covering building availability.
+  - [ ] Finish extraction, required-member checks and final provenance publication.
+  - [ ] Verify consistent country building export and all source/context integration before SE-02.
 - [ ] **SE-02:** Produce a fresh Swedish candidate through every applicable non-contour family and final layer assembly. Track all 59 core layers explicitly: populated, legitimately absent for this geography, or untested. A land-cover-only archive does not pass this step.
 - [ ] **SE-03:** Run complete decoded archive QA, source-loss/repair audits, coverage checks, layer-payload conservation and metadata/credit checks. Unexpected omissions or unexplained failures block acceptance; retain reproducible counterexamples.
 - [ ] **SE-04:** Compare exact small same-input native controls within representative city, forest, large-lake, coastline/island and border locations. Prepare a bounded complete-country original ABT run if preflight measurements support it; record precisely which original stages and layers actually ran.
@@ -41,4 +46,4 @@ Exit gate: verified complete Europe output, explained context differences, teste
 - [ ] **WORLD-02:** Freeze the production source/profile/settings and complete the remaining global families, measured largest-group capacity checks and final assembly using fresh output/work paths.
 - [ ] **WORLD-03:** Verify the complete global archive, global coverage, all required layers, source diagnostics, stratified visual/data controls, metadata and reproducible handover. Record the full end-to-end resource figures against ABT's documented hardware guidance.
 
-No Sweden/Europe run is marked started or accepted by this plan. Actual launch records, frozen manifests and validation receipts are authoritative. Existing building work continues; the cancelled global land-cover run is not resumed in place.
+Sweden input preparation started on 24 October; full-country generation and Europe have not started. No country output is accepted. Actual launch records, frozen manifests and validation receipts are authoritative. Existing building work continues; the cancelled global land-cover run is not resumed in place.

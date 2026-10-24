@@ -1,0 +1,14 @@
+{
+  "path": "config/regions/sweden-geofabrik-20261024.poly",
+  "sha256": "e43c9b349c79aefc5b561dea6f591118cf78a2e890945fa27f5122d03417d3d1",
+  "bytes": 4541,
+  "bounds": [
+    10.54138,
+    55.02652,
+    24.22472,
+    69.06643
+  ],
+  "sourceUrl": "https://download.geofabrik.de/europe/sweden.poly",
+  "retrievedUtc": "2026-10-24T09:08:25.407830+00:00",
+  "use": "Geographic test selection only; RBT administrative boundaries retain their separate original auxiliary sources."
+}
