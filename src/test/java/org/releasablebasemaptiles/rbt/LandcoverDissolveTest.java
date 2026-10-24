@@ -46,6 +46,30 @@ class LandcoverDissolveTest {
   private static List<FeatureCollector.Feature> at(List<FeatureCollector.Feature> features, int zoom) {
     return features.stream().filter(f -> f.getLayer().equals("landcover_polygon") && f.getMinZoom()<=zoom && f.getMaxZoom()>=zoom).toList();
   }
+  @Test void parallelJtsCascadeAndCrossCellReconciliationPreserveEveryOrderedFeature() throws Exception {
+    var inputs=new ArrayList<SimpleFeature>();
+    for(int i=0;i<48;i++){
+      double x=i*100000.0+99000;
+      inputs.add(source(i*2+1,rectangle(x,0,x+1000.0003,1000),"broadleaved"));
+      inputs.add(source(i*2+2,rectangle(x+1000.0004,0,x+2000,1000),"broadleaved"));
+    }
+    List<FeatureCollector.Feature> reference=null;
+    for(int threads:List.of(1,4)){
+      var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon","landcover_label"));
+      profile.enableGeometryJoins(temporary.resolve("parallel-jts-"+threads+".sqlite"),10000,100000,false,"jts",threads,threads);
+      var output=run(profile,inputs);assertEquals(0,profile.processingFailures());
+      if(reference==null){reference=output;continue;}
+      assertEquals(reference.size(),output.size());
+      for(int i=0;i<output.size();i++){
+        var left=reference.get(i);var right=output.get(i);assertEquals(left.getLayer(),right.getLayer());assertEquals(left.getGeometry(),right.getGeometry(),"geometry "+i);
+        assertEquals(left.getMinZoom(),right.getMinZoom());assertEquals(left.getMaxZoom(),right.getMaxZoom());
+        for(int z=0;z<=13;z++)assertEquals(left.getAttrsAtZoom(z),right.getAttrsAtZoom(z));
+      }
+      var diagnostics=(Map<?,?>)profile.deferredDiagnostics().get("landcover");var workers=(Map<?,?>)((Map<?,?>)diagnostics.get("workers")).get("groups");
+      assertTrue(((Number)workers.get("peakActiveWorkers")).intValue()>1);
+      var levels=(List<?>)diagnostics.get("levels");assertEquals(48L,((Map<?,?>)levels.getFirst()).get("crossCellAdjacencyPairs"));
+    }
+  }
   @Test void overlappingSmallForestsUnionButDifferentLeafAttributesStaySeparate() throws Exception {
     var profile = profile(100000);
     var output = run(profile,List.of(source(1,rectangle(10000,10000,20000,20000),"broadleaved"),source(2,rectangle(15000,10000,25000,20000),"broadleaved"),source(3,rectangle(15000,10000,25000,20000),"needleleaved")));

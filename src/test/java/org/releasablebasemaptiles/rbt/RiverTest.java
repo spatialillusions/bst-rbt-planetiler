@@ -41,6 +41,22 @@ class RiverTest {
     assertEquals(6,DeferredRivers.minimumZoom(500000)); assertEquals(7,DeferredRivers.minimumZoom(499999));
     assertEquals(7,DeferredRivers.minimumZoom(400000)); assertEquals(8,DeferredRivers.minimumZoom(300000)); assertEquals(9,DeferredRivers.minimumZoom(299999));
   }
+  @Test void parallelWholeRelationUnionsPreserveOrderedGeometryAndIntermittentAttributes() throws Exception {
+    var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("water_line"));
+    var reader=new WKTReader();var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());List<FeatureCollector.Feature> reference=null;
+    for(int threads:List.of(1,4))try(var store=new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("river-parallel-"+threads+".sqlite"))){
+      for(int relation=0;relation<32;relation++)for(int part=0;part<3;part++){
+        double x=relation+part*1.5;store.add("river_member",relation*3L+part,Map.of("relation_id",relation,"name","River "+relation,"intermittent",part!=1),reader.read("LINESTRING("+x+" 1,"+(x+2)+" 1)"));
+      }
+      var rivers=new DeferredRivers(store,100000,threads);var output=new ArrayList<FeatureCollector.Feature>();var diagnostics=rivers.finish(profile,factory,output::add);assertEquals(32,output.size());
+      if(reference==null){reference=output;continue;}
+      for(int i=0;i<output.size();i++){
+        var left=reference.get(i);var right=output.get(i);assertEquals(left.getGeometry(),right.getGeometry());assertEquals(left.getMinZoom(),right.getMinZoom());assertEquals(left.getMaxZoom(),right.getMaxZoom());
+        for(int z=6;z<=9;z++)assertEquals(left.getAttrsAtZoom(z),right.getAttrsAtZoom(z));
+      }
+      assertTrue(((Number)((Map<?,?>)diagnostics.get("workers")).get("peakActiveWorkers")).intValue()>1);
+    }
+  }
   @Test void sourceMappingUsesRelationTagsAndPreservesNegativeImposmId() throws Exception {
     var mappings = new OsmMappings(Path.of("vendor/rbt-schema/import/osm"),"reference-2026-09");
     var row = mappings.relationMemberRow("waterway_relation",new OsmElement.Relation(12,Map.of("waterway","river","name","Raw name","name:en","English"),List.of()));

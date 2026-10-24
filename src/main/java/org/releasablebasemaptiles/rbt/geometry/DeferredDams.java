@@ -36,9 +36,13 @@ public final class DeferredDams {
   private final ObjectMapper json = new ObjectMapper();
   private final WKBReader reader = new WKBReader();
   private Connection connection;
+  private final int threads;
+  private SpatialReadWorkers stageReaders;
   private record Row(long id, Map<String,Object> attrs, Geometry geometry) {}
-  @FunctionalInterface private interface Action { void accept(Row row) throws Exception; }
-  public DeferredDams(SpatialStore store) { this.store = store; }
+  private record Result(Row row,String family,String layer,int counter) {}
+  @FunctionalInterface private interface Compute { Result accept(Row row) throws Exception; }
+  public DeferredDams(SpatialStore store) { this(store,1); }
+  public DeferredDams(SpatialStore store,int threads) {this.store=store;this.threads=threads;}
   public void setMaximumRecords(long value) { if (value < 1) throw new IllegalArgumentException("Dam record budget must be positive"); maximumRecords = value; }
   public void setDependencyIndex(DamDependencyIndex value) { if(records.get()!=0)throw new IllegalStateException("Set dam context before processing");dependencyIndex=value; }
   private void verifyTarget(String kind,SourceFeature source,Geometry geometry) { if(dependencyIndex!=null && !geometry.isEmpty())dependencyIndex.verifyTarget(kind,OsmMappings.imposmId(source)); }
@@ -86,41 +90,38 @@ public final class DeferredDams {
 
   public Map<String,Object> finish(RbtProfile profile, Set<String> enabled, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
     connection = store.connection(); long[] counts = new long[5];
+    var stages=new LinkedHashMap<String,Object>();
     each("dam_polygon_raw",row -> {
       inferSurface(row,row.geometry(),row.geometry().getLength() * 0.25);
-      store.add("dam_polygon",row.id(),row.attrs(),row.geometry());
-      emit("dam_polygon",row,row.geometry(),profile,collectors,next); counts[0]++;
-    });
+      return new Result(row,"dam_polygon","dam_polygon",0);
+    },counts,stages,profile,collectors,next);
     each("dam_line_raw",row -> {
       double[] coincidence = {0};
       nearby("dam_polygon",row.geometry(),0,other -> { coincidence[0] += intersectionLength(row.geometry(),other.geometry()); return false; });
       double length = row.geometry().getLength();
-      if (length > 0 && coincidence[0] / length > 0.6) { counts[2]++; return; }
+      if (length > 0 && coincidence[0] / length > 0.6) return new Result(null,null,null,2);
       if (!row.attrs().containsKey("surface")) inferSurface(row,GeographyBuffer.buffer(row.geometry(),20),length * 0.5);
-      store.add("dam_line",row.id(),row.attrs(),row.geometry());
-      emit("dam_line",row,row.geometry(),profile,collectors,next); counts[1]++;
-    });
+      return new Result(row,"dam_line","dam_line",1);
+    },counts,stages,profile,collectors,next);
     if (enabled.contains("dam_label")) {
       each("dam_point_raw",row -> {
-        if (!bool(row.attrs(),"named")) return;
+        if (!bool(row.attrs(),"named")) return null;
         var attrs = label(row.attrs(),waterIntersects(row.geometry()),any("dam_polygon",row.geometry(),0) || any("dam_line",row.geometry(),0));
-        store.add("dam_point_label",row.id(),attrs,row.geometry());
-        emit("dam_label",new Row(row.id(),attrs,row.geometry()),row.geometry(),profile,collectors,next); counts[3]++;
-      });
+        return new Result(new Row(row.id(),attrs,row.geometry()),"dam_point_label","dam_label",3);
+      },counts,stages,profile,collectors,next);
       each("dam_polygon",row -> {
-        if (!row.attrs().containsKey("name") || any("dam_point_raw",row.geometry(),0)) return;
+        if (!row.attrs().containsKey("name") || any("dam_point_raw",row.geometry(),0)) return null;
         var point = row.geometry().getInteriorPoint(); var attrs = label(row.attrs(),waterIntersects(row.geometry()),true);
-        store.add("dam_polygon_label",row.id(),attrs,point);
-        emit("dam_label",new Row(row.id(),attrs,point),point,profile,collectors,next); counts[3]++;
-      });
+        return new Result(new Row(row.id(),attrs,point),"dam_polygon_label","dam_label",3);
+      },counts,stages,profile,collectors,next);
       each("dam_line",row -> {
-        if (!row.attrs().containsKey("name") || any("dam_point_label",row.geometry(),0)) return;
+        if (!row.attrs().containsKey("name") || any("dam_point_label",row.geometry(),0)) return null;
         var point = row.geometry().getFactory().createPoint(new LengthIndexedLine(row.geometry()).extractPoint(row.geometry().getLength() * 0.5));
-        if (any("dam_polygon_label",point,0.0001)) { counts[4]++; return; }
-        emit("dam_label",new Row(row.id(),label(row.attrs(),waterIntersects(row.geometry()),true),point),point,profile,collectors,next); counts[3]++;
-      });
+        if (any("dam_polygon_label",point,0.0001)) return new Result(null,null,null,4);
+        return new Result(new Row(row.id(),label(row.attrs(),waterIntersects(row.geometry()),true),point),null,"dam_label",3);
+      },counts,stages,profile,collectors,next);
     }
-    return Map.of("dependencyRecords",records.get(),"dependencyRecordBudget",maximumRecords,"polygonRows",counts[0],"lineRows",counts[1],"suppressedAreaEchoes",counts[2],"labelRows",counts[3],"suppressedNearbyCurveLabels",counts[4],"dependencySelection",dependencyIndex==null?Map.of("mode","all-dependencies-regional"):dependencyIndex.diagnostics());
+    return Map.of("dependencyRecords",records.get(),"dependencyRecordBudget",maximumRecords,"polygonRows",counts[0],"lineRows",counts[1],"suppressedAreaEchoes",counts[2],"labelRows",counts[3],"suppressedNearbyCurveLabels",counts[4],"dependencySelection",dependencyIndex==null?Map.of("mode","all-dependencies-regional"):dependencyIndex.diagnostics(),"stages",stages);
   }
   private void inferSurface(Row row, Geometry corridor, double minimumLength) throws Exception {
     if (row.attrs().containsKey("surface")) return;
@@ -137,25 +138,41 @@ public final class DeferredDams {
   private boolean any(String family, Geometry geometry, double distance) throws Exception { return nearby(family,geometry,distance,row -> true); }
   private boolean nearby(String family, Geometry geometry, double distance, Predicate<Row> action) throws Exception {
     var box = geometry.getEnvelopeInternal(); box.expandBy(distance);
-    try (var query = connection.prepareStatement("SELECT f.source_id,f.attrs,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family=? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?")) {
+    var input=stageReaders.get();
+    // A callback may make another nearby query, so statements have query-local lifetime.
+    try (var query = input.connection.prepareStatement("SELECT f.source_id,f.attrs,f.geom,f.fid FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family=? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?")) {
       query.setString(1,family); query.setDouble(2,box.getMaxX()); query.setDouble(3,box.getMinX()); query.setDouble(4,box.getMaxY()); query.setDouble(5,box.getMinY());
       try (var rows = query.executeQuery()) {
         while (rows.next()) {
-          Geometry other = reader.read(rows.getBytes(3));
-          if ((distance == 0 ? geometry.intersects(other) : geometry.isWithinDistance(other,distance)) && action.test(new Row(rows.getLong(1),attributes(rows.getString(2)),other))) return true;
+          Geometry other = input.geometry(rows,4,3);
+          if ((distance == 0 ? geometry.intersects(other) : geometry.isWithinDistance(other,distance)) && action.test(new Row(rows.getLong(1),input.attrs(rows.getString(2)),other))) return true;
         }
       }
     }
     return false;
   }
-  private void each(String family, Action action) throws Exception {
-    try (var query = connection.prepareStatement("SELECT source_id,attrs,geom FROM features WHERE family=? ORDER BY source_id,fid")) {
+  private void each(String family,Compute compute,long[] counts,Map<String,Object> stages,RbtProfile profile,FeatureCollector.Factory collectors,Consumer<FeatureCollector.Feature> next) throws Exception {
+    store.flush();
+    try(var inputs=new SpatialReadWorkers(store.path);var work=new OrderedWorkQueue<Result>("dam-"+family,threads,64L*1024*1024);
+        var query=connection.prepareStatement("SELECT source_id,attrs,geom FROM features WHERE family=? ORDER BY source_id,fid")) {
+      stageReaders=inputs;
       query.setString(1,family);
-      try (var rows = query.executeQuery()) { while (rows.next()) action.accept(new Row(rows.getLong(1),attributes(rows.getString(2)),reader.read(rows.getBytes(3)))); }
+      try(var rows=query.executeQuery()) {
+        int window=0;
+        while(rows.next()){
+          long id=rows.getLong(1);String attrs=rows.getString(2);byte[] bytes=rows.getBytes(3);
+          work.submit(Math.max(1,bytes.length),()->{var input=inputs.get();return compute.accept(new Row(id,input.attrs(attrs),input.wkb.read(bytes)));},result->{
+            if(result==null)return;counts[result.counter]++;
+            if(result.row!=null){var row=result.row;if(result.family!=null)store.add(result.family,row.id,row.attrs,row.geometry);emit(result.layer,row,row.geometry,profile,collectors,next);}
+          });
+          // Avoid SpatialStore's auto-commit while another worker holds a read cursor.
+          if(++window==512){work.drain();store.flush();window=0;}
+        }
+      }
+      work.drain();stages.put(family,Map.of("workers",work.diagnostics(),"readers",inputs.diagnostics(),"commitWindowRows",512));
     }
-    connection.commit();
+    stageReaders=null;store.flush();
   }
-  @SuppressWarnings("unchecked") private Map<String,Object> attributes(String text) throws Exception { return json.readValue(text,Map.class); }
   private static Map<String,Object> label(Map<String,Object> original, boolean water, boolean dam) {
     var attrs = new LinkedHashMap<String,Object>(); put(attrs,"surface",original.get("surface"));
     attrs.put("water_intersect",water?"Y":"N"); attrs.put("dam_srf_crv_intersect",dam?"Y":"N"); return attrs;

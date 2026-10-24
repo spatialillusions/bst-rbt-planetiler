@@ -16,10 +16,30 @@ public final class ValidateArchive {
     long tiles,features,errors;
     final Map<String,Long> layers=new java.util.TreeMap<>(),categories=new java.util.TreeMap<>(),errorsByLayer=new java.util.TreeMap<>();
     final java.util.List<Map<String,Object>> examples=new java.util.ArrayList<>();
+    private record Example(long z,long x,long tms,long sequence,Map<String,Object> value) {}
+    private final java.util.List<Example> orderedExamples=new java.util.ArrayList<>();
+    private long[] tileOrder;
     void error(String category,int zoom,int x,int y,String layer,String detail) {
       errors++;categories.merge(category,1L,Long::sum);
       errorsByLayer.merge(layer+":"+category,1L,Long::sum);
-      if(examples.size()<50)examples.add(Map.of("category",category,"xyz",java.util.List.of(zoom,x,y),"layer",layer,"detail",detail));
+      if(examples.size()<50){
+        var value=Map.<String,Object>of("category",category,"xyz",java.util.List.of(zoom,x,y),"layer",layer,"detail",detail);examples.add(value);
+        orderedExamples.add(new Example(tileOrder==null?zoom:tileOrder[0],tileOrder==null?x:tileOrder[1],tileOrder==null?(1<<zoom)-y-1:tileOrder[2],tileOrder==null?0:tileOrder[3],value));
+      }
+    }
+    void merge(Audit other) {
+      tiles+=other.tiles;features+=other.features;errors+=other.errors;
+      other.layers.forEach((key,value)->layers.merge(key,value,Long::sum));
+      other.categories.forEach((key,value)->categories.merge(key,value,Long::sum));
+      other.errorsByLayer.forEach((key,value)->errorsByLayer.merge(key,value,Long::sum));
+      // Physical SQLite scans avoid random row lookups through the coordinate
+      // index. Retain exactly the coordinate-ordered scan's first 50 errors.
+      if(!other.orderedExamples.isEmpty()){
+        orderedExamples.addAll(other.orderedExamples);
+        orderedExamples.sort(java.util.Comparator.comparingLong(Example::z).thenComparingLong(Example::x).thenComparingLong(Example::tms).thenComparingLong(Example::sequence));
+        if(orderedExamples.size()>50)orderedExamples.subList(50,orderedExamples.size()).clear();
+        examples.clear();for(var example:orderedExamples)examples.add(example.value);
+      }
     }
   }
   static void inspectTile(byte[] compressed,int zoom,int x,int y,LayerContract contract,Audit audit) throws Exception {
@@ -75,30 +95,53 @@ public final class ValidateArchive {
     }
   }
   public static Map<String,Object> scan(Path archive,LayerContract contract,boolean allowEmptyBuildingShard) throws Exception {
+    return scan(archive,contract,allowEmptyBuildingShard,Math.min(8,Runtime.getRuntime().availableProcessors()));
+  }
+  public static Map<String,Object> scan(Path archive,LayerContract contract,boolean allowEmptyBuildingShard,int threads) throws Exception {
+    return scan(archive,contract,allowEmptyBuildingShard,threads,"physical");
+  }
+  public static Map<String,Object> scan(Path archive,LayerContract contract,boolean allowEmptyBuildingShard,int threads,String scanOrder) throws Exception {
     if(!Files.isRegularFile(archive))throw new IllegalArgumentException("Archive does not exist: "+archive);
+    if(!Set.of("physical","coordinate").contains(scanOrder))throw new IllegalArgumentException("Unknown archive scan order");
     var audit=new Audit();var properties=new java.util.Properties();properties.setProperty("open_mode","1");
-    try(var connection=java.sql.DriverManager.getConnection("jdbc:sqlite:"+archive.toAbsolutePath(),properties);var query=connection.createStatement();var rows=query.executeQuery("SELECT zoom_level,tile_column,tile_row,tile_data FROM tiles ORDER BY zoom_level,tile_column,tile_row")) {
-      while(rows.next()) {
+    Map<String,Object> workers;
+    String readQuery="SELECT zoom_level,tile_column,tile_row,tile_data FROM tiles"+(scanOrder.equals("physical")?" NOT INDEXED":" ORDER BY zoom_level,tile_column,tile_row");
+    try(var work=new org.releasablebasemaptiles.rbt.geometry.CompletionWorkQueue<Audit>("archive-validation",threads,8L*1024*1024);
+        var connection=java.sql.DriverManager.getConnection("jdbc:sqlite:"+archive.toAbsolutePath(),properties);var query=connection.createStatement();var rows=query.executeQuery(readQuery)) {
+      try(var settings=connection.createStatement()){settings.execute("PRAGMA cache_size=-4096");}
+      long sequence=0;while(rows.next()) {
         int z=rows.getInt(1),x=rows.getInt(2),tms=rows.getInt(3),y=(1<<z)-tms-1;
-        if(z<0 || z>13 || x<0 || x>=(1<<z) || y<0 || y>=(1<<z)){audit.error("tile-address",z,x,y,"","Out of RBT XYZ range");continue;}
-        try{inspectTile(rows.getBytes(4),z,x,y,contract,audit);}catch(Exception e){audit.error("decode-tile",z,x,y,"",e.toString());}
-        if(audit.tiles%1000==0)System.out.println("Validated tiles="+audit.tiles+", features="+audit.features+", errors="+audit.errors);
+        long[] tileOrder={rows.getLong(1),rows.getLong(2),rows.getLong(3),sequence++};
+        byte[] bytes=rows.getBytes(4);
+        work.submit(Math.max(1,Math.min(bytes==null?1:bytes.length,8L*1024*1024)),()->{
+          var item=new Audit();
+          item.tileOrder=tileOrder;
+          if(z<0 || z>13 || x<0 || x>=(1<<z) || y<0 || y>=(1<<z))item.error("tile-address",z,x,y,"","Out of RBT XYZ range");
+          else try{inspectTile(bytes,z,x,y,contract,item);}catch(Exception e){item.error("decode-tile",z,x,y,"",e.toString());}return item;
+        },item->{audit.merge(item);if(audit.tiles%10000==0)System.out.println("Validated tiles="+audit.tiles+", features="+audit.features+", errors="+audit.errors);});
       }
+      work.drain();workers=work.diagnostics();
     }
     boolean emptyOwned=false;
     if(allowEmptyBuildingShard && audit.tiles==0 && audit.errors==0) {
       try {verifyEmptyBuildingShard(archive);emptyOwned=true;}
       catch(Exception e){audit.error("empty-shard-proof",0,0,0,"building_polygon",e.toString());}
     }
-    var report=new LinkedHashMap<String,Object>();report.put("status",audit.errors==0 && audit.tiles>0?"pass":emptyOwned?"pass-empty-owned-building-shard":"fail");report.put("emptyOwnedBuildingShard",emptyOwned);report.put("parityAccepted",false);report.put("archive",archive.toAbsolutePath().toString());report.put("archiveBytes",Files.size(archive));report.put("tiles",audit.tiles);report.put("features",audit.features);report.put("errors",audit.errors);report.put("layers",audit.layers);report.put("categories",audit.categories);report.put("errorsByLayer",audit.errorsByLayer);report.put("examples",audit.examples);report.put("completedUtc",java.time.Instant.now().toString());report.put("limitations",java.util.List.of("Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.","Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."));return report;
+    var report=new LinkedHashMap<String,Object>();report.put("status",audit.errors==0 && audit.tiles>0?"pass":emptyOwned?"pass-empty-owned-building-shard":"fail");report.put("emptyOwnedBuildingShard",emptyOwned);report.put("parityAccepted",false);report.put("archive",archive.toAbsolutePath().toString());report.put("archiveBytes",Files.size(archive));report.put("tiles",audit.tiles);report.put("features",audit.features);report.put("errors",audit.errors);report.put("layers",audit.layers);report.put("categories",audit.categories);report.put("errorsByLayer",audit.errorsByLayer);report.put("examples",audit.examples);report.put("workers",workers);report.put("scanOrder",scanOrder);report.put("completedUtc",java.time.Instant.now().toString());report.put("limitations",java.util.List.of("Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.","Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."));return report;
   }
   public static void main(String[] args) throws Exception {
-    boolean allowEmpty=args.length==3 && args[2].equals("--allow-empty-owned-building-shard");
-    if(args.length!=2 && !allowEmpty)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles OUTPUT.json [--allow-empty-owned-building-shard]");
+    if(args.length<2)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles OUTPUT.json [--allow-empty-owned-building-shard] [--threads N] [--scan-order physical|coordinate]");
+    boolean allowEmpty=false;int threads=Math.min(8,Runtime.getRuntime().availableProcessors());String scanOrder="physical";
+    for(int i=2;i<args.length;i++) {
+      if(args[i].equals("--allow-empty-owned-building-shard"))allowEmpty=true;
+      else if(args[i].equals("--threads")&&i+1<args.length)threads=Integer.parseInt(args[++i]);
+      else if(args[i].equals("--scan-order")&&i+1<args.length)scanOrder=args[++i];
+      else throw new IllegalArgumentException("Unknown validation option: "+args[i]);
+    }
     Path output=Path.of(args[1]).toAbsolutePath().normalize(),root=Path.of("test-output").toAbsolutePath().normalize();
     if(!output.startsWith(root))throw new IllegalArgumentException("Validation reports must be under test-output");
     Files.createDirectories(output.getParent());if(!output.getParent().toRealPath().startsWith(root.toRealPath()))throw new IllegalArgumentException("Report directory escapes test-output");
-    var report=scan(Path.of(args[0]),new LayerContract(Path.of("config/layer-contract.json")),allowEmpty);
+    var report=scan(Path.of(args[0]),new LayerContract(Path.of("config/layer-contract.json")),allowEmpty,threads,scanOrder);
     new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.toFile(),report);System.out.println("Archive validation "+report.get("status")+": "+report.get("tiles")+" tiles, "+report.get("features")+" features, "+report.get("errors")+" errors; "+output);
     if(!report.get("status").equals("pass") && !report.get("status").equals("pass-empty-owned-building-shard"))throw new IllegalStateException("Archive validation failed; inspect "+output);
   }

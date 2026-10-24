@@ -1,0 +1,45 @@
+package org.releasablebasemaptiles.rbt;
+
+import static org.junit.jupiter.api.Assertions.*;
+import com.onthegomap.planetiler.FeatureCollector;
+import com.onthegomap.planetiler.config.PlanetilerConfig;
+import com.onthegomap.planetiler.geo.GeoUtils;
+import com.onthegomap.planetiler.reader.SimpleFeature;
+import com.onthegomap.planetiler.render.FeatureRenderer;
+import com.onthegomap.planetiler.render.RenderedFeature;
+import com.onthegomap.planetiler.stats.Stats;
+import java.nio.file.Path;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.releasablebasemaptiles.rbt.geometry.ParallelFinishRenderer;
+
+class ParallelFinishRendererTest {
+ private static Map<String,List<String>> byTile(List<String> rows) {
+  var tiles=new TreeMap<String,List<String>>();for(var row:rows)tiles.computeIfAbsent(row.substring(0,row.indexOf('}')+1),k->new ArrayList<>()).add(row);return tiles;
+ }
+ private static String signature(RenderedFeature r) {
+  var f=r.vectorTileFeature();return r.tile()+":"+r.sortKey()+":"+r.group()+":"+f.id()+":"+f.group()+":"+f.geometry().geomType()+":"+f.geometry().scale()+":"+Arrays.toString(f.geometry().commands())+":"+
+    f.tags().entrySet().stream().map(e->e.getKey()+"="+e.getValue()+"("+(e.getValue()==null?"null":e.getValue().getClass().getName())+")").toList();
+ }
+ private static void inputs(FeatureCollector.Factory collectors,java.util.function.Consumer<FeatureCollector.Feature> output) {
+  for(int i=0;i<400;i++) {
+   var geometry=GeoUtils.JTS_FACTORY.createPoint(new org.locationtech.jts.geom.Coordinate(.52+i*.0001,.32)).buffer(.002,24);
+   var source=SimpleFeature.fromWorldGeometry(geometry,i);var features=collectors.get(source);
+   for(int part=0;part<2;part++)features.polygon("water_polygon").setZoomRange(5,8).setMinPixelSize(0)
+    .setAttr("part",part).setAttr("long",9007199254740993L).setAttr("float",1.25f).setAttr("double",1.25d).setAttr("text","åäö").setAttr("boolean",true);
+   for(var feature:features)output.accept(feature);
+  }
+ }
+ @Test void spooledRenderingPreservesEveryCommandCarrierGroupAndOrder() throws Exception {
+  var config=PlanetilerConfig.defaults();var stats=Stats.inMemory();var collectors=new FeatureCollector.Factory(config,stats);
+  var serial=new ArrayList<String>();try(var renderer=new FeatureRenderer(config,r->serial.add(signature(r)),stats)){inputs(collectors,renderer);}
+  var parallel=new ArrayList<String>();long caller=Thread.currentThread().threadId();
+  try(var target=new FeatureRenderer(config,r->{assertEquals(caller,Thread.currentThread().threadId());parallel.add(signature(r));},stats);
+      var renderer=new ParallelFinishRenderer(target,4,1_000_000,Path.of("test-output/finish-render-tests/"+UUID.randomUUID()))) {
+   // SDK tile-map iteration across different coordinates is unspecified. The
+   // archive contract preserves complete records and feature order within each tile.
+   inputs(collectors,renderer);renderer.drain();assertEquals(byTile(serial),byTile(parallel));assertFalse(parallel.isEmpty());
+   var d=(Map<?,?>)renderer.diagnostics().get("workers");assertTrue((int)d.get("peakActiveWorkers")>1);assertEquals(d.get("submitted"),d.get("completed"));
+  }
+ }
+}

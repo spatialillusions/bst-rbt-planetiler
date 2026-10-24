@@ -1,0 +1,546 @@
+{
+  "kind": "workflow-parallelism-qualification-v1",
+  "status": "regional-native-byte-conservation-two-full-qa-controls-pass-country-running",
+  "recordedUtc": "2026-10-24T19:12:52.417774+00:00",
+  "parityAccepted": false,
+  "profileSha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a",
+  "sourceSnapshotFilesVerified": 367,
+  "tests": {
+    "java": 224,
+    "node": 45,
+    "python": 99,
+    "failures": 0,
+    "skips": 0
+  },
+  "regional": {
+    "tiles": 2181,
+    "features": 182243,
+    "labels": 7981,
+    "polygons": 174262,
+    "allCompressedPayloadsIdentical": true,
+    "nativeCallsInputOutputIdentical": 1149,
+    "sourceMakeValidCalls": 767,
+    "wholeGroupUnions": 382,
+    "serialGenerationSeconds": 46.0793995,
+    "parallelGenerationSeconds": 36.1414817,
+    "serialPeakCommittedJobBytes": 2341359616,
+    "parallelPeakCommittedJobBytes": 2356527104,
+    "serialSampledProcessTreeCpuSeconds": 81.734375,
+    "parallelSampledProcessTreeCpuSeconds": 107.296875,
+    "performanceScope": "One sequential regional pair; brief development-helper overlap, cache/scheduling and no planet capacity claim"
+  },
+  "assembly": {
+    "tiles": 24353,
+    "features": 311144,
+    "errors": 0,
+    "threads": 4,
+    "opaquePayloadConservation": true,
+    "seconds": 7.015,
+    "peakCommittedJobBytes": 1417764864,
+    "scope": "Complete Sweden cemeteries plus regional Stockholm LC; not the final country map"
+  },
+  "completeBuildingQa": {
+    "tiles": 4542765,
+    "features": 2752230373,
+    "errors": 0,
+    "benchmark": {
+      "averageCpuCores": 4.512977143682058,
+      "elapsedSeconds": 1544.4211832,
+      "processCpuSeconds": 6969.9375
+    },
+    "workers": 8,
+    "originalSerialSeconds": 5180.486,
+    "peakCommittedJobBytes": 2306760704,
+    "archivePublishedSha256": "6fd5ff53b029dd7d69cbf5d677d685f166dd0e8c3bece18443cfe8a90cc08330",
+    "scope": "Published SHA is retained from the pinned terminal publication; this read-only re-audit checks size/mtime before and after, without a redundant whole-file rehash.",
+    "performanceScope": "Different historical load/cache conditions; first parallel scan had small development-control overlap; not an isolated algorithm-only speedup"
+  },
+  "limitations": [
+    "Country LC/core preservation still pending",
+    "Preparation/adapters, terrain composition and larger comparison throughput still require qualification",
+    "Largest single GEOS/JTS/source/tile/river tasks remain planet gates; two-million-vertex limit is not global capacity proof",
+    "Two ocean geometry residuals, original native/US/context/style and Europe/planet acceptance remain open",
+    "Rejected per-source spool development run is retained, not published"
+  ],
+  "artifacts": {
+    "test-data/extracts/stockholm-landcover-v1.osm.pbf.source.json": {
+      "bytes": 6157,
+      "sha256": "1695ecc0c80abe097c7e5a253b3e22c438755989cb1dd439c54d76b4058fabbc"
+    },
+    "test-output/candidates/parallel-assembly-control-v2.mbtiles.merge.json": {
+      "bytes": 14886,
+      "sha256": "4d0807aac1c8b796f8f76ac8f5f6ce4703450c0b6b2f9f4ee78fd02aa720fe5c"
+    },
+    "test-output/candidates/regional-empty-commands-v1.mbtiles.build.json": {
+      "bytes": 22213,
+      "sha256": "433ee61ba697d77ae7487d899f38beed15521e97b8bbcd4c1d0d90fd21374870"
+    },
+    "test-output/candidates/regional-empty-commands-v1.mbtiles.family.json": {
+      "bytes": 13883,
+      "sha256": "c3432c0ceac1cdc5112347588aef7ef7c59844a9f43db98620211cfa09807c4b"
+    },
+    "test-output/candidates/regional-parallel-serial-control-v1.mbtiles.build.json": {
+      "bytes": 34720,
+      "sha256": "65d010c241a3d832d6842e54d95ce84ab0be4381f89abb117821dc4554901fd4"
+    },
+    "test-output/candidates/regional-parallel-stages-v2.mbtiles.build.json": {
+      "bytes": 41470,
+      "sha256": "2c428f30e380a1516d2419e4083e77a28c60476fc929d9ad1a2c42f23a620f99"
+    },
+    "test-output/candidates/regional-parallel-stages-v2.mbtiles.family.json": {
+      "bytes": 13890,
+      "sha256": "92f48ce4e84e2f7d9aa5f14fcc283dbfcec71df0a0fda43f39a22069a8f21424"
+    },
+    "test-output/global-building-parallel-qa-v1/archive.validation.json": {
+      "bytes": 1215,
+      "sha256": "ce9263e09906fad70dcd1ac079f84e29e42bd48470444b268a3bd00e00ee85d4"
+    },
+    "test-output/global-building-parallel-qa-v1/read-order-diagnostic.json": {
+      "bytes": 499,
+      "sha256": "5e709033741883fca21560f97f33ea012c16b9bc30df4c13f7c75f22d603529e"
+    },
+    "test-output/global-building-parallel-qa-v1/thread-samples.json": {
+      "bytes": 2133,
+      "sha256": "a05f16d32bf672f864dd101a74ce4766f4a0374f5344f8f9d05551b0f603f607"
+    },
+    "test-output/global-building-parallel-qa-v1/validate.log": {
+      "bytes": 25004,
+      "sha256": "cd526278eb0a912e2506d9b6fc52bf69ffee42b996729c98210cff67dc4d4318"
+    },
+    "test-output/global-building-parallel-qa-v1/verification.json": {
+      "bytes": 4221,
+      "sha256": "3a02eb40ea359c5c46b4cccac5a541c90462dd00cf9e159084325c1712248608"
+    },
+    "test-output/global-building-parallel-qa-v1.resource.json": {
+      "bytes": 2565,
+      "sha256": "f6711b01fa3720bcddbe69b80f7f6c482bd5ec615a4d720ee95e299e0ac9eea5"
+    },
+    "test-output/independent-families/regional-empty-commands-v1/archive.validation.json": {
+      "bytes": 745,
+      "sha256": "6b80e65e6d18b0ac3232595d07b85eb22cedfda6f2fb0f79cc301bf402103e46"
+    },
+    "test-output/independent-families/regional-empty-commands-v1/frozen-profile.jar": {
+      "bytes": 487726,
+      "sha256": "03d4893f8b3de474aba3887de789772f19401c8bb84d994c5d034a2e5fb35e51"
+    },
+    "test-output/independent-families/regional-parallel-stages-v2/archive.validation.json": {
+      "bytes": 1090,
+      "sha256": "4628be481ee41162f71be28fbf69ff2ead0f539a572f2a3e111fd7f6c7a04570"
+    },
+    "test-output/independent-families/regional-parallel-stages-v2/frozen-profile.jar": {
+      "bytes": 510080,
+      "sha256": "1304dbd0184e4b844950681d0bacc37fcf106548883d57221b4e6f81c5e4fab9"
+    },
+    "test-output/parallel-assembly-control-v2/archive.validation.json": {
+      "bytes": 1172,
+      "sha256": "a77f57545b7cd0fe8ecde92f4dc3640d9d11493279c12e75b53988e8d394ed66"
+    },
+    "test-output/parallel-assembly-control-v2/frozen-validator.jar": {
+      "bytes": 510080,
+      "sha256": "1304dbd0184e4b844950681d0bacc37fcf106548883d57221b4e6f81c5e4fab9"
+    },
+    "test-output/parallel-assembly-control-v2/wire.plan.json": {
+      "bytes": 13366,
+      "sha256": "3334a59abb6f1315833cf2d1d2bbd04c65b782372ee202eed73915d9c6ce164d"
+    },
+    "test-output/parallel-assembly-control-v2/wire.validation.json": {
+      "bytes": 2029,
+      "sha256": "bc2f9f7ceb55e8fafe3935c22fd11f2a50812a233be3a74c10a28809bb33d65a"
+    },
+    "test-output/parallel-assembly-control-v2.resource.json": {
+      "bytes": 2616,
+      "sha256": "5ebf04cdd21f2d3abb12baae775a5279b7351bb27c17b8797363bb07f372fae8"
+    },
+    "test-output/parallel-stages-development-v10/qualification.json": {
+      "bytes": 74522,
+      "sha256": "b8daf1b059b0db01774001559dc0b893a484bbf53f8208962e214b415cc007a9"
+    },
+    "test-output/parallel-stages-development-v10.resource.json": {
+      "bytes": 2339,
+      "sha256": "0c9e1fa7454cb3fc8085fc4d0363ec5178ca7e61707ce5b2c6ec917dcd0ebadc"
+    },
+    "test-output/parallel-stages-development-v11/qualification.json": {
+      "bytes": 75309,
+      "sha256": "0c12b46e6fbbd658cea63e4722b9fff17f350f2b416a5e9217513d74238c455c"
+    },
+    "test-output/parallel-stages-development-v11/source-snapshot.json": {
+      "bytes": 66342,
+      "sha256": "81c38077d60e65841654be0621d6fe5b2ee89b11039b989f99b81a4116b415cd"
+    },
+    "test-output/parallel-stages-development-v11.resource.json": {
+      "bytes": 2337,
+      "sha256": "c7977bcc28e3b7dbd114fff756defddf7a832b619c0e1f0ce92935f2a5507d20"
+    },
+    "test-output/parallel-stages-development-v12/comparison-tests.log": {
+      "bytes": 1061,
+      "sha256": "24ba581fb2938eee3440495e1bec7b7811210ec764f1a87534c61a1e8efb6e76"
+    },
+    "test-output/parallel-stages-development-v12/comparison.commands.json": {
+      "bytes": 1157,
+      "sha256": "373fb0de99fc584cb398adb9a4b110c51f068649d142ed335d6dfcb97ed7d0e3"
+    },
+    "test-output/parallel-stages-development-v12/generation-conservation-profile-diff.json": {
+      "bytes": 564,
+      "sha256": "5e77615e1e560692ace64750056a5e09bf5cd52f1544ff18fe2d931aeb1e06ee"
+    },
+    "test-output/parallel-stages-development-v12/junit.log": {
+      "bytes": 4733171,
+      "sha256": "e85ff2c330368a458ce3f6f8e0cd08a4fb5643a2c17225135e89b38bb86203b1"
+    },
+    "test-output/parallel-stages-development-v12/native-and-source-conservation.json": {
+      "bytes": 3272,
+      "sha256": "3fb3224df982ecfc71b5fc18648942be818cab85a3e1dee5ff2da3866df2e09a"
+    },
+    "test-output/parallel-stages-development-v12/node-tooling.log": {
+      "bytes": 11465,
+      "sha256": "5165c8b10bcb31038b8508cbbff0a1d537e80ae07767e7dc907fb0bf0fe2c35e"
+    },
+    "test-output/parallel-stages-development-v12/profile.jar": {
+      "bytes": 517580,
+      "sha256": "ce15911b0b017bef45c08ae708472289eb6d6cbd60ce98dd4fd71259d78bb88d"
+    },
+    "test-output/parallel-stages-development-v12/qualification.json": {
+      "bytes": 204989,
+      "sha256": "6f9177c82c9a8c64e649ddffd5e06fc3568b7eb7b1c2c9bcbf4841c117c9b42f"
+    },
+    "test-output/parallel-stages-development-v12/regional.comparison.json": {
+      "bytes": 3340,
+      "sha256": "ca0d4f365a5c87610607659c1814f8ea926782ee007179f3f18fd736fbb75c7d"
+    },
+    "test-output/parallel-stages-development-v12/serial-parallel.comparison.json": {
+      "bytes": 3348,
+      "sha256": "bfce041b98bab686f861d8e4aa64124fcc5392b1be96f0cc8957c5cc65ba0d2c"
+    },
+    "test-output/parallel-stages-development-v12.resource.json": {
+      "bytes": 2339,
+      "sha256": "73e758a33f764805ef76e72685f2b752f0b301c33362b46c29ee7e135c29ad43"
+    },
+    "test-output/parallel-stages-development-v6/regional.resource.json": {
+      "bytes": 2797,
+      "sha256": "4d0d93d87c2ee959b63246661bbe6659964f79574b3e8e9602e827049f5bfa6a"
+    },
+    "test-output/parallel-stages-development-v6/regional.threads.txt": {
+      "bytes": 122230,
+      "sha256": "facad83bf55e47e77d1128b873de1044175d336839718b6003ed204d5c8d1baa"
+    },
+    "test-output/parallel-stages-development-v6/rejected-controller-identity.json": {
+      "bytes": 648,
+      "sha256": "c8d65d557fe449be22219901061530a6dd7d792447c2163d4bd252d099166799"
+    },
+    "test-output/parallel-stages-development-v8/profile.jar": {
+      "bytes": 510080,
+      "sha256": "1304dbd0184e4b844950681d0bacc37fcf106548883d57221b4e6f81c5e4fab9"
+    },
+    "test-output/parallel-stages-development-v8/qualification.json": {
+      "bytes": 74425,
+      "sha256": "1df894d240a5aef8138e8eff1d007d3816f8ea8d0b3b3c31b9c51502fb4fae84"
+    },
+    "test-output/parallel-stages-development-v8/regional.comparison.json": {
+      "bytes": 2408,
+      "sha256": "6cd5b1aa59d9c0f4710622e2924ec5d1050defc415c7ac40bd0f8b3b04be1aa6"
+    },
+    "test-output/parallel-stages-development-v8/regional.resource.json": {
+      "bytes": 2798,
+      "sha256": "5ef96410b5b0d2ebedf581d6cf33f1657c34c3c247ebff21cc1762394d0abc9f"
+    },
+    "test-output/parallel-stages-development-v8/serial-parallel.comparison.json": {
+      "bytes": 2417,
+      "sha256": "f914e044857461c4223e93fa04fc18f79ca47adfec477cb5d40c2bd4fb85b8a2"
+    },
+    "test-output/parallel-stages-development-v8/serial.command.json": {
+      "bytes": 904,
+      "sha256": "3c31a948b71f7891cec7756ca118f576e6353d01ceaf6de8c27ffbcb80c7415c"
+    },
+    "test-output/parallel-stages-development-v8/serial.resource.json": {
+      "bytes": 2962,
+      "sha256": "ac19fb3efd8b1a83654154d5c3bec7c6b25d8113a26e82dfffef1a1d455c1136"
+    },
+    "test-output/parallel-stages-development-v8/serial.validation.json": {
+      "bytes": 1098,
+      "sha256": "25809c27ded88d72bb3fcca8d71752edc53a6d8a2a77e2e0b017097801f33010"
+    },
+    "test-output/parallel-stages-development-v8/serial.verification.commands.json": {
+      "bytes": 1068,
+      "sha256": "77ba52cc5a7fa3a97e1630434b5ab181fbd22afb4ec7faa3674c5854a906c58b"
+    },
+    "test-output/parallel-stages-development-v8.resource.json": {
+      "bytes": 2303,
+      "sha256": "cfab38cf32031fe929a0a8ab950d93b64f45bd8d263d1ada993a6c0a8a2e875e"
+    },
+    "test-output/parallel-stages-development-v9/python-tooling.log": {
+      "bytes": 826,
+      "sha256": "578407ac1b79215d39758d3be80f551e4dfae6bc4d74c669c3696571a35c8fc1"
+    },
+    "test-output/parallel-stages-development-v9/qualification.json": {
+      "bytes": 74439,
+      "sha256": "b71992f202246a307a67678ff5ee090f11e71e4da55584ca079e17c1fe037647"
+    },
+    "test-output/parallel-stages-development-v9.resource.json": {
+      "bytes": 2338,
+      "sha256": "6cc52c9cc7cb1f82acbddb1e83c3e9381af692afa5ffcbc4033cac95ff2da767"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/metrics.json": {
+      "bytes": 9586,
+      "sha256": "e36cea9502d4491435fc4cf51b315e71b312f9e5d9cc98cb5e8cc29bdc4b1294"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/native-repairs/shared-native-pool/71db9291-df1e-417a-93ee-184c9fda469f/calls.jsonl": {
+      "bytes": 243954,
+      "sha256": "9cc668775953d110af1e78a9e9550b8f7b993536c70d088f7a706dedeeb924d8"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/native-repairs/shared-native-pool/71db9291-df1e-417a-93ee-184c9fda469f/session.json": {
+      "bytes": 536,
+      "sha256": "177187fe5eaf0e88332a9e31e647fb3d27542fe56247d091b158b947db22a743"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/native-repairs/shared-native-pool/71db9291-df1e-417a-93ee-184c9fda469f/worker.json": {
+      "bytes": 1082,
+      "sha256": "54a65357538b04821cf302944ab1ed319500a91c3d2090a7891d9e4b0eaddad2"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/native-repairs/shared-native-pool/870e2d78-be2f-49fe-9cfd-8b6a1aee2278/calls.jsonl": {
+      "bytes": 252620,
+      "sha256": "2838476d50c3f7bfc159dca168b6b7ac3f90e957acd1f80028cf5f5ac437cc33"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/native-repairs/shared-native-pool/870e2d78-be2f-49fe-9cfd-8b6a1aee2278/session.json": {
+      "bytes": 536,
+      "sha256": "be34c6e43c834322de6eac2567020d5cd4b2c9f6a345034263a2ce7d96936b89"
+    },
+    "test-output/performance/ifamily_landcover_def1bde154f6/native-repairs/shared-native-pool/870e2d78-be2f-49fe-9cfd-8b6a1aee2278/worker.json": {
+      "bytes": 1078,
+      "sha256": "4ee3953c67327f1610244382581857d9472b371d3703e64aea2c53679c923615"
+    },
+    "test-output/performance/ifamily_landcover_e2c1f39c39bf/metrics.json": {
+      "bytes": 13705,
+      "sha256": "975392f7933d4aa10da19e0c56f120ede63e6917229fd5bc84db4768cc855d69"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/metrics.json": {
+      "bytes": 11574,
+      "sha256": "f58affd9e70eee496e04f50baa9877c94c209c454a5c7e6e091f740286e49ad2"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/native-repairs/source-cascade/7b9ab44f-b5dd-46d6-be49-7b801b67791f/calls.jsonl": {
+      "bytes": 326938,
+      "sha256": "1139d7983c2fc67addb9d2b4054b67c5f751eaea5d3d00425b0c4f3499412c62"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/native-repairs/source-cascade/7b9ab44f-b5dd-46d6-be49-7b801b67791f/session.json": {
+      "bytes": 535,
+      "sha256": "d8d564f090ff7ce82907235c018c3b244644837032fda1ef00f2b80970887349"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/native-repairs/source-cascade/7b9ab44f-b5dd-46d6-be49-7b801b67791f/worker.json": {
+      "bytes": 1018,
+      "sha256": "64c125b95453611b35ce1e478af439ab6fbd1feece96c19666ae904b37acb332"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/planetiler.rbt-joins-bd01d7ab-5f24-41ab-9ad8-0dfc7dd034b8.sqlite.geos/5e36da9b-2cb7-4985-b5f8-6e07f514728c/calls.jsonl": {
+      "bytes": 169364,
+      "sha256": "51f883679b39a5950a3a3eebc890b50527b13ba265959b44034e13716cacaa2c"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/planetiler.rbt-joins-bd01d7ab-5f24-41ab-9ad8-0dfc7dd034b8.sqlite.geos/5e36da9b-2cb7-4985-b5f8-6e07f514728c/session.json": {
+      "bytes": 576,
+      "sha256": "9f5ba8d7e27ef39a1d5e0f32e471d61164446024ff7bd4f2e8254811abe27d15"
+    },
+    "test-output/performance/regional_parallel_serial_control_v1/planetiler.rbt-joins-bd01d7ab-5f24-41ab-9ad8-0dfc7dd034b8.sqlite.geos/5e36da9b-2cb7-4985-b5f8-6e07f514728c/worker.json": {
+      "bytes": 1015,
+      "sha256": "f395ec6852a0a93e9fef3051cb4771ca0985af53f9231468866d72a72d35de99"
+    },
+    "test-output/global-building-parallel-qa-v2/verification.json": {
+      "bytes": 4277,
+      "sha256": "00c4a1328c52248a39782c5e7a9fef625ce036fe48cfcf71bf5d01dafba6e5eb"
+    },
+    "test-output/global-building-parallel-qa-v2/archive.validation.json": {
+      "bytes": 1297,
+      "sha256": "bf3abd67128773771ff4cde42da8e8d3b510b558b9bad91efc0be8565a06caef"
+    },
+    "test-output/global-building-parallel-qa-v2/validate.log": {
+      "bytes": 25056,
+      "sha256": "0fb7ad1c4934b760cc8d8141a0d14f55b5917f9f28b906a15c0f2dca5f480684"
+    },
+    "test-output/parallel-stages-development-v13/qualification.json": {
+      "bytes": 205648,
+      "sha256": "7ab17ef0f1c932cdb81b14ac40c205a86d501ef889e47a48ee2e118e41cdade8"
+    },
+    "test-output/parallel-stages-development-v13/profile.jar": {
+      "bytes": 517702,
+      "sha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a"
+    },
+    "test-output/parallel-stages-development-v13/junit.log": {
+      "bytes": 4733372,
+      "sha256": "54530ab0f4a69e34bca07584b16750f23aedc4859edc6d58584ebba5e1bce1f2"
+    },
+    "test-output/parallel-stages-development-v13/regional.resource.json": {
+      "bytes": 2987,
+      "sha256": "166e505ea712f6d3a89e2b28d54d7342ebe495e0099502b2464b3a4d52cab4aa"
+    },
+    "test-output/parallel-stages-development-v13/regional.comparison.json": {
+      "bytes": 3341,
+      "sha256": "2ee16573b7984992598fab11241676ea7d5ea8df24bd941653ea3fbb2ecf32ee"
+    },
+    "test-output/parallel-stages-development-v13/regional-v4.resource.json": {
+      "bytes": 2984,
+      "sha256": "f1285a8de3eb6cadf42e2067e057568ff9bc27b624c0c6f1a49ceb24ba928b1f"
+    },
+    "test-output/parallel-stages-development-v13/regional-v4.comparison.json": {
+      "bytes": 3341,
+      "sha256": "0d7a12f86626d2d81184f734ed681105ad575ceee6439c528a28b64a79c521e3"
+    },
+    "test-output/parallel-stages-development-v13/regional-v4.comparison.command.json": {
+      "bytes": 482,
+      "sha256": "7c182bf3da1e71eb5a83674bf2b821046ce45dbde462d0f0aca82ae2f8c4191b"
+    },
+    "test-output/parallel-stages-development-v13/country-admission.json": {
+      "bytes": 318,
+      "sha256": "54ad7173d3c27f8ea62f0a056a55d72016c8c459b4d5543f95384299fb0df381"
+    },
+    "test-output/parallel-stages-development-v13/regional-parallel-stages-v4.family-inspection.json": {
+      "bytes": 4563,
+      "sha256": "ce18265726c88cf298667d6de22b57a8778efcca0a66136d81764ed22cbcf012"
+    },
+    "test-output/parallel-stages-development-v13/sweden-landcover-upstream-v3.family-inspection.json": {
+      "bytes": 4635,
+      "sha256": "739d4fc52ede47ee2ff4fba1d71fc306f9d9efd5432a1fc50b9c6fe9da202cd8"
+    },
+    "test-output/global-building-parallel-qa-v2.resource.json": {
+      "bytes": 2624,
+      "sha256": "31572900ec7d15583aa04d8fff2957b4dd7135885fcef51717d9e617dcecc586"
+    },
+    "test-output/global-building-parallel-qa-v2-handoff.json": {
+      "bytes": 1032,
+      "sha256": "c12ebc14af557a0a24dd27437b106302bdc63905fa717468952bac8c58517811"
+    },
+    "test-output/parallel-stages-development-v13.resource.json": {
+      "bytes": 2339,
+      "sha256": "74b80d6d419783ec8ea462d79949bd5f92e3fac8eba0b8ce6ca9ce6de9df88a9"
+    },
+    "test-output/candidates/regional-parallel-stages-v3.mbtiles.family.json": {
+      "bytes": 16134,
+      "sha256": "99f8aeeeef0dbc300a72688686105dd3594aac2ca0ca9401d58fa53adc195746"
+    },
+    "test-output/candidates/regional-parallel-stages-v3.mbtiles.build.json": {
+      "bytes": 41595,
+      "sha256": "c578b73bc90119bc174c716f1d0dffa15075a67944b9966a1e0c73c41fe7588e"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/metrics.json": {
+      "bytes": 14717,
+      "sha256": "5e5ab52a0e9706750c4ed0e9a70650af40d715bf528de849bf1e4c85df087a9e"
+    },
+    "test-output/independent-families/regional-parallel-stages-v3/archive.validation.json": {
+      "bytes": 1170,
+      "sha256": "798bcabacfbf8ae20ada8301aac5890876e2b179f89de967ed6310551fb8b8f8"
+    },
+    "test-output/independent-families/regional-parallel-stages-v3/frozen-profile.jar": {
+      "bytes": 517702,
+      "sha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/native-repairs/shared-native-pool/da0ba71d-84f9-414d-8cc0-4280a2027fd0/session.json": {
+      "bytes": 536,
+      "sha256": "09ab4a8370968b0710008d10787f9da61d9eb4776fcb89ed1bf63b6b2376b837"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/native-repairs/shared-native-pool/da0ba71d-84f9-414d-8cc0-4280a2027fd0/worker.json": {
+      "bytes": 1082,
+      "sha256": "5f52bc3292e9a2a6971256dc632cc51eff6a42963b944dc8ef63ee223a1ce4fc"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/native-repairs/shared-native-pool/da0ba71d-84f9-414d-8cc0-4280a2027fd0/calls.jsonl": {
+      "bytes": 247766,
+      "sha256": "b6fbd68687f0bab63b2b5acac20f84e7a13f5687d88ec4efdf9f6a5dd69e7e11"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/native-repairs/shared-native-pool/811e71c5-0805-4a07-b195-9c0745aca98b/session.json": {
+      "bytes": 536,
+      "sha256": "ac904a3cf86ca24417db96e9adf2c6368cf15665b1dc8c7537dd0e0fa9b78cdc"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/native-repairs/shared-native-pool/811e71c5-0805-4a07-b195-9c0745aca98b/worker.json": {
+      "bytes": 1078,
+      "sha256": "dd837e50eab705dff57f88e6c3f19744141736feed12f6e0dc95475616d0865c"
+    },
+    "test-output/performance/ifamily_landcover_614dd29e1b02/native-repairs/shared-native-pool/811e71c5-0805-4a07-b195-9c0745aca98b/calls.jsonl": {
+      "bytes": 249499,
+      "sha256": "f45ee63f5c70ab3aaadcdee7125f4281a9b2d8b36a6ac33986d0923d813d864a"
+    },
+    "test-output/candidates/regional-parallel-stages-v4.mbtiles.family.json": {
+      "bytes": 16413,
+      "sha256": "c2d40228608df80908077bdef802cdfb7202e5bc0aa335aa3784f800c031d2fb"
+    },
+    "test-output/candidates/regional-parallel-stages-v4.mbtiles.build.json": {
+      "bytes": 41575,
+      "sha256": "0eb97203dca06a59182913cb78fc63dcdde457c13961a2666da4337c31f67bb8"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/metrics.json": {
+      "bytes": 9419,
+      "sha256": "888b793d405ac70c5c52468a498bc1b3f2c1ccb9030d949bda2bc3e550cd1441"
+    },
+    "test-output/independent-families/regional-parallel-stages-v4/archive.validation.json": {
+      "bytes": 1171,
+      "sha256": "6212ada56647e795ae1ba3646d46dab30424a4cd7ad9a28c52789d31956426b0"
+    },
+    "test-output/independent-families/regional-parallel-stages-v4/frozen-profile.jar": {
+      "bytes": 517702,
+      "sha256": "56c69881ac11f3ff3fa7d2cc75aed351a9bfaf35f617d9d7c9ee369017b3fb4a"
+    },
+    "test-output/independent-families/regional-parallel-stages-v4/frozen-controller.py": {
+      "bytes": 17731,
+      "sha256": "2f37eaeaae404c99089c5dc74b476c77dfdadbbcf916df3ae6f083c2c1499564"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/native-repairs/shared-native-pool/f98e0670-98d4-4043-8739-066f333a4c83/session.json": {
+      "bytes": 535,
+      "sha256": "6bc74fb96387c7da111aed5b4863a94b01182534300f6b1562bb0a4bf8761157"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/native-repairs/shared-native-pool/f98e0670-98d4-4043-8739-066f333a4c83/worker.json": {
+      "bytes": 1081,
+      "sha256": "25d0c90a5c8ed38861e5e2f8019e5dc5f82659f630f0426fbf7676fff5424598"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/native-repairs/shared-native-pool/f98e0670-98d4-4043-8739-066f333a4c83/calls.jsonl": {
+      "bytes": 254630,
+      "sha256": "a7c206c6722738e97cf14b98a5437a6df947eedef880e138ac337ad7f0cca2d6"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/native-repairs/shared-native-pool/9fe212a2-c03f-41c4-b82a-eee987d4b491/session.json": {
+      "bytes": 534,
+      "sha256": "b312491e1e1d453067a87fe7b5fc03c30e60f77ed2683f53fd4f259402c8a0c2"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/native-repairs/shared-native-pool/9fe212a2-c03f-41c4-b82a-eee987d4b491/worker.json": {
+      "bytes": 1076,
+      "sha256": "43e0fccf148d14965087f40721a33d6c8ae11d475a4b492bf77805e9c6ffa183"
+    },
+    "test-output/performance/ifamily_landcover_f23ba387e7d8/native-repairs/shared-native-pool/9fe212a2-c03f-41c4-b82a-eee987d4b491/calls.jsonl": {
+      "bytes": 241756,
+      "sha256": "53333144a33c4e3bf0d58d92c7c187b47291f16b215b61474e96254bcc988e90"
+    },
+    "test-output/independent-families/regional-parallel-stages-v3/controller-at-publication.py": {
+      "bytes": 17083,
+      "sha256": "6aec2b75a5335bb99aa362e0150513fe54d6008e6e1b3b728cb9bd246be8be81"
+    },
+    "test-output/parallel-stages-development-v13/old-profile-rejection.json": {
+      "bytes": 513,
+      "sha256": "f94dd1bf5d2d22eee928c243dd8a1c85198a7694c82760eb5fdcfd58d8915bd6"
+    },
+    "test-output/parallel-stages-development-v13/old-profile-rejection.log": {
+      "bytes": 865,
+      "sha256": "51860c14cbdbfc013cdd4e84c817999d16ba28946820bc712209e3bc883ee5c4"
+    }
+  },
+  "completeBuildingQaFollowUp": {
+    "tiles": 4542765,
+    "features": 2752230373,
+    "errors": 0,
+    "benchmark": {
+      "averageCpuCores": 8.283473342302136,
+      "elapsedSeconds": 1161.0882721,
+      "processCpuSeconds": 9617.84375
+    },
+    "workers": {
+      "ordering": "completion-driven-caller-merge",
+      "threads": 8,
+      "submitted": 4542765,
+      "completed": 4542765,
+      "maximumPendingItems": 16,
+      "peakPendingItems": 16,
+      "maximumQueuedInputWeight": 8388608,
+      "peakQueuedInputWeight": 8387593,
+      "peakActiveWorkers": 8,
+      "workerWallSeconds": 9251.8270939,
+      "maximumTaskSeconds": 0.9154586
+    },
+    "peakCommittedJobBytes": 2381967360,
+    "performanceScope": "Physical reads plus completion-driven caller merges; warmed archive and brief helper/test overlap; not an isolated algorithm-only experiment"
+  },
+  "liveCountry": {
+    "scope": "Country LC generation/full QA/publication then complete payload/source/native comparison; not yet accepted",
+    "resource": "test-output/sweden-landcover-parallel-v1.resource.json",
+    "work": "test-output/independent-families/sweden-landcover-parallel-v1",
+    "candidate": "test-output/candidates/sweden-landcover-parallel-v1.mbtiles"
+  }
+}

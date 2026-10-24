@@ -39,6 +39,8 @@ public final class DeferredLandcover {
   private final int maximumRecords, maximumVertices;
   private final boolean partitionEnabled;
   private final boolean nativeUnionEnabled;
+  private final int threads;
+  private ParallelWaterUnion parallelJts;
   private final AtomicLong sourceRows = new AtomicLong();
   private final ObjectMapper json = new ObjectMapper();
   private final WKBReader reader = new WKBReader();
@@ -49,9 +51,14 @@ public final class DeferredLandcover {
     this(store,maximumRecords,maximumVertices,partitionEnabled,"jts");
   }
   public DeferredLandcover(SpatialStore store, int maximumRecords, int maximumVertices, boolean partitionEnabled, String kernel) {
+    this(store,maximumRecords,maximumVertices,partitionEnabled,kernel,1);
+  }
+  public DeferredLandcover(SpatialStore store, int maximumRecords, int maximumVertices, boolean partitionEnabled, String kernel, int threads) {
     if (!List.of("jts","geos").contains(kernel) || partitionEnabled && kernel.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
     this.store = store; this.maximumRecords = maximumRecords; this.maximumVertices = maximumVertices; this.partitionEnabled = partitionEnabled;
     this.nativeUnionEnabled = kernel.equals("geos");
+    if(threads<1 || threads>64)throw new IllegalArgumentException("Land-cover threads must be 1..64");
+    this.threads=threads;
   }
   public void add(long id, Geometry world, Map<String,Object> attributes, int currentZoom, int joinTop, int minimumZoom) {
     addMetres(id,TO_METRES.transform(world),attributes,currentZoom,joinTop,minimumZoom);
@@ -74,10 +81,16 @@ public final class DeferredLandcover {
     try (var sql = connection.createStatement()) {
       sql.execute("CREATE INDEX landcover_groups ON features(json_extract(attrs,'$._key'),json_extract(attrs,'$._cellx'),json_extract(attrs,'$._celly'),source_id,fid) WHERE family='landcover_source'");
     }
-    var nativeUnion = nativeUnionEnabled && sourceRows.get()>0 ? new NativeLandcoverUnion(store.path.resolveSibling(store.path.getFileName()+".geos"),maximumVertices) : null;
-    try (nativeUnion; var partition = partitionEnabled ? new LandcoverCellPartition(connection,maximumRecords,maximumVertices) : null) {
+    boolean sharedNative=nativeUnionEnabled && NativeGeometryWorkers.configuredWorkers()>1;
+    var nativeUnion = nativeUnionEnabled && !sharedNative && sourceRows.get()>0 ? new NativeLandcoverUnion(store.path.resolveSibling(store.path.getFileName()+".geos"),maximumVertices) : null;
+    parallelJts=!nativeUnionEnabled && threads>1?new ParallelWaterUnion(threads):null;
+    Map<String,Object> workDiagnostics;
+    try (nativeUnion;var jts=parallelJts;
+         var work=new OrderedWorkQueue<ComputedGroup>("landcover-group",threads,maximumVertices);
+         var sourceWork=new OrderedWorkQueue<SourceUpdate>("landcover-cascade",threads,64L*1024*1024);
+         var partition = partitionEnabled ? new LandcoverCellPartition(connection,maximumRecords,maximumVertices) : null) {
       for (int zoom = 13; zoom >= 4; zoom--) {
-        long eligible = 0, metadataOnlyUpdates = 0, geometryUpdates = 0;
+        long[] updates = new long[3]; final int level=zoom;
         try (var query = connection.prepareStatement("SELECT fid,attrs,geom,xmin,xmax,ymin,ymax FROM features INDEXED BY features_family WHERE family='landcover_source' AND json_extract(attrs,'$._joinTop')>=? AND json_extract(attrs,'$._minimumZoom')<=? ORDER BY fid")) {
           query.setInt(1,zoom); query.setInt(2,zoom);
           try (var rows = query.executeQuery()) {
@@ -87,26 +100,17 @@ public final class DeferredLandcover {
               // add() rejects empty geometry, and every later geometry update below does too.
               // An unchanged level needs only the already stored double-precision envelope.
               var box = new org.locationtech.jts.geom.Envelope(rows.getDouble(4),rows.getDouble(5),rows.getDouble(6),rows.getDouble(7));
-              Geometry shape = null;
-              if (previous != zoom) {
-                if (previous != zoom+1) throw new IllegalStateException("Land-cover cascade skipped a source zoom");
-                shape = reader.read(rows.getBytes(3));
-                double threshold = LandcoverLayers.resolution(zoom-1);
-                if (shape.getArea() <= threshold*threshold) { store.delete(fid); continue; }
-                shape = LandcoverLayers.simplify(shape,LandcoverLayers.resolution(zoom));
-                if (shape.isEmpty()) { store.delete(fid); continue; }
-                box = shape.getEnvelopeInternal();
-              }
-              attrs.put("_currentZoom",zoom);
-              attrs.put("_cellx",(int)Math.floor((box.getMinX()+box.getMaxX())/200000));
-              attrs.put("_celly",(int)Math.floor((box.getMinY()+box.getMaxY())/200000));
-              if (shape==null) { store.updateAttributes(fid,attrs); metadataOnlyUpdates++; }
-              else { store.update(fid,attrs,shape); geometryUpdates++; }
-              eligible++;
+              byte[] raw=previous==zoom?null:rows.getBytes(3);
+              sourceWork.submit(Math.max(1,raw==null?256:raw.length),()->cascade(fid,attrs,previous,level,box,raw),update->{
+                if(update.deleted){store.delete(update.fid);return;}
+                if(update.geometry==null){store.updateAttributes(update.fid,update.attrs);updates[1]++;}
+                else{store.update(update.fid,update.attrs,update.geometry);updates[2]++;}
+                updates[0]++;
+              });
             }
           }
         }
-        connection.commit();
+        sourceWork.drain();connection.commit();
         int[] partCount = {0};
         var cellStats = new LinkedHashMap<String,Long>();
         cellStats.put("cellGroups",0L); cellStats.put("maximumCellInputVertices",0L); cellStats.put("maximumCellComponentVertices",0L);
@@ -120,7 +124,7 @@ public final class DeferredLandcover {
             while (rows.next()) {
               var attrs = attributes(rows.getString(1)); String key = string(attrs,"_key"); int x = ((Number)attrs.get("_cellx")).intValue(), y = ((Number)attrs.get("_celly")).intValue();
               if (groupAttrs!=null && (!key.equals(previousKey) || x!=previousX || y!=previousY)) {
-                finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion);
+                finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion,work);
                 group.clear(); vertices = 0; oversized = false; groupAttrs = null;
               }
               groupAttrs = attrs; previousKey = key; previousX = x; previousY = y;
@@ -135,64 +139,101 @@ public final class DeferredLandcover {
             }
           }
         }
-        if (groupAttrs!=null) finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion);
+        if (groupAttrs!=null) finishCell(group,groupAttrs,partCount,oversized,zoom,partition,cellStats,nativeUnion,work);
+        work.drain();
         connection.commit();
-        Map<String,Object> joined = reconcile(zoom,partCount[0],profile,collectors,next,nativeUnion);
-        var record = new LinkedHashMap<>(joined); record.putAll(cellStats); record.put("zoom",zoom); record.put("sourceRows",eligible); record.put("sourceMetadataOnlyUpdates",metadataOnlyUpdates); record.put("sourceGeometryUpdates",geometryUpdates); record.put("cellPolygonParts",partCount[0]); levels.add(record);
+        Map<String,Object> joined = reconcile(zoom,partCount[0],profile,collectors,next,nativeUnion,work);
+        var record = new LinkedHashMap<>(joined); record.putAll(cellStats); record.put("zoom",zoom); record.put("sourceRows",updates[0]); record.put("sourceMetadataOnlyUpdates",updates[1]); record.put("sourceGeometryUpdates",updates[2]); record.put("cellPolygonParts",partCount[0]); levels.add(record);
         largestIndex = Math.max(largestIndex,((Number)joined.get("componentIndexBytes")).longValue());
         store.deleteFamily(PARTS);
       }
+      workDiagnostics=Map.of("groups",work.diagnostics(),"sourceCascade",sourceWork.diagnostics(),"jtsUnion",parallelJts==null?Map.of():parallelJts.diagnostics());
     }
     store.deleteFamily(RAW);
     return Map.of("sourceRows",sourceRows.get(),"levels",levels,"maximumComponentIndexBytes",largestIndex,"precisionGridMetres",0.001,"cellWidthMetres",100000,
-      "unionKernel",nativeUnionEnabled?"geos":"jts","nativeUnion",nativeUnion==null?Map.of("completedCalls",0):nativeUnion.summary());
+      "unionKernel",nativeUnionEnabled?"geos":"jts","workers",workDiagnostics,"nativeUnion",sharedNative?Map.of("mode","shared-native-pool","pool",NativeGeometryWorkers.diagnostics()):nativeUnion==null?Map.of("completedCalls",0):nativeUnion.summary());
+  }
+  private record SourceUpdate(long fid,Map<String,Object> attrs,Geometry geometry,boolean deleted) {}
+  private record ComputedGroup(Geometry geometry,Map<String,Object> attrs) {}
+  private SourceUpdate cascade(long fid,Map<String,Object> attrs,int previous,int zoom,org.locationtech.jts.geom.Envelope box,byte[] raw) throws Exception {
+    Geometry shape=null;
+    if(previous!=zoom) {
+      if(previous!=zoom+1)throw new IllegalStateException("Land-cover cascade skipped a source zoom");
+      shape=new WKBReader().read(raw);double threshold=LandcoverLayers.resolution(zoom-1);
+      if(shape.getArea()<=threshold*threshold)return new SourceUpdate(fid,attrs,null,true);
+      shape=LandcoverLayers.simplify(shape,LandcoverLayers.resolution(zoom));
+      if(shape.isEmpty())return new SourceUpdate(fid,attrs,null,true);
+      box=shape.getEnvelopeInternal();
+    }
+    attrs.put("_currentZoom",zoom);attrs.put("_cellx",(int)Math.floor((box.getMinX()+box.getMaxX())/200000));attrs.put("_celly",(int)Math.floor((box.getMinY()+box.getMaxY())/200000));
+    return new SourceUpdate(fid,attrs,shape,false);
   }
   private void finishCell(List<Geometry> group, Map<String,Object> attrs, int[] count, boolean oversized, int zoom,
-      LandcoverCellPartition partition, Map<String,Long> stats, NativeLandcoverUnion nativeUnion) throws Exception {
+      LandcoverCellPartition partition, Map<String,Long> stats, NativeLandcoverUnion nativeUnion,OrderedWorkQueue<ComputedGroup> work) throws Exception {
     stats.merge("cellGroups",1L,Long::sum);
     if (!oversized) {
       long vertices = group.stream().mapToLong(Geometry::getNumPoints).sum();
       stats.merge("maximumCellInputVertices",vertices,Math::max);
-      if (!group.isEmpty()) cellUnion(group,attrs,count,nativeUnion,"z"+zoom+" cell "+attrs.get("_cellx")+","+attrs.get("_celly")+" key "+attrs.get("_key")); return;
+      if (!group.isEmpty()) {
+        var parts=List.copyOf(group);var attributes=new LinkedHashMap<>(attrs);String context="z"+zoom+" cell "+attrs.get("_cellx")+","+attrs.get("_celly")+" key "+attrs.get("_key");
+        work.submit(Math.max(1,vertices),()->new ComputedGroup(union(parts,nativeUnion,context,true),attributes),result->storeCell(result.geometry,result.attrs,count));
+      } return;
     }
-    var result = partition.union(zoom,string(attrs,"_key"),((Number)attrs.get("_cellx")).intValue(),((Number)attrs.get("_celly")).intValue(),shapes -> cellUnion(shapes,attrs,count,null,"partitioned cell"));
+    work.drain();
+    var result = partition.union(zoom,string(attrs,"_key"),((Number)attrs.get("_cellx")).intValue(),((Number)attrs.get("_celly")).intValue(),shapes -> storeCell(union(shapes,null,"partitioned cell",true),attrs,count));
     stats.merge("partitionedCells",1L,Long::sum); stats.merge("partitionedCellComponents",(long)result.components(),Long::sum);
     stats.merge("partitionedCellVertices",result.vertices(),Long::sum); stats.merge("cellEnvelopeAdjacencyPairs",result.adjacencyPairs(),Long::sum);
     stats.merge("cellComponentIndexBytes",result.indexBytes(),Math::max);
     stats.merge("maximumCellInputVertices",result.vertices(),Math::max); stats.merge("maximumCellComponentVertices",result.maximumComponentVertices(),Math::max);
   }
-  private void cellUnion(List<Geometry> group, Map<String,Object> attributes, int[] count, NativeLandcoverUnion nativeUnion, String context) throws Exception {
+  private Geometry union(List<Geometry> group,NativeLandcoverUnion nativeUnion,String context,boolean cell) throws Exception {
     // JTS's single-input fast path may return its input without applying GRID.
     // The existing JTS mode forces grid alignment; native mode preserves the actual GEOS output.
-    Geometry merged = nativeUnion==null ? GeometryPrecisionReducer.reduce(UnaryUnionNG.union(group,GRID),GRID) : nativeUnion.union(group,context);
+    if(nativeUnionEnabled && NativeGeometryWorkers.configuredWorkers()>1)return NativeGeometryWorkers.apply("union",group,context,maximumVertices);
+    if(nativeUnion!=null)return nativeUnion.union(group,context);
+    Geometry merged=parallelJts==null?UnaryUnionNG.union(group,GRID):parallelJts.submit(group,GRID).get();
+    return cell?GeometryPrecisionReducer.reduce(merged,GRID):merged;
+  }
+  private void storeCell(Geometry merged,Map<String,Object> attributes,int[] count) throws Exception {
     var attrs = new LinkedHashMap<>(attributes); attrs.remove("_currentZoom"); attrs.remove("_joinTop"); attrs.remove("_minimumZoom");
     for (Polygon polygon : polygons(merged)) {
       if (count[0] >= maximumRecords) throw new IllegalStateException("Land-cover cell result record budget exceeded: " + maximumRecords);
       store.add(PARTS,++count[0],attrs,polygon);
     }
   }
-  private Map<String,Object> reconcile(int zoom, int count, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next, NativeLandcoverUnion nativeUnion) throws Exception {
+  private Map<String,Object> reconcile(int zoom, int count, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next, NativeLandcoverUnion nativeUnion,OrderedWorkQueue<ComputedGroup> work) throws Exception {
     var connection = store.connection(); var components = new IntComponents(count); for (int id=1;id<=count;id++) components.add(id);
-    var cache = new LinkedHashMap<Integer,Geometry>(128,0.75f,true); int[] cachedVertices = {0}; long pairs = 0;
-    try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT source_id,attrs,geom FROM features WHERE family='landcover_pass1' ORDER BY source_id");
-         var neighbors = connection.prepareStatement("SELECT f.source_id,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family='landcover_pass1' AND f.source_id>? AND json_extract(f.attrs,'$._key')=? AND (json_extract(f.attrs,'$._cellx')!=? OR json_extract(f.attrs,'$._celly')!=?) AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?")) {
+    long[] pairs={0};Map<String,Object> adjacencyWorkers,adjacencyReaders;
+    try(var inputs=new SpatialReadWorkers(store.path);var adjacency=new OrderedWorkQueue<int[]>("landcover-adjacency",threads,64L*1024*1024);
+        var sql=connection.createStatement();var rows=sql.executeQuery("SELECT source_id,attrs,geom FROM features WHERE family='landcover_pass1' ORDER BY source_id")) {
       while (rows.next()) {
-        int id = rows.getInt(1); var attrs = attributes(rows.getString(2)); Geometry shape = cached(id,rows.getBytes(3),cache,cachedVertices); var box = shape.getEnvelopeInternal();
+        int id=rows.getInt(1);String attributes=rows.getString(2);byte[] bytes=rows.getBytes(3);
+        adjacency.submit(Math.max(1,bytes.length),()->{
+        var input=inputs.get();var attrs=input.attrs(attributes);Geometry shape=input.wkb.read(bytes);var box=shape.getEnvelopeInternal();
         var prepared = PreparedGeometryFactory.prepare(shape);
+        var neighbors=input.statement("SELECT f.source_id,f.geom,f.fid FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family='landcover_pass1' AND f.source_id>? AND json_extract(f.attrs,'$._key')=? AND (json_extract(f.attrs,'$._cellx')!=? OR json_extract(f.attrs,'$._celly')!=?) AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?");
         neighbors.setInt(1,id); neighbors.setString(2,string(attrs,"_key")); neighbors.setObject(3,attrs.get("_cellx")); neighbors.setObject(4,attrs.get("_celly"));
         neighbors.setDouble(5,box.getMaxX()); neighbors.setDouble(6,box.getMinX()); neighbors.setDouble(7,box.getMaxY()); neighbors.setDouble(8,box.getMinY());
+        int[] edges=new int[16];int size=0;
         try (var candidates = neighbors.executeQuery()) {
-          while (candidates.next()) if (prepared.intersects(cached(candidates.getInt(1),candidates.getBytes(2),cache,cachedVertices))) { components.union(id,candidates.getInt(1)); pairs++; }
+          while(candidates.next())if(prepared.intersects(input.geometry(candidates,3,2))){
+            if(size==1_000_000)throw new IllegalStateException("Land-cover adjacency row exceeds one-million-edge budget");
+            if(size==edges.length)edges=java.util.Arrays.copyOf(edges,Math.min(1_000_000,size*2));edges[size++]=candidates.getInt(1);
+          }
         }
+        return java.util.Arrays.copyOf(edges,size);
+        },edges->{for(int other:edges)components.union(id,other);pairs[0]+=edges.length;});
       }
+      adjacency.drain();adjacencyWorkers=adjacency.diagnostics();adjacencyReaders=inputs.diagnostics();
     }
-    cache.clear(); long[] emitted = {0}; long clusters = 0;
+    long[] emitted = {0}; long clusters = 0;Map<String,Object> emissionWorkers;
+    try(var emissions=new OrderedWorkQueue<List<Emission>>("landcover-project-area",threads,2L*maximumVertices)) {
     try (var sql = connection.createStatement()) { sql.execute("DROP TABLE IF EXISTS landcover_clusters"); sql.execute("CREATE TABLE landcover_clusters(cluster INTEGER,fid INTEGER PRIMARY KEY)"); }
     try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT fid,source_id,attrs,geom FROM features WHERE family='landcover_pass1' ORDER BY source_id");
          var insert = connection.prepareStatement("INSERT INTO landcover_clusters VALUES(?,?)")) {
       while (rows.next()) {
         int id = rows.getInt(2);
-        if (components.size(id)==1) emit(reader.read(rows.getBytes(4)),attributes(rows.getString(3)),zoom,profile,collectors,next,emitted);
+        if (components.size(id)==1) submitEmission(emissions,reader.read(rows.getBytes(4)),attributes(rows.getString(3)),zoom,profile,collectors,next,emitted);
         else { insert.setInt(1,components.root(id)); insert.setLong(2,rows.getLong(1)); insert.executeUpdate(); }
       }
     }
@@ -209,22 +250,17 @@ public final class DeferredLandcover {
             group.add(shape); if (attrs==null) attrs = attributes(rows.getString(1));
           }
         }
-        Geometry merged = nativeUnion==null ? UnaryUnionNG.union(group,GRID) : nativeUnion.union(group,"z"+zoom+" cross-cell root "+roots.getInt(1)+" key "+attrs.get("_key"));
-        emit(merged,attrs,zoom,profile,collectors,next,emitted); clusters++;
+        var attributes=attrs;var parts=List.copyOf(group);
+        String context="z"+zoom+" cross-cell root "+roots.getInt(1)+" key "+attrs.get("_key");
+        work.submit(Math.max(1,vertices),()->new ComputedGroup(union(parts,nativeUnion,context,false),attributes),result->submitEmission(emissions,result.geometry,result.attrs,zoom,profile,collectors,next,emitted));clusters++;
       }
+    }
+    work.drain();
+    emissions.drain();emissionWorkers=emissions.diagnostics();
     }
     try (var sql = connection.createStatement()) { sql.execute("DROP TABLE landcover_clusters"); }
     connection.commit();
-    return Map.of("crossCellAdjacencyPairs",pairs,"crossCellClusters",clusters,"outputPolygons",emitted[0],"componentIndexBytes",components.bytes());
-  }
-  private Geometry cached(int id, byte[] bytes, LinkedHashMap<Integer,Geometry> cache, int[] vertices) throws Exception {
-    Geometry shape = cache.get(id); if (shape!=null) return shape;
-    shape = reader.read(bytes);
-    while (!cache.isEmpty() && vertices[0]+shape.getNumPoints()>1_000_000) {
-      var first = cache.entrySet().iterator(); vertices[0] -= first.next().getValue().getNumPoints(); first.remove();
-    }
-    if (shape.getNumPoints()<=1_000_000) { cache.put(id,shape); vertices[0] += shape.getNumPoints(); }
-    return shape;
+    return Map.of("crossCellAdjacencyPairs",pairs[0],"crossCellClusters",clusters,"outputPolygons",emitted[0],"componentIndexBytes",components.bytes(),"adjacencyWorkers",adjacencyWorkers,"adjacencyReaders",adjacencyReaders,"emissionWorkers",emissionWorkers);
   }
   private static List<Polygon> polygons(Geometry geometry) {
     var result = new ArrayList<Polygon>(); appendPolygons(geometry,result); return result;
@@ -236,12 +272,21 @@ public final class DeferredLandcover {
   }
   static Geometry areal(Geometry geometry) { return geometry.getFactory().buildGeometry(polygons(geometry)); }
   @SuppressWarnings("unchecked") private Map<String,Object> attributes(String text) throws Exception { return json.readValue(text,Map.class); }
-  private static void emit(Geometry geometry, Map<String,Object> attributes, int zoom, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next, long[] emitted) {
+  private record Emission(Geometry world,Map<String,Object> attrs) {}
+  private static void submitEmission(OrderedWorkQueue<List<Emission>> work,Geometry geometry,Map<String,Object> attributes,int zoom,RbtProfile profile,FeatureCollector.Factory collectors,Consumer<FeatureCollector.Feature> next,long[] emitted) throws Exception {
+    work.submit(Math.max(1,geometry.getNumPoints()),()->prepareEmission(geometry,attributes,zoom),parts->{
+      for(var part:parts){var source=SimpleFeature.fromWorldGeometry(part.world);var features=collectors.get(source);
+        profile.emitGeometry("landcover_polygon",source,features,part.attrs,part.world);for(var feature:features)next.accept(feature);emitted[0]++;
+      }
+    });
+  }
+  private static List<Emission> prepareEmission(Geometry geometry, Map<String,Object> attributes, int zoom) {
+    var result=new ArrayList<Emission>();
     for (Polygon polygon : polygons(geometry)) {
       Geometry world = TO_WORLD.transform(polygon); float area = (float)BuildingRules.groundArea(GeoUtils.worldToLatLonCoords(world)); if (area<=1) continue;
       var attrs = new LinkedHashMap<>(attributes); attrs.keySet().removeIf(key -> key.startsWith("_")); attrs.put("z_level",zoom); attrs.put("area",area);
-      var source = SimpleFeature.fromWorldGeometry(world); var features = collectors.get(source);
-      profile.emitGeometry("landcover_polygon",source,features,attrs,world); for (var feature : features) next.accept(feature); emitted[0]++;
+      result.add(new Emission(world,attrs));
     }
+    return result;
   }
 }

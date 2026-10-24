@@ -19,8 +19,10 @@ import org.releasablebasemaptiles.rbt.layers.BuildingRules;
 /** 026_places island area ranks, explicit naming rules, and nearby polygon/node deduplication. */
 public final class DeferredIslands {
   private final SpatialStore store;
+  private final int threads;
   private static final Map<Long,String> NAME_OVERRIDES = Map.of(468798441L, "Abu Musa", -2103185L, "Etorofu", -2409701L, "Kunashiri", -9687998L, "Habomai");
-  public DeferredIslands(SpatialStore store) { this.store = store; }
+  public DeferredIslands(SpatialStore store) { this(store,1); }
+  public DeferredIslands(SpatialStore store,int threads) { this.store=store;this.threads=threads; }
   public static int rank(double area) {
     if (area >= 1e12) return 1; if (area >= 1e11) return 2; if (area >= 8e9) return 3;
     if (area >= 1e9) return 4; if (area >= 1e8) return 5; if (area >= 1e7) return 6; return 7;
@@ -59,27 +61,33 @@ public final class DeferredIslands {
     } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read source island geometry", e); }
   }
   public Map<String,Object> finish(RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
-    var connection = store.connection(); var reader = new WKBReader(); var json = new ObjectMapper();
-    long emitted = 0, suppressed = 0;
-    try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT source_id,attrs,geom FROM features WHERE family='island_point' ORDER BY fid");
-         var polygons = connection.prepareStatement("SELECT f.attrs,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family='island_polygon' AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?")) {
+    var connection=store.connection();long[] counts={0,0};Map<String,Object> workers,readers;
+    try(var inputs=new SpatialReadWorkers(store.path);var work=new OrderedWorkQueue<Island>("island-predicates",threads,64L*1024*1024);
+        var sql=connection.createStatement();var rows=sql.executeQuery("SELECT source_id,attrs,geom FROM features WHERE family='island_point' ORDER BY fid")) {
       while (rows.next()) {
-        var point = reader.read(rows.getBytes(3)); var coordinate = point.getCoordinate();
-        @SuppressWarnings("unchecked") Map<String,Object> attrs = json.readValue(rows.getString(2), Map.class);
+        long id=rows.getLong(1);String attributes=rows.getString(2);byte[] bytes=rows.getBytes(3);
+        work.submit(Math.max(1,bytes.length),()->{
+        var input=inputs.get();var point=input.wkb.read(bytes);var coordinate=point.getCoordinate();var attrs=input.attrs(attributes);
+        var polygons=input.statement("SELECT f.attrs,f.fid,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid WHERE f.family='island_polygon' AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=?");
         polygons.setDouble(1, coordinate.x + 0.1); polygons.setDouble(2, coordinate.x - 0.1); polygons.setDouble(3, coordinate.y + 0.1); polygons.setDouble(4, coordinate.y - 0.1);
         boolean duplicate = false;
         try (var candidates = polygons.executeQuery()) {
           while (candidates.next()) {
-            @SuppressWarnings("unchecked") Map<String,Object> other = json.readValue(candidates.getString(1), Map.class);
+            var other=input.attrs(candidates.getString(1));
             // Empty English strings compare equal in the original SQL as well.
-            if ((attrs.get("local_fold").equals(other.get("local_fold")) || attrs.get("english_fold").equals(other.get("english_fold"))) && reader.read(candidates.getBytes(2)).distance(point) <= 0.1) { duplicate = true; break; }
+            if ((attrs.get("local_fold").equals(other.get("local_fold")) || attrs.get("english_fold").equals(other.get("english_fold"))) && input.geometry(candidates,2,3).distance(point) <= 0.1) { duplicate = true; break; }
           }
         }
-        if (duplicate) { suppressed++; continue; }
-        var source = SimpleFeature.fromLatLonGeometry(point, rows.getLong(1)); var features = collectors.get(source);
-        profile.emit("place_labels", source, features, attrs); for (var feature : features) next.accept(feature); emitted++;
+        return new Island(id,attrs,point,duplicate);
+        },result->{
+        if(result.duplicate){counts[1]++;return;}
+        var source=SimpleFeature.fromLatLonGeometry(result.geometry,result.id);var features=collectors.get(source);
+        profile.emit("place_labels",source,features,result.attrs);for(var feature:features)next.accept(feature);counts[0]++;
+        });
       }
+      work.drain();workers=work.diagnostics();readers=inputs.diagnostics();
     }
-    return Map.of("emittedPointLabels", emitted, "suppressedDuplicatePoints", suppressed);
+    return Map.of("emittedPointLabels",counts[0],"suppressedDuplicatePoints",counts[1],"workers",workers,"readers",readers);
   }
+  private record Island(long id,Map<String,Object> attrs,org.locationtech.jts.geom.Geometry geometry,boolean duplicate) {}
 }

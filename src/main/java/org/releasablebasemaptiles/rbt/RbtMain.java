@@ -20,6 +20,11 @@ public final class RbtMain {
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
       .withDefault("tile_format", "mvt");
+    int nativeWorkers=args.getInteger("geometry_native_workers","Process-wide native union/repair workers, each capped at 2 GiB",2);
+    if(nativeWorkers<1||nativeWorkers>8)throw new IllegalArgumentException("Native geometry workers must be 1..8");
+    System.setProperty("rbt.geometry_native_workers",Integer.toString(nativeWorkers));
+    System.setProperty("rbt.geometry_mixed_helper_sha256",sha256(Path.of("scripts/geometry-kernel-worker.py")));
+    System.setProperty("rbt.geometry_native_vertices",Integer.toString(args.getInteger("max_cluster_vertices","Maximum union input vertices",2_000_000)));
     String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
     if (!java.util.List.of("imposm","planetiler").contains(nodeCoordinates)) throw new IllegalArgumentException("Unknown OSM coordinate mode: " + nodeCoordinates);
     System.setProperty("rbt.node_coordinates",nodeCoordinates);
@@ -131,7 +136,16 @@ public final class RbtMain {
       System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
     } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
     int waterUnionThreads=args.getInteger("water_union_threads","Bounded water connectivity and union workers; 1 selects the serial SDK union",Math.min(8,Runtime.getRuntime().availableProcessors()));
-    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads);
+    int joinThreads=args.getInteger("join_threads","Bounded deferred geometry compute workers",Math.min(8,Runtime.getRuntime().availableProcessors()));
+    if(joinThreads<1||joinThreads>64)throw new IllegalArgumentException("Join workers must be 1..64");
+    int finishRenderThreads=args.getInteger("finish_render_threads","Parallel clipping/simplification after source joins",joinThreads);
+    profile.setFinishRenderThreads(finishRenderThreads);
+    if(enabled.contains("landcover_polygon")&&(landcoverUnion.equals("geos")||landcoverSimplifier.equals("postgis"))) {
+      long allowance=args.getLong("geometry_job_memory_mib","Aggregate job planning limit; heap plus native workers and 2-GiB overhead must fit",32768)*1024*1024;
+      if(Runtime.getRuntime().maxMemory()+nativeGeometryReservation(nativeWorkers,landcoverUnion.equals("geos"),landcoverSimplifier.equals("postgis"))+2L*1024*1024*1024>allowance)
+        throw new IllegalArgumentException("Heap plus shared native-worker reservations exceed geometry job planning budget");
+    }
+    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads);
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
     if(!damContext.isEmpty()) {
@@ -188,6 +202,8 @@ public final class RbtMain {
     manifest.put("nativePolygonRepair",nativeRepair);
     manifest.put("landcoverCellPartition",landcoverCellPartition);
     manifest.put("landcoverUnion",landcoverUnion);
+    manifest.put("joinThreads",joinThreads);manifest.put("finishRenderThreads",finishRenderThreads);manifest.put("geometryNativeWorkers",nativeWorkers);
+    manifest.put("nativeGeometryPool",org.releasablebasemaptiles.rbt.geometry.NativeGeometryWorkers.diagnostics());
     manifest.put("nativePolygonRepairEvidence",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.records());
     manifest.put("pointOrder",profile.pointOrder());
     manifest.put("lineOrder",profile.lineOrder());
@@ -222,6 +238,13 @@ public final class RbtMain {
     if (profile.processingFailures() != 0) throw new IllegalStateException("Candidate rejected: " + profile.processingFailures() + " feature processing failures; inspect build manifest");
     if(sdkGeometryFailureCount!=0)throw new IllegalStateException("Candidate rejected: "+sdkGeometryFailureCount+" SDK geometry catch-and-omit failures; inspect sdkGeometryFailures");
     if(unreviewedPartial)throw new IllegalStateException("Candidate rejected: unreviewed partial source rings; inspect partialSourceGeometryAudit in build manifest");
+  }
+  static long nativeGeometryReservation(int workers,boolean union,boolean sourceRepair) {
+    if(workers<1||workers>8)throw new IllegalArgumentException("Native geometry workers must be 1..8");
+    // The serial reference retains the original separate union and MakeValid
+    // services. They execute serially but both processes remain resident.
+    int processes=!union&&!sourceRepair?0:workers==1?(union?1:0)+(sourceRepair?1:0):workers;
+    return processes*2L*1024*1024*1024;
   }
 
   private static String sha256(Path file) throws Exception {

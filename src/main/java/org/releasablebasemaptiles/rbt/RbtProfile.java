@@ -52,6 +52,8 @@ public final class RbtProfile implements Profile {
   private String pointOrder="tippecanoe";
   private int minimumOutputZoom=0,maximumOutputZoom=13;
   private int maximumTileRepairVertices=2_000_000;
+  private int finishRenderThreads=1;
+  public void setFinishRenderThreads(int threads) {if(threads<1||threads>64)throw new IllegalArgumentException("Finish render threads must be 1..64");finishRenderThreads=threads;}
   public void setOutputZoomRange(int minimum,int maximum) {
     if(minimum<0 || maximum>13 || minimum>maximum)throw new IllegalArgumentException("RBT output zoom range must be within 0..13");
     minimumOutputZoom=minimum;maximumOutputZoom=maximum;
@@ -162,19 +164,23 @@ public final class RbtProfile implements Profile {
     enableGeometryJoins(path,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,1);
   }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition, String landcoverUnion, int waterUnionThreads) throws Exception {
+    enableGeometryJoins(path,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,waterUnionThreads,1);
+  }
+  public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition, String landcoverUnion, int waterUnionThreads,int joinThreads) throws Exception {
     if (waterUnionThreads < 1 || waterUnionThreads > 64) throw new IllegalArgumentException("Water union threads must be 1..64");
+    if (joinThreads < 1 || joinThreads > 64) throw new IllegalArgumentException("Join threads must be 1..64");
     if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
     maximumTileRepairVertices=maxClusterVertices;
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices, waterUnionThreads);
-      if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore);
-      if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore);
-      if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore);
-      if(enabled.contains("airport_label") || enabled.contains("heliport_point"))deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore);
-      if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore);
-      if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices);
-      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion);
+      if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore,joinThreads);
+      if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore,joinThreads);
+      if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore,joinThreads);
+      if(enabled.contains("airport_label") || enabled.contains("heliport_point"))deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore,joinThreads);
+      if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore,joinThreads);
+      if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices,joinThreads);
+      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,joinThreads);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
@@ -345,16 +351,19 @@ public final class RbtProfile implements Profile {
     }
     if (sourceName.equals("osm") && geometryStore != null) {
       var stage = stats == null ? null : stats.startStage("rbt_joins");
-      try {
+      var renderDirectory=geometryStore.path.toAbsolutePath().resolveSibling(geometryStore.path.getFileName()+".finish-render");
+      if(!renderDirectory.startsWith(java.nio.file.Path.of("test-output").toAbsolutePath().normalize()))renderDirectory=java.nio.file.Path.of("test-output/finish-render",java.util.UUID.randomUUID().toString());
+      try(var rendering=new org.releasablebasemaptiles.rbt.geometry.ParallelFinishRenderer(next,finishRenderThreads,2L*maximumTileRepairVertices,renderDirectory)) {
         var diagnostics = new LinkedHashMap<String,Object>();
-        if (deferredWater != null) diagnostics.put("water", deferredWater.finish(this, collectors, next));
-        if (deferredCemeteries != null) diagnostics.put("cemeteries", deferredCemeteries.finish(this, collectors, next));
-        if (deferredPorts != null) diagnostics.put("ports", deferredPorts.finish(this, collectors, next));
-        if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, next));
-        if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", deferredAirports.finish(this, enabled, collectors, next));
-        if (deferredDams != null) diagnostics.put("dams",deferredDams.finish(this,enabled,collectors,next));
-        if (deferredRivers != null) diagnostics.put("rivers",deferredRivers.finish(this,collectors,next));
-        if (deferredLandcover != null) diagnostics.put("landcover",deferredLandcover.finish(this,collectors,next));
+        if (deferredWater != null) diagnostics.put("water", deferredWater.finish(this, collectors, rendering));
+        if (deferredCemeteries != null) diagnostics.put("cemeteries", deferredCemeteries.finish(this, collectors, rendering));
+        if (deferredPorts != null) diagnostics.put("ports", deferredPorts.finish(this, collectors, rendering));
+        if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, rendering));
+        if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", deferredAirports.finish(this, enabled, collectors, rendering));
+        if (deferredDams != null) diagnostics.put("dams",deferredDams.finish(this,enabled,collectors,rendering));
+        if (deferredRivers != null) diagnostics.put("rivers",deferredRivers.finish(this,collectors,rendering));
+        if (deferredLandcover != null) diagnostics.put("landcover",deferredLandcover.finish(this,collectors,rendering));
+        rendering.drain();diagnostics.put("finishRendering",rendering.diagnostics());
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
         diagnostics.put("database",geometryStore.path.toAbsolutePath().toString());
         deferredDiagnostics = diagnostics;
