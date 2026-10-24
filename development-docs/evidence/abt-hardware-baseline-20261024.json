@@ -1,0 +1,36 @@
+{
+  "checkedUtc": "2026-10-24T08:04:43.189876+00:00",
+  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "sources": [
+    {
+      "path": "docs/install/performance.md",
+      "url": "https://github.com/ReleasableBasemapTiles/abt/blob/7117cab284c90e975eacc3908c583587b3024748/docs/install/performance.md",
+      "sha256": "988b029984e2f83a393e7a723e12993dc5c1d4ddfe6e669acb8d067369eb6069",
+      "bytes": 11017
+    },
+    {
+      "path": "docs/install/prerequisites.md",
+      "url": "https://github.com/ReleasableBasemapTiles/abt/blob/7117cab284c90e975eacc3908c583587b3024748/docs/install/prerequisites.md",
+      "sha256": "c79a0480567f63bfd66d1a2889fc80682f7909c5c7bed4cea0411fe44ebd1813",
+      "bytes": 3443
+    },
+    {
+      "path": "docs/walkthroughs/planet.md",
+      "url": "https://github.com/ReleasableBasemapTiles/abt/blob/7117cab284c90e975eacc3908c583587b3024748/docs/walkthroughs/planet.md",
+      "sha256": "8ac8837199b5d3372090f7488b778ce9b15e9f8aed764387b123b198a0626597",
+      "bytes": 6393
+    }
+  ],
+  "documentedPlanetTier": {
+    "vcpus": 48,
+    "ramGb": 384,
+    "nvmeTbMinimum": 2
+  },
+  "documentedWorkableFloor": {
+    "vcpusMinimum": 32,
+    "ramGbMinimum": 128
+  },
+  "classification": "documented hardware guidance, not measured minimum or matched benchmark",
+  "projectGoal": "Complete faithful global output on current 64 GiB host; longer runtime acceptable; measure all stages and combined memory/disk/swap.",
+  "userPriority": "A faithful full-planet build on the existing 64 GiB machine is a substantial benefit even when slower than ABT."
+}

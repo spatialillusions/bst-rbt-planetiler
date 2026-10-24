@@ -1,0 +1,29 @@
+{
+  "recordedUtc": "2026-10-24T08:05:46.752189+00:00",
+  "overnightSleep": "helper failed before issuing sleep; no successful automatic-sleep claim",
+  "recoveryStatus": "verified-quiescent-recovery",
+  "auditedOwners": 749,
+  "auditedTileDigests": 3669474,
+  "auditedArtifacts": 2996,
+  "auditedPins": 21,
+  "recoveryAudit": {
+    "path": "test-output\\building-recovery\\evening-resume-20261024-v1\\audit.json",
+    "sha256": "7ea1e9c27c597f738594689d9d347e1eaf50e6d4d483ea069c920e9f01a26867"
+  },
+  "pendingOwner": "z5_x23_y13",
+  "pendingArchiveSha256": "3af9a70b994d6748a418f9a19dc6296e0f5ce742a3f81237611b1ad0a2c641d8",
+  "resumedManager": {
+    "pid": 21472,
+    "creationUtc": "2026-10-24T07:58:35.2046310Z",
+    "identityRule": "historical observation; inspect actual command line and creation time before any action"
+  },
+  "observedProgress": {
+    "status": "running",
+    "completedOwners": 750,
+    "totalOwners": 1024,
+    "latestOwner": "z5_x23_y13",
+    "latestOwnedTiles": 49910,
+    "updatedUtc": "2026-10-24T08:03:38.566739+00:00"
+  },
+  "labelDiagnosis": "Isolated fixture reproduces all 11 coordinate-only differences with all 26 polygon instances exact; restoring decoded node lattice matches five original source point locations in diagnostics. No production fix/adoption yet."
+}
