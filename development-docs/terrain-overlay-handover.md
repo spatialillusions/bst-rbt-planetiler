@@ -1,5 +1,7 @@
 # External contours and peaks: implementation and recovery handover
 
+**25 October scope update:** Terrain remains optional. Base conversion must run without a contour archive. The preferred first deployment path is a separate TileServer GL vector source with generated styles/config in a new output folder; optional single-archive final packaging remains EXT-05. Regional composition and existing peak previews are implemented controls, not a completed separate-source deployment. Follow EXT-06 below. Read-only metadata reinspection confirms the supplied archive still declares `contours` and `peaks` at z9–13 and has the recorded byte size; this reinspection did not repeat the full SHA or whole-source QA.
+
 23 October 2026. The user supplied `D:\geodata\Contours\contours.mbtiles`, identified its generator as `D:\GitHub\bst-rbt-vectorvector`, and authorized changes in that repository when necessary. Contour generation stays in that project; importing its finished layers is now in scope here. The original 59-layer basemap contract remains separate. Work resumed after the successful Windows restart and WSL setup.
 
 Final circle-marker controls now cover **30 reports / 150 style comparison pairs**: Mont Blanc, Everest and Kebnekaise at z9/11/13/15, and the actual generated Stockholm candidate at z11/13/15. Every report passes declared viewport coverage and served center-tile byte checks. [Final render evidence](evidence/terrain-final-render-controls-20261023.json) records report/PNG hashes and six visually inspected images. This completes these rendering controls; source/geometry quality, rank policy and global publication remain open.
@@ -61,6 +63,18 @@ The final controls preserve this mountain-theme behavior. Stockholm's reference 
 - [ ] After core global families and source acceptance are ready, extend global ownership/proof/QA tools with an explicit terrain extension contract and per-layer precision. Preserve the existing core defaults.
 - [ ] Merge once, stream with resource guards, include overlay-only keys, prove every retained layer byte/count and scan the complete resulting archive. Do not concatenate archives or merge features within same-named layers blindly.
 - [ ] Verify whole output with all five styles and default/off/on peak policy; preserve provenance, coverage and credits. A final archive may support 59 core layers + contours + peaks; actual regional metadata need only declare layers that occur.
+
+### EXT-06 — optional separate-source deployment and derived styles
+
+- [ ] Add an explicit, configurable external-overlay option to a versioned TileServer GL preparation workflow. With the option disabled, base conversion and preview preparation must succeed when `contours.mbtiles` is missing; do not read/hash the external archive. If explicitly enabled with a missing or invalid file, report that requested overlay failure clearly.
+- [ ] Register the external archive as its own vector data source. Rebind existing contour display layers to that source while retaining `source-layer: contours`, their filters, paint and zoom rules. Add `source-layer: peaks` independently; do not read peak features from the core archive or duplicate an existing contour layer. Keep raster terrain configuration separate from this vector overlay.
+- [ ] Write derived styles, TileServer GL config and required asset bindings into a fresh output directory distinct from the supplied style/config/data inputs. Support a basemap output located elsewhere through explicit paths. Reject output paths that would overwrite input styles or source archives.
+- [ ] Reuse the proven peak circle markers as the initial preview; refine symbols and optional name/elevation labels using each theme's contour palette, suitable halos, rank/zoom limits and collision handling. DARK/TOPO retain their existing contour visibility. Define peak colors for LIGHT/BROWN/GRAY explicitly, since those themes currently have no contour paint layers. Keep contours and peaks independently switchable, and keep peaks off during contour parity comparisons.
+- [ ] Test no overlay, contours only, peaks only and both layers. Missing optional terrain must not cause broken TileServer GL sources or requests. Preserve base tile/layer bytes, source attributes and attribution; verify that all served layers bind to the intended archive.
+- [ ] Repeat fixed mountain views in all five themes at z9/11/13 and overzoom z15, using the existing Mont Blanc/Everest/Kebnekaise controls. Check label density, contrast, glacier/land colors and the complete served viewport. Compare separate-source and composed previews over the same base/overlay inputs to isolate binding/style differences.
+- [ ] Record commands, source identities, derived-file hashes and render/coverage reports. No data conversion is needed merely to serve the separate archive; any CPU-heavy validation, copying or optional global composition must follow the bounded parallelism and RAM gates.
+
+This path adds manageable style/configuration work and avoids rebuilding or copying the approximately 53-GB overlay for each basemap iteration. Whole-source validation, final packaging and geometry/style acceptance remain separate work. No actual style or server configuration is changed by this documentation update.
 
 ## Reproduce the implemented windows
 

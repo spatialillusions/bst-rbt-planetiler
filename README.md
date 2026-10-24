@@ -1,10 +1,16 @@
 # Planetiler RBT
 
-Country-scale work follows [Sweden, Europe, then planet](development-docs/country-to-planet-validation.md). [Sweden input preparation](development-docs/country-input-operations.md) is running from the frozen local planet; full-country output remains pending.
+Country-scale work follows [Sweden, Europe, then planet](development-docs/country-to-planet-validation.md). See the [current checkpoint](development-docs/current-checkpoint.md) for validated outputs and remaining acceptance gates.
 
-A development implementation of the Releasable Basemap Tiles schema using Planetiler. The target is the supplied RBT MBTiles and five TileServer GL styles, excluding contours.
+A development implementation of the Releasable Basemap Tiles schema using Planetiler. The base converter targets the supplied RBT MBTiles' 59 non-contour layers and five TileServer GL styles. External contours and mountain peaks are an optional extension.
 
 Implementation and visual parity are incomplete. Start with the [handover and phased plan](development-docs/README.md), then the [execution log and working commands](development-docs/execution-log.md). Large inputs and generated maps stay outside Git under `test-data/` and `test-output/`.
+
+The supplied `D:\geodata\Contours\contours.mbtiles` contains `contours` and `peaks` vector layers at zooms 9–13. Its generator is in `D:\GitHub\bst-rbt-vectorvector`. Investigate using these layers to approach the reference RBT contour appearance, with mountain peaks as an additional feature. Contour generation stays in that project. The base conversion must remain usable without this file: terrain integration must be opt-in, accept a configurable source path, and introduce no mandatory contour dependency.
+
+The preferred first deployment approach is to serve this archive as a **separate optional vector source** in TileServer GL. Generate derived config/styles in a separate output folder, preserving the supplied input styles and assets. Point contour display layers at the external source and add peak symbols with optional name/elevation labels, theme-matched contour colors, and zoom/rank/collision controls. Without an overlay, generated styles must omit its source and display layers. Preserve the original themes' contour visibility; enabling contours in additional themes should be an explicit choice. Only DARK and TOPO currently display contours.
+
+A **single final MBTiles file** remains an optional packaging alternative after base conversion. Reuse the regional composition work, preserve existing layer payloads and each layer's extent, and include contour/peak attribution. Planet-scale composition still needs bounded parallel processing, complete source/output QA and conservation checks. Separate-source rendering avoids that large merge during development and lets terrain update independently. Regional composition and peak-marker previews already exist; neither final global packaging nor the separate-source deployment workflow is complete. Track implementation and verification in the [terrain handover](development-docs/terrain-overlay-handover.md), including the new separate-source phase.
 
 Run `scripts/Test-Repository.ps1` after provisioning the pinned portable toolchain. The small tests do not require the planet or downloaded auxiliary datasets. Real regional builds require prepared sources, as documented in the execution log.
 

@@ -54,7 +54,7 @@ Latest continuation: [planet input and geometry checkpoint](planet-input-and-geo
 
 Updated: 20 October 2026. This directory is the implementation plan and progress record for replacing the RBT tile-generation pipeline with Planetiler.
 
-The required result is a global Web Mercator MBTiles file as close as possible to the supplied RBT tiles, usable with the supplied TileServer GL styles, fonts, and terrain. Preserve RBT's 59 non-contour vector layers, classifications, attributes, label decisions, zoom behavior, and geometry detail. Contours will be provided separately later. The primary resource goal is a faithful full planet on the existing 64 GiB host; longer runtime is acceptable. Record actual resources after compatibility is established, and distinguish demonstrated host capacity from any measured speedup.
+The required result is a global Web Mercator MBTiles file as close as possible to the supplied RBT tiles, usable with the supplied TileServer GL styles, fonts, and terrain. Preserve RBT's 59 non-contour vector layers, classifications, attributes, label decisions, zoom behavior, and geometry detail. Optional contours and additional mountain peaks are available in `D:\geodata\Contours\contours.mbtiles`; the [terrain handover](terrain-overlay-handover.md) tracks existing regional controls, optional final merging and a separate-source style workflow. Base conversion must also work without that archive. The primary resource goal is a faithful full planet on the existing 64 GiB host; longer runtime is acceptable. Record actual resources after compatibility is established, and distinguish demonstrated host capacity from any measured speedup.
 
 ## Read in this order
 
