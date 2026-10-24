@@ -5,16 +5,14 @@ import com.onthegomap.planetiler.FeatureCollector;
 import com.onthegomap.planetiler.geo.GeoUtils;
 import com.onthegomap.planetiler.reader.SimpleFeature;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Polygon;
 import org.locationtech.jts.geom.PrecisionModel;
-import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
 import org.locationtech.jts.io.WKBReader;
-import org.locationtech.jts.operation.overlayng.UnaryUnionNG;
 import org.locationtech.jts.precision.GeometryPrecisionReducer;
 import org.releasablebasemaptiles.rbt.RbtProfile;
 
@@ -23,8 +21,14 @@ public final class DeferredWater {
   private final SpatialStore store;
   private final int maximumRecords;
   private final int maximumClusterVertices;
+  private final int unionThreads;
   public DeferredWater(SpatialStore store, int maximumRecords, int maximumClusterVertices) {
+    this(store, maximumRecords, maximumClusterVertices, 1);
+  }
+  public DeferredWater(SpatialStore store, int maximumRecords, int maximumClusterVertices, int unionThreads) {
+    if (unionThreads < 1 || unionThreads > 64) throw new IllegalArgumentException("Water union threads must be 1..64");
     this.store = store; this.maximumRecords = maximumRecords; this.maximumClusterVertices = maximumClusterVertices;
+    this.unionThreads = unionThreads;
   }
   public void add(long id, Geometry geometry, int zoom) { store.add("water", id, Map.of("subclass", "water", "z_level", zoom), geometry); }
   public Map<String,Object> finish(RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
@@ -43,30 +47,11 @@ public final class DeferredWater {
     }
     var components = new IntComponents(waterRecords);
     for(int id=1;id<=waterRecords;id++)components.add(id);
-    long adjacencyPairs = 0;
     var reader = new WKBReader(); var precision = new PrecisionModel(1_000_000);
-    // Bounded geometry cache: at most one million coordinates (~tens of MiB), not the planet's shapes.
-    var cache = new LinkedHashMap<Integer,Geometry>(128, 0.75f, true);
-    int[] cachedCoordinates = {0};
-    // CROSS JOIN keeps the spatial RTree first. A normal JOIN made SQLite scan
-    // every water row for each source polygon (observed in EXPLAIN QUERY PLAN).
-    try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT f.fid,d.cid,f.geom FROM features f JOIN water_component_ids d USING(fid) ORDER BY f.fid");
-         var neighbors = connection.prepareStatement("SELECT d.cid,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid JOIN water_component_ids d ON d.fid=f.fid WHERE f.family='water' AND f.fid>? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=? ORDER BY f.fid")) {
-      while (rows.next()) {
-        long fid=rows.getLong(1);int id = rows.getInt(2);
-        Geometry a = snapped(id, rows.getBytes(3), reader, precision, cache, cachedCoordinates);
-        var box = a.getEnvelopeInternal(); var prepared = PreparedGeometryFactory.prepare(a);
-        neighbors.setLong(1, fid); neighbors.setDouble(2, box.getMaxX()+0.000001); neighbors.setDouble(3, box.getMinX()-0.000001); neighbors.setDouble(4, box.getMaxY()+0.000001); neighbors.setDouble(5, box.getMinY()-0.000001);
-        try (var candidates = neighbors.executeQuery()) {
-          while (candidates.next()) {
-            int other = candidates.getInt(1);
-            Geometry b = snapped(other, candidates.getBytes(2), reader, precision, cache, cachedCoordinates);
-            if (!a.isEmpty() && !b.isEmpty() && prepared.intersects(b)) { components.union(id, other); adjacencyPairs++; }
-          }
-        }
-      }
-    }
-    cache.clear();
+    // Make the completed source/compact-ID tables visible to read-only workers.
+    connection.commit();
+    var connectivity = ParallelWaterConnectivity.compute(store.path, waterRecords, components, unionThreads);
+    long adjacencyPairs = (long) connectivity.get("adjacencyPairs");
     try (var sql = connection.createStatement()) {
       sql.execute("CREATE TABLE water_clusters(cluster INTEGER, fid INTEGER PRIMARY KEY)");
     }
@@ -83,9 +68,16 @@ public final class DeferredWater {
     }
     connection.commit();
     try (var sql = connection.createStatement()) { sql.execute("CREATE INDEX water_clusters_root ON water_clusters(cluster)"); }
-    long clusters = 0;
-    try (var sql = connection.createStatement(); var roots = sql.executeQuery("SELECT DISTINCT cluster FROM water_clusters ORDER BY cluster");
+    long clusters = 0, queuedVertices = 0, peakBufferedVertices = 0;
+    int peakQueuedClusters = 0;
+    record Pending(long root, int vertices, java.util.concurrent.ForkJoinTask<Geometry> result) {}
+    var pending = new ArrayDeque<Pending>();
+    Map<String,Object> unionDiagnostics;
+    try (var unions = new ParallelWaterUnion(unionThreads);
+         var sql = connection.createStatement(); var roots = sql.executeQuery("SELECT DISTINCT cluster FROM water_clusters ORDER BY cluster");
          var shapes = connection.prepareStatement("SELECT f.geom FROM water_clusters c JOIN features f USING(fid) WHERE c.cluster=? ORDER BY fid")) {
+      boolean succeeded = false;
+      try {
       while (roots.next()) {
         shapes.setInt(1, roots.getInt(1)); var parts = new ArrayList<Geometry>(); int vertices = 0;
         try (var rows = shapes.executeQuery()) {
@@ -96,21 +88,26 @@ public final class DeferredWater {
             parts.add(geometry);
           }
         }
-        Geometry merged = UnaryUnionNG.union(parts, precision);
-        emitParts(merged, roots.getLong(1), Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next); clusters++;
+        // At most one queued vertex budget plus one component being read.
+        // Keep SQLite, collectors and downstream emission on this thread.
+        peakBufferedVertices = Math.max(peakBufferedVertices, queuedVertices + vertices);
+        while (!pending.isEmpty() && (pending.size() >= unionThreads || queuedVertices + vertices > maximumClusterVertices)) {
+          var first = pending.removeFirst();
+          emitParts(first.result.get(), first.root, Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next);
+          queuedVertices -= first.vertices; clusters++;
+        }
+        pending.addLast(new Pending(roots.getLong(1), vertices, unions.submit(parts, precision)));
+        queuedVertices += vertices; peakQueuedClusters = Math.max(peakQueuedClusters, pending.size());
       }
+      while (!pending.isEmpty()) {
+        var first = pending.removeFirst();
+        emitParts(first.result.get(), first.root, Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next); clusters++;
+      }
+      unionDiagnostics = unions.diagnostics(); succeeded = true;
+      } finally { if (!succeeded) unions.cancel(); }
     }
-    return Map.of("adjacencyPairs", adjacencyPairs, "touchingMembers", members, "clusters", clusters, "componentRecords",waterRecords,"componentIndexBytes", components.bytes(), "database", store.path.toString());
-  }
-  private static Geometry snapped(int id, byte[] bytes, WKBReader reader, PrecisionModel precision, LinkedHashMap<Integer,Geometry> cache, int[] coordinates) throws Exception {
-    Geometry result = cache.get(id);
-    if (result != null) return result;
-    result = GeometryPrecisionReducer.reduce(reader.read(bytes), precision);
-    while (!cache.isEmpty() && coordinates[0] + result.getNumPoints() > 1_000_000) {
-      var first = cache.entrySet().iterator(); coordinates[0] -= first.next().getValue().getNumPoints(); first.remove();
-    }
-    if (result.getNumPoints() <= 1_000_000) { cache.put(id, result); coordinates[0] += result.getNumPoints(); }
-    return result;
+    return Map.of("adjacencyPairs", adjacencyPairs, "touchingMembers", members, "clusters", clusters, "componentRecords",waterRecords,"componentIndexBytes", components.bytes(), "database", store.path.toString(),
+      "union", unionDiagnostics, "connectivity", connectivity, "peakQueuedClusters", peakQueuedClusters, "peakBufferedInputVertices", peakBufferedVertices);
   }
   private static void emitParts(Geometry geometry, long id, Map<String,Object> attrs, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) {
     if (geometry.isEmpty()) return;

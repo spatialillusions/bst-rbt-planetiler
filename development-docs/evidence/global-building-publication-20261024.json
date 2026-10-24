@@ -1,0 +1,87 @@
+{
+  "status": "supported-global-building-publication-verified",
+  "recordedUtc": "2026-10-24T15:52:02.960077+00:00",
+  "archive": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\global-buildings.mbtiles",
+  "archiveBytes": 43950268416,
+  "producerRecordedOutputSha256": "6fd5ff53b029dd7d69cbf5d677d685f166dd0e8c3bece18443cfe8a90cc08330",
+  "archiveRehashedByThisAudit": false,
+  "reasonNoRepeatHash": "The protected coordinator completed full QA and its archive hash immediately before atomic publication. Avoid an extra 44-GB read while the serial country worker starts. Short read-only ownership/metadata reads only.",
+  "buildManifestSha256": "655107a80d1c9d43bf8071b0b6653ff4f1f54a0b56cc9f768a28d24b4631b2f9",
+  "validationReportSha256": "67b8594006401847e45f3edeababbf28f356b422564cb865ae4b7812a873d968",
+  "owners": 1024,
+  "emptyOwners": 569,
+  "tiles": 4542765,
+  "featureInstances": 2752230373,
+  "schemaGeometryErrors": 0,
+  "profileSha256": "de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715",
+  "frozenPinsVerified": 21,
+  "ownerMetricArtifactsVerified": 1024,
+  "generationHeapLimits": [
+    "4g"
+  ],
+  "sumSuccessfulOwnerGenerationSeconds": 48477.2660828,
+  "maximumSampledAggregateWorkingSetBytes": 7337488384,
+  "maximumSampledAggregatePrivateBytes": 5317136384,
+  "swedenSubsetCommittedOwnerRecordsStillIdentical": 12,
+  "swedenSubsetRequiresParentReopen": false,
+  "metadata": {
+    "name": "Planetiler RBT development buildings",
+    "format": "pbf",
+    "compression": "gzip",
+    "type": "baselayer",
+    "version": "0.1.0",
+    "minzoom": "11",
+    "maxzoom": "13",
+    "bounds": "-180.0,-85.0511287798066,180.0,85.0511287798066",
+    "center": "0.0,0.0,11",
+    "json": "{\"vector_layers\":[{\"fields\":{\"area\":\"Number\",\"class\":\"String\",\"has_parts\":\"Boolean\",\"height\":\"Number\",\"subtype\":\"String\"},\"id\":\"building_polygon\",\"maxzoom\":13,\"minzoom\":11}]}",
+    "attribution": "<a href='https://www.agc.army.mil'>Army Geospatial Center</a> <a href='https://www.openstreetmap.org/copyright'>\u00a9 OpenStreetMap contributors</a> <a href='https://fieldmaps.io'>FieldMaps</a> <a href='https://www.naturalearthdata.com'>Natural Earth</a> <a href='https://overturemaps.org'>Overture Maps Foundation</a> <a href='https://www.usgs.gov'>USGS</a> <a href='https://www.nga.mil'>National Geospatial-Intelligence Agency</a> <a href='https://ourairports.com'>OurAirports</a>",
+    "license": "[{\"license\":\"ODbL 1.0\",\"name\":\"OpenStreetMap\",\"url\":\"https://www.openstreetmap.org/copyright\"},{\"license\":\"ODbL 1.0\",\"name\":\"FieldMaps\",\"url\":\"https://fieldmaps.io/data/\"},{\"license\":\"ODbL 1.0\",\"name\":\"Overture Maps Foundation\",\"url\":\"https://overturemaps.org/resources/license/\"},{\"license\":\"Public Domain\",\"name\":\"Natural Earth\",\"url\":\"https://www.naturalearthdata.com/about/terms-of-use/\"},{\"license\":\"Public Domain\",\"name\":\"OurAirports\",\"url\":\"https://ourairports.com/about.html\"}]",
+    "rbt:status": "partial-development",
+    "rbt:implemented_layers": "building_polygon",
+    "rbt:building_owned_shard": "false",
+    "rbt:assembly": "unique-tile-ownership",
+    "rbt:known_gaps": "Building stage only; other 58 base layers and contours absent. Global/RBT parity requires separate evidence."
+  },
+  "limitations": [
+    "One layer building_polygon, z11-13; other 58 base layers absent",
+    "Feature instances include zoom/tile duplicates and are not unique buildings",
+    "Successful owner-generation time excludes failures, pauses, acquisition, assembly and QA",
+    "Memory values are two-second samples of owned process aggregates, not a hard whole-job cap or isolated peak",
+    "Full original RBT/global parity and full-basemap planet capacity remain unproven"
+  ],
+  "artifacts": {
+    "test-output/global-building-publication-v1/audit.json": {
+      "sha256": "2af34faf7ce360e868f931aeac2537b6a2aa90fe74b5355f057db471be695240",
+      "bytes": 3791
+    },
+    "test-output/global-building-publication-v1/country-core-launch.json": {
+      "sha256": "315c0e833a0da5cd32c857a6949d6234feeed33062570eda72870de219ec278c",
+      "bytes": 1179
+    },
+    "test-output/global-building-publication-v1/country-sequence-snapshot.json": {
+      "sha256": "e99c10c7a528196bf3379338bcbdd9840f75125e2a9909c830e24b8cfb7b784a",
+      "bytes": 1672
+    },
+    "test-output/global-building-publication-v1/owner-metrics.json": {
+      "sha256": "4c32155b73ed26db24d8a0595d58305897509b596d435fe04cb0668c7408635e",
+      "bytes": 494784
+    },
+    "test-output/global-building-publication-v1/published.build.json": {
+      "sha256": "655107a80d1c9d43bf8071b0b6653ff4f1f54a0b56cc9f768a28d24b4631b2f9",
+      "bytes": 16245
+    },
+    "test-output/global-building-publication-v1/published.validation.json": {
+      "sha256": "67b8594006401847e45f3edeababbf28f356b422564cb865ae4b7812a873d968",
+      "bytes": 733
+    },
+    "test-output/global-building-publication-v1/terminal-progress.json": {
+      "sha256": "9aa8d0793bbf0001cf20e3f478427b070f63dcb1a19443d8c37ce78eef55519b",
+      "bytes": 233
+    },
+    "test-output/global-building-publication-v1/terminal-validation-stage.json": {
+      "sha256": "b77334cbd807729316d851ecde60c7d9b71fe3a78519d31a7bc3d79fcd1d0d9e",
+      "bytes": 935
+    }
+  }
+}

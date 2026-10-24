@@ -1,5 +1,7 @@
 # Country core generation and supported assembly
 
+**Latest successful baseline:** Core v4 has completed supported generation, full QA and atomic publication: **1,222,717,440 bytes / 346,896 tiles / 21,953,879 instances / zero errors or processing failures**. SHA `c2e495cafe90e940cd39d2acbecd3d7ee39bf2db251b58d69bee46ca2733ae21`; [publication evidence](evidence/sweden-core-publication-20261024.json) verifies all eight signed artifacts. The 32-GiB generation job peaked at **14,692,126,720 committed bytes**. The separate [parallel-water trial](parallel-water-processing.md) now runs core v5 with a newly frozen profile/context; it does not mutate this baseline. Scheduling and rejected-run observations below are historical; source/style/context and complete country assembly gates remain open.
+
 **Current scheduling:** [Cache/headroom recovery](country-cache-headroom-retry.md) supersedes the v3 running paragraph below. Core v3 hit the host 8-GiB physical-memory floor, so fresh core v4 is queued after successful global building publication and 40-GiB available-physical admission. The 24g/32-GiB tier, source/review/profile/dam identities and all runtime guards remain unchanged.
 
 **Current run:** [Unexpected restart recovery](unexpected-restart-recovery.md) supersedes the older v2 running observation below. The fresh v3 controller started at 13:47:50 UTC (PID 2404), with unchanged country/profile/review/dam identities. The v2 output is unaccepted because the restart destroyed its resource/metrics receipts.

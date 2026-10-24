@@ -1,0 +1,1160 @@
+{
+  "status": "parallel-water-kernels-and-regional-controls-pass-country-trial-running",
+  "profileSha256": "ca0b752af2d7b365bcc51c9f5de35a6c943bc4e95c7f896e6808a61e93371f6a",
+  "javaTests": 210,
+  "countryUnionComponents": 5657,
+  "countryWaterRecords": 853852,
+  "countryAdjacencyPairs": 20952,
+  "countryRootMismatches": 0,
+  "identicalRegionalMvtTiles": 1569,
+  "regionalInstances": 3479,
+  "unionElapsedSeconds": {
+    "serial": 51.918939,
+    "four": 34.6741463,
+    "eight": 29.718059
+  },
+  "connectivityElapsedSeconds": {
+    "oneWorkerControl": 163.8225773,
+    "acceptedEightWorkers": 52.3415983,
+    "rejectedFourWorkerDividedCache": 183.8456231
+  },
+  "maximumAcceptedHelperAggregateCommittedBytes": 2576842752,
+  "proofs": {
+    "water-parallel-country-v1": {
+      "path": "test-output/water-parallel-country-v1/verification.json",
+      "sha256": "65a535848d4c268a57390731f9ffb41ac02940047ab56e2c2e681232df7f3075",
+      "status": "exact-ordered-wkb-match"
+    },
+    "water-parallel-connectivity-v3": {
+      "path": "test-output/water-parallel-connectivity-v3/verification.json",
+      "sha256": "e5412fe0c9e51470ef258061aeb2908f1a1b0eae581058da4204c93b5daa58ac",
+      "status": "exact-original-roots-match"
+    },
+    "water-parallel-verification-v4": {
+      "path": "test-output/water-parallel-verification-v4/verification.json",
+      "sha256": "5ae17d11841038bfabd080dff76ad5655f3a9d682026999a6b033126d1fb6356",
+      "status": "pass"
+    }
+  },
+  "negativeComparisonControl": "test-output/water-threading-negative-v1/negative-control.json",
+  "countryTrial": "test-output/country-core-runs/sweden-v5-water-parallel",
+  "countryTrialStatus": "running",
+  "limitations": [
+    "Complete RBT/style/context/planet fidelity remains open.",
+    "Country publication and whole-country post-build comparison are pending.",
+    "The rejected first connectivity cache/scheduling experiment is retained under water-parallel-verification-v2; its eight-worker diagnostic was stopped, not accepted.",
+    "cpu-observation.json supersedes an incorrectly labelled empty paired-delta observation; it uses lifetime CPU from the eight new country threads."
+  ],
+  "artifacts": {
+    "test-output/water-parallel-country-v1/compile.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "test-output/water-parallel-country-v1/components.wkb.gz": {
+      "sha256": "9a9507dcc7acb996f5d57d68483b325cc50e822478ba93f7c369d5b53dfdc8f8",
+      "bytes": 94730119
+    },
+    "test-output/water-parallel-country-v1/verification.json": {
+      "sha256": "65a535848d4c268a57390731f9ffb41ac02940047ab56e2c2e681232df7f3075",
+      "bytes": 6944
+    },
+    "test-output/water-parallel-country-v1/workers-0.command.json": {
+      "sha256": "16669e6a0b1f8ff4ddcbbf2122847c167871dd69edaaa2d16658e70f2ae6d0a4",
+      "bytes": 542
+    },
+    "test-output/water-parallel-country-v1/workers-0.json": {
+      "sha256": "2874749491ffc69cfe699c3d2d35dce53f85b029f089098d1944ddbab803134d",
+      "bytes": 1260485
+    },
+    "test-output/water-parallel-country-v1/workers-0.log": {
+      "sha256": "1b35053423be76d2231da009ee5a71bb86dd1cef2d217a74d10dff7bcdb783a2",
+      "bytes": 1014
+    },
+    "test-output/water-parallel-country-v1/workers-4.command.json": {
+      "sha256": "28c3a38c1b314ee66aace7069952eaaafb99b2d0340af7d80813cbdcfde12b76",
+      "bytes": 542
+    },
+    "test-output/water-parallel-country-v1/workers-4.json": {
+      "sha256": "dc6ef03ef52eb8faeb66795e399846b987b038ef063f51a0b4a5ecdc23e491f4",
+      "bytes": 1265193
+    },
+    "test-output/water-parallel-country-v1/workers-4.log": {
+      "sha256": "1b35053423be76d2231da009ee5a71bb86dd1cef2d217a74d10dff7bcdb783a2",
+      "bytes": 1014
+    },
+    "test-output/water-parallel-country-v1/workers-8.command.json": {
+      "sha256": "20b214024127942c728bc096ae5a0a7872f91e075a7bff1e2dbc73e130f873cc",
+      "bytes": 542
+    },
+    "test-output/water-parallel-country-v1/workers-8.json": {
+      "sha256": "778dadaa74c66426ad35cd84c365ab12f2bb4122d80e20ff2e132a0cd92eca4c",
+      "bytes": 1265821
+    },
+    "test-output/water-parallel-country-v1/workers-8.log": {
+      "sha256": "1b35053423be76d2231da009ee5a71bb86dd1cef2d217a74d10dff7bcdb783a2",
+      "bytes": 1014
+    },
+    "test-output/water-parallel-country-v1/classes/org/releasablebasemaptiles/rbt/WaterUnionReplay$Pending.class": {
+      "sha256": "70f9fb4ce5058ce7583b3576910cc14f342eccd3fd193e8a56cd47d38c157e51",
+      "bytes": 2066
+    },
+    "test-output/water-parallel-country-v1/classes/org/releasablebasemaptiles/rbt/WaterUnionReplay.class": {
+      "sha256": "cf610786ca125ced23b1b044d60eadd832fbbaa52e68d8c6ef308a348d45fc68",
+      "bytes": 7492
+    },
+    "test-output/water-parallel-country-v1/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion$Node.class": {
+      "sha256": "de5cc05cc9a952e426a365d43154de065f0ca95ed9a1d07bed64203e93566a87",
+      "bytes": 2200
+    },
+    "test-output/water-parallel-country-v1/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion$UnionTask.class": {
+      "sha256": "aeabb94183b8b572e6d23b28bca15996adf06231424561371469144f8aef400e",
+      "bytes": 4448
+    },
+    "test-output/water-parallel-country-v1/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion.class": {
+      "sha256": "b2606ad14bd26b67f4e36314e7e9e6e8655f3eb80dc593820436e079bb72d4f0",
+      "bytes": 7500
+    },
+    "test-output/water-parallel-connectivity-v3/commands.json": {
+      "sha256": "ac724c8000cc31a99dc59d355807e29643fbaa99ba8e7b19b20927699bc2dc20",
+      "bytes": 1514
+    },
+    "test-output/water-parallel-connectivity-v3/compile.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "test-output/water-parallel-connectivity-v3/verification.json": {
+      "sha256": "e5412fe0c9e51470ef258061aeb2908f1a1b0eae581058da4204c93b5daa58ac",
+      "bytes": 4702
+    },
+    "test-output/water-parallel-connectivity-v3/workers-8.json": {
+      "sha256": "12d2458ef2512b7fa4e063afdb41f111881669cd076dcf0b437af0c438142575",
+      "bytes": 652
+    },
+    "test-output/water-parallel-connectivity-v3/workers-8.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "test-output/water-parallel-connectivity-v3/classes/org/releasablebasemaptiles/rbt/WaterConnectivityReplay.class": {
+      "sha256": "6d3ed7b96b84091ece286288ca380addad1c0bf48d3d852ebc3a0133c99d0144",
+      "bytes": 5015
+    },
+    "test-output/water-parallel-connectivity-v3/classes/org/releasablebasemaptiles/rbt/geometry/IntComponents.class": {
+      "sha256": "3641bf5d21f897f2e5d94477093448b22fd561ccc6472469593e2bcd6c8d4be9",
+      "bytes": 1434
+    },
+    "test-output/water-parallel-connectivity-v3/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterConnectivity$Worker.class": {
+      "sha256": "447a661be554266412a72be9eb69c5c312730ac0b35f072c4b8b6576c573e4a5",
+      "bytes": 6523
+    },
+    "test-output/water-parallel-connectivity-v3/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterConnectivity.class": {
+      "sha256": "251efc46835fde41a1dca0839735198d78f272aa7ff1db782710a65f529a1725",
+      "bytes": 6715
+    },
+    "test-output/water-parallel-verification-v4/commands.json": {
+      "sha256": "946c8f03c08491b4ea6a74c5d5bc840e5b45d7c07844b2d881dfbaca38aa4067",
+      "bytes": 25024
+    },
+    "test-output/water-parallel-verification-v4/compile.log": {
+      "sha256": "b374f13473dfb751b0f7ecee4d65801a907113354b63e9db1b3d3b2bb56364df",
+      "bytes": 202
+    },
+    "test-output/water-parallel-verification-v4/junit.log": {
+      "sha256": "9aad3984b91fe0c0b672020b6213145e8aa67689547469ca2c0249729b6898ef",
+      "bytes": 4677795
+    },
+    "test-output/water-parallel-verification-v4/mvt-1.log": {
+      "sha256": "a5be778f5133c4216812236afbe094eb02b91c86ba931ef0a1bd2229fa339f0a",
+      "bytes": 34072
+    },
+    "test-output/water-parallel-verification-v4/mvt-8.log": {
+      "sha256": "7969c4e5f2cb000a1f95003911883cd29783cdafbae9dc91264f61a97f446c3f",
+      "bytes": 34177
+    },
+    "test-output/water-parallel-verification-v4/profile.jar": {
+      "sha256": "ca0b752af2d7b365bcc51c9f5de35a6c943bc4e95c7f896e6808a61e93371f6a",
+      "bytes": 496661
+    },
+    "test-output/water-parallel-verification-v4/run.py": {
+      "sha256": "71e8d9bab5b9961e5564b5ad400db9d946657e178315e7de947637085a3dd160",
+      "bytes": 6630
+    },
+    "test-output/water-parallel-verification-v4/source-inputs.zip": {
+      "sha256": "bf12a09a2c126ee2342f2365c0b536ce454893dc79038366ae14654ed9e1d533",
+      "bytes": 2968355
+    },
+    "test-output/water-parallel-verification-v4/source-pins.json": {
+      "sha256": "b33248f7bdaa1aad0cebada07765d4d5701b5373eaa82a399b47e19799d1f5b2",
+      "bytes": 50045
+    },
+    "test-output/water-parallel-verification-v4/test-compile.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "test-output/water-parallel-verification-v4/validate-1.log": {
+      "sha256": "7ac0d67d598d94a07c8813b6be2b75871cfb4737e983384d61d619e19a852c52",
+      "bytes": 206
+    },
+    "test-output/water-parallel-verification-v4/validate-8.log": {
+      "sha256": "7f39fd33227463f1b8dcc8a4bb22e91d286814f0a9037967aa9096cd947e759d",
+      "bytes": 206
+    },
+    "test-output/water-parallel-verification-v4/verification.json": {
+      "sha256": "5ae17d11841038bfabd080dff76ad5655f3a9d682026999a6b033126d1fb6356",
+      "bytes": 104311
+    },
+    "test-output/water-parallel-verification-v4/water-1.mbtiles": {
+      "sha256": "6dd31a2bae4116f4468e82950cbf7aae22c7fae013959ba6506caced83ad0f75",
+      "bytes": 1835008
+    },
+    "test-output/water-parallel-verification-v4/water-1.mbtiles.build.json": {
+      "sha256": "52f4e30da95cfed8da6243458ef876cc5e690b1dc5355aeef77176cdd0cb9611",
+      "bytes": 7446
+    },
+    "test-output/water-parallel-verification-v4/water-1.validation.json": {
+      "sha256": "391eeade3e5cfb07cad82f95983c16b236a42a402dbb1652d23035d78da596f3",
+      "bytes": 706
+    },
+    "test-output/water-parallel-verification-v4/water-8.mbtiles": {
+      "sha256": "6dd31a2bae4116f4468e82950cbf7aae22c7fae013959ba6506caced83ad0f75",
+      "bytes": 1835008
+    },
+    "test-output/water-parallel-verification-v4/water-8.mbtiles.build.json": {
+      "sha256": "598947fe5703fcdd9c84b499f50295c1b349b373182184eae408a884e3affeb8",
+      "bytes": 8210
+    },
+    "test-output/water-parallel-verification-v4/water-8.validation.json": {
+      "sha256": "a9cfe8029b48df41d425f98ea14e46cbc4a1edce34343a2e62e62d3d98c1a27f",
+      "bytes": 706
+    },
+    "test-output/water-parallel-verification-v4/water-content-control.json": {
+      "sha256": "ca477b8f339cd47ca8145508cc74bc28bf4131cb4b35dc33287628ee780d6d40",
+      "bytes": 3202
+    },
+    "test-output/water-parallel-verification-v4/test-classes/RunIsolatedTests.class": {
+      "sha256": "3f692e35a7af4b8198550f79a52c9610c7bc9d430153b92b9706cde2d9492b96",
+      "bytes": 2619
+    },
+    "test-output/water-parallel-verification-v4/classes/com/onthegomap/planetiler/RbtMultipolygonAudit.class": {
+      "sha256": "fd8691b5d0ca1b5b32ba3b0d489b4fca23557bf63e57e45c171abb66d37cd846",
+      "bytes": 3841
+    },
+    "test-output/water-parallel-verification-v4/classes/com/onthegomap/planetiler/RbtNodeCoordinates.class": {
+      "sha256": "b3e96d6ea857e545c5b02e064138c796e9aff8cf5c2c7d9fd0a85c6d61fa7c3b",
+      "bytes": 1605
+    },
+    "test-output/water-parallel-verification-v4/classes/com/onthegomap/planetiler/RbtPrecision.class": {
+      "sha256": "1fbeb109c18dac22e2d37dab26adee9e577505869c79b64f8f91f1aadaa50c29",
+      "bytes": 525
+    },
+    "test-output/water-parallel-verification-v4/classes/com/onthegomap/planetiler/reader/osm/RbtImposmSegments$Segment.class": {
+      "sha256": "4ab3889ba1cc0c8a695665fb47abb4a7fff58b80181c974376b5592a9ae54352",
+      "bytes": 756
+    },
+    "test-output/water-parallel-verification-v4/classes/com/onthegomap/planetiler/reader/osm/RbtImposmSegments.class": {
+      "sha256": "aa376a093610654ea48c4032a192dbb964623255cd9994be754de3e186b97123",
+      "bytes": 4738
+    },
+    "test-output/water-parallel-verification-v4/classes/org/locationtech/jts/simplify/RbtHeapVW$1.class": {
+      "sha256": "9aa986ff399a4c0865f17f04bb7120fd2a318f458f0051b4e9e7c050c88730fc",
+      "bytes": 1444
+    },
+    "test-output/water-parallel-verification-v4/classes/org/locationtech/jts/simplify/RbtHeapVW$Queue.class": {
+      "sha256": "0b28efd5ccef348398784d4eed5401b63aceaa15cbc7305e3979f962c07efc9e",
+      "bytes": 2357
+    },
+    "test-output/water-parallel-verification-v4/classes/org/locationtech/jts/simplify/RbtHeapVW.class": {
+      "sha256": "04677f96885a24c9aaa46fac428d4cf50f653f274de2db68da6ba196625611f0",
+      "bytes": 2213
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/BuildingSelection.class": {
+      "sha256": "4308cc8a14bb13b8a973f341a4bae230c12b0ea7ef73dc9b34b6dfebb2df5a06",
+      "bytes": 5041
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/BuildingShardPlan.class": {
+      "sha256": "33cb9f99a88b8ef12bd437f396c4cd5d6d774c956c2c5114d900de22a64553d1",
+      "bytes": 9267
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/CompareBuildingPaintOrder$Indexed.class": {
+      "sha256": "b46a0eb07ce885fa9a282a5f5ee6bfe5ee6674fe710abfe3706a2604859c21db",
+      "bytes": 1844
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/CompareBuildingPaintOrder.class": {
+      "sha256": "90fc5fdfea52bc253be9423bdf8529af6c61cddf94460019ecf5d9c5b3c4560b",
+      "bytes": 15901
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/DamContextIdentity.class": {
+      "sha256": "341bb63d5f37732b56ce29518f908983908eb864e768fb938bb434530ecda175",
+      "bytes": 4926
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/ExportAreaRules.class": {
+      "sha256": "d72747c201db09fa647c175c10c402a85e3989a6afe6e0861c418d3f09385545",
+      "bytes": 3622
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/LayerContract$Layer.class": {
+      "sha256": "44f4691dda509b90aae2cda8f610f15d330e1d2d3a6c050986c48f2a33863606",
+      "bytes": 2737
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/LayerContract.class": {
+      "sha256": "54f84ede072f01b88eba82ce87d0126939102295b0fd30ef5357f3cfd93e6a5f",
+      "bytes": 2974
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/OsmMappings$Table.class": {
+      "sha256": "1da1350548355ccecdc9839a7fde231e24283bd43f78ca476a52eb8b892daa50",
+      "bytes": 2923
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/OsmMappings.class": {
+      "sha256": "f7cf7f1d8fa1494b4f568d2a6f3e89e9dc6df6fbf73200993b0883ecf7647d17",
+      "bytes": 16277
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/OsmTagFilter$1.class": {
+      "sha256": "8fbdf8e8be943b6569289d82d1d8ada75ce79435e62f9e6375615989a3bc746a",
+      "bytes": 926
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/OsmTagFilter$Filter.class": {
+      "sha256": "ccbc41b7daeac727d7953240f880a518aab60cfa0b687d8e30fcf0045c28571f",
+      "bytes": 2612
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/OsmTagFilter$FilteredFeature.class": {
+      "sha256": "59dd8e22c2216e10a87c8a4e15f8d8890d813c06e7c70a984cf6971e200a9717",
+      "bytes": 2770
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/OsmTagFilter.class": {
+      "sha256": "d71a6e6f3e36fc5c6473b5c32d2852524a0515faf90006980777fcc02270363c",
+      "bytes": 7211
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/PrepareDamContext$1.class": {
+      "sha256": "29ab191fbb6ffcebf7bcc64deb51c4feef05c87145d3597332bbbc6a6db48030",
+      "bytes": 3781
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/PrepareDamContext$DamContextFailure.class": {
+      "sha256": "73829ef6e1782064f0d7f1e3911698897212eb01ef025feae220035164dd189d",
+      "bytes": 421
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/PrepareDamContext.class": {
+      "sha256": "8bb63551adb7056045c61ac1de71f1930e8ebf991edf248cc5618f0462f5b32c",
+      "bytes": 13347
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/PreparePlaceIndex.class": {
+      "sha256": "1425088d486b9c7d2acdde7919e6aa4896d6adb41f71fcd8306384da6861889e",
+      "bytes": 6995
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RawBuildingInputs$Selection.class": {
+      "sha256": "24b21e4488213675febe0c8f012b4f91827dfa40a075e28a8f418e762cd4689d",
+      "bytes": 1950
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RawBuildingInputs.class": {
+      "sha256": "89c094c51efc4f8d311bc813a32f8faa13bf25341dc8956944d560b78bb6657d",
+      "bytes": 12300
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtGeometry$1.class": {
+      "sha256": "3558daba2f982c7f6b7a6cfa8e4c28021685b1a401ae9cf69adfc1e41449cc2e",
+      "bytes": 998
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtGeometry.class": {
+      "sha256": "668e91312e8f3bfdaa2bd32b72969d0fbf341def2c10a459eb605b250049269e",
+      "bytes": 2257
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtMain.class": {
+      "sha256": "601d55f13442187cb31394d73b3d7513f24fae4d39665ac456ae1400ab17d26e",
+      "bytes": 29556
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtProfile$RoadRoute.class": {
+      "sha256": "a9a18d7364f911322e4f656a366ee69c1fee49084d1563da8e16bbf6d9b5906a",
+      "bytes": 1534
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtProfile.class": {
+      "sha256": "5bf903ff8ae931758c77a441f80cba472ece07a299ea5554851f6f6d4e6ea3ba",
+      "bytes": 44646
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtSources$NgaSource.class": {
+      "sha256": "3e36854ef7558bce05cf9363988ce5c9c40138140e99dfd12094f695d546c67c",
+      "bytes": 1518
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/RbtSources.class": {
+      "sha256": "8ece777adf226bb966fb95405391ca8ec8d5ac44f25248d64ea2a93ad87f85f1",
+      "bytes": 14700
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/SdkGeometryLosses.class": {
+      "sha256": "66d99402337cb9ba30c6bc744f5e399adcc32cad78ed20374c25d88a7bf30738",
+      "bytes": 2741
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/SourceGeometryReviews.class": {
+      "sha256": "8bbcfc2d5b220f67098253d6b0a0427ddc4427ce4d7089d0986504612a85d3c8",
+      "bytes": 2799
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/SqlText.class": {
+      "sha256": "108c6491a8e1f75c5141df5dd195f1eaa1f99cbb538bf3dd563fdcfdf52783a3",
+      "bytes": 3432
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/TabularReader.class": {
+      "sha256": "3ed1b71ec28b65ebfc7288a8824a39e04ebb93012079aa4a7daea42873c9d483",
+      "bytes": 5347
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/ValidateArchive$Audit.class": {
+      "sha256": "0387b3ced60020461268f6dabc0ba48754b2f4469204421c60dff6457a125c30",
+      "bytes": 2688
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/ValidateArchive.class": {
+      "sha256": "ea9f3fde2eda3b46f813b838d1adddd63ab504a0ac49ede8d5db86fc9f93b5ae",
+      "bytes": 14437
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/Values.class": {
+      "sha256": "7c0af35fff5536af5c234adc4095816302e261f25e16fbaf3b65b16c4f21e81f",
+      "bytes": 2983
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/ZoomFilter.class": {
+      "sha256": "8d56dd8a0be0a1d47a2c4670e74e62d83c45ecf8ef0360a0009b1243e20d0802",
+      "bytes": 4359
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/CemeteryTinyPolygons$1.class": {
+      "sha256": "7a84f1b77965e7c933ab5f509b5ef4f14e51d909777f51a6372e1f1bff4c2c3c",
+      "bytes": 1045
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/CemeteryTinyPolygons.class": {
+      "sha256": "38808729052e189ec14559e3a235b8d2d239f3c2c8cd501bde99316167460727",
+      "bytes": 12930
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DamDependencyIndex$Builder.class": {
+      "sha256": "d64948b7d5ede03ae44ce2c8d4aeb5a5935658ac1ea8aff224de687d63649b23",
+      "bytes": 8112
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DamDependencyIndex$IndexFailure.class": {
+      "sha256": "4f5572c47c97aff3e88c7a2dc92a4e3050377899ff4f7fc2cc677ef657bda8b5",
+      "bytes": 432
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DamDependencyIndex.class": {
+      "sha256": "8fba08504881d0bc251836725f45c17966fa7cee649c38d35e206197c2704371",
+      "bytes": 10660
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredAirports$Candidate.class": {
+      "sha256": "fdbf1cefbc8f36ce084cfce0401524c4e288afaace0ad3c11ad05da6efb53713",
+      "bytes": 1730
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredAirports$OsmMatch.class": {
+      "sha256": "694feee90a2091fd0ff7f7d6726e7a0011fef5f860936f024c4249afa85e400b",
+      "bytes": 2001
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredAirports.class": {
+      "sha256": "63240564b4940cae6722ee8de70febddf598673c06eefca9f964aa7b417fc046",
+      "bytes": 15903
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredCemeteries.class": {
+      "sha256": "b6bb05689464672203d61425de92b530b37cb632a2e00d32b4a6dc7804eb26e7",
+      "bytes": 7103
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredDams$Action.class": {
+      "sha256": "a846b943c3f6104d26791de20597106643586688a6194ecd7fc63096a7b0820b",
+      "bytes": 548
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredDams$DependencyBudgetExceeded.class": {
+      "sha256": "39140c1443c57f26e55c1badf60ede6afcb41e21855db1e177fbeb9a69e21351",
+      "bytes": 416
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredDams$Row.class": {
+      "sha256": "259998259fcc68d6402203a30f215c9886e29223534abe81633e1762d40273f1",
+      "bytes": 1984
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredDams.class": {
+      "sha256": "a57d2018630f0260e3436d99690d56cb07e96667e50527cdca0f38db33cec63a",
+      "bytes": 18657
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredIslands.class": {
+      "sha256": "017690623b468082ec53ce6619867b1c52552bc963846c75fd07bfbc99b6d2b9",
+      "bytes": 8805
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredLandcover$SourceBudgetExceeded.class": {
+      "sha256": "3d40902ad1f4e2c2781f57678ce3076b5eef8e7cf76cc8e80e128b2568f04535",
+      "bytes": 423
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredLandcover.class": {
+      "sha256": "ae8256f40a93c8269cd1f0684339b0e89702b1006c193801851d509a072c3008",
+      "bytes": 26673
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredPorts.class": {
+      "sha256": "143a1a4c707b0a63f6f87b4bafaba134317a0ba930afda8216712cad40680ef2",
+      "bytes": 7721
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredRivers$River.class": {
+      "sha256": "c147d7f36f53196d729b841954fe36fec83485a54c56896b2e0b75fe61a2fbb8",
+      "bytes": 1577
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredRivers.class": {
+      "sha256": "b9fb1f86e450b63d9ed2d89db8b25b5119c156a94893c7ac1437cf23cb99bb36",
+      "bytes": 8313
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredWater$1Pending.class": {
+      "sha256": "fb5fa11978ed3d613886dc2a26a8b7f5898251882ebf4352a5238a51518bcf5e",
+      "bytes": 2302
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/DeferredWater.class": {
+      "sha256": "a8f724c2ae6dff9b063f17c6a96bef1a6aacb92224525c86dffd7877dbab7284",
+      "bytes": 12449
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/EffectiveAreaSimplifier$Ranking.class": {
+      "sha256": "d34ba7892e9bcfba007e2ee9a4804c98d5bad47a3c35d47b277fa73366392c07",
+      "bytes": 2809
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/EffectiveAreaSimplifier.class": {
+      "sha256": "6e80dcf96057fc64018a3ca1f494f059cbf0e792c93d742273c50c3546c7ed3d",
+      "bytes": 6077
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/GeographyBuffer.class": {
+      "sha256": "ceaf5018008af9711a8c3c9ef1fbc6c606d3f6ad0ad6ea9e679edb3171ef5feb",
+      "bytes": 4502
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/ImposmPolygonNormalization.class": {
+      "sha256": "3a2691cb6eee68ca501ef366e403ca3453ad83c387df59e1ca2afa6fd8dfe904",
+      "bytes": 3502
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/IntComponents.class": {
+      "sha256": "3641bf5d21f897f2e5d94477093448b22fd561ccc6472469593e2bcd6c8d4be9",
+      "bytes": 1434
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/LandcoverCellPartition$Result.class": {
+      "sha256": "36d1528fdabb68123bb482f11152cabdd051ae4ec3f8962c1b4b84ad32bc24ff",
+      "bytes": 1920
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/LandcoverCellPartition$Union.class": {
+      "sha256": "0b5662b00eab251329575bd090f30e19845e720ed0adb25272ce2ec3635c1c5f",
+      "bytes": 538
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/LandcoverCellPartition.class": {
+      "sha256": "ed9792b68c7328571f9e8adac3f19044317c248c118a62953eaffc84a2e7a5a3",
+      "bytes": 8026
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/LandcoverSourceRepair.class": {
+      "sha256": "dcaee99506522f754814df6e540733e811afe668d086fd255bed2089eaae520e",
+      "bytes": 2522
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/LineOrder.class": {
+      "sha256": "8d70cce3d546887e6a83d7816948ad6dba1ec7066c5bd226b0c89145d5134797",
+      "bytes": 2435
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/NativeGeodesicArea.class": {
+      "sha256": "d37ee8e1eed85f1c05ff3e6743f917063a0dd00d478934f9f27efa49885e6855",
+      "bytes": 8271
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/NativeLandcoverUnion.class": {
+      "sha256": "c7c10e6399669b06927d521c2ebc43bd42d1b0b67c6195bb83c46364e6d4a940",
+      "bytes": 16636
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/NativePolygonRepair.class": {
+      "sha256": "938b62feefd2d5348a81554188ad3a139414dc60dca77fa9ccdfb067a61d47a0",
+      "bytes": 9617
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterConnectivity$Worker.class": {
+      "sha256": "447a661be554266412a72be9eb69c5c312730ac0b35f072c4b8b6576c573e4a5",
+      "bytes": 6523
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterConnectivity.class": {
+      "sha256": "251efc46835fde41a1dca0839735198d78f272aa7ff1db782710a65f529a1725",
+      "bytes": 6715
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion$Node.class": {
+      "sha256": "de5cc05cc9a952e426a365d43154de065f0ca95ed9a1d07bed64203e93566a87",
+      "bytes": 2200
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion$UnionTask.class": {
+      "sha256": "aeabb94183b8b572e6d23b28bca15996adf06231424561371469144f8aef400e",
+      "bytes": 4448
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion.class": {
+      "sha256": "b2606ad14bd26b67f4e36314e7e9e6e8655f3eb80dc593820436e079bb72d4f0",
+      "bytes": 7500
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/PointOrder$Indexed.class": {
+      "sha256": "b0877ed22cfca86b45e382fd884886ffcf563ff741b91dacc9ae0c4aa0947e47",
+      "bytes": 1860
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/PointOrder.class": {
+      "sha256": "62a59ef5811f4c697e1eb819f800c647d1891d38458f22c5355c706a4872f06c",
+      "bytes": 5319
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/PolygonCoalescer.class": {
+      "sha256": "840b604e80dc7e5507d68f16bd37d10094704325364f3d15a0a85122e6967898",
+      "bytes": 13090
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/SpatialStore$1.class": {
+      "sha256": "13a4d3f3f99bdaa88e00f2c175a4a132fa945f4013a444e820a196acaa8ca863",
+      "bytes": 1139
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/SpatialStore.class": {
+      "sha256": "4517c0236d8fc3d0ba31ce23a998a40d25796c00156699b5262a3db7f48b496a",
+      "bytes": 7300
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TinyPolygonReducer$Command.class": {
+      "sha256": "d0f625406f2f5648f1678838859a8790f3e649be75c017ca6e9b1c3806c7291a",
+      "bytes": 1863
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TinyPolygonReducer$Result.class": {
+      "sha256": "de7d7e25eb47683b9b6a21f014b4fb8524e835770ef30bd48488543de2ca486c",
+      "bytes": 2261
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TinyPolygonReducer.class": {
+      "sha256": "b6b88c3d40cf3db8a9ed976916b5b472f1d5550f3d1071684f07c1111f48ffbf",
+      "bytes": 3798
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePointGrid.class": {
+      "sha256": "35c3a5538da1a6b6a758a143c6ba8e6253caa62aa3e0fb7cfe0561c8a80bb7ef",
+      "bytes": 1806
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonGrid$1.class": {
+      "sha256": "c7996c6cf953a7ec1c76cdfa0a6a6b03614ab64b135bdbb1cc913c5082eeeda6",
+      "bytes": 1047
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonGrid.class": {
+      "sha256": "6c35aa293607c3d10f0a2591c055f692a09a21573e75b7ea396b6b075a78c8aa",
+      "bytes": 2207
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonImport.class": {
+      "sha256": "7db0a6790856eac71d087f6dcf73c330cab22df394a8388af9a0d390610de0ca",
+      "bytes": 4843
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonSimplifier$RingTransform.class": {
+      "sha256": "ffdbf5cc29451fd738e1de5c745e9d4b982ad0c406aa150fce4a968241e04236",
+      "bytes": 501
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonSimplifier$Vertex.class": {
+      "sha256": "af70d87fbe0ef57acfc098185404a5aedb85215f7d1e4fb77562d4a762466c2a",
+      "bytes": 1670
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonSimplifier.class": {
+      "sha256": "815d314ce457cf0535b76a16bc74948a544cc0e80dcc9554506c3b77057694b7",
+      "bytes": 9137
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/AirportRules$Counts.class": {
+      "sha256": "156349b6dca4c0216b36fc6c5fa2bc350f4af1f10f0dc2341aeecacbdcd9ee85",
+      "bytes": 1824
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/AirportRules$Runway.class": {
+      "sha256": "68ab962694c5b3ddef7325be3a6b8e6eb7f92d63d0797f26bb0400448bf42188",
+      "bytes": 1570
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/AirportRules.class": {
+      "sha256": "d3379fbc3e4a44b6f7fe93b53c4513d67e959a01f38666f8fb7d0e2f3d906f6a",
+      "bytes": 3427
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/BuildingRules.class": {
+      "sha256": "21874a919efc36e25a22147aa356f0d7a4d909d5ec3efd470469723bc55ce84d",
+      "bytes": 4801
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/CemeteryRules.class": {
+      "sha256": "a893f3e5b7a92c05c9ed2dae66195e232a65c9528c9a037b462ff47928b35c42",
+      "bytes": 859
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/DamRules.class": {
+      "sha256": "bb68446a37ca829a7c43a05b5df8be3f751ca1579957933aa8ad04c263a61e5a",
+      "bytes": 3391
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/DirectLayers$Emitter.class": {
+      "sha256": "068af845e99869fa0fd73d21af03ac90e27d7dcf308376ca4fb370da5c49d1d1",
+      "bytes": 676
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/DirectLayers.class": {
+      "sha256": "91f315505df40c4c336d3ba31dda5d51fbc442b8f8e1dbd349b55e9182b1b688",
+      "bytes": 7489
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/EnergyRules.class": {
+      "sha256": "486a49970b1d74881d50e3b1616fd946ff391d312678c88b0b3d9ff8961f0b25",
+      "bytes": 4040
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/InfrastructureLayers.class": {
+      "sha256": "0bb697f1700e8eab9a4402fdd211ed3ccda3291374199793fda079370110184b",
+      "bytes": 9170
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/LandcoverLayers$GeometryEmitter.class": {
+      "sha256": "1db48375f1f5463d81d09ec13253dc3dc0a90ae8640fd386dea552cc989bdc22",
+      "bytes": 773
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/LandcoverLayers.class": {
+      "sha256": "8d4527a0984293dbf56fae850d978d936e6c350891318480d3b49a3d7fe78cef",
+      "bytes": 11980
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/NgaPlaceIndex$Reader.class": {
+      "sha256": "56d91f5ff124f96fe3db727866f4f92ef30abd9680c4b06096ec7fe5e33e9e82",
+      "bytes": 1102
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/NgaPlaceIndex.class": {
+      "sha256": "1d2a6aef48c74d51a66d9799456545e611032e470c75e86776423b8fb0012d07",
+      "bytes": 12543
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/PlaceLayers$NaturalEarth.class": {
+      "sha256": "ff3360b3a819ef855460640ffc1437f29a86e89939a7851db2d8fda694539203",
+      "bytes": 1952
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/PlaceLayers$Nga.class": {
+      "sha256": "c4dc0125d420b9430a165b67181c06bb7429d7bdf90a728e562c3265ba335f63",
+      "bytes": 2092
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/PlaceLayers.class": {
+      "sha256": "56114dd7dffccaa6cd88cd73e144101df8fdca32b208c0b800c559f9d53c0ef8",
+      "bytes": 18744
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/RailLayers.class": {
+      "sha256": "81c94b5558630326544c667b6c388fa5d9d09c1d7a4934dddd6cd75f81930e0f",
+      "bytes": 8548
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/RoadRules.class": {
+      "sha256": "20813f45d929afbb1b9ffde6ebe8f659af8c02f5f5554ef1d18cd0a9b54e87aa",
+      "bytes": 7387
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/UtilityRules.class": {
+      "sha256": "a6266a9a5ae503ab855b7b5747d831382491760231fd766869f0090229b4adfa",
+      "bytes": 4993
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/WaterRules$Rule.class": {
+      "sha256": "c411246bc8ce7010e0a523a60b0303c60112aeb175555eb62be52adebb32d71d",
+      "bytes": 1560
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/layers/WaterRules.class": {
+      "sha256": "9a79ddc69bba2acd9e5213b34a05b4c205ec12edfebb624d61504826d008868f",
+      "bytes": 5758
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/sources/AirportData$Airport.class": {
+      "sha256": "7776ca6da675551a1d5d0c83d653eb4595b6f08f439480d9293c19b2eab76020",
+      "bytes": 3221
+    },
+    "test-output/water-parallel-verification-v4/classes/org/releasablebasemaptiles/rbt/sources/AirportData.class": {
+      "sha256": "d3fc37f426f010ccaeaad87d20c50b7fa85248218726eab4554edabb2be525d9",
+      "bytes": 8546
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/AdminTest.class": {
+      "sha256": "722c56eb82c4f771e81878f34c4f3dcf95298fcc2a4a9c9c3ad78a5a7bb1cdc0",
+      "bytes": 5925
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/AirportRulesTest.class": {
+      "sha256": "2ab04505cdf60f90373d174656861b8e4876a008f56f298ab0cfa8f42100c524",
+      "bytes": 2580
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/ArchiveIntegrationTest.class": {
+      "sha256": "307ede28309b53a970774c7fb140ee31a35901cdf6e1b54fdf530c02bc794ea2",
+      "bytes": 10679
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/ArchiveValidationTest.class": {
+      "sha256": "56f3e213678f6904948988b86ea585f4ec113d5a7443455f9ceea670f6edb9dd",
+      "bytes": 2760
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/BuildingPaintOrderTest.class": {
+      "sha256": "17887971eccdb1903cf8bdf7a34ca0593affc32b71e109df88431a045c31681f",
+      "bytes": 3568
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/BuildingRulesTest.class": {
+      "sha256": "8f08d4b66af4dd8a0be4d6959cdb494cdd8bdd47399578530fa3b6e9182a930c",
+      "bytes": 3543
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/BuildingShardPlanTest.class": {
+      "sha256": "5c401768716b33db7b89977584623218eda49db53168e0aa512b8380b51c5c1b",
+      "bytes": 7137
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/BuildingSourcePruningTest.class": {
+      "sha256": "525540337c3f71635c75fe1cadbd1942edf8ba8fc093298f22a4e24b7cf85ae1",
+      "bytes": 4103
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/CollapsedPolygonTest.class": {
+      "sha256": "3270da4e65100de948bf108d0a46a846abe64b0e4dd32238c89f1cedb1dd7922",
+      "bytes": 2898
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/ContractTest.class": {
+      "sha256": "8fba1f41b2e4e24a738b9b58a617c09bce3f50cf0ede5ba766d90a7743bae9bf",
+      "bytes": 2970
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DamDependencyIndexTest.class": {
+      "sha256": "4b49f3c92a984e64f9929c97b99382ba3995720c0092393a25a5022e43fc4a7f",
+      "bytes": 11127
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DamTargetReceiptTest.class": {
+      "sha256": "241881c71b60887f5e33ff4df738d452a94d61bb369a6e53be03acb23a466908",
+      "bytes": 5169
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DamTest.class": {
+      "sha256": "a24fbac75dcf4eb20d17638cf5ffbc7ad4f2ce247f5c7343606d295579cdcb62",
+      "bytes": 15333
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DeferredAirportTest.class": {
+      "sha256": "4f17289589c776ba692819994e4222e65ea9bc05f4df8713e47ff412c8977c7e",
+      "bytes": 10452
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DeferredCemeteryTest.class": {
+      "sha256": "a86ae58a8c3625a1bdc28d67946be4f74170c345e7abcfae6a535604ddbdf382",
+      "bytes": 11741
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DeferredIslandTest.class": {
+      "sha256": "8e98a584e85ab0044b1645f1b57a9a1b876d575a459ebf537340b798df4a957a",
+      "bytes": 9047
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DeferredPortTest.class": {
+      "sha256": "33f6d3272ebdd67052a2096ec841ebc88270b028d9b9157525f8c6ae1d8d5df5",
+      "bytes": 6193
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DeferredWaterTest.class": {
+      "sha256": "c4f17c210a4f4ccc55c71b1cac8499e1d68678a50d0c13df8a52bc053a6f3060",
+      "bytes": 10995
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/DirectProfileTest.class": {
+      "sha256": "8b42aa819258e81d5838f7bc98b89b562bb335e00d4e56a18c753eb74a7b4ee8",
+      "bytes": 9459
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/EmptyBuildingShardValidationTest.class": {
+      "sha256": "5b37a66d922c7c54fc075cf291ee3b90383f34f7d36f8d88a4d42b387305439a",
+      "bytes": 5723
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/EnergyRulesTest.class": {
+      "sha256": "d42475924db801e71ec2cc265ad3f5fe4b2748c8b96c42cfcc672653c2a32cfe",
+      "bytes": 2137
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/GeneralizationFeasibilityTest.class": {
+      "sha256": "a728d6f79f73d57330103178c59792569a6821c523f0cf2fa98b93385d429fda",
+      "bytes": 1128
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/HydrographicTest.class": {
+      "sha256": "65ad0500fb24bca94a57d78b46760b51202ae6bd4ec0483311cab98f39932cc6",
+      "bytes": 4834
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/ImposmSegmentsTest.class": {
+      "sha256": "62b84fe87c7512a7463a5dc46ddd082189d72a2aa42288fe0ee4f5ec285f219b",
+      "bytes": 13830
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/InfrastructureRulesTest.class": {
+      "sha256": "dbbd3366b8fbb2b72ba121c9820b3f54dbd187e7689e0060fd742df4df070798",
+      "bytes": 1723
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/IntegerAttributesTest.class": {
+      "sha256": "2e773540eda16cd040795bb6049af320f332cee6b3cb713b89547c71aa476e29",
+      "bytes": 2397
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/LandcoverDissolveTest.class": {
+      "sha256": "95b81b44bba47ff57bae8c53cbdb1d86e8af7853154ad324f572ae9034dafcde",
+      "bytes": 15872
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/LandcoverRulesTest.class": {
+      "sha256": "5616eb1e03df1eb81750fe80a1d293fd4f285fdd0a6abef13e691be10d7367d1",
+      "bytes": 1934
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/LineOrderTest.class": {
+      "sha256": "f3352ad23fbef785e882654359962806e558de5ba627556455031084a9e343a8",
+      "bytes": 5064
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/MaximumDetailTest.class": {
+      "sha256": "3b64e859adc9a6ffedb8459ec4438642895a3f0d2174242345e30c7c25ff3aee",
+      "bytes": 6149
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/MultipolygonCompletenessTest.class": {
+      "sha256": "84601282a036f5859101c14159db05453afda1f25511f31d311a8a41dd20022a",
+      "bytes": 3923
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/NativeGeodesicAreaTest.class": {
+      "sha256": "a02c64c081bbe0452f023a6546d795616f5446ad962c06fc72a350e62ecee1da",
+      "bytes": 5399
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/NgaPlaceIndexTest.class": {
+      "sha256": "25c11663417f31393dda37037cbe28823cbb8e40086b18af1f91b79109547f4c",
+      "bytes": 9038
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/NodeCoordinatesTest.class": {
+      "sha256": "85e78d7ea92b563d1f342e200d971016fc57866f121ba7e5b190d31b764f43fe",
+      "bytes": 5658
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/OriginalExportGridTest.class": {
+      "sha256": "3b1234d68aeb5672534e3ed2b41209eb5a65e570aee2022b332ff28134bfb47d",
+      "bytes": 7841
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/OsmMappingsTest$1.class": {
+      "sha256": "52f4cc5721daa7e8a30b4c133dee8e9d9fa7ad7c621cf633e1abdf17b1af4da3",
+      "bytes": 1326
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/OsmMappingsTest.class": {
+      "sha256": "a116226ffa7818a3e294bb2f40c1540b8068d41c33f9436d609e271dbdd05897",
+      "bytes": 7264
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/OsmTagFilterTest.class": {
+      "sha256": "030950350d081b7e9a8c64f9c7ff549ba64fc3ace1a4d5bdf95ce13d6f4b243f",
+      "bytes": 4993
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/ParallelWaterConnectivityTest.class": {
+      "sha256": "01d64d2a47554296226cad0ab7a4fa6207683f6bdbf85f73c5838b5d87a49fee",
+      "bytes": 5709
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/ParallelWaterUnionTest.class": {
+      "sha256": "e485ff821d0aad0c87d6b07febfb08347b857f7d2c21ce56a279b555af696c7f",
+      "bytes": 6642
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PlaceRulesTest.class": {
+      "sha256": "a934200ccc3cc7e8062e6ac12e6c8f712e3ed44bde3eba5350ad251ea4406fbb",
+      "bytes": 2153
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PlaceSourceTest.class": {
+      "sha256": "586b0aa677c9b777c1666306e1effe5796182a56520423705673f090bd712749",
+      "bytes": 4832
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PointOrderTest.class": {
+      "sha256": "5ff6de3f19ea4f85b0d39d09853daa7f3efba9bfd42672925a2be4a2049f82bf",
+      "bytes": 3231
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PointPlacementTest.class": {
+      "sha256": "f7aa8d29b29a177051802cca8d6f10ff819e31ddcb91ebdac99a4960e521e436",
+      "bytes": 5589
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PolygonCoalescerTest.class": {
+      "sha256": "377a592302918be5c1729bff2f121c0ca453f1b7e08143e4d5a5afa94ed74e3b",
+      "bytes": 11254
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PolygonRepairOrderTest.class": {
+      "sha256": "8b4bc8392bb40f63abfcf6ff3d2bcb329ae11efec769fee90a93d5ef7c57012a",
+      "bytes": 3094
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/PrecisionTest.class": {
+      "sha256": "cbe1f9ff1ccf898abe09ad40657127c97d1dbde485b5c87f62bdec7b5b890b6e",
+      "bytes": 8236
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RailRulesTest.class": {
+      "sha256": "3995bfabb2f8ecaafb07aaebb08d14092951471db6ccb8d4ba54546a695a2f9c",
+      "bytes": 2716
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RawBuildingInputsTest.class": {
+      "sha256": "0bec7b02e8cef1f032940c1edf2fb738cfc386bb28900c9751b5e9f29043b66b",
+      "bytes": 10141
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RbtSourcesTest.class": {
+      "sha256": "b7ce6e568ef8e1fd869a018441efe5efb17f45b46d4488108ae463287313c478",
+      "bytes": 5374
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RealLandcoverExportTest$1.class": {
+      "sha256": "ced1524cd40027f0494556f3d4d851ad77243ce6d7e7072e525421a38d6c1d66",
+      "bytes": 679
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RealLandcoverExportTest.class": {
+      "sha256": "514325c5d2fb5bcf0e3e5cbd36e0a7ea6757e31691ea315b042ba8a7e16c661e",
+      "bytes": 16344
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RiverTest.class": {
+      "sha256": "66fdf8e6874f5cb3c369cfc01f760e85f4995fad154aa9fd583cbda36b9b9d4c",
+      "bytes": 10254
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/RoadRulesTest.class": {
+      "sha256": "f89a9f903874244edb392090669a6b34a43b062264e7a04cc33d3f7e120bd192",
+      "bytes": 2530
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SdkGeometryLossesTest.class": {
+      "sha256": "2221a5b710eaaf2ce2bbc4997cce6e6de9de52fbe68ea02d9a73225fc5732cf9",
+      "bytes": 1670
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SourceGeometryExceptionTest.class": {
+      "sha256": "4b3e6089b2de7db0a209901707acbbf429cf1b7aaee1950533372cf8a61c7afd",
+      "bytes": 1435
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SourceGeometryReviewsTest.class": {
+      "sha256": "45feb23b1dc5bbaf43cff5a02817a8dab7916b72e95d9379fcdfccfe62b3edf3",
+      "bytes": 4823
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SourceSelectionTest.class": {
+      "sha256": "de4913dfac5591fc6b9790f362592b391ee63213448cdcc995dde7f3237776e0",
+      "bytes": 2659
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SourceTopologyTest$1.class": {
+      "sha256": "fde5cf531b5e4866408eab6ed025541b1f87328eec91e415dd6f9d44c2ed8379",
+      "bytes": 3090
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SourceTopologyTest$2.class": {
+      "sha256": "d53e132bddbc8764a931a946007f01c8b0dfbfc2be6624f24910b72d897b2b1c",
+      "bytes": 1591
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SourceTopologyTest.class": {
+      "sha256": "2e56471c15d9238d5864be628e92e3611a6bf793e852a92c24ed3f007016ae6b",
+      "bytes": 5115
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SpatialStoreAttributesTest.class": {
+      "sha256": "9dfa91c1e3015f3f458e5647146992d45171d46d4b6be23d437e1dc293c58e47",
+      "bytes": 5818
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/SpatialStoreNumbersTest.class": {
+      "sha256": "48829281ca02af99d2e42303cd8504ee1f3a8aa6c6e2cc3896ccfac317195b59",
+      "bytes": 3687
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/TabularReaderTest.class": {
+      "sha256": "ccddf9726c8122bd3a0c88ce55a20a295f54a9c7790ed43fd4ad194024804d22",
+      "bytes": 4445
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/UtilityAndGeometryTest.class": {
+      "sha256": "92a432f9e5b0491b2dc7afced24c04912361423fcff7b368d2fa090ffd8bb2cf",
+      "bytes": 2827
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/WaterConnectivityReplay.class": {
+      "sha256": "6d3ed7b96b84091ece286288ca380addad1c0bf48d3d852ebc3a0133c99d0144",
+      "bytes": 5015
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/WaterLineSelectionTest.class": {
+      "sha256": "47b2ec20d904525df6ac2b95ad86de52792e793fb5637ec2e211f21925e7231b",
+      "bytes": 5356
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/WaterUnionReplay$Pending.class": {
+      "sha256": "70f9fb4ce5058ce7583b3576910cc14f342eccd3fd193e8a56cd47d38c157e51",
+      "bytes": 2066
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/WaterUnionReplay.class": {
+      "sha256": "cf610786ca125ced23b1b044d60eadd832fbbaa52e68d8c6ef308a348d45fc68",
+      "bytes": 7492
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/CemeteryTinyPolygonsTest.class": {
+      "sha256": "51c04c3a28c5f8ed1d8cfdc3f24b968e96667f6aaf67b052fc5df719c26467f5",
+      "bytes": 13597
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/EffectiveAreaSimplifierTest.class": {
+      "sha256": "9718a7ea75ac400ef3b5691718a7c6ed3cf05bd1b9fe34a4cc0b8871e3ca7e07",
+      "bytes": 7746
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/HeapVWSimplifierTest.class": {
+      "sha256": "4d170abda5fddc10f14c43bcc7bc358a4899fe1a87df3d145120dc5fea8b38e9",
+      "bytes": 6625
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/ImposmPolygonNormalizationTest.class": {
+      "sha256": "d8763baea09bf2727ba6031d6162bdc598ec5d7cb2be46fa59f87d332dcad457",
+      "bytes": 3544
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/LandcoverCellPartitionTest.class": {
+      "sha256": "f28b48ca4319f81cb9453ffcf40e4d29b28d86a2010fad30158816380e835eae",
+      "bytes": 11646
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/LandcoverEdgeWindingTest.class": {
+      "sha256": "203add0c322ee9d1bc3e037a65db6f44e8542f18ab5dd3debec6c8d82c712dec",
+      "bytes": 7196
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/NativeLandcoverUnionTest.class": {
+      "sha256": "286687820972638534427aecc09e517789c04a2f478bb81363c353ca7ab4dda7",
+      "bytes": 8913
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/TinyPolygonReducerTest.class": {
+      "sha256": "f376681bda26a64af32bd12d9679677a44373db0b7a7cd9687aa6a77556f2ee3",
+      "bytes": 8880
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePointGridTest.class": {
+      "sha256": "24f13e426c70ff63abbf66a5011a50988f3e3df466761c7c8cd6f4fcc21de692",
+      "bytes": 5409
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonGridTest.class": {
+      "sha256": "ebe4d13f11d30f163a149e035911d71df2189be9b0fa41aab76edf1a461c9147",
+      "bytes": 3542
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonImportTest.class": {
+      "sha256": "ef986ce1322431d2cda659fab784abd3aa22c7ab8a33023540429b3b0e4826b3",
+      "bytes": 6528
+    },
+    "test-output/water-parallel-verification-v4/test-classes/org/releasablebasemaptiles/rbt/geometry/TippecanoePolygonSimplifierTest.class": {
+      "sha256": "996c7ae35ab63f6adadb73b92cc92536fe83d1fc9a8a80711bfc96c44b791f5c",
+      "bytes": 3697
+    },
+    "test-output/water-parallel-dam-context-v1/command.json": {
+      "sha256": "254d4485d1c3adde9bc764eb93504e634f891ae363b4d06f3201df433b4d2ea5",
+      "bytes": 1407
+    },
+    "test-output/water-parallel-dam-context-v1/data-conservation.json": {
+      "sha256": "65735257fdf67b156f17b0abf5715b4fc2dbba1f4466e8d536d3fd7809645474",
+      "bytes": 848
+    },
+    "test-output/water-parallel-dam-context-v1/resource.json": {
+      "sha256": "81ea9f85d18e95893947fc942819e4f5785a65cb4979948e837e6df4f2e2eecc",
+      "bytes": 3020
+    },
+    "test-output/water-parallel-dam-context-v1/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "test-output/water-parallel-dam-context-v1/stdout.log": {
+      "sha256": "a3206e7036ba5b776e640313aced911474d98adccadc75a471b9b9e6661e5974",
+      "bytes": 23254
+    },
+    "test-output/water-parallel-dam-context-v1/work/empty-context-stage.mbtiles": {
+      "sha256": "67f0affc2aa11509b79e01c3b0fb91a731a0a5d901a33b01af0864f69d0a9d38",
+      "bytes": 20480
+    },
+    "test-output/water-parallel-dam-context-v1/work/target-geometry-audit.json": {
+      "sha256": "eb4a6f754f257b06c519237b165916bc3683ac7e766234143ab8fc3c35740cf3",
+      "bytes": 806
+    },
+    "test-output/water-threading-negative-v1/comparison.json": {
+      "sha256": "8ff015f90cc71e5408655c220221be449551ca8e2780fe4b2a50fb87b0701caa",
+      "bytes": 4084
+    },
+    "test-output/water-threading-negative-v1/missing-tile.mbtiles": {
+      "sha256": "436ede92f4fc1be61f64fa91dea915ec75052a027232d36724e8cd0092016d74",
+      "bytes": 1835008
+    },
+    "test-output/water-threading-negative-v1/missing-tile.mbtiles.build.json": {
+      "sha256": "598947fe5703fcdd9c84b499f50295c1b349b373182184eae408a884e3affeb8",
+      "bytes": 8210
+    },
+    "test-output/water-threading-negative-v1/negative-control.json": {
+      "sha256": "9a8d6eb06e310c704938c0e7a4ed86770486712cd80b52de5482d1c0f186d96a",
+      "bytes": 960
+    },
+    "test-output/water-threading-negative-v1/stderr.log": {
+      "sha256": "1b7461dd3ba439ae579d2759bb916b69bfdb20d30165e455cff5270997dcb3cd",
+      "bytes": 171
+    },
+    "test-output/water-threading-negative-v1/stdout.log": {
+      "sha256": "1c9161e67fc54e7bf6ca2f1c6585756ca58468328be9a00d598de8d416fced14",
+      "bytes": 137
+    },
+    "test-output/water-parallel-country-v1.resource.json": {
+      "sha256": "8d6647626f0b65cf7c35c4a1043e02890bd31bd4c0e3e9f0fa6d71b9ef87aaec",
+      "bytes": 2292
+    },
+    "test-output/water-parallel-connectivity-v3.resource.json": {
+      "sha256": "bf92898e245cf21596f2b04d58d217adc3635b8c51c802c9c37b401d4124ecdd",
+      "bytes": 2282
+    },
+    "test-output/water-parallel-verification-v4.resource.json": {
+      "sha256": "d28de13bd5b13aa46a9ca996329e9bae116263cf3aea9e69e1e8c0efd301f7e3",
+      "bytes": 2120
+    },
+    "test-output/core-v4-cpu-diagnostic-v1/samples.json": {
+      "sha256": "89faa0f50505cae354c84c2bf2460a2a20ce12c52f4269e3bc61c0801e643f36",
+      "bytes": 34650
+    },
+    "test-output/core-v4-cpu-diagnostic-v1/threads-0.log": {
+      "sha256": "23c1a0c2db80c11ed1aac9023ca4fde3a8f35dbcef6f64a03aaca2b0bed07fd0",
+      "bytes": 12047
+    },
+    "test-output/core-v4-cpu-diagnostic-v1/threads-1.log": {
+      "sha256": "44bbdabfb0e95f46dbd53455a432e6a9fff96349c60fe7c1c8d8d60c9fdf2c65",
+      "bytes": 11442
+    },
+    "test-output/water-parallel-live-country-v1/threads-0.log": {
+      "sha256": "0cbb9e60c26dca00d0df981b56e019956772f1def58f767826a58e7b9961e122",
+      "bytes": 24335
+    },
+    "test-output/water-parallel-live-country-v1/threads-1.log": {
+      "sha256": "6e48f311055511bee088a7a174d0789b133530aa6839aef787d9917564b6a74f",
+      "bytes": 10863
+    },
+    "test-output/water-parallel-live-country-v1/cpu-observation.json": {
+      "sha256": "96056675c88038f62bb7898d9b61c87778404415d12ad9b2e78d198743b5c354",
+      "bytes": 2061
+    },
+    "test-output/water-parallel-development-v1/CascadedPolygonUnion.java": {
+      "sha256": "a5fc96f29644b17431fc4f7cee92c08f953370d209a35a8fc7b74f2b946d7527",
+      "bytes": 10772
+    },
+    "test-output/water-parallel-development-v1/UnaryUnionOp.java": {
+      "sha256": "82777e3f1aab2b0cde4f2c15a4a638f876f5e2e0abd200691c8de76542c38af2",
+      "bytes": 8578
+    },
+    "test-output/water-parallel-development-v1/UnaryUnionNG.java": {
+      "sha256": "1375cafbaff4398cdfdfa5d4ab599072ad058e437f3f7ab5c4d07f5977b8be6a",
+      "bytes": 3167
+    },
+    "test-output/water-parallel-development-v1/InputExtracter.java": {
+      "sha256": "bfe398934909df781b3c45daac434ceb2fa75758a7a5318f686b33be5522b91a",
+      "bytes": 4516
+    }
+  },
+  "countryGeneration": {
+    "status": "complete-full-validation-running",
+    "elapsedSeconds": 820.563,
+    "peakAggregateCommittedBytes": 16135856128,
+    "effectiveWaterWorkers": 8,
+    "sourceWorkers": 4,
+    "rbtJoinsWallSecondsFromLog": 153,
+    "previousRbtJoinsWallSecondsFromLog": 297,
+    "scope": "Generation only; full country QA/publication/content comparison pending."
+  }
+}

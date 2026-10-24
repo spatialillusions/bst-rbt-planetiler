@@ -1,5 +1,9 @@
 # Independent building tile ownership
 
+## Global family published, 24 October 2026
+
+[Publication and resource evidence](global-building-publication.md) records all 1,024 owners, **4,542,765 tiles / 2,752,230,373 feature instances / zero full-scan errors**, and the atomically published 43,950,268,416-byte archive. All 21 frozen pins and 1,024 owner metric artifacts were independently verified. This closes generation/assembly/QA for the building family; RBT/style/full-basemap acceptance remains open. The existing Sweden subset's 12 signed owner records still match the published parent.
+
 ## Resumed after hardware relocation, 23 October 2026
 
 The active checkout is `D:\GitHub\bst-rbt-planetiler`. Read the [hardware relocation checkpoint](hardware-relocation-checkpoint.md) before any recovery or path changes. All 19 frozen hashes and every committed content/evidence digest pass. A complete verified database backup precedes an audited path-only signature transition. The pending owner is validated/committed, bringing the assembly to 332 owners / 942,758 tiles before normal generation resumes. Manager PID 22224 started at 09:09:39 UTC; inspect its identity and the current manager/native records rather than treating that historical PID as live. Keep the original 4 GiB/12-worker building settings and the C: junction for historical evidence. The pause sections below are retained history.
@@ -93,7 +97,7 @@ Before production:
 - [ ] Measure dense owner peak scratch/memory; refine ownership if the explicit budget is exceeded.
 - [x] Avoid unnecessary mainland reads for disjoint wrapped source selections using verified source-file pruning. Row-level filtered counts are deliberately not used to exclude files; details below.
 - [ ] Exercise managed interruption after a committed real owner and pending final publication recovery; unit transaction recovery alone is narrower evidence.
-- [ ] Validate global source/object membership and resource capacity, then run and scan the complete global building stage.
+- [x] Validate global source/object membership and resource capacity, then run and scan the complete global building stage. See the 24 October [publication evidence](global-building-publication.md); this does not close RBT fidelity or complete-basemap capacity.
 - [ ] Merge building and other base layers by decoding/reencoding MVT layers; copying whole tiles is valid only for unique ownership of this independent stage.
 
 Passing these small controls does not close the full-planet or release gates.

@@ -130,7 +130,8 @@ public final class RbtMain {
       System.setProperty("rbt.landcover_union_helper_sha256",sha256(Path.of("scripts/landcover-union-worker.py")));
       System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
     } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
-    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion);
+    int waterUnionThreads=args.getInteger("water_union_threads","Bounded water connectivity and union workers; 1 selects the serial SDK union",Math.min(8,Runtime.getRuntime().availableProcessors()));
+    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads);
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
     if(!damContext.isEmpty()) {

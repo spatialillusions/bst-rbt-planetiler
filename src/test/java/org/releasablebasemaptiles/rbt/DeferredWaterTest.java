@@ -16,6 +16,35 @@ import org.releasablebasemaptiles.rbt.geometry.IntComponents;
 
 class DeferredWaterTest {
   @TempDir Path temporary;
+  @Test void parallelComponentsPreserveEmissionOrderAndStayWithinInputBudgets() throws Exception {
+    var serial = finishOrderedWater(1);
+    var parallel = finishOrderedWater(4);
+    assertEquals(serial.get("features"), parallel.get("features"));
+    var diagnostics = (Map<?,?>) parallel.get("diagnostics");
+    assertEquals(12L, diagnostics.get("clusters"));
+    assertTrue((int) diagnostics.get("peakQueuedClusters") <= 4);
+    assertTrue((long) diagnostics.get("peakBufferedInputVertices") <= 80);
+  }
+  private Map<String,Object> finishOrderedWater(int threads) throws Exception {
+    try (var store = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("ordered-"+threads+".sqlite"))) {
+      var water = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store, 100, 40, threads);
+      var reader = new WKTReader();
+      for (int group=0; group<12; group++) for (int member=0; member<4; member++) {
+        double x=18+group*.1+member*.01;
+        water.add(group*4+member, reader.read("POLYGON(("+x+" 59,"+(x+.01)+" 59,"+(x+.01)+" 59.01,"+x+" 59.01,"+x+" 59))"), 10);
+      }
+      var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")), new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("water_polygon"));
+      var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory());
+      var features = new ArrayList<String>(); var writer = new org.locationtech.jts.io.WKBWriter();
+      long caller = Thread.currentThread().threadId();
+      var diagnostics = water.finish(profile, factory, feature -> {
+        assertEquals(caller, Thread.currentThread().threadId());
+        features.add(java.util.HexFormat.of().formatHex(writer.write(feature.getGeometry()))+":"+
+          feature.getMinZoom()+":"+feature.getMaxZoom()+":"+feature.getAttrsAtZoom(13));
+      });
+      return Map.of("features",features,"diagnostics",diagnostics);
+    }
+  }
   @Test void waterClustersAreCappedBeforeTilingAndSnappedOnce() throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")), new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("water_polygon"));
     profile.enableGeometryJoins(temporary.resolve("water.sqlite"), 100, 1000);
