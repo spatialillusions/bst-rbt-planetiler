@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+Use the [64-GB host memory budget](host-memory-budget.md) for fresh heavy-run admission: 24-GiB initial Java heap, with whole-job and Windows/concurrent reservations. Existing frozen running jobs keep their signed settings.
+
 US-specific original comparisons follow the [US source regression and large-area verification plan](us-regression-and-large-area-verification.md). Its source inventories do not represent completed original/candidate tile comparisons.
 
 Start the scale-up work with [Sweden, Europe and planet gates](country-to-planet-validation.md) and the [Sweden preparation operations/recovery handover](country-input-operations.md).

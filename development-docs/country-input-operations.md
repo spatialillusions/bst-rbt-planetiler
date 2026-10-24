@@ -76,6 +76,8 @@ Before reusing these owners, implement a consistent owner export with profile/so
 
 ## Next developer work
 
+For the next fresh heavy generation stage, follow the [64-GB host memory policy](host-memory-budget.md): start with a 24-GiB Java heap and reserved native/concurrent/Windows headroom. This does not change this already running input preparation's 12-GiB signed limit.
+
 1. Finish and verify this input, then mark only the relevant **SE-01** subtasks complete. Preserve the source-context limitation.
 2. Prepare fresh filtered Swedish dam targets and a matching dam index with the current frozen profile. Existing global dam receipts bind an older profile/source and cannot silently substitute for the new input.
 3. Implement/verify building owner export and the supported country/core-family build/assembly provenance path. Create the **59-core-layer** checklist and account for each as populated, legitimately absent, or untested.
