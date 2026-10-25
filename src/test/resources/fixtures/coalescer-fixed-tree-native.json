@@ -3,7 +3,7 @@
   "status": "independent-native-binary-tree-reference",
   "profileSha256": "da9057a53530146b924e6a54c5709ebe4f1ab0b61dca47f99222ec3acad46cc7",
   "experimentalNormalizedKeys": true,
-  "binaryUnionsIndependentlyVerified": 75667,
+  "binaryUnionsIndependentlyVerified": 140586,
   "sourceControl": "test-output/coalescer-union-tree-control-v3/native-verification.json",
   "rootControl": "test-output/coalescer-native-root-fixtures-v2/verification.json",
   "scope": "Native expected geometry for the actual JTS fixed-grid reduction tree, followed by original polygon-only extraction; not the separate floating-precision native fallback recipe or original ABT parity. Existing fallback fixtures remain unchanged.",
@@ -245,7 +245,119 @@
       "originalCaptureSha256": "1c06a2b5c9971743d64f05d7a009a247a1cc2e209de15b7c7ae0f0176ab86a20",
       "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
       "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+    },
+    {
+      "stem": "builtup-8-140-81",
+      "inputSha256": "79e7696770844e6cc45062b5b513c8957bee4ab39e7c3f3ac6ab1a8dc0309cc0",
+      "binaryUnionCallsVerified": 4086,
+      "binaryNormalizedWkbEqual": 4086,
+      "nativeRootSequence": 4085,
+      "discardedNonPolygonVertices": 2,
+      "expectedSha256": "7039dbe0fd6f20175acb1442df98729d0bfa7317d88fc94809f6850a89f4e419",
+      "expectedVertices": 27506,
+      "expectedArea": 889.298828125,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "7039dbe0fd6f20175acb1442df98729d0bfa7317d88fc94809f6850a89f4e419"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "7039dbe0fd6f20175acb1442df98729d0bfa7317d88fc94809f6850a89f4e419"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches native topology; the report records exact normalized-WKB coverage separately. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "builtup-8-140-81-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "b15c1f4be2a34e6b8c09901839a032dfa6b8e084fad6b4c9dc342bcf8e8c64a9",
+      "originalFixture": "builtup-8-140-81-topology.json.gz",
+      "originalFixtureSha256": "4634e480f7607c9f3d3ca8fc134949dd5b0943ad5afd7505d372f68e9ee5352c",
+      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-country-trace-v2\\captures\\8-140-81-pre.json.gz",
+      "originalCaptureSha256": "4d48243a0fd347fe6c05fd06a899dfbc42771bb03b266e11f0ea3312d2fb6895",
+      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\native\\native-verification.json",
+      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+      "selection": "Exact class=osm feature group from captured pre-array, original order/commands/IDs/carriers unchanged; full builtup layer matches complete core separately."
+    },
+    {
+      "stem": "builtup-8-142-81",
+      "inputSha256": "1bfeaa47738673c241df0d14fb178ed764a4564a48c87a5c3a2bc660987cd0f1",
+      "binaryUnionCallsVerified": 51181,
+      "binaryNormalizedWkbEqual": 51181,
+      "nativeRootSequence": 51180,
+      "discardedNonPolygonVertices": 16,
+      "expectedSha256": "7f6369ffe86c63e045ef9bde2b0ecb13a663585f12b41a6784ecf16b870b5f23",
+      "expectedVertices": 144616,
+      "expectedArea": 1828.4921875,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "7f6369ffe86c63e045ef9bde2b0ecb13a663585f12b41a6784ecf16b870b5f23"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "7f6369ffe86c63e045ef9bde2b0ecb13a663585f12b41a6784ecf16b870b5f23"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches native topology; the report records exact normalized-WKB coverage separately. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "builtup-8-142-81-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "c41d27a97a08e90df14013860ff2fcf3a06b8e5d143597d5f54acb240c65a499",
+      "originalFixture": "builtup-8-142-81-topology.json.gz",
+      "originalFixtureSha256": "6aa2e71d771843d9d4d924abe1ee4f423eee61d2b6c0976b0337a1b8a598208e",
+      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-country-trace-v2\\captures\\8-142-81-pre.json.gz",
+      "originalCaptureSha256": "2060d8fe547024a11b2d1406dbf849f291cf5e874cda0dc76ff5425880876973",
+      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\native\\native-verification.json",
+      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+      "selection": "Exact class=osm feature group from captured pre-array, original order/commands/IDs/carriers unchanged; full builtup layer matches complete core separately."
+    },
+    {
+      "stem": "builtup-8-145-74",
+      "inputSha256": "50ea5062f28bfffbac33a7b8748145be65148b504cb4f439a2394447b497a970",
+      "binaryUnionCallsVerified": 9652,
+      "binaryNormalizedWkbEqual": 9651,
+      "nativeRootSequence": 9651,
+      "discardedNonPolygonVertices": 0,
+      "expectedSha256": "ee92ca7ce9901f2cbd46919b973a665b74c7d9e9d39f3fe2cad1c1a7c716b449",
+      "expectedVertices": 56676,
+      "expectedArea": 1702.345703125,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "ee92ca7ce9901f2cbd46919b973a665b74c7d9e9d39f3fe2cad1c1a7c716b449"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "ee92ca7ce9901f2cbd46919b973a665b74c7d9e9d39f3fe2cad1c1a7c716b449"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches native topology; the report records exact normalized-WKB coverage separately. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "builtup-8-145-74-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "f4b1dbd5ba8e4632de643c389e8ad9b646b543e2945bf2989bd16018183b8442",
+      "originalFixture": "builtup-8-145-74-topology.json.gz",
+      "originalFixtureSha256": "409a447260345231b59d3686a499fcd4017c70e99fcf82cac102a6a74c165b90",
+      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-country-trace-v2\\captures\\8-145-74-pre.json.gz",
+      "originalCaptureSha256": "301ebd067362f730940d521436ad7a7608cce580e5f23b891ca32fe455641ff0",
+      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\native\\native-verification.json",
+      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+      "selection": "Exact class=osm feature group from captured pre-array, original order/commands/IDs/carriers unchanged; full builtup layer matches complete core separately."
     }
   ],
-  "additionalOceanRootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+  "additionalOceanRootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json",
+  "binaryUnionNormalizedWkbExact": 140585,
+  "binaryUnionSignedZeroOnlyDifferences": 1,
+  "additionalCountryBuiltupRootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+  "additionalCountryBuiltupProfileSha256": "a47bba2fbd993db75e1dd1ad661a01957946c79520040c650bdfd09660d66918"
 }

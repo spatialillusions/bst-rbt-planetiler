@@ -20,9 +20,7 @@ public final class OceanSourceRepairTrace {
  private static final ThreadLocal<Token> active=new ThreadLocal<>();
  private static final class Token {final Map<String,Object> data=new LinkedHashMap<>();final List<String> branches=new ArrayList<>();final long id;Token(long id){this.id=id;}}
  public static void configure(JsonNode config)throws Exception{
-  root=Path.of(config.path("sourceDirectory").asText()).toAbsolutePath().normalize();var generated=Path.of("test-output").toAbsolutePath().normalize();
-  if(root.equals(generated)||!root.startsWith(generated)||Files.exists(root))throw new IOException("Use fresh generated source capture directory");
-  Files.createDirectories(root.getParent());if(!root.getParent().toRealPath().startsWith(generated.toRealPath()))throw new IOException("Source capture parent escapes generated output");Files.createDirectory(root);
+  root=TraceOutputPaths.createFresh(config.path("sourceDirectory").asText());
   var keys=new HashSet<String>();for(var tile:config.path("tiles"))keys.add(tile.get(0).intValue()+"-"+tile.get(1).intValue()+"-"+tile.get(2).intValue());if(keys.isEmpty()||keys.size()>32)throw new IOException("Select 1..32 tiles");selected=Set.copyOf(keys);
  }
  public static void transformed(String kind,String before,byte[] after,int sites)throws Exception{

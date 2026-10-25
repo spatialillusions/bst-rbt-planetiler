@@ -12,23 +12,27 @@ import java.util.zip.GZIPOutputStream;
 /** Captures bounded raw commands and scalar types; never decodes/mutates geometry. */
 public final class OceanTileTraceCapture {
  private static Path root;private static String expected;private static Set<String> tiles;
+ private static String selectedLayer="ocean_polygon";
+ private static int maximumFeatures=4096;
+ private static final AtomicLong maximumObservedFeatures=new AtomicLong();
  private static final AtomicLong bytes=new AtomicLong(),records=new AtomicLong(),failures=new AtomicLong();
  private static volatile boolean matched;
  private static final ThreadLocal<TileCoord> context=new ThreadLocal<>();
  public static void tile(TileCoord tile){context.set(tile);}
  public static void layer(List<VectorTile.Feature> features,String layer,int zoom,String stage){
-  if(!layer.equals("ocean_polygon"))return;
+  if(!layer.equals(selectedLayer))return;
   TileCoord tile=context.get();if(tile==null||tile.z()!=zoom)throw new IllegalStateException("Missing/mismatched diagnostic tile context");
   if(!tiles.contains(tile.z()+"-"+tile.x()+"-"+tile.y()))return;
-  capture(features==null?null:Map.of("ocean_polygon",features),tile,stage);
+  capture(features==null?null:Map.of(selectedLayer,features),tile,stage);
  }
  public static String expectedClassSha(){return expected;}
  public static void configure(Path file) throws Exception {
-  var config=new ObjectMapper().readTree(file.toFile());root=Path.of(config.path("directory").asText()).toAbsolutePath().normalize();
-  var generated=Path.of("test-output").toAbsolutePath().normalize();
-  if(root.equals(generated)||!root.startsWith(generated)||Files.exists(root))throw new IOException("Use fresh generated capture directory");
-  Files.createDirectories(root.getParent());if(!root.getParent().toRealPath().startsWith(generated.toRealPath()))throw new IOException("Capture parent escapes generated output");
-  Files.createDirectory(root);expected=config.path("expectedProfileClassSha256").asText();
+  var config=new ObjectMapper().readTree(file.toFile());
+  selectedLayer=config.path("layer").asText("ocean_polygon");
+  if(!Set.of("ocean_polygon","builtup_polygon").contains(selectedLayer))throw new IOException("Unsupported diagnostic layer");
+  maximumFeatures=config.path("maximumFeatures").asInt(4096);
+  if(maximumFeatures<1||maximumFeatures>65536||selectedLayer.equals("ocean_polygon")&&maximumFeatures>4096)throw new IOException("Invalid layer capture feature budget");
+  root=TraceOutputPaths.createFresh(config.path("directory").asText());expected=config.path("expectedProfileClassSha256").asText();
   if(!expected.matches("[0-9a-f]{64}"))throw new IOException("Pin expected profile class");
   var selected=new HashSet<String>();
   for(var row:config.path("tiles")){
@@ -46,8 +50,9 @@ public final class OceanTileTraceCapture {
   String key=tile.z()+"-"+tile.x()+"-"+tile.y();if(!tiles.contains(key))return;
   try {
    if(!stage.equals("pre")&&!stage.equals("post"))throw new IOException("Invalid trace stage");
-   var features=layers==null?List.<VectorTile.Feature>of():layers.getOrDefault("ocean_polygon",List.of());
-   if(features.size()>4096)throw new IOException("Trace feature budget exceeded");
+   var features=layers==null?List.<VectorTile.Feature>of():layers.getOrDefault(selectedLayer,List.of());
+   maximumObservedFeatures.accumulateAndGet(features.size(),Math::max);
+   if(features.size()>maximumFeatures)throw new IOException("Trace feature budget exceeded");
    long commands=0;var rows=new ArrayList<Map<String,Object>>();
    for(var feature:features){
     commands+=feature.geometry().commands().length;if(commands>4_000_000)throw new IOException("Trace command budget exceeded");
@@ -71,7 +76,7 @@ public final class OceanTileTraceCapture {
   }catch(Exception error){failures.incrementAndGet();throw new IllegalStateException("Diagnostic tile capture failed",error);}
  }
  public static void finish(){
-  try{new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(root.resolve("summary.json").toFile(),Map.of("status",matched&&failures.get()==0&&records.get()==tiles.size()*2?"complete":"failed-or-incomplete","instrumentationMatched",matched,"records",records.get(),"expectedRecords",tiles.size()*2,"compressedBytes",bytes.get(),"failures",failures.get(),"scope","Diagnostic runtime instrumentation; frozen production artifact is not modified; observer timing/allocation effects are possible"));}
+  try{new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(root.resolve("summary.json").toFile(),Map.of("status",matched&&failures.get()==0&&records.get()==tiles.size()*2?"complete":"failed-or-incomplete","instrumentationMatched",matched,"records",records.get(),"expectedRecords",tiles.size()*2,"compressedBytes",bytes.get(),"failures",failures.get(),"observedLayer",selectedLayer,"maximumFeatures",maximumFeatures,"maximumObservedFeatures",maximumObservedFeatures.get(),"scope","Diagnostic runtime instrumentation; frozen production artifact is not modified; observer timing/allocation effects are possible"));}
   catch(Exception error){error.printStackTrace();}
  }
 }

@@ -36,13 +36,17 @@ def main():
     parser.add_argument('--profile', type=Path, required=True)
     parser.add_argument('--output-directory', type=Path, required=True)
     parser.add_argument('--source-repair', action='store_true', help='Also observe SDK source repair WKB and branch markers')
+    parser.add_argument('--layer', choices=['ocean_polygon','builtup_polygon'], default='ocean_polygon')
+    parser.add_argument('--maximum-features',type=int,default=4096,help='Bound captured features; ocean remains capped at 4096, built-up at 65536')
     args = parser.parse_args(); work = args.output_directory.resolve(); profile = args.profile.resolve()
+    if args.source_repair and args.layer!='ocean_polygon':raise ValueError('Source-repair observer is qualified for ocean only; use layer-boundary tracing for built-up polygons')
+    if not 1<=args.maximum_features<=65536 or args.layer=='ocean_polygon' and args.maximum_features>4096:raise ValueError('Invalid layer capture feature budget')
     if work.exists() or work == (ROOT/'test-output').resolve() or not work.is_relative_to((ROOT/'test-output').resolve()):
         raise ValueError('Use fresh generated output')
     sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'; java = Path(java_executable(ROOT))
     if sha(sdk) != '356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e':
         raise ValueError('SDK differs from the qualified version')
-    sources = sorted((ROOT/'scripts/diagnostics/java').rglob('*.java'))+[ROOT/'test/tooling/java/diagnostics/OceanTileTraceSmoke.java']
+    sources = sorted((ROOT/'scripts/diagnostics/java').rglob('*.java'))+[ROOT/'test/tooling/java/diagnostics/OceanTileTraceSmoke.java',ROOT/'test/tooling/java/diagnostics/TraceOutputPathsSmoke.java']
     files = [Path(__file__), ROOT/'scripts/lib/java_toolchain.py', profile, sdk, java, java.with_name('javac.exe'), java.parent.parent/'release',
              ROOT/'config/layer-contract.json', ROOT/'config/source-credits.json', ROOT/'vendor/rbt-schema/import/imposm_base.yml', *sources]
     files += sorted((ROOT/'vendor/rbt-schema/import/osm').glob('*.yml'))
@@ -68,13 +72,19 @@ def main():
         for name, value in sorted(entries.items()):
             info = zipfile.ZipInfo(name, (2026, 10, 24, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED; archive.writestr(info, value)
     config = work/'smoke.config.json'
-    configuration = dict(directory=str(work/'smoke-captures'), expectedProfileClassSha256=expected, tiles=[[5, 17, 9]])
+    configuration = dict(directory=str(work/'smoke-captures'), expectedProfileClassSha256=expected, tiles=[[5, 17, 9]],layer=args.layer,maximumFeatures=args.maximum_features)
     if args.source_repair:
         configuration.update(sourceDirectory=str(work/'smoke-source-captures'), expectedRendererClassSha256=renderer_sha, expectedGeoUtilsClassSha256=geo_sha)
     write(config, configuration)
     base = [str(java), '-Xmx1g', '-Xverify:all', '--enable-native-access=ALL-UNNAMED', '-cp', os.pathsep.join(map(str, [profile, sdk, agent]))]
+    path_command=base+['org.releasablebasemaptiles.diagnostics.TraceOutputPathsSmoke',str(work)]
+    write(work/'path-controls.command.json',path_command)
+    result=subprocess.run(path_command,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=60)
+    (work/'path-controls.log').write_bytes(result.stdout)
+    if result.returncode or b'PATH_CONTROLS aliases=2 rejected=5' not in result.stdout:raise ValueError('Agent output path controls failed')
     main_class = 'org.releasablebasemaptiles.diagnostics.OceanTileTraceSmoke'
     main_args = [main_class, '--renderer'] if args.source_repair else [main_class]
+    main_args.append('--layer='+args.layer)
     commands = [base+main_args, base+['-javaagent:'+str(agent)+'='+str(config), *main_args]]; outputs = []
     for index, command in enumerate(commands):
         result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
@@ -116,7 +126,7 @@ def main():
     write(work/'qualification.json', dict(status='pinned-repair-boundary-observer-smoke-pass', productionProfileModified=False,
           profileSha256=sha(profile), expectedProfileClassSha256=expected, agentSha256=sha(agent), sourcePins=pins,
           commands=commands, output=outputs[0], featureCountsBeforeAfter=[2, 1], trace=summary, sourceRepairTrace=source_summary, wrongClassNegative=rejected,
-          wrongSdkClassNegatives=rejected_sdk,
+          wrongSdkClassNegatives=rejected_sdk,observedLayer=args.layer,
           scope='Diagnostic runtime transformation only; verifier and exact repaired smoke IDs/commands/attributes pass. Real-data observer timing/allocation effects remain possible; no release/parity approval.'))
     print('Trace observer qualification passed', sha(agent), flush=True)
 

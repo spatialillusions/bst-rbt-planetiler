@@ -1,5 +1,7 @@
 # Explicit graph-key mode and context qualification
 
+**Later country qualification:** [Complete Sweden core attribution](country-core-uniform-qualification.md) now passes 245 Java / 127 Python tests. All 25 changed tiles are accounted for; the uniform land-cover primary is running. The v22 qualifier produces the same entire v21 JAR. Default legacy and final style/global gates are unchanged.
+
 25 October 2026. The ocean correction can now be selected and audited in managed builds. It remains experimental and **defaults to legacy**. [Native geometry attribution](ocean-correction-native-qualification.md) is complete for the observed 22 ocean changes; original ABT/full-country/style acceptance is separate.
 
 ## Implemented behavior
@@ -20,7 +22,7 @@ Fresh isolated profile: `test-output/parallel-stages-development-v21-graph-mode/
 - [x] Both complete Sweden filtered-target context builds pass **7,810 targets / 13,519 envelopes**, with zero target/SDK/partial-ring failures. Full target identities and envelope multisets match across modes. SQLite insertion IDs and RTree packing are scheduling details and are excluded from geometry comparison.
 - [x] Actual packaged Java and Python consumers compute identical identities for both contexts and reject the opposite mode. All runtime controls force the external experimental JVM property true, so the legacy path explicitly overrides it.
 - [x] Existing **45 Node tests** were qualified during storage migration; maintained Node sources are unchanged in this implementation.
-- [ ] Full Sweden core uniform adoption: launched in a fresh controller/output, with comparisons and visual/native gates still required.
+- [x] Full Sweden core uniform generation and complete native delta attribution. Final family/style/context adoption remains open; see the later country handover.
 
 [Checked-in qualification evidence](evidence/graph-key-mode-20261025.json) indexes 726 immutable artifacts and the terminal inventory resource receipt. Terminal checks and frozen launcher/probe sources are under `test-output/graph-mode-runtime-v1/`. Full suites are under `parallel-stages-development-v21-graph-mode/` and `graph-mode-tooling-tests-v1/`. All generated data physically lives under the [shared geodata project outputs](geodata-storage-operations.md).
 

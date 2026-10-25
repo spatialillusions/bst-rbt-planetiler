@@ -1,0 +1,215 @@
+{
+  "kind": "complete-uniform-country-core-native-qualification-v1",
+  "recordedUtc": "2026-10-25T01:36:06.681283+00:00",
+  "status": "country-core-deltas-native-qualified-uniform-landcover-running",
+  "parityAccepted": false,
+  "planetAdmitted": false,
+  "defaultMode": "legacy",
+  "profileSha256": "a47bba2fbd993db75e1dd1ad661a01957946c79520040c650bdfd09660d66918",
+  "countryCore": {
+    "status": "complete-country-core-delta-native-attribution",
+    "parityAccepted": false,
+    "planetAdmitted": false,
+    "profileSha256": "a47bba2fbd993db75e1dd1ad661a01957946c79520040c650bdfd09660d66918",
+    "jtsGraphKeys": "uniform",
+    "tiles": 346896,
+    "instances": 21953879,
+    "errors": 0,
+    "wholeTileBlobsPreserved": 346871,
+    "fullyPreservedLayers": 52,
+    "oceanChangedPayloads": 22,
+    "builtupChangedPayloads": 3,
+    "correctedOceanPayloadsExact": 138826,
+    "correctedBuiltupPayloadsExact": 70131,
+    "builtupInstances": 70238,
+    "newBuiltupBinaryNativeTopologyExact": 64919,
+    "newBuiltupBinaryNormalizedWkbExact": 64918,
+    "newBuiltupSignedZeroOnlyDifference": 1,
+    "newBuiltupNativeRootsExact": 3,
+    "legacyMatchesOldCore": 24,
+    "legacyTrials": 24,
+    "inputMutation": false,
+    "generationSeconds": 797.5,
+    "generationPeakCommittedBytes": 15986823168,
+    "outputSha256": "2578c4c1e21d3fee613f646f603570406ce8062268a02e3788b051a07eff0935",
+    "artifacts": {
+      "test-output/graph-mode-country-v1/canonical-comparison.json": {
+        "bytes": 20838,
+        "sha256": "54d59cb307e2ff87ff7bf7b4f366858a0b774801018b24b03ca6d4f25143e0d0"
+      },
+      "test-output/graph-mode-country-v1/opaque-layers.json": {
+        "bytes": 19873,
+        "sha256": "31a4e5c08f7e032bbe960d2aa0533f89905e05162ba3d745942b20f2d5d88dab"
+      },
+      "test-output/graph-mode-country-v1/all-ocean-layer-comparison.json": {
+        "bytes": 12591,
+        "sha256": "0f1ebb27adbd5195fc6facd553a8e5be9074d031fd68daf6a5614aa8982792f3"
+      },
+      "test-output/graph-mode-country-v1/assessment.json": {
+        "bytes": 1569,
+        "sha256": "2b50022c70bceed4baced65729ffc25c69b87f51c28a9216314234d4bd7e4e80"
+      },
+      "test-output/graph-mode-country-v1/finalize-v2.py": {
+        "bytes": 5328,
+        "sha256": "dcf6346f6b141999cf1416bc356816a23627a1e4d12467b0c8969138881d7bb1"
+      },
+      "test-output/builtup-native-attribution-v1/native/native-verification.json": {
+        "bytes": 2703,
+        "sha256": "c915a4a01872f8e5644999b0ed5b2ee7087d8dd4d953384cdae113b4d8f1a171"
+      },
+      "test-output/builtup-native-attribution-v1/root-fixtures-v2/verification.json": {
+        "bytes": 4664,
+        "sha256": "08cd21f03f778f81a2f607ad84647239cffeab79cb47542f377ad6df44bef53b"
+      },
+      "test-output/builtup-native-attribution-v1/legacy-replay.json": {
+        "bytes": 8824,
+        "sha256": "d3928ddb8618be5cf410b65b7c978d3a3a4ad2e19716cc668576606c2b89c3a9"
+      },
+      "test-output/builtup-native-attribution-v1/all-builtup-layer-comparison.json": {
+        "bytes": 1724,
+        "sha256": "f563e8834409c70f38a096a01686d2edb08ef2c210cf737ca91527cf2e0c5b1d"
+      },
+      "test-output/builtup-native-attribution-v1/native-representation-control/builtup-8-145-74/representation-1020-coordinate-control.json": {
+        "bytes": 514,
+        "sha256": "6d05dfb114034407cdf1e00a48efb97bfa6cebcd99dbe781bec2c05d06dbc7e5"
+      },
+      "D:/geodata/projects/bst-rbt-planetiler/outputs/country-core/sweden-v7-uniform/archive.validation.json": {
+        "bytes": 2656,
+        "sha256": "915cafd0033c35a51e52cd830a1b3f15393716a85dc8a85eeb86da3e3626463d"
+      },
+      "test-output/candidates/sweden-core-v7-uniform.mbtiles.core.json": {
+        "bytes": 37417,
+        "sha256": "aaef7e54ec2d1a67074be3f1b9b618191a1e32672907947f97c3fa89b277eec4"
+      }
+    },
+    "scope": "Complete corrected country core delta attribution, unchanged layer conservation and mode/context proof. Native checks use identical binary operands/tree and original polygon-only extraction. Does not establish ABT bulk recipe or original/style/global acceptance. Full uniform land cover and 59-layer assembly remain open."
+  },
+  "tests": {
+    "java": 245,
+    "python": 127,
+    "nodePreviouslyQualifiedUnchanged": 45
+  },
+  "artifactInventory": {
+    "path": "test-output/country-core-uniform-handover-v1/artifacts.json",
+    "bytes": 261425,
+    "sha256": "b78fa0c65dc185219a8fc0157b429ecf8d6ba7bc4e26fa7b65e05b862ae0271f",
+    "files": 1097,
+    "totalBytes": 360038416
+  },
+  "reports": {
+    "test-output/builtup-country-trace-v2/verification.json": {
+      "bytes": 927,
+      "sha256": "72a30d204a38ea1f99d6e51a88423661476036c523a61dbb550c7e8351241915"
+    },
+    "test-output/builtup-native-attribution-v1/legacy-replay.json": {
+      "bytes": 8824,
+      "sha256": "d3928ddb8618be5cf410b65b7c978d3a3a4ad2e19716cc668576606c2b89c3a9"
+    },
+    "test-output/builtup-native-attribution-v1/native/builtup-8-140-81/native-verification.json": {
+      "bytes": 785,
+      "sha256": "cf1259f328115538d8c94ebc89b742bc637347534be4ed9e6508e4ed3c9deee5"
+    },
+    "test-output/builtup-native-attribution-v1/native/builtup-8-142-81/native-verification.json": {
+      "bytes": 789,
+      "sha256": "f5d08261c473e8ab396b6a45177be5a84d960c26095cea146a75803c0bbaeb9f"
+    },
+    "test-output/builtup-native-attribution-v1/native/builtup-8-145-74/native-verification.json": {
+      "bytes": 772,
+      "sha256": "6d1988df3ed8497e9259d6483957326034bf3ec825006c10ee4e1bcd075980e8"
+    },
+    "test-output/builtup-native-attribution-v1/native/native-verification.json": {
+      "bytes": 2703,
+      "sha256": "c915a4a01872f8e5644999b0ed5b2ee7087d8dd4d953384cdae113b4d8f1a171"
+    },
+    "test-output/builtup-native-attribution-v1/native-representation-control/builtup-8-145-74/native-verification.json": {
+      "bytes": 1721,
+      "sha256": "fbcf78accd5a1849d2eb9fb36c31565479bdee7d8b7b99e2860b4f060115595c"
+    },
+    "test-output/builtup-native-attribution-v1/native-representation-control/builtup-8-145-74/representation-1020-coordinate-control.json": {
+      "bytes": 514,
+      "sha256": "6d05dfb114034407cdf1e00a48efb97bfa6cebcd99dbe781bec2c05d06dbc7e5"
+    },
+    "test-output/builtup-native-attribution-v1/native-representation-control/native-verification.json": {
+      "bytes": 2039,
+      "sha256": "d058eaaf9109f16d5392cf9696b513ebd05c3ea973019915b8efa12e7d0e5c07"
+    },
+    "test-output/builtup-native-attribution-v1/root-fixtures-v2/verification.json": {
+      "bytes": 4664,
+      "sha256": "08cd21f03f778f81a2f607ad84647239cffeab79cb47542f377ad6df44bef53b"
+    },
+    "test-output/builtup-native-attribution-v1/stages/builtup-8-140-81/verification.json": {
+      "bytes": 381,
+      "sha256": "f1700439b8548832f108354c2aa40fab9b77f85406d8768d571291c5ca0cc73e"
+    },
+    "test-output/builtup-native-attribution-v1/stages/builtup-8-142-81/verification.json": {
+      "bytes": 383,
+      "sha256": "4fcd38148b16b5510f5fb7239a4a42c8e752628b964f08796a3c6404b172923a"
+    },
+    "test-output/builtup-native-attribution-v1/stages/builtup-8-145-74/verification.json": {
+      "bytes": 381,
+      "sha256": "4b949388f764a104d89ea0bb63506b5c2cc4af76ea3d23f8488f51917314a3c6"
+    },
+    "test-output/builtup-native-attribution-v1/stages/verification.json": {
+      "bytes": 1112,
+      "sha256": "084206fb5295eb7daece2253cf28184fe1559f0a6ea18f228f17af50aa56b85b"
+    },
+    "test-output/builtup-native-attribution-v1/trace/builtup-8-140-81/verification.json": {
+      "bytes": 1441863,
+      "sha256": "b6be33a7fe889d29bcf1b65b7a340041cf76c27b7cc9c9b50c877b5af9a80221"
+    },
+    "test-output/builtup-native-attribution-v1/trace/builtup-8-142-81/verification.json": {
+      "bytes": 18071196,
+      "sha256": "7a07153a6edec3b89809f36c87866b110100d570393b6a368332d527ca6ce551"
+    },
+    "test-output/builtup-native-attribution-v1/trace/builtup-8-145-74/verification.json": {
+      "bytes": 3407336,
+      "sha256": "34b3323bebcc5f59e65d8acd6ae9de6fc99d100d2d1be4fd2bbcf62255b65862"
+    },
+    "test-output/builtup-native-attribution-v1/trace/capture-verification.json": {
+      "bytes": 626,
+      "sha256": "35047804a51d3b6e03bb4f707e5b1e5e9bf0e84e2be25b789f08d1e1d21f3a3e"
+    },
+    "test-output/builtup-tile-trace-agent-v2/qualification.json": {
+      "bytes": 12887,
+      "sha256": "b85080dcaa39754cd0ef061ced0afc7842aa9af793ce8d88cc6ec232d87b56d4"
+    },
+    "test-output/builtup-tile-trace-agent-v3/qualification.json": {
+      "bytes": 13101,
+      "sha256": "8021b89c64c5bd424730b6bdeeb9a268bf0974a8eed4cad478d73c833e5ff308"
+    },
+    "test-output/graph-mode-country-v1/assessment.json": {
+      "bytes": 1569,
+      "sha256": "2b50022c70bceed4baced65729ffc25c69b87f51c28a9216314234d4bd7e4e80"
+    },
+    "test-output/graph-mode-country-v1/verification-v2.json": {
+      "bytes": 3691,
+      "sha256": "e0593b8a31343cf40533f07bb4af6923c58bd683ec6924c3f2fd6a4a15f92dca"
+    },
+    "test-output/graph-mode-tooling-tests-v2/result.json": {
+      "bytes": 220,
+      "sha256": "57ab8e0478b9fbd4e633f337b421db5b12de2d1a2ed555940576dbb8fdd6613c"
+    },
+    "test-output/ocean-source-trace-agent-v5-storage/qualification.json": {
+      "bytes": 15898,
+      "sha256": "56452277e851a330f2172bc92e92aeadd725e742606a7a7b2bce222a36a9972c"
+    },
+    "test-output/ocean-source-trace-agent-v6-layer-budget/qualification.json": {
+      "bytes": 16171,
+      "sha256": "731b1cebb17aa7a50b704ce5d58bdb97bd0f5a557f37fcda99c44b7147fbaab3"
+    },
+    "test-output/parallel-stages-development-v22-country-builtup/qualification.json": {
+      "bytes": 213520,
+      "sha256": "cacd2e46000b3d33ff4b6e5f3114d46fdee68c394c7de5563c68fe1d1275ac47"
+    },
+    "test-output/country-core-uniform-handover-v1.resource.json": {
+      "bytes": 2103,
+      "sha256": "f77813b8ad9740194f98b5300d4611ac92e95c3c8d99a91165b345cc7560bd89"
+    }
+  },
+  "liveObservation": {
+    "path": "test-output/country-core-uniform-handover-v1/landcover-live-observation.json",
+    "bytes": 5459,
+    "sha256": "7821453867f7f274a64b4a2f8ae718313a2edb17a23e873bd34e12578ac70200"
+  },
+  "scope": "Complete country core and reduced native/legacy controls. Native binary normalized-WKB counts retain one independently proved signed-zero event. Land cover is live at the indexed observation only; it requires fresh actual-handle polling, full publication/conservation/native checks. Full assembly/original/style/context/Europe/planet remain open."
+}

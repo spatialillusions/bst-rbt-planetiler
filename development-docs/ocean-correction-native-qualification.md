@@ -1,6 +1,6 @@
 # Ocean correction: native qualification and remaining adoption work
 
-**Later implementation:** [Explicit mode signing and context qualification](graph-key-mode-operations.md) now completes OC-03 through OC-05, with 242 Java / 127 Python tests, both-mode regional/native conservation and actual Java/Python dam-context checks. A fresh uniform Sweden core trial is running; country/style adoption remains open. The phases below reflect completed implementation.
+**Later implementation:** [Explicit mode signing and context qualification](graph-key-mode-operations.md) now completes OC-03 through OC-05, with 242 Java / 127 Python tests, both-mode regional/native conservation and actual Java/Python dam-context checks. [Complete country-core attribution](country-core-uniform-qualification.md) now passes, including three newly discovered built-up cases; uniform land cover is running and final family/style adoption remains open. The phases below reflect completed implementation.
 
 25 October 2026. The reduced geometry investigation is complete for the observed 22 ocean changes. The correction remains **default off**. This does not accept a new country profile, establish original ABT parity, or admit Europe/planet generation. Shared geodata relocation is complete; use [the central storage layout](geodata-storage-operations.md). All jobs recorded below are terminal.
 

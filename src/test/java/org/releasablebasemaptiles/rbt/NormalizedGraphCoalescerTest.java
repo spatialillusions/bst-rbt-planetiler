@@ -141,6 +141,18 @@ class NormalizedGraphCoalescerTest {
     verify("ocean-11-1092-520");
   }
 
+  @Test void correctedCountryBuiltup140MatchesNativeTree() throws Exception {
+    verify("builtup-8-140-81");
+  }
+
+  @Test void correctedCountryBuiltup142MatchesNativeTree() throws Exception {
+    verify("builtup-8-142-81");
+  }
+
+  @Test void correctedCountryBuiltup145MatchesNativeTree() throws Exception {
+    verify("builtup-8-145-74");
+  }
+
   @Test void correctedCoalescingPreservesNativeGeometryAcrossWorkers() throws Exception {
     try (var pool = Executors.newFixedThreadPool(4)) {
       var tasks = new ArrayList<Callable<Void>>();

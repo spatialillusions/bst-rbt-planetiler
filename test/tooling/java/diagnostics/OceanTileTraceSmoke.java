@@ -7,12 +7,15 @@ import org.releasablebasemaptiles.rbt.*;
 import org.locationtech.jts.io.WKTReader;
 public class OceanTileTraceSmoke {
  public static void main(String[] args)throws Exception{
-  var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("ocean_polygon"));
+  String layer=Arrays.stream(args).filter(a->a.startsWith("--layer=")).map(a->a.substring(8)).findFirst().orElse("ocean_polygon");
+  if(!Set.of("ocean_polygon","builtup_polygon").contains(layer))throw new IllegalArgumentException("Unsupported smoke layer");
+  var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of(layer));
   profile.setStats(com.onthegomap.planetiler.stats.Stats.inMemory());
-  var feature=new VectorTile.Feature("ocean_polygon",1,VectorTile.encodeGeometry(new WKTReader().read("POLYGON((0 0,10 0,10 10,0 10,0 0))"),0),Map.of("class","ocean"));
-  var second=new VectorTile.Feature("ocean_polygon",2,VectorTile.encodeGeometry(new WKTReader().read("POLYGON((5 0,15 0,15 10,5 10,5 0))"),0),Map.of("class","ocean"));
-  profile.postProcessTileFeatures(TileCoord.ofXYZ(17,9,5),Map.of("ocean_polygon",List.of(feature,second)));
-  var result=profile.postProcessLayerFeatures("ocean_polygon",5,new ArrayList<>(List.of(feature,second)));
+  var tags=Map.<String,Object>of("class",layer.equals("ocean_polygon")?"ocean":"ne");
+  var feature=new VectorTile.Feature(layer,1,VectorTile.encodeGeometry(new WKTReader().read("POLYGON((0 0,10 0,10 10,0 10,0 0))"),0),tags);
+  var second=new VectorTile.Feature(layer,2,VectorTile.encodeGeometry(new WKTReader().read("POLYGON((5 0,15 0,15 10,5 10,5 0))"),0),tags);
+  profile.postProcessTileFeatures(TileCoord.ofXYZ(17,9,5),Map.of(layer,List.of(feature,second)));
+  var result=profile.postProcessLayerFeatures(layer,5,new ArrayList<>(List.of(feature,second)));
   if(result.size()!=1||!result.getFirst().geometry().decode().isValid()||Math.abs(result.getFirst().geometry().decode().getArea()-150)>1e-9)throw new IllegalStateException("Smoke did not exercise the overlapping-polygon repair");
   System.out.println("SMOKE "+result.getFirst().id()+" "+Arrays.toString(result.getFirst().geometry().commands())+" "+new TreeMap<>(result.getFirst().tags()));profile.closeLookups();
   if(args.length>0&&args[0].equals("--renderer")) {
