@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+[Owned mapped-cache qualification](development-docs/windows-mapped-residency-qualification.md) now verifies 9 GiB of real node data through the pinned SDK's Java mmap path under a 512-MiB inner commit cap. Residency sampling takes 0.547s, excludes duplicate views and leaves target page-fault counts unchanged. All 244 Windows Python tests, 60 policy/observer/lease tests on Linux and 21 legacy building pins pass. Trusted production registration and a new enforcing wrapper remain the next gates before restarting Europe.
+
 [Windows cache-policy counter qualification](development-docs/windows-cache-policy-counter-qualification.md) now passes 204 Windows Python tests, 20 policy tests on Windows/Linux, bounded live API controls and all 21 legacy building pins. The versioned candidate library leaves build launchers unchanged. Owned-file residency collection, an enforcing wrapper, actual Java C:/D: lookup replay and a complete Europe build remain open.
 
 [C: versus D: storage measurements](development-docs/c-vs-d-storage-performance.md) favor C: for a future temporary node store: about 174k versus 88k IOPS in repeated queued 4-KiB reads. D: shows large variability and a low short write result. All follow-up checks and full source hashes pass; no production paths change. Per-volume scratch admission, actual Java lookup replay and the cache-aware memory policy remain gates before a new large build.

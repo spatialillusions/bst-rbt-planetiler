@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+**MR-01 through MR-03 qualified:** [Owned process/residency observations and fresh-file clean leases](windows-mapped-residency-qualification.md) pass actual Windows negative controls and a 9-GiB real-data Java/SDK mapping case. All 244 Windows regression tests and 60 policy/observer/lease tests under Linux pass. MC-02 is complete; production registry provenance, lifecycle, supervised preparation and new wrapper enforcement remain open under MR-04. MR-05 retains actual node-lookup replay, C:/D: overhead and complete Europe/planet gates.
+
 **Resource-policy foundation qualified:** [CP-01 and CP-02](windows-cache-policy-counter-qualification.md) implement global commitment/availability sampling and candidate decisions without changing launchers. All 204 Windows Python tests, 20 new tests on each Windows/Linux platform, live bounded counters and 21 legacy pins pass. CP-03 through CP-06 track owned residency, enforcement, safe Java lookup replay and fresh complete Europe/planet admission. Synthetic cache flags never authorize a build.
 
 **Storage experiment complete:** [C: versus D: measurements and handover](c-vs-d-storage-performance.md) record 18 successful follow-up cases, full unchanged node hashes and 138 frozen evidence snapshots. C: is faster in these tests; D: varies sharply. Keep geodata/publication on D: and qualify opt-in C: scratch, per-volume reservation and actual Java lookup replay before production adoption. The mapped-cache resource-policy gate remains open.
