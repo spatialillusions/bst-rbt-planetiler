@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+[Europe member recovery](development-docs/europe-member-recovery-handover.md) now batches area/waterway dependencies with automatic native I/O threads. All 167 Python tests pass. The actual diagnostic has reproduced all 21 gaps and matched the three original parent relations; way/node recovery is in progress. Complete source publication and Europe generation remain open.
+
 [Automatic worker selection and the Windows/Linux/offline handover](development-docs/hardware-portability-and-offline-plan.md) now guide fresh parallel core/family builds. On this 20-logical-processor host, an 8-GiB heap/16-GiB job selects 16 source, 8 geometry/QA and 2 native workers, with explicit overrides and a signed frozen plan. Actual automatic core/family builds preserve complete archive bytes. Full Linux native conversion and clean disconnected-machine acceptance remain planned work.
 
 The [complete Sweden development archive and visual gallery](development-docs/sweden-basemap-visual-qualification.md) now cover all 59 base layers and 70 image pairs across the five supplied styles. Original/US/source-context and scale acceptance remain open.

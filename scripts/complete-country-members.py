@@ -12,6 +12,7 @@ import uuid
 from lib.country_osm import load_spec, input_identity, read, sha, verify_members
 from lib.owned_process import run, now
 from lib.windows_job import physical_memory
+from lib.member_gap_inventory import verify_recovery_command
 
 ROOT = Path(__file__).resolve().parents[1]
 module = importlib.util.spec_from_file_location('country_completion_common', ROOT/'scripts/prepare-global-places.py')
@@ -97,10 +98,7 @@ def main():
         if supplement.parent != diagnostic or supplement.stat().st_size != recovery['bytes'] or sha(supplement) != recovery['sha256']:
             raise ValueError('Recovered supplement bytes differ')
         resource = memory_proof(resource_path)
-        command = resource['command']
-        expected_flags = {'--base-work': base, '--config': args.config.resolve(), '--work-directory': diagnostic}
-        if len(command) != 8 or Path(command[0]).resolve() != (ROOT/'.tools/geo/python.exe').resolve() or Path(command[1]).resolve() != (ROOT/'scripts/diagnose-country-member-gaps.py').resolve() or {command[i]: Path(command[i+1]).resolve() for i in range(2, 8, 2)} != expected_flags:
-            raise ValueError('Recovery memory receipt belongs to a different command/input')
+        verify_recovery_command(resource['command'],ROOT,base,args.config,diagnostic,recovery)
         osmium = ROOT/'.tools/geo/Library/bin/osmium.exe'
         # Native extraction receipt ties the rejected bytes to the same frozen
         # parent and geometric selection, rather than trusting an arbitrary PBF.
@@ -114,7 +112,7 @@ def main():
         if original_resource['command'] != expected_command or Path(config['directory']).resolve() != base or len(config['extracts']) != 1 or config['extracts'][0]['output'] != source.name or config['extracts'][0]['bbox'] != spec['processingBounds']:
             raise ValueError('Original extraction was not the declared parent/selection')
         ids = diagnostic/'missing-way-ids.txt'
-        paths = [Path(__file__), ROOT/'scripts/check-country-merge-inputs.py', ROOT/'scripts/lib/country_completion.py',
+        paths = [Path(__file__), ROOT/'scripts/check-country-merge-inputs.py', ROOT/'scripts/lib/country_completion.py', ROOT/'scripts/lib/member_gap_inventory.py',
                  ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/owned_process.py', ROOT/'scripts/lib/windows_job.py',
                  ROOT/'scripts/run-windows-memory-bounded.py', ROOT/'scripts/prepare-global-places.py', ROOT/'scripts/check-osm-context.py',
                  ROOT/'config/osm-area-rules.json', ROOT/'config/osm-relation-member-rules.json', ROOT/'config/geo-environment-win-64.lock',

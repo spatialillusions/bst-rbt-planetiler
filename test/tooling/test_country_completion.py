@@ -26,6 +26,12 @@ class CountryCompletionTest(unittest.TestCase):
         return result
 
     def test_original_smart_parent_gap_is_repaired_and_published_with_cache_and_recovery_gates(self):
+        self.exercise_completion('diagnose-country-member-gaps.py')
+
+    def test_batched_recovery_is_published_with_the_same_native_conservation_and_resume_gates(self):
+        self.exercise_completion('diagnose-country-members-batched.py')
+
+    def exercise_completion(self,diagnostic_script):
         import osmium
         with tempfile.TemporaryDirectory(dir=ROOT/'test-output', prefix='country-completion-') as tmp:
             folder = Path(tmp); parent = folder/'parent.osm'; outline = folder/'outline.geojson'
@@ -53,7 +59,7 @@ class CountryCompletionTest(unittest.TestCase):
             self.assertEqual(2, gap['missingRequiredWayMembers']); self.assertEqual(200, gap['missingRelations'][0]['relation'])
             diagnostic = folder/'diagnostic'; resource = diagnostic/'resource.json'
             recover = [sys.executable, ROOT/'scripts/run-windows-memory-bounded.py', '--memory-mib', '512', '--seconds', '120', '--receipt', resource, '--',
-                       sys.executable, ROOT/'scripts/diagnose-country-member-gaps.py', '--base-work', base, '--config', config, '--work-directory', diagnostic]
+                       sys.executable, ROOT/'scripts'/diagnostic_script, '--base-work', base, '--config', config, '--work-directory', diagnostic]
             self.call(recover)
             output = folder/'complete.osm.pbf'; work = folder/'completion'
             complete = [sys.executable, ROOT/'scripts/complete-country-members.py', '--config', config, '--base-work', base, '--diagnostic-work', diagnostic,

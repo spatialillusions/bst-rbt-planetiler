@@ -1,0 +1,1860 @@
+{
+  "kind": "europe-member-batch-qualification-v1",
+  "createdUtc": "2026-10-25T09:34:30.694002+00:00",
+  "status": "qualified-tooling-and-original-relations-recovery-in-progress",
+  "previousGoalTurn": "progress: hardware policy/offline qualification committed as 0ef5688",
+  "windowsPythonTests": 167,
+  "linuxPortableTests": {
+    "pass": 4,
+    "nativeWindowsTestsSkipped": 3,
+    "command": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu",
+      "--",
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "/mnt/d/GitHub/bst-rbt-planetiler/test/tooling",
+      "-p",
+      "test_member_gap_batch.py",
+      "-v"
+    ]
+  },
+  "sourceSha256": "0d08b5b8c9855e0b9a67d577d34c316cbc42f8f1becdd06dbffba53ee50bd06d",
+  "parent": {
+    "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\openstreetmap\\planet-260921.osm.pbf",
+    "bytes": 94983340321,
+    "mtimeNs": 1790535636000000000,
+    "sha256": "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed",
+    "verification": "matching-verified-checksum-cache",
+    "cacheSha256": "532b3c45f9cdf1f12449737a33ade4d9e0ed955b2ca8848e3e614392e862be2e"
+  },
+  "missingWays": 21,
+  "selectedOriginalRelations": 3,
+  "requiredSelectedWayIds": 178,
+  "areaMissingMemberOccurrences": 2,
+  "waterwayMissingMemberOccurrences": 20,
+  "admission": {
+    "memoryMiB": 8192,
+    "maximumSeconds": 10800,
+    "maximumWorkBytes": 2147483648,
+    "minimumHostFreeBytes": 8589934592,
+    "reservedDiskBytes": 154618822656
+  },
+  "liveObservation": {
+    "observedUtc": "2026-10-25T09:32:04.3536624Z",
+    "processes": [
+      {
+        "ProcessId": 16528,
+        "ParentProcessId": 10480,
+        "CreationDate": "/Date(1792920439775)/",
+        "Name": "python.exe",
+        "CommandLine": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-members-batched.py --base-work D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-v1 --config D:\\GitHub\\bst-rbt-planetiler\\config\\europe-validation.json --work-directory D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-v1\\diagnostic",
+        "ThreadCount": 1,
+        "WorkingSetSize": 37486592
+      },
+      {
+        "ProcessId": 13172,
+        "ParentProcessId": 16528,
+        "CreationDate": "/Date(1792920623364)/",
+        "Name": "osmium.exe",
+        "CommandLine": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe getid D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\openstreetmap\\planet-260921.osm.pbf --add-referenced --id-file D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\missing-way-ids.txt --verbose-ids --verbose --no-progress -o D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\missing-dependencies.osm.pbf",
+        "ThreadCount": 19,
+        "WorkingSetSize": 71782400
+      }
+    ]
+  },
+  "snapshotStatus": {
+    "status": "running",
+    "startedUtc": "2026-10-25T09:27:19.703349+00:00",
+    "command": [
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-memory-bounded.py",
+      "--memory-mib",
+      "8192",
+      "--seconds",
+      "10800",
+      "--receipt",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-v1\\resource.json",
+      "--",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-members-batched.py",
+      "--base-work",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-v1",
+      "--config",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\europe-validation.json",
+      "--work-directory",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-v1\\diagnostic"
+    ],
+    "samples": 73,
+    "minimumAvailableBytes": 52409589760,
+    "maximumCommittedBytes": 18333999104,
+    "maximumPagefileMiB": 75,
+    "processes": {
+      "0": {
+        "creationDate": "/Date(1792849016904)/",
+        "commandLine": null,
+        "maximumThreads": 60,
+        "maximumWorkingSetBytes": 8192,
+        "maximumCpuSeconds": 1273698.21875
+      },
+      "16528": {
+        "creationDate": "/Date(1792920439775)/",
+        "commandLine": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-members-batched.py --base-work D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-v1 --config D:\\GitHub\\bst-rbt-planetiler\\config\\europe-validation.json --work-directory D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-v1\\diagnostic",
+        "maximumThreads": 24,
+        "maximumWorkingSetBytes": 197844992,
+        "maximumCpuSeconds": 824.921875
+      },
+      "22804": {
+        "creationDate": "/Date(1792920528221)/",
+        "commandLine": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe getid D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\openstreetmap\\planet-260921.osm.pbf --id-file D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\relation-ids.txt --verbose --no-progress -o D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\parent-relations.osm.pbf",
+        "maximumThreads": 22,
+        "maximumWorkingSetBytes": 351649792,
+        "maximumCpuSeconds": 910.875
+      },
+      "13172": {
+        "creationDate": "/Date(1792920623364)/",
+        "commandLine": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\osmium.exe getid D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\openstreetmap\\planet-260921.osm.pbf --add-referenced --id-file D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\missing-way-ids.txt --verbose-ids --verbose --no-progress -o D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\missing-dependencies.osm.pbf",
+        "maximumThreads": 22,
+        "maximumWorkingSetBytes": 650407936,
+        "maximumCpuSeconds": 1409.640625
+      }
+    },
+    "pid": 10480,
+    "stage": "dependencies",
+    "elapsedSeconds": 428.8439999999973,
+    "lastObservedUtc": "2026-10-25T09:34:28.547748+00:00"
+  },
+  "supervisorToolSession": 29992,
+  "sourceSnapshots": [
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-geodata-storage.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-geodata-storage.py",
+      "bytes": 3831,
+      "sha256": "f1c074208a2e5704468270489e767a6e994f15bf07fe4fc3baa8f9219b09fb0b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-nga-coverage.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-nga-coverage.py",
+      "bytes": 1941,
+      "sha256": "fe2a515c590c8a486343ab39a881513d78a128a7c134051bce0b8b94c90de6a2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-osm-relations.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-osm-relations.py",
+      "bytes": 10413,
+      "sha256": "f83ab5ae89939ae37e4921a14df6ed9baca562a1dd744cb9bce4b315c55d6b4c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-sweden-readiness.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-sweden-readiness.py",
+      "bytes": 5569,
+      "sha256": "15170d39dd1de2b5720277b3e686e82a799d45225f72e75d88e341c7a60ce18f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-us-validation-sources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-us-validation-sources.py",
+      "bytes": 6341,
+      "sha256": "d3c4d424640982d31761bf56cbde58e01532ca62e9f66b89f013191b9214ac8c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-building-shards.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-building-shards.py",
+      "bytes": 15926,
+      "sha256": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-country-core-parallel.py",
+      "bytes": 22023,
+      "sha256": "dcda1bc097494d1cfd38dee5d8b06b8874457015cfb17ed7fd4857d3069a856a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-country-core.py",
+      "bytes": 14708,
+      "sha256": "35351dbb5e3e763034c25d1cc66c887ea16419df3ab7ae0946c6ee52e855a59e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-independent-family-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-independent-family-parallel.py",
+      "bytes": 19195,
+      "sha256": "8771fc96e0598698446ba2230a7cb7c0b7d5e1b367a90f40f1f51a398f742f82"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-independent-family.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-independent-family.py",
+      "bytes": 13563,
+      "sha256": "dd12b9f0960cf2204ffbb97945dd6aaa66a3b7bf1b0f38e7e5facb2d03648503"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-tiny-polygon-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-tiny-polygon-oracle.py",
+      "bytes": 8072,
+      "sha256": "671b26bc213c101bcd3a7b790a935ac3d6d9fc9738caf9da7cc1f820467a0f82"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-wagyu-kernel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-wagyu-kernel.py",
+      "bytes": 6234,
+      "sha256": "f24ec8a5986d018b5f882874ef2f7b8452c4151c2d097f0ccc29021db5277520"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\capture-geos-normalization-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\capture-geos-normalization-oracle.py",
+      "bytes": 4434,
+      "sha256": "6c80ec64e9244bf0c197c57b9364be2b8edb03091ae3fa69773c8b622b817ebe"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-country-merge-inputs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-country-merge-inputs.py",
+      "bytes": 1981,
+      "sha256": "c79fcf9dc3c38be7ccf1218af52d5ffbe9fc2002d806a0ce70f424fbdfef2296"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-areas.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-osm-areas.py",
+      "bytes": 2238,
+      "sha256": "592a55075d4ebfdbb030215f19e9674fa4288853d119f7506eaaa24a505eb481"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-context.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-osm-context.py",
+      "bytes": 8101,
+      "sha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-rivers.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-osm-rivers.py",
+      "bytes": 2508,
+      "sha256": "e207bd2dd81d8076e9bf3fa6e0c4bce81552c5f6795f01342ccc712f4e1adf7e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\compare-hydrographic-rows.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\compare-hydrographic-rows.py",
+      "bytes": 2710,
+      "sha256": "4a3380560cdac2871a32fc2e8e85b1757c4d2c30e9cd120a8e53203cf6377e5a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\compare-landcover-threading.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\compare-landcover-threading.py",
+      "bytes": 7603,
+      "sha256": "8a5c9fe30cd9dfff676d666d8c293ca8d4a2ec81ad3578cf5a0bdfcc8fab0c40"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\compare-ocean-source-captures.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\compare-ocean-source-captures.py",
+      "bytes": 8332,
+      "sha256": "7a4316ba16bfb910dc8a13feb88574e6e167478026beeab4b9ab9d501e62dc8b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\complete-country-members.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\complete-country-members.py",
+      "bytes": 17947,
+      "sha256": "0fa45e1393815098326ee577ec8dff58fcdb147703830d08980bb495822d4190"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\create-building-shard-fixture.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\create-building-shard-fixture.py",
+      "bytes": 4589,
+      "sha256": "72e67e51780a269ddb246b4de6e97cb3c933d82ffb5f7a7e0dd71edf1894ea83"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-member-gaps.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\diagnose-country-member-gaps.py",
+      "bytes": 7792,
+      "sha256": "282f6b7ff2c431a1ba779cb3f4091a8f4eb96c4961720e5f2c316490fab453c0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-members-batched.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\diagnose-country-members-batched.py",
+      "bytes": 11991,
+      "sha256": "dbe4a78b81f5dc90c7c197c8b6733ba53cd6704cecef18e06ae8e1eaa4118b0c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\export-building-owners.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\export-building-owners.py",
+      "bytes": 15394,
+      "sha256": "052bbf9b5fd419cdb5ef93dfd3a36750923f8cc3c4fc6828585b25140ebbd2fd"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\generate-tiny-polygon-controls.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\generate-tiny-polygon-controls.py",
+      "bytes": 8719,
+      "sha256": "34500181bbb9b01e64e77f2642481c5f5b44d42fe3d1417f89f81e08f898f40c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-wagyu-worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\geometry-kernel-wagyu-worker.py",
+      "bytes": 3566,
+      "sha256": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\geometry-kernel-worker.py",
+      "bytes": 3999,
+      "sha256": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\get-nga-rest.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\get-nga-rest.py",
+      "bytes": 10148,
+      "sha256": "4fa1127c1a21e444328747089b8d2cad63228c0d22c48d58d9d41199b12736c7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\hardware-plan.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\hardware-plan.py",
+      "bytes": 907,
+      "sha256": "284cf64af8855a0e0fa4d824ccd06f7c915ad6e38710e5d2686e6f86b7145e8e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\landcover-union-worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\landcover-union-worker.py",
+      "bytes": 9356,
+      "sha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\merge-independent-families-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\merge-independent-families-parallel.py",
+      "bytes": 11727,
+      "sha256": "d9b5c9eb2eb8df5d29618d3a1b46e50e5688657d5995aa4a014da9174431421b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\merge-independent-families.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\merge-independent-families.py",
+      "bytes": 9876,
+      "sha256": "f9024fd302f622e11bc0697faa3ffb0512a71659ad0a436bdd731504ca8ac6ba"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\migrate-building-shared-java.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\migrate-building-shared-java.py",
+      "bytes": 13000,
+      "sha256": "4e93a5ce0f9a5f86a689502a2685a8b1e70ff926c93b50402b4b524d7c3f5963"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\oracle-building-areas.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\oracle-building-areas.py",
+      "bytes": 2067,
+      "sha256": "191897a090e19539d1ccc2871284847c5ba07813af8809aef796a6adfb6c0cae"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\oracle-tokyo-coalescing.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\oracle-tokyo-coalescing.py",
+      "bytes": 4361,
+      "sha256": "f1df86ddadda9d6203ab58500c3da283abc7c8225b7d2fb2d54ead8a8f4445b0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-admin.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-admin.py",
+      "bytes": 15003,
+      "sha256": "b3e8800d95f938143210f06d8d104825b466f0b6600b663b447ffcfc72259e1b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-base-osm.py",
+      "bytes": 11266,
+      "sha256": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-country-osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-country-osm.py",
+      "bytes": 12359,
+      "sha256": "3df87dae951adafeb2add12d15a82d572f2b58113e9d576265f0c9f3bfa49026"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-dam-targets.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-dam-targets.py",
+      "bytes": 7770,
+      "sha256": "280273282c334dc48d753e278902661f1b7b9cf3a72370d0fe153f7340036a1c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-disdi-source.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-disdi-source.py",
+      "bytes": 12348,
+      "sha256": "0789ff254a61d8a677af36245bd7135b1744c104354d19816538d78c6eb20176"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-global-places.py",
+      "bytes": 9348,
+      "sha256": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-hydrographic-case-output.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-hydrographic-case-output.py",
+      "bytes": 4595,
+      "sha256": "fb07d73a774063d1e97b3b12cb86a58a1fda4d294672ff1d5cef13330b16418a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-hydrographic-oracle-case.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-hydrographic-oracle-case.py",
+      "bytes": 7516,
+      "sha256": "9c4f40cfb72330f645b759f8d881cb715f31e558a6546ab7c9956d6ad8e6deb0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-hydrographic.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-hydrographic.py",
+      "bytes": 11818,
+      "sha256": "40561a4edde520df4cd99c55522a1beee63ecc31b70a877a6e789562878865d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-independent-osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-independent-osm.py",
+      "bytes": 10309,
+      "sha256": "44ab3d05de23202c1aea7e70bab93260a00a400fe1aae62adfad39332b905731"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-linear-disdi.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-linear-disdi.py",
+      "bytes": 5251,
+      "sha256": "9d3ee98559935c0c1fb9846b2b89a9f5ae4786524aba8de069042e028a5f8b83"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-overture-inputs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-overture-inputs.py",
+      "bytes": 6229,
+      "sha256": "98fa95d001add41ab2577d44c6c22e91ece41593a1efc13db406ab5e134b146f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-overture-region.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-overture-region.py",
+      "bytes": 4987,
+      "sha256": "f9fdeb6d29ea967da42bc08043e79f63b3730f29d9731ae7ce7df2c023000d5b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-sources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-sources.py",
+      "bytes": 11087,
+      "sha256": "8ee94b8e102d77247ee83088b6a3aa8ccb476a7d5e54f5d60c0add02654c926d"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-vector-adapters-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-vector-adapters-parallel.py",
+      "bytes": 12353,
+      "sha256": "e8b2bcd23263900b0d0f8e315d85df77ff39b040c18d0d18ab2fcc3fb45cf5dd"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-vector-adapters.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-vector-adapters.py",
+      "bytes": 4916,
+      "sha256": "6f17b82733e044a8d3db6e5478bcaef2305e398987a994a8ace99ed21e6318f1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\qualify-archive-threading.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\qualify-archive-threading.py",
+      "bytes": 5711,
+      "sha256": "29bf365f45fe132dfb08e70ec4294d79c18086713936f534714ceb818c9a9543"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\qualify-ocean-trace-agent.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\qualify-ocean-trace-agent.py",
+      "bytes": 10551,
+      "sha256": "5061dc32ba752f8a7320f9caa02ace3c4397aeb730a40cb01eb957e1b94a78b2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\qualify-parallel-stages.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\qualify-parallel-stages.py",
+      "bytes": 8659,
+      "sha256": "1f92f60859064831877c2a7250dee90b5be2db498c228b3199d5ac812f94b325"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\relocate-building-assembly.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\relocate-building-assembly.py",
+      "bytes": 9007,
+      "sha256": "e280be00ecc1dbbb309810b3d2a52938da37e355b1c32102dc3cebb3a0fc81c2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\repair-coalesced.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\repair-coalesced.py",
+      "bytes": 5175,
+      "sha256": "aa91ac823353f23fdf59df7365155af16f0007b0f11f667a27195b01ab33fbf5"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\replay-water-connectivity.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\replay-water-connectivity.py",
+      "bytes": 4700,
+      "sha256": "0fbb3f9ac1e0105d9840389c625428349abe6a2d6c173c444b0774fff7bda7c1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\replay-water-unions.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\replay-water-unions.py",
+      "bytes": 7005,
+      "sha256": "3ba20637d777eaf8f23eb59ebbc0eb5341e1772e0e09b968c303c48b96eb5c44"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\run-windows-large-job.py",
+      "bytes": 6222,
+      "sha256": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-memory-bounded.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\run-windows-memory-bounded.py",
+      "bytes": 2656,
+      "sha256": "e283ba6a82324a3862602cac1311d6a8f737d9a98cfc600e9d02e036d9a99d7a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\select-landcover-oracle-neighborhood.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\select-landcover-oracle-neighborhood.py",
+      "bytes": 8801,
+      "sha256": "329d4bb83a33865d675366e7669c5d30d8e2d1e9691af8540380b9af3cb5951a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\stage-abt-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\stage-abt-oracle.py",
+      "bytes": 9740,
+      "sha256": "51cf72c1617b3123bc33ecf732bb9863ae67689da9991a75cbbbac15d8f21723"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\verify-geodata-storage.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\verify-geodata-storage.py",
+      "bytes": 4007,
+      "sha256": "2c2e8fc1d17acf936b39a41696404357416f834633466cdb0dfdd488ee66a4cb"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\verify-source-subgraphs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\verify-source-subgraphs.py",
+      "bytes": 2057,
+      "sha256": "3a66abec2e52828b495a2d07c69dc550df06528cae475cac7523290210eaa927"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_java_migration.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_java_migration.py",
+      "bytes": 4256,
+      "sha256": "91f81f8312103bf6a3758f539949782b00c5f1b7b51bf68dbc2ae7498cc65733"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_owner_export.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_owner_export.py",
+      "bytes": 12232,
+      "sha256": "efc44484af36d0574f8567dd0630557182600106787aa0642cfdf07e52709b7d"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_relocation.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_relocation.py",
+      "bytes": 2862,
+      "sha256": "eefa88660847aee420aed6398187b24645029801f40e01f0712b761e0ea67ebf"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_shards.py",
+      "bytes": 11374,
+      "sha256": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\core_family.py",
+      "bytes": 14655,
+      "sha256": "66d23098d0cd8a7e9ef5f1a9509f3f13975c3d4e4aae33930fffb771678ca6d1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_completion.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\country_completion.py",
+      "bytes": 3076,
+      "sha256": "c86c27367a5226009c87d9e1c8466c16c365264e161fc5a6b02b039036e912ad"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\country_osm.py",
+      "bytes": 5259,
+      "sha256": "dc5435a2d91e67b03f4f2e7d6a769d8982f770e52a56d9e5f93429fe0faccf48"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\family_proofs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\family_proofs.py",
+      "bytes": 11530,
+      "sha256": "b975c9316dcd5cb4b7f288c9c4fc8de60882ba8c872dd2969e1fb648ccc3f791"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\generated_files.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\generated_files.py",
+      "bytes": 560,
+      "sha256": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\geodesy.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\geodesy.py",
+      "bytes": 4055,
+      "sha256": "3e92ee4b103bdc77262167b705070cf34461096483110deb6c353da4befe4909"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\graph_keys.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\graph_keys.py",
+      "bytes": 1021,
+      "sha256": "697e0bc6498b3526fb2a2d18154b6bfdd0c59f8afce51feb0377265b229999fa"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\hardware_policy.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\hardware_policy.py",
+      "bytes": 12615,
+      "sha256": "24852034d40d058eb171ca9bd02a131ef193fab670affa6062ff613f6431941b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\java_toolchain.py",
+      "bytes": 1153,
+      "sha256": "1700cd36f664381d0018a49b64fec2385e5271a1fcc678c8e56cca4eee84b9a8"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\member_gap_inventory.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\member_gap_inventory.py",
+      "bytes": 7474,
+      "sha256": "79d553df305b2b49d84f82f841c58b31dbfaaf9578ccaed6defb3475bb30fef4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\military_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\military_core.py",
+      "bytes": 17471,
+      "sha256": "d7ea01aab0c6c198bb876e3da99ab48e3ce999699ffd15f95314c7b3aabe39a6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\native_memory.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\native_memory.py",
+      "bytes": 2626,
+      "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\oracle_resources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\oracle_resources.py",
+      "bytes": 2710,
+      "sha256": "cedcaf957fb1288523baa92fc8c0131cb3f2ad6591153c6538000f22a2c09609"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_stac.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\overture_stac.py",
+      "bytes": 3181,
+      "sha256": "3eee95eecec11b1eafafdbe186a49e58e350d45890ca078f4efd18d7874caddf"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\owned_process.py",
+      "bytes": 2204,
+      "sha256": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\storage_paths.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\storage_paths.py",
+      "bytes": 798,
+      "sha256": "6894675d8dd8f284a1bc8078235062c490a80da72ba9432d0b120bd91b7bfc45"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\wagyu_kernel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\wagyu_kernel.py",
+      "bytes": 6324,
+      "sha256": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\windows_job.py",
+      "bytes": 4060,
+      "sha256": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\windows_large_job.py",
+      "bytes": 2378,
+      "sha256": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\capture-polygon-import-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\capture-polygon-import-oracle.py",
+      "bytes": 7926,
+      "sha256": "92a4c2d147f36e73314372631d2bedfe42d7b22a982b7608f72098dd89d41a2c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\capture-polygon-simplification-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\capture-polygon-simplification-oracle.py",
+      "bytes": 6790,
+      "sha256": "1c920e24181a7be063a9d366729b7ba84a32be4035629dec7c9cac6b70cec4d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\cgroup-entry.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\cgroup-entry.py",
+      "bytes": 560,
+      "sha256": "1e2d55ecf97ef084ed943458743cddd69f46f18bf3165404c0e24d2e9bc21ae8"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\export-hydrographic-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\export-hydrographic-oracle.py",
+      "bytes": 7020,
+      "sha256": "a2f1b402aeb066a9b1940b711da01252d69c240be8810fe3fad27f54bafa22ad"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\export-landcover-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\export-landcover-oracle.py",
+      "bytes": 7036,
+      "sha256": "285ee6eade661e4980e33050b8d7241838d989825958ebf104fd30e4505dd3e7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\export-military-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\export-military-oracle.py",
+      "bytes": 7064,
+      "sha256": "179f6573751514bc93ced9386acc29c872655e35a96d378b8510f24976535fa0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\import-hydrographic-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\import-hydrographic-oracle.py",
+      "bytes": 2950,
+      "sha256": "89f1fbf62998d4fc81a061f2b5e2e356dd9bcff4f254e0e577ee6e277454ede6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\landcover-cascade-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\landcover-cascade-oracle.py",
+      "bytes": 4061,
+      "sha256": "c115a863d7f4c6d17855263331172c3cfd11054a104387cb4cf784207149b3dc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\landcover-row-summary.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\landcover-row-summary.py",
+      "bytes": 2327,
+      "sha256": "a9573ab3bd352a8dc106c9f74c742df9c267ce53e360b4db260ed62a10274931"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-cgroup-bounded.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-cgroup-bounded.py",
+      "bytes": 8439,
+      "sha256": "27cc2bb41de3c6c19d620c9f7a97cbb7105b90308d9b80c450493d2230662431"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-hydrographic-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-hydrographic-oracle.py",
+      "bytes": 13981,
+      "sha256": "6c89d7de1610fa8ff68af1668705d1ffff99f3dcd749b588b093728940fefac7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-imposm-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-imposm-oracle.py",
+      "bytes": 25285,
+      "sha256": "8ef1ab0c65456fdb917b09c9b2579321b0799eb68e5da4e750ee00ccd09a129e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-military-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-military-oracle.py",
+      "bytes": 12009,
+      "sha256": "067cf567ecd5488b8d00af951051610517ff93046d8e15df49c3357d83034fe4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_abt_oracle_staging.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_abt_oracle_staging.py",
+      "bytes": 5104,
+      "sha256": "08768e0882cdb6cf7ff0b366e43ee71917d11bd7585bea5a904a14496e12bcca"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_auxiliary_downloads.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_auxiliary_downloads.py",
+      "bytes": 5448,
+      "sha256": "80df7833d79a38f2a0370a7fab94a69cde8e0bddb3f43c021f644d75906877e4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_base_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_base_osm.py",
+      "bytes": 6735,
+      "sha256": "71dd9466b2cebf779d379ebba18fc5bcd66df47bf06bbe1267a05d7553af29e9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_java_migration.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_java_migration.py",
+      "bytes": 5377,
+      "sha256": "5fc34345e31330c702f3780bb46e8afe47932f518452e64ecdaf3a04515c4537"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_owner_export.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_owner_export.py",
+      "bytes": 11153,
+      "sha256": "e3af1826d382a1e426df5622b1ddc6891cd6dca8f79c93a2362600ba8bc593da"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_relocation.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_relocation.py",
+      "bytes": 4379,
+      "sha256": "13d01e3549e9fa78ffef99d92b282f2531c34ebae827c460109a9c87cb7ac3fc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_shards.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_shards.py",
+      "bytes": 5828,
+      "sha256": "16ce1182b7df218bfd2b2ffccda255e1346ee92af2fc2d000dcacef1091ecc46"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_shard_lifecycle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_shard_lifecycle.py",
+      "bytes": 2865,
+      "sha256": "69888629d471e5d00e653ce9099f3bf738bd097a88b41bd154578144c6697863"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_completion.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_completion.py",
+      "bytes": 9423,
+      "sha256": "746ef6a760cab966425041323f92390d5dfba9ea6979d7e0dea05380badd7caf"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_core.py",
+      "bytes": 14746,
+      "sha256": "23c62cdd83637bb2359ea46a1bb36f55acc3d23edf57723e030073e9e82ae743"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_io.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_io.py",
+      "bytes": 1381,
+      "sha256": "40704109931a74965d095a015aca1f837c25d2cf01755ed8693f4560b10034a9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_member_gaps.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_member_gaps.py",
+      "bytes": 4641,
+      "sha256": "975373cfc7d5a9e099efbba9aff182871a26038761e23998968655fd0915a076"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_osm.py",
+      "bytes": 6720,
+      "sha256": "8be0b11079e667fa6d53d29540c1a99455aab907abbb6bc7521de628d653a9d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_dam_targets.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_dam_targets.py",
+      "bytes": 5059,
+      "sha256": "d3f8953b4a29160b6960980206922c1e439778c256106f8f571f083fa7b6727e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_disdi_source.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_disdi_source.py",
+      "bytes": 3533,
+      "sha256": "85c54f9ddf0fcbda9bb2e0c5bf570f2dd377320ffa75ab4c2f4fffa1c2334663"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_family_proofs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_family_proofs.py",
+      "bytes": 7485,
+      "sha256": "83cfa6b97c6993179b01051d6cadf3291dcad08c5c37d74673b86ad9c7de7452"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_generated_files.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_generated_files.py",
+      "bytes": 1434,
+      "sha256": "356533bdbe4c0d5e676bce9311ba78cc7de19c26f3c7209c575c3e1105934c21"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_global_places.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_global_places.py",
+      "bytes": 4131,
+      "sha256": "af75a8f88439a850a6100da7758ede2ff6f04380c7e4244f9c35a43fd3f1e22d"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_graph_key_mode.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_graph_key_mode.py",
+      "bytes": 5409,
+      "sha256": "ae98a2ac49d23b6fb49be86379cdd21871e581b3b6c1329aba89c8438469dc6e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_hardware_policy.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_hardware_policy.py",
+      "bytes": 8418,
+      "sha256": "953bb4821208702f4888fa4f39900c7725c2818dcefa5022bc5627b5d8cb8e1c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_hydrographic_oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_hydrographic_oracle.py",
+      "bytes": 6299,
+      "sha256": "1c0ff0894ef11fc04b27d9929c1aed1ebf6ed3f51ae108b8e22895428c29b570"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_independent_family.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_independent_family.py",
+      "bytes": 6608,
+      "sha256": "3df8a10057546cad59d5e688fa2b5fe8166475fe7c7da01eb0eeee1f931da2e8"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_independent_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_independent_osm.py",
+      "bytes": 6458,
+      "sha256": "3cdc7e70ee2bfe5ebdbb943cee03835121e37cd2a7368a139d90014d8f45a85f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_java_toolchain.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_java_toolchain.py",
+      "bytes": 1662,
+      "sha256": "16d304c2570f9d3bdd4191421d3609047752a55080ab29850d421a7cca741808"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_oracle_neighborhood.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_oracle_neighborhood.py",
+      "bytes": 4287,
+      "sha256": "2ec81121f46573289fd263f053c2bb8333ecadcce8d949e18a5458a27b1daf66"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_row_summary.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_row_summary.py",
+      "bytes": 1931,
+      "sha256": "1fe9826c4116dfdedcb6429a178627015fd1688791faac196d75c88ab24cc1b2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_source.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_source.py",
+      "bytes": 3805,
+      "sha256": "08068615f2776de604e186f6a7474d971c1eb65d3ea00d592b89e2bb17d5155b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_threading.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_threading.py",
+      "bytes": 3610,
+      "sha256": "5a15cb34347d38de7a18972bcfbd2add14124e1cfe97f87b8cb247d69b468c5f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_union_worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_union_worker.py",
+      "bytes": 2979,
+      "sha256": "a23389e3ed4f5229209b127f674a61266ec8b8f0a97460a9368c2891c2ab8545"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_large_windows_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_large_windows_job.py",
+      "bytes": 6792,
+      "sha256": "0098740e117372e32da84529f0719425117455ff9532a48e0244a0e7068fef64"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_member_gap_batch.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_member_gap_batch.py",
+      "bytes": 10574,
+      "sha256": "bdffe09f3d7e5280979d3a63bc36405cb20d8b3166493b7d23db290e3501c2f7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_military_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_military_core.py",
+      "bytes": 14156,
+      "sha256": "1e00df541f7642b24811e788de7aa2631484d855d5601e2d1abb10704db9f81b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_military_oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_military_oracle.py",
+      "bytes": 3504,
+      "sha256": "67334d01bc5e15163fc4686d64187d9b41254e012c16ed1c19ab512a51e810e0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_native_receipt_publication.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_native_receipt_publication.py",
+      "bytes": 4409,
+      "sha256": "2d12b810b7f826bd87d1c4eb6d7cd8d822feee94662042522cfd46ac0dcd2628"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_nga_rest.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_nga_rest.py",
+      "bytes": 4718,
+      "sha256": "7bf5e6db393fbfaaf0e3db16d4e7b4cec5b3616c4004915d0d923c5c0ab4a241"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_ocean_capture_comparison.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_ocean_capture_comparison.py",
+      "bytes": 2861,
+      "sha256": "50f8a32ffd3d00e94871f7a8f6883a47d65da39e1272c6db344660e10a637ef9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_oracle_resources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_oracle_resources.py",
+      "bytes": 2175,
+      "sha256": "d610e3c0e918173e5624f14db72f284252697e1b6860538896448059a6a064e6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_osm_relation_audit.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_osm_relation_audit.py",
+      "bytes": 3141,
+      "sha256": "d8438fd92b5d0a98472e0e94b06e06c495f22c6020fadb35488bb50977933722"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_overture_inputs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_overture_inputs.py",
+      "bytes": 2887,
+      "sha256": "9eda765347e1fa30e258bad2b188d63304c9c28fc2fe0102d94e6fdca19e4966"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_parallel_country_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_parallel_country_core.py",
+      "bytes": 3273,
+      "sha256": "8915c20b3fafa697c31f51ae3c25746572867d36dbe611c534d03b1238d12834"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_parallel_vector_adapters.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_parallel_vector_adapters.py",
+      "bytes": 2668,
+      "sha256": "d3da9a1ca2eb5670814985d90bdb1914d0fe3fda71157415b67e905eaaed1f39"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_storage_paths.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_storage_paths.py",
+      "bytes": 2047,
+      "sha256": "4b800f7a2e49c70c30938bab14ff484d3af11d1cb23cc88335f568dd37d88f1c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_tiny_polygon_oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_tiny_polygon_oracle.py",
+      "bytes": 2221,
+      "sha256": "37c05e84d942ce3e29f97affd1384a48a7699e505608c33182370add6260a25b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_wagyu_kernel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_wagyu_kernel.py",
+      "bytes": 3359,
+      "sha256": "4698d658000126238de369f682a329bcddc52236252cacd9785c401c21215f82"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_windows_memory_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_windows_memory_job.py",
+      "bytes": 3450,
+      "sha256": "5eec2335ed7f73e4978bd04d3bb28e74efe71ea09ea5c96c2717ea2d994ff23b"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\create.py",
+      "bytes": 4556,
+      "sha256": "3c7bf6b67026602c9206116cdb8d0a0b992005824f3be05d5996363b3ff791ef"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\observations\\diagnostic\\native-run.json",
+      "bytes": 695,
+      "sha256": "654cc3b400ffc532af34b48b5557bca3af17c4cbb475bcd83a0f21e23cf53c60"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\observations\\launch-state.json",
+      "bytes": 3260,
+      "sha256": "ad9a8e17675fb87f133037bb12ffdb97a03edd6d35de08926317aad2635aeea1"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\observations\\resource.json",
+      "bytes": 988,
+      "sha256": "81c48ab9970bfa2f499944b263bc4a2bcae0c6b1ff0fe2eab1c02a8dc042c730"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-geodata-storage.py",
+      "bytes": 3831,
+      "sha256": "f1c074208a2e5704468270489e767a6e994f15bf07fe4fc3baa8f9219b09fb0b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-nga-coverage.py",
+      "bytes": 1941,
+      "sha256": "fe2a515c590c8a486343ab39a881513d78a128a7c134051bce0b8b94c90de6a2"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-osm-relations.py",
+      "bytes": 10413,
+      "sha256": "f83ab5ae89939ae37e4921a14df6ed9baca562a1dd744cb9bce4b315c55d6b4c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-sweden-readiness.py",
+      "bytes": 5569,
+      "sha256": "15170d39dd1de2b5720277b3e686e82a799d45225f72e75d88e341c7a60ce18f"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\audit-us-validation-sources.py",
+      "bytes": 6341,
+      "sha256": "d3c4d424640982d31761bf56cbde58e01532ca62e9f66b89f013191b9214ac8c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-building-shards.py",
+      "bytes": 15926,
+      "sha256": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-country-core-parallel.py",
+      "bytes": 22023,
+      "sha256": "dcda1bc097494d1cfd38dee5d8b06b8874457015cfb17ed7fd4857d3069a856a"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-country-core.py",
+      "bytes": 14708,
+      "sha256": "35351dbb5e3e763034c25d1cc66c887ea16419df3ab7ae0946c6ee52e855a59e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-independent-family-parallel.py",
+      "bytes": 19195,
+      "sha256": "8771fc96e0598698446ba2230a7cb7c0b7d5e1b367a90f40f1f51a398f742f82"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-independent-family.py",
+      "bytes": 13563,
+      "sha256": "dd12b9f0960cf2204ffbb97945dd6aaa66a3b7bf1b0f38e7e5facb2d03648503"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-tiny-polygon-oracle.py",
+      "bytes": 8072,
+      "sha256": "671b26bc213c101bcd3a7b790a935ac3d6d9fc9738caf9da7cc1f820467a0f82"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\build-wagyu-kernel.py",
+      "bytes": 6234,
+      "sha256": "f24ec8a5986d018b5f882874ef2f7b8452c4151c2d097f0ccc29021db5277520"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\capture-geos-normalization-oracle.py",
+      "bytes": 4434,
+      "sha256": "6c80ec64e9244bf0c197c57b9364be2b8edb03091ae3fa69773c8b622b817ebe"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-country-merge-inputs.py",
+      "bytes": 1981,
+      "sha256": "c79fcf9dc3c38be7ccf1218af52d5ffbe9fc2002d806a0ce70f424fbdfef2296"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-osm-areas.py",
+      "bytes": 2238,
+      "sha256": "592a55075d4ebfdbb030215f19e9674fa4288853d119f7506eaaa24a505eb481"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-osm-context.py",
+      "bytes": 8101,
+      "sha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\check-osm-rivers.py",
+      "bytes": 2508,
+      "sha256": "e207bd2dd81d8076e9bf3fa6e0c4bce81552c5f6795f01342ccc712f4e1adf7e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\compare-hydrographic-rows.py",
+      "bytes": 2710,
+      "sha256": "4a3380560cdac2871a32fc2e8e85b1757c4d2c30e9cd120a8e53203cf6377e5a"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\compare-landcover-threading.py",
+      "bytes": 7603,
+      "sha256": "8a5c9fe30cd9dfff676d666d8c293ca8d4a2ec81ad3578cf5a0bdfcc8fab0c40"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\compare-ocean-source-captures.py",
+      "bytes": 8332,
+      "sha256": "7a4316ba16bfb910dc8a13feb88574e6e167478026beeab4b9ab9d501e62dc8b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\complete-country-members.py",
+      "bytes": 17947,
+      "sha256": "0fa45e1393815098326ee577ec8dff58fcdb147703830d08980bb495822d4190"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\create-building-shard-fixture.py",
+      "bytes": 4589,
+      "sha256": "72e67e51780a269ddb246b4de6e97cb3c933d82ffb5f7a7e0dd71edf1894ea83"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\diagnose-country-member-gaps.py",
+      "bytes": 7792,
+      "sha256": "282f6b7ff2c431a1ba779cb3f4091a8f4eb96c4961720e5f2c316490fab453c0"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\diagnose-country-members-batched.py",
+      "bytes": 11991,
+      "sha256": "dbe4a78b81f5dc90c7c197c8b6733ba53cd6704cecef18e06ae8e1eaa4118b0c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\export-building-owners.py",
+      "bytes": 15394,
+      "sha256": "052bbf9b5fd419cdb5ef93dfd3a36750923f8cc3c4fc6828585b25140ebbd2fd"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\generate-tiny-polygon-controls.py",
+      "bytes": 8719,
+      "sha256": "34500181bbb9b01e64e77f2642481c5f5b44d42fe3d1417f89f81e08f898f40c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\geometry-kernel-wagyu-worker.py",
+      "bytes": 3566,
+      "sha256": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\geometry-kernel-worker.py",
+      "bytes": 3999,
+      "sha256": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\get-nga-rest.py",
+      "bytes": 10148,
+      "sha256": "4fa1127c1a21e444328747089b8d2cad63228c0d22c48d58d9d41199b12736c7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\hardware-plan.py",
+      "bytes": 907,
+      "sha256": "284cf64af8855a0e0fa4d824ccd06f7c915ad6e38710e5d2686e6f86b7145e8e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\landcover-union-worker.py",
+      "bytes": 9356,
+      "sha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_java_migration.py",
+      "bytes": 4256,
+      "sha256": "91f81f8312103bf6a3758f539949782b00c5f1b7b51bf68dbc2ae7498cc65733"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_owner_export.py",
+      "bytes": 12232,
+      "sha256": "efc44484af36d0574f8567dd0630557182600106787aa0642cfdf07e52709b7d"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_relocation.py",
+      "bytes": 2862,
+      "sha256": "eefa88660847aee420aed6398187b24645029801f40e01f0712b761e0ea67ebf"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\building_shards.py",
+      "bytes": 11374,
+      "sha256": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\core_family.py",
+      "bytes": 14655,
+      "sha256": "66d23098d0cd8a7e9ef5f1a9509f3f13975c3d4e4aae33930fffb771678ca6d1"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\country_completion.py",
+      "bytes": 3076,
+      "sha256": "c86c27367a5226009c87d9e1c8466c16c365264e161fc5a6b02b039036e912ad"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\country_osm.py",
+      "bytes": 5259,
+      "sha256": "dc5435a2d91e67b03f4f2e7d6a769d8982f770e52a56d9e5f93429fe0faccf48"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\family_proofs.py",
+      "bytes": 11530,
+      "sha256": "b975c9316dcd5cb4b7f288c9c4fc8de60882ba8c872dd2969e1fb648ccc3f791"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\generated_files.py",
+      "bytes": 560,
+      "sha256": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\geodesy.py",
+      "bytes": 4055,
+      "sha256": "3e92ee4b103bdc77262167b705070cf34461096483110deb6c353da4befe4909"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\graph_keys.py",
+      "bytes": 1021,
+      "sha256": "697e0bc6498b3526fb2a2d18154b6bfdd0c59f8afce51feb0377265b229999fa"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\hardware_policy.py",
+      "bytes": 12615,
+      "sha256": "24852034d40d058eb171ca9bd02a131ef193fab670affa6062ff613f6431941b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\java_toolchain.py",
+      "bytes": 1153,
+      "sha256": "1700cd36f664381d0018a49b64fec2385e5271a1fcc678c8e56cca4eee84b9a8"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\member_gap_inventory.py",
+      "bytes": 7474,
+      "sha256": "79d553df305b2b49d84f82f841c58b31dbfaaf9578ccaed6defb3475bb30fef4"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\military_core.py",
+      "bytes": 17471,
+      "sha256": "d7ea01aab0c6c198bb876e3da99ab48e3ce999699ffd15f95314c7b3aabe39a6"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\native_memory.py",
+      "bytes": 2626,
+      "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\oracle_resources.py",
+      "bytes": 2710,
+      "sha256": "cedcaf957fb1288523baa92fc8c0131cb3f2ad6591153c6538000f22a2c09609"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\overture_stac.py",
+      "bytes": 3181,
+      "sha256": "3eee95eecec11b1eafafdbe186a49e58e350d45890ca078f4efd18d7874caddf"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\owned_process.py",
+      "bytes": 2204,
+      "sha256": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\storage_paths.py",
+      "bytes": 798,
+      "sha256": "6894675d8dd8f284a1bc8078235062c490a80da72ba9432d0b120bd91b7bfc45"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\wagyu_kernel.py",
+      "bytes": 6324,
+      "sha256": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\windows_job.py",
+      "bytes": 4060,
+      "sha256": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\lib\\windows_large_job.py",
+      "bytes": 2378,
+      "sha256": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\merge-independent-families-parallel.py",
+      "bytes": 11727,
+      "sha256": "d9b5c9eb2eb8df5d29618d3a1b46e50e5688657d5995aa4a014da9174431421b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\merge-independent-families.py",
+      "bytes": 9876,
+      "sha256": "f9024fd302f622e11bc0697faa3ffb0512a71659ad0a436bdd731504ca8ac6ba"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\migrate-building-shared-java.py",
+      "bytes": 13000,
+      "sha256": "4e93a5ce0f9a5f86a689502a2685a8b1e70ff926c93b50402b4b524d7c3f5963"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\oracle-building-areas.py",
+      "bytes": 2067,
+      "sha256": "191897a090e19539d1ccc2871284847c5ba07813af8809aef796a6adfb6c0cae"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\oracle-tokyo-coalescing.py",
+      "bytes": 4361,
+      "sha256": "f1df86ddadda9d6203ab58500c3da283abc7c8225b7d2fb2d54ead8a8f4445b0"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-admin.py",
+      "bytes": 15003,
+      "sha256": "b3e8800d95f938143210f06d8d104825b466f0b6600b663b447ffcfc72259e1b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-base-osm.py",
+      "bytes": 11266,
+      "sha256": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-country-osm.py",
+      "bytes": 12359,
+      "sha256": "3df87dae951adafeb2add12d15a82d572f2b58113e9d576265f0c9f3bfa49026"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-dam-targets.py",
+      "bytes": 7770,
+      "sha256": "280273282c334dc48d753e278902661f1b7b9cf3a72370d0fe153f7340036a1c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-disdi-source.py",
+      "bytes": 12348,
+      "sha256": "0789ff254a61d8a677af36245bd7135b1744c104354d19816538d78c6eb20176"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-global-places.py",
+      "bytes": 9348,
+      "sha256": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-hydrographic-case-output.py",
+      "bytes": 4595,
+      "sha256": "fb07d73a774063d1e97b3b12cb86a58a1fda4d294672ff1d5cef13330b16418a"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-hydrographic-oracle-case.py",
+      "bytes": 7516,
+      "sha256": "9c4f40cfb72330f645b759f8d881cb715f31e558a6546ab7c9956d6ad8e6deb0"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-hydrographic.py",
+      "bytes": 11818,
+      "sha256": "40561a4edde520df4cd99c55522a1beee63ecc31b70a877a6e789562878865d7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-independent-osm.py",
+      "bytes": 10309,
+      "sha256": "44ab3d05de23202c1aea7e70bab93260a00a400fe1aae62adfad39332b905731"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-linear-disdi.py",
+      "bytes": 5251,
+      "sha256": "9d3ee98559935c0c1fb9846b2b89a9f5ae4786524aba8de069042e028a5f8b83"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-overture-inputs.py",
+      "bytes": 6229,
+      "sha256": "98fa95d001add41ab2577d44c6c22e91ece41593a1efc13db406ab5e134b146f"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-overture-region.py",
+      "bytes": 4987,
+      "sha256": "f9fdeb6d29ea967da42bc08043e79f63b3730f29d9731ae7ce7df2c023000d5b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-sources.py",
+      "bytes": 11087,
+      "sha256": "8ee94b8e102d77247ee83088b6a3aa8ccb476a7d5e54f5d60c0add02654c926d"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-vector-adapters-parallel.py",
+      "bytes": 12353,
+      "sha256": "e8b2bcd23263900b0d0f8e315d85df77ff39b040c18d0d18ab2fcc3fb45cf5dd"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\prepare-vector-adapters.py",
+      "bytes": 4916,
+      "sha256": "6f17b82733e044a8d3db6e5478bcaef2305e398987a994a8ace99ed21e6318f1"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\qualify-archive-threading.py",
+      "bytes": 5711,
+      "sha256": "29bf365f45fe132dfb08e70ec4294d79c18086713936f534714ceb818c9a9543"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\qualify-ocean-trace-agent.py",
+      "bytes": 10551,
+      "sha256": "5061dc32ba752f8a7320f9caa02ace3c4397aeb730a40cb01eb957e1b94a78b2"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\qualify-parallel-stages.py",
+      "bytes": 8659,
+      "sha256": "1f92f60859064831877c2a7250dee90b5be2db498c228b3199d5ac812f94b325"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\relocate-building-assembly.py",
+      "bytes": 9007,
+      "sha256": "e280be00ecc1dbbb309810b3d2a52938da37e355b1c32102dc3cebb3a0fc81c2"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\repair-coalesced.py",
+      "bytes": 5175,
+      "sha256": "aa91ac823353f23fdf59df7365155af16f0007b0f11f667a27195b01ab33fbf5"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\replay-water-connectivity.py",
+      "bytes": 4700,
+      "sha256": "0fbb3f9ac1e0105d9840389c625428349abe6a2d6c173c444b0774fff7bda7c1"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\replay-water-unions.py",
+      "bytes": 7005,
+      "sha256": "3ba20637d777eaf8f23eb59ebbc0eb5341e1772e0e09b968c303c48b96eb5c44"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\run-windows-large-job.py",
+      "bytes": 6222,
+      "sha256": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\run-windows-memory-bounded.py",
+      "bytes": 2656,
+      "sha256": "e283ba6a82324a3862602cac1311d6a8f737d9a98cfc600e9d02e036d9a99d7a"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\select-landcover-oracle-neighborhood.py",
+      "bytes": 8801,
+      "sha256": "329d4bb83a33865d675366e7669c5d30d8e2d1e9691af8540380b9af3cb5951a"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\stage-abt-oracle.py",
+      "bytes": 9740,
+      "sha256": "51cf72c1617b3123bc33ecf732bb9863ae67689da9991a75cbbbac15d8f21723"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\verify-geodata-storage.py",
+      "bytes": 4007,
+      "sha256": "2c2e8fc1d17acf936b39a41696404357416f834633466cdb0dfdd488ee66a4cb"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\verify-source-subgraphs.py",
+      "bytes": 2057,
+      "sha256": "3a66abec2e52828b495a2d07c69dc550df06528cae475cac7523290210eaa927"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\capture-polygon-import-oracle.py",
+      "bytes": 7926,
+      "sha256": "92a4c2d147f36e73314372631d2bedfe42d7b22a982b7608f72098dd89d41a2c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\capture-polygon-simplification-oracle.py",
+      "bytes": 6790,
+      "sha256": "1c920e24181a7be063a9d366729b7ba84a32be4035629dec7c9cac6b70cec4d7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\cgroup-entry.py",
+      "bytes": 560,
+      "sha256": "1e2d55ecf97ef084ed943458743cddd69f46f18bf3165404c0e24d2e9bc21ae8"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\export-hydrographic-oracle.py",
+      "bytes": 7020,
+      "sha256": "a2f1b402aeb066a9b1940b711da01252d69c240be8810fe3fad27f54bafa22ad"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\export-landcover-oracle.py",
+      "bytes": 7036,
+      "sha256": "285ee6eade661e4980e33050b8d7241838d989825958ebf104fd30e4505dd3e7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\export-military-oracle.py",
+      "bytes": 7064,
+      "sha256": "179f6573751514bc93ced9386acc29c872655e35a96d378b8510f24976535fa0"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\import-hydrographic-oracle.py",
+      "bytes": 2950,
+      "sha256": "89f1fbf62998d4fc81a061f2b5e2e356dd9bcff4f254e0e577ee6e277454ede6"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\landcover-cascade-oracle.py",
+      "bytes": 4061,
+      "sha256": "c115a863d7f4c6d17855263331172c3cfd11054a104387cb4cf784207149b3dc"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\landcover-row-summary.py",
+      "bytes": 2327,
+      "sha256": "a9573ab3bd352a8dc106c9f74c742df9c267ce53e360b4db260ed62a10274931"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-cgroup-bounded.py",
+      "bytes": 8439,
+      "sha256": "27cc2bb41de3c6c19d620c9f7a97cbb7105b90308d9b80c450493d2230662431"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-hydrographic-oracle.py",
+      "bytes": 13981,
+      "sha256": "6c89d7de1610fa8ff68af1668705d1ffff99f3dcd749b588b093728940fefac7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-imposm-oracle.py",
+      "bytes": 25285,
+      "sha256": "8ef1ab0c65456fdb917b09c9b2579321b0799eb68e5da4e750ee00ccd09a129e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\scripts\\wsl\\run-military-oracle.py",
+      "bytes": 12009,
+      "sha256": "067cf567ecd5488b8d00af951051610517ff93046d8e15df49c3357d83034fe4"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_abt_oracle_staging.py",
+      "bytes": 5104,
+      "sha256": "08768e0882cdb6cf7ff0b366e43ee71917d11bd7585bea5a904a14496e12bcca"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_auxiliary_downloads.py",
+      "bytes": 5448,
+      "sha256": "80df7833d79a38f2a0370a7fab94a69cde8e0bddb3f43c021f644d75906877e4"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_base_osm.py",
+      "bytes": 6735,
+      "sha256": "71dd9466b2cebf779d379ebba18fc5bcd66df47bf06bbe1267a05d7553af29e9"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_java_migration.py",
+      "bytes": 5377,
+      "sha256": "5fc34345e31330c702f3780bb46e8afe47932f518452e64ecdaf3a04515c4537"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_owner_export.py",
+      "bytes": 11153,
+      "sha256": "e3af1826d382a1e426df5622b1ddc6891cd6dca8f79c93a2362600ba8bc593da"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_relocation.py",
+      "bytes": 4379,
+      "sha256": "13d01e3549e9fa78ffef99d92b282f2531c34ebae827c460109a9c87cb7ac3fc"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_shard_lifecycle.py",
+      "bytes": 2865,
+      "sha256": "69888629d471e5d00e653ce9099f3bf738bd097a88b41bd154578144c6697863"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_building_shards.py",
+      "bytes": 5828,
+      "sha256": "16ce1182b7df218bfd2b2ffccda255e1346ee92af2fc2d000dcacef1091ecc46"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_completion.py",
+      "bytes": 9423,
+      "sha256": "746ef6a760cab966425041323f92390d5dfba9ea6979d7e0dea05380badd7caf"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_core.py",
+      "bytes": 14746,
+      "sha256": "23c62cdd83637bb2359ea46a1bb36f55acc3d23edf57723e030073e9e82ae743"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_io.py",
+      "bytes": 1381,
+      "sha256": "40704109931a74965d095a015aca1f837c25d2cf01755ed8693f4560b10034a9"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_member_gaps.py",
+      "bytes": 4641,
+      "sha256": "975373cfc7d5a9e099efbba9aff182871a26038761e23998968655fd0915a076"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_country_osm.py",
+      "bytes": 6720,
+      "sha256": "8be0b11079e667fa6d53d29540c1a99455aab907abbb6bc7521de628d653a9d7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_dam_targets.py",
+      "bytes": 5059,
+      "sha256": "d3f8953b4a29160b6960980206922c1e439778c256106f8f571f083fa7b6727e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_disdi_source.py",
+      "bytes": 3533,
+      "sha256": "85c54f9ddf0fcbda9bb2e0c5bf570f2dd377320ffa75ab4c2f4fffa1c2334663"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_family_proofs.py",
+      "bytes": 7485,
+      "sha256": "83cfa6b97c6993179b01051d6cadf3291dcad08c5c37d74673b86ad9c7de7452"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_generated_files.py",
+      "bytes": 1434,
+      "sha256": "356533bdbe4c0d5e676bce9311ba78cc7de19c26f3c7209c575c3e1105934c21"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_global_places.py",
+      "bytes": 4131,
+      "sha256": "af75a8f88439a850a6100da7758ede2ff6f04380c7e4244f9c35a43fd3f1e22d"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_graph_key_mode.py",
+      "bytes": 5409,
+      "sha256": "ae98a2ac49d23b6fb49be86379cdd21871e581b3b6c1329aba89c8438469dc6e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_hardware_policy.py",
+      "bytes": 8418,
+      "sha256": "953bb4821208702f4888fa4f39900c7725c2818dcefa5022bc5627b5d8cb8e1c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_hydrographic_oracle.py",
+      "bytes": 6299,
+      "sha256": "1c0ff0894ef11fc04b27d9929c1aed1ebf6ed3f51ae108b8e22895428c29b570"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_independent_family.py",
+      "bytes": 6608,
+      "sha256": "3df8a10057546cad59d5e688fa2b5fe8166475fe7c7da01eb0eeee1f931da2e8"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_independent_osm.py",
+      "bytes": 6458,
+      "sha256": "3cdc7e70ee2bfe5ebdbb943cee03835121e37cd2a7368a139d90014d8f45a85f"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_java_toolchain.py",
+      "bytes": 1662,
+      "sha256": "16d304c2570f9d3bdd4191421d3609047752a55080ab29850d421a7cca741808"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_oracle_neighborhood.py",
+      "bytes": 4287,
+      "sha256": "2ec81121f46573289fd263f053c2bb8333ecadcce8d949e18a5458a27b1daf66"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_row_summary.py",
+      "bytes": 1931,
+      "sha256": "1fe9826c4116dfdedcb6429a178627015fd1688791faac196d75c88ab24cc1b2"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_source.py",
+      "bytes": 3805,
+      "sha256": "08068615f2776de604e186f6a7474d971c1eb65d3ea00d592b89e2bb17d5155b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_threading.py",
+      "bytes": 3610,
+      "sha256": "5a15cb34347d38de7a18972bcfbd2add14124e1cfe97f87b8cb247d69b468c5f"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_landcover_union_worker.py",
+      "bytes": 2979,
+      "sha256": "a23389e3ed4f5229209b127f674a61266ec8b8f0a97460a9368c2891c2ab8545"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_large_windows_job.py",
+      "bytes": 6792,
+      "sha256": "0098740e117372e32da84529f0719425117455ff9532a48e0244a0e7068fef64"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_member_gap_batch.py",
+      "bytes": 10574,
+      "sha256": "bdffe09f3d7e5280979d3a63bc36405cb20d8b3166493b7d23db290e3501c2f7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_military_core.py",
+      "bytes": 14156,
+      "sha256": "1e00df541f7642b24811e788de7aa2631484d855d5601e2d1abb10704db9f81b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_military_oracle.py",
+      "bytes": 3504,
+      "sha256": "67334d01bc5e15163fc4686d64187d9b41254e012c16ed1c19ab512a51e810e0"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_native_receipt_publication.py",
+      "bytes": 4409,
+      "sha256": "2d12b810b7f826bd87d1c4eb6d7cd8d822feee94662042522cfd46ac0dcd2628"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_nga_rest.py",
+      "bytes": 4718,
+      "sha256": "7bf5e6db393fbfaaf0e3db16d4e7b4cec5b3616c4004915d0d923c5c0ab4a241"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_ocean_capture_comparison.py",
+      "bytes": 2861,
+      "sha256": "50f8a32ffd3d00e94871f7a8f6883a47d65da39e1272c6db344660e10a637ef9"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_oracle_resources.py",
+      "bytes": 2175,
+      "sha256": "d610e3c0e918173e5624f14db72f284252697e1b6860538896448059a6a064e6"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_osm_relation_audit.py",
+      "bytes": 3141,
+      "sha256": "d8438fd92b5d0a98472e0e94b06e06c495f22c6020fadb35488bb50977933722"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_overture_inputs.py",
+      "bytes": 2887,
+      "sha256": "9eda765347e1fa30e258bad2b188d63304c9c28fc2fe0102d94e6fdca19e4966"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_parallel_country_core.py",
+      "bytes": 3273,
+      "sha256": "8915c20b3fafa697c31f51ae3c25746572867d36dbe611c534d03b1238d12834"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_parallel_vector_adapters.py",
+      "bytes": 2668,
+      "sha256": "d3da9a1ca2eb5670814985d90bdb1914d0fe3fda71157415b67e905eaaed1f39"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_storage_paths.py",
+      "bytes": 2047,
+      "sha256": "4b800f7a2e49c70c30938bab14ff484d3af11d1cb23cc88335f568dd37d88f1c"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_tiny_polygon_oracle.py",
+      "bytes": 2221,
+      "sha256": "37c05e84d942ce3e29f97affd1384a48a7699e505608c33182370add6260a25b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_wagyu_kernel.py",
+      "bytes": 3359,
+      "sha256": "4698d658000126238de369f682a329bcddc52236252cacd9785c401c21215f82"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-evidence-v1\\source-snapshot\\test\\tooling\\test_windows_memory_job.py",
+      "bytes": 3450,
+      "sha256": "5eec2335ed7f73e4978bd04d3bb28e74efe71ea09ea5c96c2717ea2d994ff23b"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-tooling-v1\\live-process-observation.json",
+      "bytes": 1784,
+      "sha256": "d04c6f9c738832e926ea77cf65794bb4a7835b7fa2239ab1b6212033d192c7d7"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-tooling-v1\\python.command.json",
+      "bytes": 168,
+      "sha256": "ac8d26ad1a6a5aaf59ae23e2f784ac569c643e26b46ff3598ea366236270eb32"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-tooling-v1\\python.log",
+      "bytes": 31268,
+      "sha256": "90bcf2847d27ebd5aa8eaed554e0697f53aff4ac5458d659f1f87cc92f0522b0"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-tooling-v1\\run.py",
+      "bytes": 1459,
+      "sha256": "4d80243fbe9ddb8aa53964ed0cf5ad8503aebedcf970b1dd46d2e2a8c97d7ea5"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-tooling-v1\\source-pins.json",
+      "bytes": 20952,
+      "sha256": "42d75e384b675e596ff146ac4544426a6b80300ff29ed61e079430cd15f59315"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-tooling-v1\\verification.json",
+      "bytes": 21341,
+      "sha256": "696fc847a929f135aa7e35eba8c60c0fdda7ab48ef5a1774081a780ee240739e"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\missing-inventory.json",
+      "bytes": 23414,
+      "sha256": "12384849b591fe769e0ad8f5089bdf860f269c15ee5c70582262d95ac4779984"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\missing-way-ids.txt",
+      "bytes": 231,
+      "sha256": "c2b65b7fd8ce23de7e0b0750f98b58521534c2645d224575f61dd4d145d2f4c5"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\parent-relations.osm.pbf",
+      "bytes": 1305,
+      "sha256": "afe96c3a5f82f0074c68c3b2b0d43d0a2fe80d0ebc732fa403c881c7f419bae4"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\parent-relations.stderr.log",
+      "bytes": 1050,
+      "sha256": "17bff872300a800462736057a5ca11e4b485c43e2eb4e57d202085e52fc1f194"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\parent-relations.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\relation-ids.txt",
+      "bytes": 30,
+      "sha256": "d28400910b541e6de7429340c7a11e388168edb638a7674a78ebec3acb23fffd"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\request.json",
+      "bytes": 8541,
+      "sha256": "18fd42b6a742c15e89ecdea661ca35c066b12eb5ae48e41a0394467d0eb4d85a"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\launch.json",
+      "bytes": 5489,
+      "sha256": "69d3e28de8bc36b57054a74e85d8fd5528ec3606b771b89fa69376fd5475b113"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\launch.py",
+      "bytes": 7531,
+      "sha256": "8d94fa8e4f67780781a5f475d7e2e9709402bd7f85928a96c2b145b32a7b8259"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\parallel-stages-development-v45-europe-admission\\profile.jar",
+      "bytes": 537520,
+      "sha256": "bb92451b548232dad8c69f7643f6fcdb613237d5d0e790a33121c01e4f49cc77"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\development-docs\\europe-member-recovery-handover.md",
+      "bytes": 11130,
+      "sha256": "2f00198843eee3133704ed8121a68a0233aca5e10cc8ce01b65ce5810bfb1214"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\target\\planetiler-rbt-0.1.0-SNAPSHOT.jar",
+      "bytes": 486061,
+      "sha256": "cc5ed155f81435167952e5b3c92e14d02f10f7332c348d2f1870c0a76d496183"
+    }
+  ],
+  "scope": "Completed full Python/native fixture tests and all three actual original relation matches; timestamped live recovery admission only. No successful Europe supplement, completed source, geometry build, new tile parity or global output claim.",
+  "remaining": [
+    "Finish actual 21-way/node dependency recovery and overlap/terminal resource proof",
+    "Handle authenticated original-parent gaps if any without publication bypass",
+    "Full country source completion/cache admission",
+    "Europe geometry/native/context/style admission",
+    "Full planet output and acceptance"
+  ]
+}

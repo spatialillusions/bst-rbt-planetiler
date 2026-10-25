@@ -1,5 +1,7 @@
 # Planetiler RBT phased implementation plan
 
+**Current source gate:** [EM-01–07](europe-member-recovery-handover.md) implements and tests area/waterway batching and both native completion paths. All 167 Python tests pass; actual Europe recovery is live with 21 gaps/three parent relations independently reproduced and matched. A successful dependency supplement, full source publication and Europe generation admission are separate remaining gates.
+
 **Platform requirement, 25 October:** all new conversion work must support Windows and Linux and separate acquisition from disconnected operation. Follow [HP-01–05](hardware-portability-and-offline-plan.md) for the implemented automatic worker policy, remaining controller adoption, OS execution/native adapters, logical data roots, dependency bundles and clean offline acceptance. Core/family automatic controls and offline cached Maven validation pass; complete Linux and offline deployment remain open.
 
 **Current military fidelity phase:** [MC-01–04 complete; MC-05–06 remain](military-clipping-and-build-handover.md). Original observers preserve every 18,906 native polygon payloads; all 190 original clipped streams across 175 cases now match. Standard Maven and isolated builds pass **252 tests each**, with bounded test heaps and explicit source search paths. Final military exact matches are **18,615 / 18,906**; 291 residuals, two earlier raw-pilot losses, label carriers/buffers/sequences and source/controller adoption prevent promotion. No change to Europe/planet admission gates.
