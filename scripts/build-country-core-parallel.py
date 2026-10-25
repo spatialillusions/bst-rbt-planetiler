@@ -6,6 +6,7 @@ Buildings, land cover and cemeteries retain their separate context-aware
 controllers. Successful publication is structural/source QA, not parity approval.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import importlib.util
 import json
@@ -17,6 +18,7 @@ import sys
 import zipfile
 from lib import core_family as core
 from lib import graph_keys
+from lib import military_core
 from lib.country_osm import bounds, contains, read, sha
 from lib.java_toolchain import java_executable
 from lib.generated_files import apparent_bytes
@@ -32,15 +34,17 @@ OPTIONS = {'tagCompatibility': 'reference-2026-09', 'nodeCoordinates': 'imposm',
            'landcoverUnion': 'jts', 'pointOrder': 'tippecanoe', 'lineOrder': 'tippecanoe'}
 
 
-def profile_options(mode):
-    return {**OPTIONS, 'jtsGraphKeys': graph_keys.validate(mode)}
+def profile_options(mode, military_mode='legacy'):
+    military_core.validate(military_mode)
+    return {**OPTIONS, 'jtsGraphKeys': graph_keys.validate(mode), **(military_core.OPTIONS if military_mode == 'original' else {})}
 
 
 def profile_arguments(options):
     flags = {'tagCompatibility':'tag-compatibility', 'nodeCoordinates':'node-coordinates', 'multipolygonSegments':'multipolygon-segments',
              'polygonRepairOrder':'polygon-repair-order', 'polygonGrid':'polygon-grid', 'pointGrid':'point-grid', 'pointPlacement':'point-placement',
              'tinyPolygonReduction':'tiny-polygon-reduction', 'landcoverSimplifier':'landcover-simplifier', 'landcoverUnion':'landcover-union',
-             'pointOrder':'point-order', 'lineOrder':'line-order', 'jtsGraphKeys':'jts-graph-keys'}
+             'pointOrder':'point-order', 'lineOrder':'line-order', 'jtsGraphKeys':'jts-graph-keys',
+             'militaryGrid':'military-grid', 'militaryLabels':'military-labels', 'militaryCleaner':'military-cleaner'}
     return ['--'+flags[key]+'='+value for key,value in options.items()]
 
 
@@ -87,14 +91,22 @@ def require_parallel_profile(profile):
         if not required <= set(jar.namelist()): raise ValueError('Core requires a qualified parallel overlay profile')
 
 
-def verify_execution(build, execution):
+def verify_execution(build, execution, signature=None):
     if any(build.get(key) != execution[key] for key in ['joinThreads', 'finishRenderThreads', 'geometryNativeWorkers']):
         raise ValueError('Actual core worker settings differ from request')
     if not set(execution_arguments(execution)) <= set(build.get('commandArguments', [])):
         raise ValueError('Actual core execution arguments differ from request')
+    if signature is not None and 'military' in signature:
+        return military_core.verify_native(build, signature)
     pool = build.get('nativeGeometryPool', {})
     if pool.get('failed') or pool.get('completedCalls', 0) != 0:
         raise ValueError('Unexpected native work in the non-LC, native-repair-disabled core recipe')
+    return []
+
+
+def hash_paths(paths):
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip(map(str, paths), pool.map(sha, paths)))
 
 
 def verify_parallel_qa(qa, execution):
@@ -119,6 +131,9 @@ def main():
     parser.add_argument('--geometry-native-workers', type=int, default=2)
     parser.add_argument('--qa-threads', type=int, default=8)
     parser.add_argument('--jts-graph-keys', choices=graph_keys.MODES, default='legacy')
+    parser.add_argument('--military-mode', choices=military_core.MODES, default='legacy')
+    parser.add_argument('--disdi-path', type=Path)
+    parser.add_argument('--disdi-manifest', type=Path)
     parser.add_argument('--maximum-seconds', type=int, default=43200)
     parser.add_argument('--minimum-host-free-mib', type=int, default=8192)
     parser.add_argument('--reserve-host-mib', type=int, default=16384)
@@ -135,10 +150,19 @@ def main():
     if any(not 0 <= x <= 65536 for x in [args.minimum_host_free_mib, args.reserve_host_mib, args.reserve_other_mib]) or not 0 < args.maximum_output_gib <= 64 or not 0 < args.maximum_scratch_gib <= 128 or any(not 0 <= x <= 1024 for x in [args.reserve_free_gib, args.additional_reserved_gib]):
         raise ValueError('Invalid core host/disk capacity budget')
     execution = execution_controls(args)
-    options = profile_options(args.jts_graph_keys)
+    options = profile_options(args.jts_graph_keys, args.military_mode)
+    original_military = args.military_mode == 'original'
+    if original_military and (args.disdi_path is None or args.disdi_manifest is None) or not original_military and (args.disdi_path is not None or args.disdi_manifest is not None):
+        raise ValueError('Use both explicit raw DISDI paths only with --military-mode=original')
     work.mkdir(parents=True, exist_ok=True); output.parent.mkdir(parents=True, exist_ok=True)
     with common.lock(work/'manager.lock'), common.lock(Path(str(output)+'.core.lock')):
         profile = work/'frozen-profile.jar'; require_parallel_profile(profile)
+        selected_disdi = None; military = None
+        if original_military:
+            military_core.require_profile(profile)
+            selected_disdi = military_core.source_inventory(ROOT, args.disdi_path, args.disdi_manifest)
+            military = {'mode': 'original', 'source': selected_disdi, 'runtime': military_core.freeze_runtime(ROOT, work),
+                        'performanceDirectory': str((ROOT/'test-output/performance').resolve())}
         controller = work/'frozen-controller.py'
         if controller.exists():
             if sha(controller) != sha(Path(__file__)): raise ValueError('Frozen controller differs; choose fresh work')
@@ -147,7 +171,7 @@ def main():
         actual = core.verify_country(source, state, args.expected_parent_sha256, sha(ROOT/'config/osm-area-rules.json'))
         emission = bounds(list(map(float, args.bounds.split(',')))) if args.bounds else state['processingBounds']
         if not contains(state['processingBounds'], emission): raise ValueError('Core emission bounds exceed verified country processing context')
-        layers = core.core_layers(ROOT/'config/layer-contract.json'); inventory = core.auxiliary_inventory(ROOT)
+        layers = core.core_layers(ROOT/'config/layer-contract.json'); inventory = core.auxiliary_inventory(ROOT, selected_disdi)
         dam = args.dam_context.resolve(); dam_proof = core.verify_dam(dam, core.dam_identity(ROOT, actual['sha256'], profile, options['tagCompatibility'], options['jtsGraphKeys']))
         java = java_executable(ROOT); sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
         if not java: raise ValueError('Initialize the pinned JDK')
@@ -158,9 +182,13 @@ def main():
                  ROOT/'config/layer-contract.json', ROOT/'config/source-credits.json', ROOT/'config/toolchain-lock.json', ROOT/'config/source-geometry-exceptions.json',
                  ROOT/'config/osm-area-rules.json', dam, Path(str(dam)+'.source.json'), ROOT/'vendor/rbt-schema/import/imposm_base.yml']
         paths.append(ROOT/'scripts/lib/graph_keys.py')
+        paths.append(ROOT/'scripts/lib/military_core.py')
+        if original_military:
+            paths += [ROOT/'config/disdi-source-preparation.json', Path(selected_disdi['rawPreparation']['path']), *military_core.runtime_paths(military['runtime'])]
         paths += sorted((ROOT/'vendor/rbt-schema/import/osm').glob('*.yml'))
         paths += [Path(row['path']) for group in inventory for row in [group['manifest'], *group['files']]]
-        pins = {str(p): sha(p) for p in paths}
+        paths = list(dict.fromkeys(Path(p).resolve() for p in paths))
+        pins = hash_paths(paths)
         signature = {'kind': 'country-core-family-v1', 'input': str(source), 'sourceSha256': actual['sha256'], 'parentSourceSha256': args.expected_parent_sha256,
                      'execution': execution, 'layers': layers, 'processingBounds': state['processingBounds'], 'bounds': emission, 'heap': args.heap, 'threads': args.threads,
                      'nodemapType': 'sortedtable', 'nodemapStorage': 'mmap', 'profileOptions': options, 'damContext': dam_proof,
@@ -169,6 +197,7 @@ def main():
                      'maximumOutputGiB': args.maximum_output_gib, 'maximumScratchGiB': args.maximum_scratch_gib,
                      'reserveFreeGiB': args.reserve_free_gib, 'additionalReservedGiB': args.additional_reserved_gib,
                      'output': str(output), 'workDirectory': str(work), 'pins': pins}
+        if original_military: signature['military'] = military
         digest = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
         if output.exists():
             old = read(receipt) if receipt.exists() else {}
@@ -176,6 +205,8 @@ def main():
                 raise ValueError('Existing core output has different/unverified provenance; use fresh paths')
             for item in old['artifacts']:
                 if sha(item['path']) != item['sha256']: raise ValueError('Core publication evidence changed')
+            if original_military:
+                core.publication_context(old, read(str(output)+'.build.json'), layers, sha(ROOT/'config/layer-contract.json'), sha(ROOT/'config/source-credits.json'))
             print('CACHED country core '+str(output), flush=True); return
         native = work/'native-run.json'
         if native.exists() and read(native).get('status') == 'running' and common.alive(read(native)['pid']): raise ValueError('Core child is still alive')
@@ -195,7 +226,7 @@ def main():
             if any((p.stat().st_size, p.stat().st_mtime_ns) != value for p, value in stats.items()): raise RuntimeError('Core source/helper/runtime changed')
         def check_pins():
             guard()
-            if sha(source) != actual['sha256'] or any(sha(p) != value for p, value in pins.items()): raise ValueError('Core frozen source/pins changed')
+            if sha(source) != actual['sha256'] or hash_paths(list(map(Path, pins))) != pins: raise ValueError('Core frozen source/pins changed')
         def stage(name, command, memory):
             resource = work/(name+'.memory.json')
             bounded = [sys.executable, ROOT/'scripts/run-windows-large-job.py', '--memory-mib', memory, '--seconds', args.maximum_seconds,
@@ -214,10 +245,11 @@ def main():
                      '--admin-path='+str(ROOT/'test-data/prepared/adapters/admin'), '--dam-context='+str(dam)]
         arguments += profile_arguments(options)
         arguments += execution_arguments(execution)
+        if original_military: arguments += military_core.source_arguments(selected_disdi)
         generate_resource = stage('generate', arguments, args.memory_mib)
         build_path = Path(str(output)+'.build.json'); build = read(build_path); metrics = performance/'metrics.json'
         core.verify_build(build, signature, inventory, sha(profile), sha(ROOT/'config/layer-contract.json'), sha(ROOT/'config/source-credits.json'))
-        verify_execution(build, execution)
+        native_artifacts = verify_execution(build, execution, signature)
         if read(metrics).get('exitCode') != 0: raise ValueError('Core generation metrics failed')
         report = work/'archive.validation.json'
         validate_resource = stage('validate', [java, '-Xmx2g', '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow', '-cp', str(profile)+os.pathsep+str(sdk), 'org.releasablebasemaptiles.rbt.ValidateArchive', output, report, '--threads', args.qa_threads], 4096)
@@ -226,6 +258,8 @@ def main():
         verify_parallel_qa(qa, execution)
         check_pins()
         artifacts = [controller, build_path, metrics, report, profile, manifest, generate_resource, validate_resource, work/'request.json']
+        if original_military:
+            artifacts += native_artifacts + [Path(row['snapshot']) for row in military['runtime']['files'].values()]
         write(receipt, {'status': 'validated-core-family-development', 'parityAccepted': False, 'signature': signature, 'signatureSha256': digest,
                         'execution': execution, 'output': str(output), 'outputBytes': output.stat().st_size, 'outputSha256': sha(output), 'auxiliaryInventory': inventory,
                         'sourceContext': state['spatialContext'], 'artifacts': [{'path': str(p), 'sha256': sha(p)} for p in artifacts], 'capacity': capacity, 'completedUtc': now()})

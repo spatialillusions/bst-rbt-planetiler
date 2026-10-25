@@ -60,7 +60,7 @@ def verify_country(source, state, parent, area_rules_sha):
     return actual
 
 
-def auxiliary_inventory(root):
+def auxiliary_inventory(root, disdi_override=None):
     """Verify every consumed file, including shapefile sidecars; no regional fallback."""
     root = Path(root); result = []
     def add(name, manifest, mode):
@@ -84,7 +84,8 @@ def auxiliary_inventory(root):
         result.append({'id': name, 'manifest': identity(manifest), 'files': files})
         return state
     for name in ['natural_earth_10m', 'disdi', 'ne_physical_centerlines']:
-        add(name, f'test-data/prepared/adapters/{name}/selected.source.json', 'selected')
+        if name == 'disdi' and disdi_override is not None: result.append(disdi_override)
+        else: add(name, f'test-data/prepared/adapters/{name}/selected.source.json', 'selected')
     admin = add('admin', 'test-data/prepared/adapters/admin/admin.source.json', 'selected')
     if {item['layer'] for item in admin['outputs']} != {f'adm{z}_{kind}' for z in range(3) for kind in ['line', 'label']}:
         raise ValueError('Core administrative adapter has incomplete ownership')
@@ -185,6 +186,18 @@ def publication_context(state, build, layers, contract, credits):
     for name in ['sourceSha256', 'parentSourceSha256']:
         if not re.fullmatch('[0-9a-f]{64}', signature.get(name, '')): raise ValueError('Core source identity missing')
     verify_build(build, signature, state['auxiliaryInventory'], build['profileArtifactSha256'], contract, credits)
+    if 'military' in signature:
+        from . import military_core
+        selected = next(group for group in state['auxiliaryInventory'] if group['id'] == 'disdi')
+        if signature['military'].get('source') != selected: raise ValueError('Signed military source differs from consumed inventory')
+        parent = selected.get('rawPreparation', {})
+        if pins.get(parent.get('path')) != parent.get('sha256') or not parent:
+            raise ValueError('Raw military preparation is not signed by its run')
+        required = military_core.verify_native(build, signature)
+        required += [Path(row['snapshot']) for row in signature['military']['runtime']['files'].values()]
+        evidence = {str(Path(item['path']).resolve()): item['sha256'] for item in state['artifacts']}
+        if any(evidence.get(str(path.resolve())) != sha(path) for path in required):
+            raise ValueError('Military publication lacks durable native/runtime evidence')
     return {'scope': 'complete-country-parent-input', 'sourceSha256': signature['sourceSha256'],
             'parentSourceSha256': signature['parentSourceSha256'], 'processingBounds': signature['processingBounds'],
             'emissionBounds': signature['bounds'], 'globalClosureProven': False, 'globalAuxiliaryContextVerified': True}
