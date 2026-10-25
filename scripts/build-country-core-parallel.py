@@ -19,6 +19,7 @@ import zipfile
 from lib import core_family as core
 from lib import graph_keys
 from lib import military_core
+from lib import hardware_policy
 from lib.country_osm import bounds, contains, read, sha
 from lib.java_toolchain import java_executable
 from lib.generated_files import apparent_bytes
@@ -104,8 +105,8 @@ def verify_execution(build, execution, signature=None):
     return []
 
 
-def hash_paths(paths):
-    with ThreadPoolExecutor(max_workers=4) as pool:
+def hash_paths(paths, threads=4):
+    with ThreadPoolExecutor(max_workers=threads) as pool:
         return dict(zip(map(str, paths), pool.map(sha, paths)))
 
 
@@ -123,13 +124,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--work-directory', type=Path, required=True)
     parser.add_argument('--bounds', help='Optional emission rectangle within the verified country processing bounds')
-    parser.add_argument('--heap', default='24g'); parser.add_argument('--threads', type=int, default=4)
+    parser.add_argument('--heap', default='24g'); parser.add_argument('--threads', type=hardware_policy.worker_argument, default='auto')
     parser.add_argument('--memory-mib', type=int, default=32768)
-    parser.add_argument('--join-threads', type=int, default=8)
-    parser.add_argument('--finish-render-threads', type=int, default=8)
-    parser.add_argument('--water-union-threads', type=int, default=8)
-    parser.add_argument('--geometry-native-workers', type=int, default=2)
-    parser.add_argument('--qa-threads', type=int, default=8)
+    parser.add_argument('--join-threads', type=hardware_policy.worker_argument, default='auto')
+    parser.add_argument('--finish-render-threads', type=hardware_policy.worker_argument, default='auto')
+    parser.add_argument('--water-union-threads', type=hardware_policy.worker_argument, default='auto')
+    parser.add_argument('--geometry-native-workers', type=hardware_policy.worker_argument, default='auto')
+    parser.add_argument('--qa-threads', type=hardware_policy.worker_argument, default='auto')
     parser.add_argument('--jts-graph-keys', choices=graph_keys.MODES, default='legacy')
     parser.add_argument('--military-mode', choices=military_core.MODES, default='legacy')
     parser.add_argument('--disdi-path', type=Path)
@@ -145,11 +146,10 @@ def main():
     args = parser.parse_args(); source = args.input.resolve(); work = generated(args.work_directory); output = generated(args.output)
     if work.is_relative_to(output) or output.is_relative_to(work) or output == source or not re.fullmatch('[0-9a-f]{64}', args.expected_parent_sha256):
         raise ValueError('Use separate core input/output/work and a pinned planet parent')
-    if not 1 <= args.threads <= 32 or not re.fullmatch('[1-9][0-9]*g', args.heap) or not 4096 <= args.memory_mib <= 45056 or int(args.heap[:-1])*1024 > args.memory_mib-2048 or not 30 <= args.maximum_seconds <= 86400:
+    if not re.fullmatch('[1-9][0-9]*g', args.heap) or not 4096 <= args.memory_mib <= 45056 or int(args.heap[:-1])*1024 > args.memory_mib-2048 or not 30 <= args.maximum_seconds <= 86400:
         raise ValueError('Invalid core heap/aggregate/deadline budget')
     if any(not 0 <= x <= 65536 for x in [args.minimum_host_free_mib, args.reserve_host_mib, args.reserve_other_mib]) or not 0 < args.maximum_output_gib <= 64 or not 0 < args.maximum_scratch_gib <= 128 or any(not 0 <= x <= 1024 for x in [args.reserve_free_gib, args.additional_reserved_gib]):
         raise ValueError('Invalid core host/disk capacity budget')
-    execution = execution_controls(args)
     options = profile_options(args.jts_graph_keys, args.military_mode)
     original_military = args.military_mode == 'original'
     if original_military and (args.disdi_path is None or args.disdi_manifest is None) or not original_military and (args.disdi_path is not None or args.disdi_manifest is not None):
@@ -167,6 +167,10 @@ def main():
         if controller.exists():
             if sha(controller) != sha(Path(__file__)): raise ValueError('Frozen controller differs; choose fresh work')
         else: shutil.copyfile(Path(__file__), controller)
+        hardware_path = work/'hardware-plan.json'
+        hardware = hardware_policy.resolve_arguments(args, hardware_path, args.memory_mib)
+        execution = execution_controls(args)
+        print('WORKERS '+json.dumps(hardware['selected'], sort_keys=True), flush=True)
         receipt = Path(str(output)+'.core.json'); manifest = Path(str(source)+'.source.json'); state = read(manifest)
         actual = core.verify_country(source, state, args.expected_parent_sha256, sha(ROOT/'config/osm-area-rules.json'))
         emission = bounds(list(map(float, args.bounds.split(',')))) if args.bounds else state['processingBounds']
@@ -183,12 +187,13 @@ def main():
                  ROOT/'config/osm-area-rules.json', dam, Path(str(dam)+'.source.json'), ROOT/'vendor/rbt-schema/import/imposm_base.yml']
         paths.append(ROOT/'scripts/lib/graph_keys.py')
         paths.append(ROOT/'scripts/lib/military_core.py')
+        paths += [ROOT/'scripts/lib/hardware_policy.py', hardware_path]
         if original_military:
             paths += [ROOT/'config/disdi-source-preparation.json', Path(selected_disdi['rawPreparation']['path']), *military_core.runtime_paths(military['runtime'])]
         paths += sorted((ROOT/'vendor/rbt-schema/import/osm').glob('*.yml'))
         paths += [Path(row['path']) for group in inventory for row in [group['manifest'], *group['files']]]
         paths = list(dict.fromkeys(Path(p).resolve() for p in paths))
-        pins = hash_paths(paths)
+        pins = hash_paths(paths, hardware['selected']['hash_threads'])
         signature = {'kind': 'country-core-family-v1', 'input': str(source), 'sourceSha256': actual['sha256'], 'parentSourceSha256': args.expected_parent_sha256,
                      'execution': execution, 'layers': layers, 'processingBounds': state['processingBounds'], 'bounds': emission, 'heap': args.heap, 'threads': args.threads,
                      'nodemapType': 'sortedtable', 'nodemapStorage': 'mmap', 'profileOptions': options, 'damContext': dam_proof,
@@ -196,7 +201,7 @@ def main():
                      'reserveHostMiB': args.reserve_host_mib, 'reserveOtherMiB': args.reserve_other_mib,
                      'maximumOutputGiB': args.maximum_output_gib, 'maximumScratchGiB': args.maximum_scratch_gib,
                      'reserveFreeGiB': args.reserve_free_gib, 'additionalReservedGiB': args.additional_reserved_gib,
-                     'output': str(output), 'workDirectory': str(work), 'pins': pins}
+                     'output': str(output), 'workDirectory': str(work), 'hardwarePlan': str(hardware_path), 'pins': pins}
         if original_military: signature['military'] = military
         digest = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
         if output.exists():
@@ -226,7 +231,7 @@ def main():
             if any((p.stat().st_size, p.stat().st_mtime_ns) != value for p, value in stats.items()): raise RuntimeError('Core source/helper/runtime changed')
         def check_pins():
             guard()
-            if sha(source) != actual['sha256'] or hash_paths(list(map(Path, pins))) != pins: raise ValueError('Core frozen source/pins changed')
+            if sha(source) != actual['sha256'] or hash_paths(list(map(Path, pins)), hardware['selected']['hash_threads']) != pins: raise ValueError('Core frozen source/pins changed')
         def stage(name, command, memory):
             resource = work/(name+'.memory.json')
             bounded = [sys.executable, ROOT/'scripts/run-windows-large-job.py', '--memory-mib', memory, '--seconds', args.maximum_seconds,
@@ -257,7 +262,7 @@ def main():
         if qa.get('status') != 'pass' or qa.get('errors') != 0 or qa.get('archiveBytes') != output.stat().st_size or not set(qa.get('layers', {})) <= set(layers): raise ValueError('Complete core archive QA failed')
         verify_parallel_qa(qa, execution)
         check_pins()
-        artifacts = [controller, build_path, metrics, report, profile, manifest, generate_resource, validate_resource, work/'request.json']
+        artifacts = [controller, hardware_path, build_path, metrics, report, profile, manifest, generate_resource, validate_resource, work/'request.json']
         if original_military:
             artifacts += native_artifacts + [Path(row['snapshot']) for row in military['runtime']['files'].values()]
         write(receipt, {'status': 'validated-core-family-development', 'parityAccepted': False, 'signature': signature, 'signatureSha256': digest,

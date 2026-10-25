@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
+from types import SimpleNamespace
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -21,6 +22,15 @@ family=load('graph_key_parallel_family','build-independent-family-parallel.py')
 core=load('graph_key_parallel_core','build-country-core-parallel.py')
 
 class GraphKeyModeTest(unittest.TestCase):
+    def test_independent_actual_worker_arguments_must_match_resolved_request(self):
+        args=SimpleNamespace(threads=16,join_threads=8,finish_render_threads=8,geometry_native_workers=2,job_memory_mib=16384)
+        build={'joinThreads':8,'finishRenderThreads':8,'geometryNativeWorkers':2,'commandArguments':[
+            '--threads=16','--join-threads=8','--finish-render-threads=8','--geometry-native-workers=2','--geometry-job-memory-mib=16384']}
+        family.verify_execution(build,args)
+        for argument in build['commandArguments']:
+            changed=copy.deepcopy(build);changed['commandArguments'].remove(argument)
+            with self.assertRaisesRegex(ValueError,'worker settings'):family.verify_execution(changed,args)
+
     def test_family_mode_defaults_explicit_command_and_actual_manifest_are_required(self):
         for mode in ['legacy','uniform']:
             parser=argparse.ArgumentParser();family.add_profile_options(parser)

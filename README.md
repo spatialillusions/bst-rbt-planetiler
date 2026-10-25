@@ -1,10 +1,12 @@
 # Planetiler RBT
 
+[Automatic worker selection and the Windows/Linux/offline handover](development-docs/hardware-portability-and-offline-plan.md) now guide fresh parallel core/family builds. On this 20-logical-processor host, an 8-GiB heap/16-GiB job selects 16 source, 8 geometry/QA and 2 native workers, with explicit overrides and a signed frozen plan. Actual automatic core/family builds preserve complete archive bytes. Full Linux native conversion and clean disconnected-machine acceptance remain planned work.
+
 The [complete Sweden development archive and visual gallery](development-docs/sweden-basemap-visual-qualification.md) now cover all 59 base layers and 70 image pairs across the five supplied styles. Original/US/source-context and scale acceptance remain open.
 
 Country-scale work follows [Sweden, Europe, then planet](development-docs/country-to-planet-validation.md). See the [current checkpoint](development-docs/current-checkpoint.md) for validated outputs and remaining acceptance gates.
 
-[Europe source preparation and higher-thread controls](development-docs/europe-admission-and-thread-budgets.md) are now underway. Actual 8/16/20-thread core builds preserve the entire archive; sixteen improves this regional trial while twenty adds little. Europe extraction uses sixteen explicitly recorded I/O threads. Complete Europe source audits and geometry-generation admission remain open.
+[Europe source preparation and higher-thread controls](development-docs/europe-admission-and-thread-budgets.md) preserve the entire archive in actual 8/16/20-thread core trials. The 40-GiB Europe extraction completed with zero missing node references, but required-member audits rejected publication for 21 distinct missing ways. Same-planet area/waterway dependency recovery and Europe generation admission remain open.
 
 A development implementation of the Releasable Basemap Tiles schema using Planetiler. The base converter targets the supplied RBT MBTiles' 59 non-contour layers and five TileServer GL styles. External contours and mountain peaks are an optional extension.
 

@@ -20,6 +20,8 @@ from lib.owned_process import run
 from lib.java_toolchain import java_executable
 from lib.generated_files import apparent_bytes
 from lib import graph_keys
+from lib import hardware_policy
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_family_source',ROOT/'scripts/prepare-independent-osm.py')
@@ -61,6 +63,15 @@ def verify_profile_options(build,options):
     if any(build.get(field)!=value for field,value in options.items()):raise ValueError('Generated profile options differ from the signed family request; use a compatible frozen profile')
     if '--jts-graph-keys='+options['jtsGraphKeys'] not in build.get('commandArguments',[]):raise ValueError('Generated graph-key mode command differs from signed request')
 
+
+def verify_execution(build,args):
+    expected={'joinThreads':args.join_threads,'finishRenderThreads':args.finish_render_threads,'geometryNativeWorkers':args.geometry_native_workers}
+    arguments={'--threads='+str(args.threads),'--join-threads='+str(args.join_threads),
+               '--finish-render-threads='+str(args.finish_render_threads),'--geometry-native-workers='+str(args.geometry_native_workers),
+               '--geometry-job-memory-mib='+str(args.job_memory_mib)}
+    if any(build.get(key)!=value for key,value in expected.items()) or not arguments<=set(build.get('commandArguments',[])):
+        raise ValueError('Actual family worker settings differ from the frozen request')
+
 def native_profile_pins(options):
     if options['landcoverUnion']!='geos' and options['landcoverSimplifier']!='postgis':return []
     return [ROOT/path for path in ['scripts/landcover-union-worker.py','scripts/lib/native_memory.py','config/geo-environment-win-64.lock','.tools/geo/python.exe','.tools/geo/python3.dll','.tools/geo/python312.dll','.tools/geo/Library/bin/geos_c.dll','.tools/geo/Library/bin/geos.dll']]
@@ -101,9 +112,9 @@ def main():
     parser.add_argument('--work-directory',type=Path,required=True)
     parser.add_argument('--expected-parent-sha256')
     parser.add_argument('--bounds',default='world')
-    parser.add_argument('--threads',type=int,default=4);parser.add_argument('--heap',default='2g')
-    parser.add_argument('--join-threads',type=int,default=8);parser.add_argument('--finish-render-threads',type=int,default=8)
-    parser.add_argument('--geometry-native-workers',type=int,default=2);parser.add_argument('--qa-threads',type=int,default=8)
+    parser.add_argument('--threads',type=hardware_policy.worker_argument,default='auto');parser.add_argument('--heap',default='2g')
+    parser.add_argument('--join-threads',type=hardware_policy.worker_argument,default='auto');parser.add_argument('--finish-render-threads',type=hardware_policy.worker_argument,default='auto')
+    parser.add_argument('--geometry-native-workers',type=hardware_policy.worker_argument,default='auto');parser.add_argument('--qa-threads',type=hardware_policy.worker_argument,default='auto')
     parser.add_argument('--job-memory-mib',type=int,default=32768)
     parser.add_argument('--nodemap-type',choices=['sparsearray','sortedtable'],default='sparsearray')
     parser.add_argument('--maximum-output-gib',type=float,default=2);parser.add_argument('--maximum-scratch-gib',type=float,default=8)
@@ -111,15 +122,13 @@ def main():
     add_profile_options(parser)
     args=parser.parse_args();source=args.input.resolve();output=generated(args.output);work=generated(args.work_directory)
     options=profile_options(args)
-    if any(not 1<=value<=32 for value in [args.join_threads,args.finish_render_threads,args.qa_threads]) or not 1<=args.geometry_native_workers<=8 or not 64<=args.job_memory_mib<=49152:raise ValueError('Invalid shared worker/job budgets')
-    execution={'joinThreads':args.join_threads,'finishRenderThreads':args.finish_render_threads,'geometryNativeWorkers':args.geometry_native_workers,'qaThreads':args.qa_threads,'jobMemoryMiB':args.job_memory_mib}
-    if output.is_relative_to(work) or source==output or not 1<=args.threads<=32 or not __import__('re').fullmatch(r'[1-9][0-9]*[gm]',args.heap):raise ValueError('Invalid independent job paths/worker budget')
+    if not 64<=args.job_memory_mib<=49152:raise ValueError('Invalid shared worker/job budgets')
+    if output.is_relative_to(work) or source==output or not __import__('re').fullmatch(r'[1-9][0-9]*[gm]',args.heap):raise ValueError('Invalid independent job paths/worker budget')
     if not 0<args.maximum_output_gib<=64 or not 0<args.maximum_scratch_gib<=128 or not 0<=args.reserve_free_gib<=1024 or not 0<=args.additional_reserved_gib<=1024:raise ValueError('Invalid independent job capacity budgets')
     work.mkdir(parents=True,exist_ok=True);output.parent.mkdir(parents=True,exist_ok=True)
     profile=work/'frozen-profile.jar';graph_keys.require_profile(profile)
     recipe=preparer.family_recipe(args.family,read(ROOT/'config/independent-osm-families.json'),ROOT/'config/osm-area-rules.json')
-    source_manifest=Path(str(source)+'.source.json');state=read(source_manifest);initial=source.stat();source_sha=sha(source)
-    validate_source(state,args.family,recipe,initial.st_size,source_sha,args.expected_parent_sha256)
+    source_manifest=Path(str(source)+'.source.json')
     with common.lock(work/'manager.lock'),common.lock(Path(str(output)+'.family.lock')):
         native=work/'native-run.json'
         if native.exists():
@@ -135,6 +144,13 @@ def main():
         if controller.exists():
             if sha(controller)!=sha(Path(__file__)):raise ValueError('Frozen controller differs; retain evidence and select fresh work/output')
         else:shutil.copyfile(Path(__file__),controller)
+        hardware_path=work/'hardware-plan.json'
+        preset='landcover' if options['landcoverUnion']=='geos' or options['landcoverSimplifier']=='postgis' else 'core'
+        hardware=hardware_policy.resolve_arguments(args,hardware_path,args.job_memory_mib,preset)
+        execution={'joinThreads':args.join_threads,'finishRenderThreads':args.finish_render_threads,'geometryNativeWorkers':args.geometry_native_workers,'qaThreads':args.qa_threads,'jobMemoryMiB':args.job_memory_mib}
+        print('WORKERS '+json.dumps(hardware['selected'],sort_keys=True),flush=True)
+        state=read(source_manifest);initial=source.stat();source_sha=sha(source)
+        validate_source(state,args.family,recipe,initial.st_size,source_sha,args.expected_parent_sha256)
         sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=java_executable(ROOT)
         if not java:raise ValueError('Initialize the pinned JDK')
         pins=[Path(__file__),controller,ROOT/'scripts/geometry-kernel-worker.py',ROOT/'scripts/lib/generated_files.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
@@ -142,8 +158,11 @@ def main():
         pins += sorted(p for p in (ROOT/'vendor/rbt-schema/import/osm').rglob('*') if p.is_file())
         pins += native_profile_pins(options)
         pins.append(ROOT/'scripts/lib/graph_keys.py')
-        identities={str(p):sha(p) for p in pins}
-        signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'nodemapType':args.nodemap_type,'bounds':args.bounds,'output':str(output),'workDirectory':str(work),'profileOptions':options,'execution':execution}
+        pins += [ROOT/'scripts/lib/hardware_policy.py',hardware_path]
+        def hash_pins():
+            with ThreadPoolExecutor(max_workers=hardware['selected']['hash_threads']) as pool:return dict(zip(map(str,pins),pool.map(sha,pins)))
+        identities=hash_pins()
+        signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'nodemapType':args.nodemap_type,'bounds':args.bounds,'output':str(output),'workDirectory':str(work),'profileOptions':options,'execution':execution,'hardwarePlan':str(hardware_path)}
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();receipt=Path(str(output)+'.family.json')
         if output.exists():
             old=read(receipt) if receipt.exists() else {}
@@ -162,14 +181,14 @@ def main():
             if apparent_bytes(work)+apparent_bytes(performance)>scratch:raise RuntimeError('Independent family scratch budget exceeded')
             if output.exists() and output.stat().st_size>maximum:raise RuntimeError('Independent family output budget exceeded')
         def check_pins():
-            if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns or any(sha(p)!=identities[str(p)] for p in pins):raise RuntimeError('Independent source/config/code identity changed')
+            if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns or hash_pins()!=identities:raise RuntimeError('Independent source/config/code identity changed')
         environment=os.environ.copy();environment['RBT_HEAP']=args.heap;environment['RBT_PROFILE_ARTIFACT']=str(profile)
         arguments=['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',ROOT/'scripts/Measure-Rbt.ps1','-RunId',run_id,'--layers='+','.join(recipe['completeLayers']),'--osm-path='+str(source),'--output='+str(output),'--bounds='+args.bounds,'--minzoom='+str(recipe.get('minzoom',9)),'--maxzoom='+str(recipe.get('maxzoom',13)),'--threads='+str(args.threads),'--nodemap-type='+args.nodemap_type,'--nodemap-storage=mmap']
         arguments += profile_arguments(options)+['--join-threads='+str(args.join_threads),'--finish-render-threads='+str(args.finish_render_threads),'--geometry-native-workers='+str(args.geometry_native_workers),'--geometry-job-memory-mib='+str(args.job_memory_mib)]
         run(arguments,work,'generate',environment,guard,ROOT);check_pins()
         build=Path(str(output)+'.build.json');metrics=performance/'metrics.json';build_state=read(build)
         verify_profile_options(build_state,options)
-        if any(build_state.get(field)!=execution[field] for field in ['joinThreads','finishRenderThreads','geometryNativeWorkers']):raise ValueError('Actual geometry execution differs from request')
+        verify_execution(build_state,args)
         if build_state.get('status')!='partial-development' or build_state.get('processingFailures')!=0 or build_state.get('sdkGeometryFailureCount')!=0 or build_state.get('profileArtifactSha256')!=sha(profile) or build_state.get('osmSourceSha256')!=source_sha or build_state.get('osmParentSourceSha256')!=state['parentSourceSha256'] or set(build_state.get('enabledLayers',[]))!=set(recipe['completeLayers']) or read(metrics).get('exitCode')!=0:raise ValueError('Independent generation provenance/processing gate failed')
         report=work/'archive.validation.json'
         run([java,'-Xmx2g','--enable-native-access=ALL-UNNAMED','--sun-misc-unsafe-memory-access=allow','-cp',str(profile)+os.pathsep+str(sdk),'org.releasablebasemaptiles.rbt.ValidateArchive',output,report,'--threads',str(args.qa_threads)],work,'validate',environment,guard,ROOT)
@@ -178,7 +197,7 @@ def main():
         check_pins();guard()
         if sha(source)!=source_sha:raise ValueError('Independent source changed during generation')
         native_artifacts=native_evidence(build_state,identities,sha(profile))
-        evidence=[{'path':str(path),'sha256':sha(path)} for path in [build,metrics,report,source_manifest,profile,controller,*native_artifacts]]
+        evidence=[{'path':str(path),'sha256':sha(path)} for path in [build,metrics,report,source_manifest,profile,controller,hardware_path,*native_artifacts]]
         write(receipt,{'status':'validated-family-development','parityAccepted':False,'execution':execution,'signatureSha256':digest,'signature':signature,'family':args.family,'sourceSelection':state['sourceSelection'],'parentSourceSha256':state['parentSourceSha256'],'output':str(output),'outputBytes':output.stat().st_size,'outputSha256':sha(output),'artifacts':evidence,'capacity':capacity,'completedUtc':now()})
         print('READY independent family '+str(output),flush=True)
 
