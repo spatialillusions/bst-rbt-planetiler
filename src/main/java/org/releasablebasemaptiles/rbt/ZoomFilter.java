@@ -13,9 +13,18 @@ public final class ZoomFilter {
     if (expression instanceof Boolean result) return result;
     if (!(expression instanceof List<?> args) || args.isEmpty()) throw new IllegalArgumentException("Invalid filter " + expression);
     String op = args.getFirst().toString();
-    if (op.equals("all")) return args.subList(1, args.size()).stream().allMatch(e -> matches(e, properties, zoom));
-    if (op.equals("any")) return args.subList(1, args.size()).stream().anyMatch(e -> matches(e, properties, zoom));
-    if (op.equals("none")) return args.subList(1, args.size()).stream().noneMatch(e -> matches(e, properties, zoom));
+    if (op.equals("all")) {
+      for (int i = 1; i < args.size(); i++) if (!matches(args.get(i), properties, zoom)) return false;
+      return true;
+    }
+    if (op.equals("any")) {
+      for (int i = 1; i < args.size(); i++) if (matches(args.get(i), properties, zoom)) return true;
+      return false;
+    }
+    if (op.equals("none")) {
+      for (int i = 1; i < args.size(); i++) if (matches(args.get(i), properties, zoom)) return false;
+      return true;
+    }
     if (op.equals("!")) return !matches(args.get(1), properties, zoom);
     String key = args.get(1).toString();
     Object actual = key.equals("$zoom") ? zoom : properties.get(key);
@@ -26,8 +35,11 @@ public final class ZoomFilter {
     return switch (op) {
       case "==" -> equals;
       case "!=" -> !equals;
-      case "in" -> args.subList(2, args.size()).stream().anyMatch(v -> equal(actual, v));
-      case "!in" -> args.subList(2, args.size()).stream().noneMatch(v -> equal(actual, v));
+      case "in", "!in" -> {
+        boolean found = false;
+        for (int i = 2; i < args.size(); i++) if (equal(actual, args.get(i))) { found = true; break; }
+        yield op.equals("in") == found;
+      }
       case ">", ">=", "<", "<=" -> {
         if (!(actual instanceof Number a) || !(expected instanceof Number b)) yield false;
         int cmp = Double.compare(a.doubleValue(), b.doubleValue());

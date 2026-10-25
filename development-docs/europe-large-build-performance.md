@@ -1,5 +1,7 @@
 # Europe large-build capacity and performance
 
+**Measured optimization update:** [CPU profile and filter controls](europe-cpu-profile-and-filter-optimization.md) captures 26,952 execution samples, identifies inclusive zoom-filter cost of 33.56% in one window, and verifies an allocation-reducing loop implementation. All **279 isolated Java tests**, a **1,186,905-case** baseline comparison and **byte-identical actual synthetic archives** pass. The approximately 2.50× evaluator microbenchmark gain is not a whole-build speedup claim. The live Europe baseline remains on its original frozen artifact; Maven/regional adoption controls remain open. The two known malformed Europe relations are absent from the separate LC source, so they require no LC waiver.
+
 25 October 2026. User priority: run substantial Europe/planet builds here and measure what takes time, resource limits and opportunities to improve performance. Monthly cross-project orchestration is deferred; its handover is in `D:\GitHub\bst-mapbundle-pipeline\development-docs\monthly-build-handover.md`.
 
 ## Scope and known source admission
