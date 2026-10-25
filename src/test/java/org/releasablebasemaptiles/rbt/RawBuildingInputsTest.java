@@ -49,5 +49,24 @@ class RawBuildingInputsTest {
     write(catalog,catalogState);state.withObject("pins").put("catalogSha256",sha(catalog));state.put("scope","global");state.set("processingBounds",json.valueToTree(List.of(-180,-90,180,90)));write(manifest,state);
     assertThrows(IllegalArgumentException.class,()->RawBuildingInputs.load(manifest,new Envelope(-180,180,-85,85),root));
   }
+  @Test void acceptsSharedOvertureRootAndRejectsCatalogTraversal() throws Exception {
+    fixture();Path original=root.resolve("test-data/overture"),shared=root.resolve("shared/Overture");
+    Files.createDirectories(shared.getParent());Files.move(original,shared);
+    if(System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("win")) {
+      String quoteOriginal="'"+original.toString().replace("'","''")+"'";
+      String quoteShared="'"+shared.toString().replace("'","''")+"'";
+      var process=new ProcessBuilder("powershell.exe","-NoProfile","-Command",
+          "New-Item -ItemType Junction -Path "+quoteOriginal+" -Target "+quoteShared+" | Out-Null").redirectErrorStream(true).start();
+      String output=new String(process.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+      assertEquals(0,process.waitFor(),output);
+    } else Files.createSymbolicLink(original,shared);
+    var selected=RawBuildingInputs.load(manifest,new Envelope(1,2,1,2),root);
+    assertEquals(List.of(shared.resolve("a.parquet").toRealPath()),selected.paths());
+    RawBuildingInputs.verifyUnchanged(List.of(selected.provenance()));
+    var modified=(ObjectNode)json.readTree(catalog.toFile());
+    ((ObjectNode)modified.withArray("entries").get(0)).put("path","overture/../../shared/Overture/a.parquet");
+    write(catalog,modified);state.withObject("pins").put("catalogSha256",sha(catalog));write(manifest,state);
+    assertTrue(assertThrows(IllegalArgumentException.class,()->RawBuildingInputs.load(manifest,new Envelope(1,2,1,2),root)).getMessage().contains("escapes"));
+  }
   com.fasterxml.jackson.databind.JsonNode MapToNode(Map<String,Object> value){return json.valueToTree(value);}
 }

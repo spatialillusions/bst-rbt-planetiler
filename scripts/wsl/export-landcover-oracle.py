@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--socket', type=Path, required=True)
     parser.add_argument('--layers', required=True)
+    parser.add_argument('--kind',choices=['landcover','parks'],default='landcover')
     parser.add_argument('--bundle', action='store_true', help='Run the original selected-layer bundler and metadata writer')
     args = parser.parse_args()
     if sys.platform != 'linux' or os.getuid() == 0:
@@ -36,8 +37,9 @@ def main():
     if args.socket.resolve() != work / 'socket' or os.environ.get('PGHOST') != str(work / 'socket'):
         raise ValueError('Exporter socket differs from the private case')
     layers = args.layers.split(',')
-    if not layers or len(set(layers)) != len(layers) or set(layers) - {'landcover_polygon', 'landcover_label'}:
-        raise ValueError('Select explicit distinct land-cover export layers')
+    allowed={'park_polygon'} if args.kind=='parks' else {'landcover_polygon','landcover_label'}
+    if not layers or len(set(layers)) != len(layers) or set(layers) - allowed:
+        raise ValueError('Select explicit distinct export layers for the requested scope')
     sys.path.insert(0, str(args.abt / 'abtv2-tools'))
     from abt.export.tile_layer_model import TileLayer
     from abt.export.exporter import export_layer
@@ -54,7 +56,7 @@ def main():
                   user=pwd.getpwuid(os.getuid()).pw_name, password='', database='oracle', log_path=root / 'logs')
     if parse_dsn(pg.uri).get('host') != str(args.socket):
         raise ValueError('Original exporter URI does not resolve to the private socket')
-    reporter = RunReporter(run_id='bounded-landcover-oracle', command='original-abt-selected-layer-export')
+    reporter = RunReporter(run_id='bounded-'+args.kind+'-oracle', command='original-abt-selected-layer-export')
     receipt = root / 'execution.json'
     report = {'status': 'running', 'originalAbtPerLayerExporter': True, 'entireAbtOrchestratorExecuted': False,
               'adapterSha256': sha(Path(__file__)), 'selectedLayers': layers, 'layers': [], 'bundleExecuted': False, 'parityAccepted': False}
@@ -90,7 +92,7 @@ def main():
             directory = root / 'bundled'
             directory.mkdir()
             bundle = Bundler(bundled_dir=directory, tile_layers=tile_layers,
-                             metadata=_load_metadata(args.abt / 'rbt-schema'), package_name='landcover.mbtiles')
+                             metadata=_load_metadata(args.abt / 'rbt-schema'), package_name=args.kind+'.mbtiles')
             if len(bundle.tile_list) != len(tile_layers):
                 raise RuntimeError('Original bundle omitted a selected exported layer')
             report['bundle'] = {'command': bundle.tile_join_cmd, 'metadataSourceSha256': sha(args.abt / 'rbt-schema/tile-metadata/metadata.py')}

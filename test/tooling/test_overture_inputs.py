@@ -2,8 +2,10 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -16,6 +18,27 @@ spec.loader.exec_module(module)
 
 
 class RawOvertureTests(unittest.TestCase):
+    def test_shared_directory_is_allowed_but_traversal_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/'project';shared=Path(directory)/'geodata/Overture'
+            shared.mkdir(parents=True);(root/'test-data').mkdir(parents=True)
+            alias=root/'test-data/overture'
+            if os.name=='nt':
+                literal=lambda path:"'"+str(path).replace("'","''")+"'"
+                subprocess.run(['powershell.exe','-NoProfile','-Command',
+                    f'New-Item -ItemType Junction -Path {literal(alias)} -Target {literal(shared)} | Out-Null'],check=True,capture_output=True)
+            else:alias.symlink_to(shared,target_is_directory=True)
+            source=shared/'a.parquet';source.write_bytes(b'shared source fixture')
+            entry={'id':'a','path':'overture/a.parquet','url':'https://example.invalid/a','expectedBytes':source.stat().st_size}
+            Path(str(source)+'.source.json').write_text(json.dumps({'status':'complete','url':entry['url'],
+                'bytes':entry['expectedBytes'],'sha256':hashlib.sha256(source.read_bytes()).hexdigest()}))
+            catalog=root/'catalog.json';catalog.write_text(json.dumps({'overtureRelease':'frozen','entries':[entry]}))
+            result=module.prepare(root,[entry],catalog,root/'test-output/shared.json',[0,0,1,1],'shared')
+            self.assertEqual(str(source.resolve()),result['files'][0]['path'])
+            for bad in ['overture/../../escape','../escape','other/a.parquet']:
+                with self.assertRaisesRegex(ValueError,'escapes'):
+                    module.prepare(root,[{**entry,'path':bad}],catalog,root/'test-output/rejected.json',[0,0,1,1],'bad')
+
     def test_hash_cache_recovery_scope_and_corruption(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

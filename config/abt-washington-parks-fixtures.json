@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "washington-parks",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          2999110,
+          7399196,
+          21062691
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/washington-parks.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 14305,
+          "sha256": "0b5e7925ace0e21197b35a886fa52f404382b92dc9dd75435f3a4b34f5c59a93"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Complete raw Washington park graphs for independently executed original normal import, park SQL and selected-layer export. Reference snapshot and tile-order attribution remain open."
+    }
+  ]
+}

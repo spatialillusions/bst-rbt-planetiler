@@ -46,9 +46,17 @@ def _prepare(root, entries, catalog_file, output, bounds, scope):
         raise ValueError('Preserve prior manifest and choose a fresh output for changed inputs')
     files = []
     for index, entry in enumerate(entries, 1):
-        path = (root / 'test-data' / entry['path']).resolve()
-        if not path.is_relative_to((root / 'test-data').resolve()):
-            raise ValueError('Catalog path escapes test-data')
+        # The Overture directory may be a project alias to a shared dataset.
+        # Allow that one canonical root, while rejecting traversal and nested
+        # links escaping it. Preserve historical manifests instead of rewriting
+        # their original absolute paths when storage is relocated.
+        relative = Path(entry['path'])
+        if (relative.is_absolute() or '..' in relative.parts or
+                not relative.parts or relative.parts[0] != 'overture'):
+            raise ValueError('Catalog path escapes the Overture root')
+        path = (root / 'test-data' / relative).resolve()
+        if not path.is_relative_to((root / 'test-data/overture').resolve()):
+            raise ValueError('Catalog path escapes the Overture root')
         sidecar = Path(str(path) + '.source.json')
         if not path.is_file() or not sidecar.is_file():
             raise ValueError('Finish pinned download first: ' + entry['id'])

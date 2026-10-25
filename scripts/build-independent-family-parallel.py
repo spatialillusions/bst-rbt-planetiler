@@ -63,6 +63,10 @@ def verify_profile_options(build,options):
     if any(build.get(field)!=value for field,value in options.items()):raise ValueError('Generated profile options differ from the signed family request; use a compatible frozen profile')
     if '--jts-graph-keys='+options['jtsGraphKeys'] not in build.get('commandArguments',[]):raise ValueError('Generated graph-key mode command differs from signed request')
 
+def verify_source_review_policy(build,expected):
+    if build.get('sourceExceptionConfigSha256')!=expected:
+        raise ValueError('Independent source-review policy was ignored/differs')
+
 
 def verify_execution(build,args):
     expected={'joinThreads':args.join_threads,'finishRenderThreads':args.finish_render_threads,'geometryNativeWorkers':args.geometry_native_workers}
@@ -159,6 +163,7 @@ def main():
         pins += native_profile_pins(options)
         pins.append(ROOT/'scripts/lib/graph_keys.py')
         pins += [ROOT/'scripts/lib/hardware_policy.py',hardware_path]
+        pins.append(ROOT/'config/source-geometry-exceptions.json')
         def hash_pins():
             with ThreadPoolExecutor(max_workers=hardware['selected']['hash_threads']) as pool:return dict(zip(map(str,pins),pool.map(sha,pins)))
         identities=hash_pins()
@@ -188,6 +193,7 @@ def main():
         run(arguments,work,'generate',environment,guard,ROOT);check_pins()
         build=Path(str(output)+'.build.json');metrics=performance/'metrics.json';build_state=read(build)
         verify_profile_options(build_state,options)
+        verify_source_review_policy(build_state,identities[str(ROOT/'config/source-geometry-exceptions.json')])
         verify_execution(build_state,args)
         if build_state.get('status')!='partial-development' or build_state.get('processingFailures')!=0 or build_state.get('sdkGeometryFailureCount')!=0 or build_state.get('profileArtifactSha256')!=sha(profile) or build_state.get('osmSourceSha256')!=source_sha or build_state.get('osmParentSourceSha256')!=state['parentSourceSha256'] or set(build_state.get('enabledLayers',[]))!=set(recipe['completeLayers']) or read(metrics).get('exitCode')!=0:raise ValueError('Independent generation provenance/processing gate failed')
         report=work/'archive.validation.json'

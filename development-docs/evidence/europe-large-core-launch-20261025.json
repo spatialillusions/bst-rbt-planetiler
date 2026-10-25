@@ -1,0 +1,130 @@
+{
+  "kind": "live-europe-core-admission-observation-v1",
+  "status": "running-not-completed",
+  "observedUtc": "2026-10-25T14:02:18.384869+00:00",
+  "toolSession": 87979,
+  "controllerPid": 19728,
+  "sourceSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+  "javaTests": 273,
+  "damTargets": 171324,
+  "damEnvelopes": 289810,
+  "damSemanticConservation": "pass",
+  "heapGiB": 24,
+  "aggregateCapGiB": 32,
+  "workerSelections": {
+    "finish_render_threads": 8,
+    "geometry_native_workers": 2,
+    "hash_threads": 4,
+    "io_threads": 16,
+    "join_threads": 8,
+    "qa_threads": 8,
+    "threads": 16,
+    "water_union_threads": 8
+  },
+  "liveWork": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1",
+  "note": "Source/profile/review/context admission and sampled active process only; no completed Europe core/QA/composition or planet claim. Revalidate live process creation identity and command before acting.",
+  "artifacts": [
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\0-launch.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\launch.json",
+      "bytes": 5966,
+      "sha256": "bd3105dc4df96fcddec7234cad90944e0bad7c7dcafd49fd4e283cd7e2919c4b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\1-state.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\state.json",
+      "bytes": 36556,
+      "sha256": "83da749549bada135cb023719fd142a8fb55870c0780d22ac2d9372c88f1f8e8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\2-native-run.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\core\\native-run.json",
+      "bytes": 3796,
+      "sha256": "3b169fc76738f2c6ab15847dd1ea03c3a6ecf068c401a048f71362d8252ecd8a"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\3-generate.memory.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\core\\generate.memory.json",
+      "bytes": 4723,
+      "sha256": "65d3adbcf641f53c82085ff9bc6de32abb8951f83524cb3c805531aeaa99bfc6"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\4-request.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\core\\request.json",
+      "bytes": 32819,
+      "sha256": "64b7e5fdad5b5ee6d4168308c4fbd2ccee1aacb1b4f2deee15cb7781ed732c06"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\5-hardware-plan.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\core\\hardware-plan.json",
+      "bytes": 1110,
+      "sha256": "c8c49acb1f9b66d6577b0a8a8ba0fe7326f4cd789bdb1b2ab05c0b1e51d105ee"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\6-capacity.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\core\\capacity.json",
+      "bytes": 239,
+      "sha256": "1f497da5261e3a86872dba45ad197f74885446139bbe269ac0606ed5878b09f8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\7-qualification.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v49-europe-core-admission\\qualification.json",
+      "bytes": 257884,
+      "sha256": "f982e6c4fb65c5a0c86a59dfb6579fcda22a1f809b1facbcc19767353c655dc5"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\8-junit.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v49-europe-core-admission\\junit.log",
+      "bytes": 5223034,
+      "sha256": "ad9fda3c03dda6fbad3f957bb1cea84c7ab110758b590d6dac992f5d8e8c30d3"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\9-isolated.resource.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-build-qualification-v1\\isolated.resource.json",
+      "bytes": 2338,
+      "sha256": "b2bb9865f26d94959ee99bba4dbad5a722e7c8b44495c79979ed7e8f390ed12a"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\10-verification.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-dam-context-v3\\verification.json",
+      "bytes": 9099,
+      "sha256": "1bc6421c65d86640b79984b5124a8a561d7290c74411d96722483720b466ca15"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\11-resource.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-dam-context-v3\\resource.json",
+      "bytes": 2109,
+      "sha256": "581ddebc28bf8445aa35dfbfdb7fecfb0ae11d519dd820899a9c7de8f9fbe67a"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\12-semantic-comparison-v3.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-dam-context-v3\\semantic-comparison-v3.json",
+      "bytes": 984,
+      "sha256": "e9eb11e32c77a0da7349ee2150e2adbb3c894dcc961b80e48b61484a89a0d529"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\13-source-geometry-exceptions.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\config\\source-geometry-exceptions.json",
+      "bytes": 24785,
+      "sha256": "f56f7a68dd59e73d909ce5c3b642039e5448778e629bd3c2447b0619c788bef9"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\14-SourceGeometryReviewsTest.java",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\src\\test\\java\\org\\releasablebasemaptiles\\rbt\\SourceGeometryReviewsTest.java",
+      "bytes": 4884,
+      "sha256": "60ca368bc42035c02710221a8d73a69d36b8f949493ea529c3f1c9d751ff0678"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\15-verification.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-known-source-review-v1\\verification.json",
+      "bytes": 772,
+      "sha256": "98fb89f90995a2265f5222b22cf345f1318c3da0a307adc067db7508553049f6"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-large-core-v1\\admission-evidence\\16-europe-large-build-performance.md",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\development-docs\\europe-large-build-performance.md",
+      "bytes": 9688,
+      "sha256": "b7edfe9e4c98d490f96d2e5ac3e0ca85dd79ad3f71c4825dd8c8f46059f0e2e6"
+    }
+  ]
+}

@@ -255,6 +255,39 @@
       "evidence": "development-docs/washington-partial-source-review.md",
       "acceptance": "Exact-input development source review only. Preserve original partial geometry and explicit diagnostics; no changed-input, Europe/planet or release-parity waiver. Unknown partial rings still reject.",
       "nativeFixturePbfSha256": "cec31c7fd4daf7fa1cdf1fcc7eff000fc89aa057fdaf73b0a81700be7c3d9374"
+    },
+    {
+      "inputSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+      "source": "osm",
+      "type": "relation",
+      "id": 19671106,
+      "errorContains": "error building multipolygon 19671106: 1 unclosed rings discarded while retaining 4 closed rings",
+      "reason": "Complete five-way/35-node raw dam graph. Actual pinned normal ABT-generated Imposm water-polygon import retains a valid nonempty 27-point polygon. Both Planetiler and Imposm assembly modes followed by the actual geographic dam-context repair match the independent original EWKB at 1e-14 world tolerance, before and after diagnostic review.",
+      "evidence": "development-docs/europe-dam-source-review.md",
+      "acceptance": "Exact finite Europe input and relation/diagnostic only. Preserve the retained polygon and explicit partial-ring audit. No global-input, arbitrary-geometry or release-parity waiver; unknown partial rings still reject.",
+      "nativeFixturePbfSha256": "d63355446b7b580b4c616b158c9caaf473e6e4a2efefbab57edcbae5630534db"
+    },
+    {
+      "inputSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+      "source": "osm",
+      "type": "relation",
+      "id": 10626307,
+      "errorContains": "error building multipolygon 10626307: no rings to process after fixing",
+      "reason": "Exact Europe extraction is byte-identical to the independently reviewed Swedish complete raw graph: 50 nodes, five ways, two relations, every metadata/tag/coordinate/ordered member equal. Actual pinned original Imposm assembly rejects this relation with linestrings do not form ring. No valid original polygon is omitted by adopting the exact SDK diagnostic.",
+      "evidence": "development-docs/europe-large-build-performance.md",
+      "acceptance": "Exact finite Europe parent and relation-specific GeometryException only. No full-planet, changed-snapshot, unrelated-error or release-parity waiver. Unknown failures remain fatal.",
+      "equivalentSubgraphSha256": "d5cddc99e9c38bf7d2fbe71eed9622e2ad4d030be74e372cf4973b3de68f2d89"
+    },
+    {
+      "inputSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+      "source": "osm",
+      "type": "relation",
+      "id": 20082614,
+      "errorContains": "error building multipolygon 20082614: no rings to process after fixing",
+      "reason": "Exact Europe extraction is byte-identical to the independently reviewed Swedish complete raw graph: 50 nodes, five ways, two relations, every metadata/tag/coordinate/ordered member equal. Actual pinned original Imposm assembly rejects this relation with linestrings do not form ring. No valid original polygon is omitted by adopting the exact SDK diagnostic.",
+      "evidence": "development-docs/europe-large-build-performance.md",
+      "acceptance": "Exact finite Europe parent and relation-specific GeometryException only. No full-planet, changed-snapshot, unrelated-error or release-parity waiver. Unknown failures remain fatal.",
+      "equivalentSubgraphSha256": "d5cddc99e9c38bf7d2fbe71eed9622e2ad4d030be74e372cf4973b3de68f2d89"
     }
   ]
 }

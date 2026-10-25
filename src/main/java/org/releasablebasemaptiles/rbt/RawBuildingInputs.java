@@ -43,12 +43,17 @@ public final class RawBuildingInputs {
     for(var entry:frozen.path("entries"))if(entry.path("format").asText().equals("geoparquet"))entries.put(entry.path("id").asText(),entry);
     var paths=new ArrayList<Path>();var files=new ArrayList<Map<String,Object>>();var ids=new java.util.HashSet<String>();long total=0;
     Path dataRoot=root.resolve("test-data").toRealPath();
+    Path overtureRoot=dataRoot.resolve("overture").toRealPath();
     for(var file:state.path("files")) {
       String id=file.path("id").asText();var entry=entries.get(id);
       if(entry==null || !ids.add(id))throw new IllegalArgumentException("Unknown/duplicate raw Overture catalog member: "+id);
-      Path expected=dataRoot.resolve(entry.path("path").asText()).toRealPath();
+      Path relative=Path.of(entry.path("path").asText());
+      if(relative.isAbsolute()||!relative.startsWith("overture")||
+          java.util.stream.StreamSupport.stream(relative.spliterator(),false).anyMatch(part->part.toString().equals("..")))
+        throw new IllegalArgumentException("Raw Overture catalog path escapes its shared root: "+id);
+      Path expected=dataRoot.resolve(relative).toRealPath();
       Path path=Path.of(file.path("path").asText()).toRealPath();
-      if(!path.startsWith(dataRoot)||!path.equals(expected))throw new IllegalArgumentException("Raw Overture member path differs from catalog: "+id);
+      if(!path.startsWith(overtureRoot)||!path.equals(expected))throw new IllegalArgumentException("Raw Overture member path differs from catalog: "+id);
       if(!file.path("sha256").asText().matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Raw Overture member needs verified SHA: "+id);
       Path download=Path.of(path+".source.json");var source=json.readTree(download.toFile());
       if(!source.path("status").asText().equals("complete")||!source.path("url").asText().equals(entry.path("url").asText())||!source.path("sha256").asText().equals(file.path("sha256").asText())||!sha(download).equals(file.path("downloadManifestSha256").asText()))

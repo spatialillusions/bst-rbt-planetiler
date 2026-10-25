@@ -1,0 +1,1230 @@
+{
+  "kind": "overture-shared-storage-and-update-qualification-v1",
+  "status": "pass",
+  "createdUtc": "2026-10-25T13:44:46.625687+00:00",
+  "physicalStore": "D:/geodata/Overture",
+  "sourceFiles": 512,
+  "verifiedBytes": 276863520053,
+  "migrationFiles": 1024,
+  "offlineDownloadedBytes": 0,
+  "automaticWorkers": 5,
+  "pythonTests": 184,
+  "javaTestsEachBuild": 272,
+  "linuxFocusedTests": 14,
+  "linuxObservation": {
+    "command": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu",
+      "--cd",
+      "/mnt/d/GitHub/bst-rbt-planetiler",
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "test/tooling",
+      "-p",
+      "test_overture*.py",
+      "-v"
+    ],
+    "exitCode": 0,
+    "seconds": 3.619,
+    "toolChunk": "8d0f52"
+  },
+  "isolatedProfileSha256": "437b297d892f027ee3b0404b66fec3c1b20e3055ec1b153d205fe2ad5a1870a1",
+  "mavenProfileSha256": "56205b3ba8e8ed04e66a4445b2295d73e0624558e2b0821bbb43a45948203f35",
+  "changedProductionClasses": [
+    "org/releasablebasemaptiles/rbt/RawBuildingInputs.class"
+  ],
+  "actualRegistrationFilesEachBuild": 512,
+  "latestObservedRelease": "2026-10-21.0",
+  "latestDownloadBytes": 276943764116,
+  "latestAcquired": false,
+  "monthlyPolicy": "Latest available sources; exact versions recorded per run; future separate orchestrator explicitly deferred",
+  "nextPriority": "Instrumented Europe/planet generation and measured performance",
+  "artifacts": [
+    {
+      "originalPath": "D:\\geodata\\migrations\\overture-shared-storage-20261025-v1\\after.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0000-after.json",
+      "bytes": 312550,
+      "sha256": "7ca1fabeb796095c4d92a3e14ea7acb90c4e3971163bf84fee1d603f5e667e1f"
+    },
+    {
+      "originalPath": "D:\\geodata\\migrations\\overture-shared-storage-20261025-v1\\before.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0001-before.json",
+      "bytes": 312408,
+      "sha256": "78836c8b60c245bbceb7375728df18f83d5c9b0623129649119121bb700c7b93"
+    },
+    {
+      "originalPath": "D:\\geodata\\migrations\\overture-shared-storage-20261025-v1\\inventory.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0002-inventory.py",
+      "bytes": 1836,
+      "sha256": "9adec377097fadea8a2147fefc519f13bd851028aeaa10ad2f79d05c77a4dbe7"
+    },
+    {
+      "originalPath": "D:\\geodata\\migrations\\overture-shared-storage-20261025-v1\\move.ps1",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0003-move.ps1",
+      "bytes": 2099,
+      "sha256": "40016f1447644fa80fc4ff7ec3e2c161f3dbde2e887daaf7e93e82b0312c64bc"
+    },
+    {
+      "originalPath": "D:\\geodata\\Overture\\updates\\sync-2026-10-25T133311580989+0000-a8ef47e1.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0004-sync-2026-10-25T133311580989+0000-a8ef47e1.json",
+      "bytes": 136484,
+      "sha256": "5ba542e7baf3bb748e11d57f540d701328613a1a0d4d8825310b0d1e56b90f31"
+    },
+    {
+      "originalPath": "D:\\geodata\\README.md",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0005-README.md",
+      "bytes": 3659,
+      "sha256": "5113d151ed30ffb9ee321548f5d99fdc425e1ecfd0e36dcc4616ef2a77fd2e84"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\development-docs\\overture-storage-and-monthly-updates.md",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0006-overture-storage-and-monthly-updates.md",
+      "bytes": 16894,
+      "sha256": "3ea9d0a008d33f1c6b35766f68dd469fa5183c6854de0f0827af2293bd4ff599"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-geodata-storage.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0007-audit-geodata-storage.py",
+      "bytes": 3831,
+      "sha256": "f1c074208a2e5704468270489e767a6e994f15bf07fe4fc3baa8f9219b09fb0b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-nga-coverage.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0008-audit-nga-coverage.py",
+      "bytes": 1941,
+      "sha256": "fe2a515c590c8a486343ab39a881513d78a128a7c134051bce0b8b94c90de6a2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-osm-relations.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0009-audit-osm-relations.py",
+      "bytes": 10413,
+      "sha256": "f83ab5ae89939ae37e4921a14df6ed9baca562a1dd744cb9bce4b315c55d6b4c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-sweden-readiness.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0010-audit-sweden-readiness.py",
+      "bytes": 5569,
+      "sha256": "15170d39dd1de2b5720277b3e686e82a799d45225f72e75d88e341c7a60ce18f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\audit-us-validation-sources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0011-audit-us-validation-sources.py",
+      "bytes": 6341,
+      "sha256": "d3c4d424640982d31761bf56cbde58e01532ca62e9f66b89f013191b9214ac8c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-building-shards.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0012-build-building-shards.py",
+      "bytes": 15926,
+      "sha256": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0013-build-country-core-parallel.py",
+      "bytes": 22041,
+      "sha256": "6e979773a4d70b24a20a5f48d88eec986866fe9866e101c36b06ddf73a2b2848"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0014-build-country-core.py",
+      "bytes": 14708,
+      "sha256": "35351dbb5e3e763034c25d1cc66c887ea16419df3ab7ae0946c6ee52e855a59e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-independent-family-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0015-build-independent-family-parallel.py",
+      "bytes": 19588,
+      "sha256": "70dc3f8e002072753d3a2990fcf742df7217473fafbfe2f236fd674a54b398fa"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-independent-family.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0016-build-independent-family.py",
+      "bytes": 13563,
+      "sha256": "dd12b9f0960cf2204ffbb97945dd6aaa66a3b7bf1b0f38e7e5facb2d03648503"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-tiny-polygon-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0017-build-tiny-polygon-oracle.py",
+      "bytes": 8072,
+      "sha256": "671b26bc213c101bcd3a7b790a935ac3d6d9fc9738caf9da7cc1f820467a0f82"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-wagyu-kernel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0018-build-wagyu-kernel.py",
+      "bytes": 6234,
+      "sha256": "f24ec8a5986d018b5f882874ef2f7b8452c4151c2d097f0ccc29021db5277520"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\capture-geos-normalization-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0019-capture-geos-normalization-oracle.py",
+      "bytes": 4434,
+      "sha256": "6c80ec64e9244bf0c197c57b9364be2b8edb03091ae3fa69773c8b622b817ebe"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-country-merge-inputs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0020-check-country-merge-inputs.py",
+      "bytes": 1981,
+      "sha256": "c79fcf9dc3c38be7ccf1218af52d5ffbe9fc2002d806a0ce70f424fbdfef2296"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-areas.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0021-check-osm-areas.py",
+      "bytes": 2238,
+      "sha256": "592a55075d4ebfdbb030215f19e9674fa4288853d119f7506eaaa24a505eb481"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-context.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0022-check-osm-context.py",
+      "bytes": 8101,
+      "sha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\check-osm-rivers.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0023-check-osm-rivers.py",
+      "bytes": 2508,
+      "sha256": "e207bd2dd81d8076e9bf3fa6e0c4bce81552c5f6795f01342ccc712f4e1adf7e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\compare-hydrographic-rows.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0024-compare-hydrographic-rows.py",
+      "bytes": 2710,
+      "sha256": "4a3380560cdac2871a32fc2e8e85b1757c4d2c30e9cd120a8e53203cf6377e5a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\compare-landcover-threading.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0025-compare-landcover-threading.py",
+      "bytes": 7603,
+      "sha256": "8a5c9fe30cd9dfff676d666d8c293ca8d4a2ec81ad3578cf5a0bdfcc8fab0c40"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\compare-ocean-source-captures.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0026-compare-ocean-source-captures.py",
+      "bytes": 8332,
+      "sha256": "7a4316ba16bfb910dc8a13feb88574e6e167478026beeab4b9ab9d501e62dc8b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\complete-country-members.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0027-complete-country-members.py",
+      "bytes": 17947,
+      "sha256": "0fa45e1393815098326ee577ec8dff58fcdb147703830d08980bb495822d4190"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\create-building-shard-fixture.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0028-create-building-shard-fixture.py",
+      "bytes": 4589,
+      "sha256": "72e67e51780a269ddb246b4de6e97cb3c933d82ffb5f7a7e0dd71edf1894ea83"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-member-gaps.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0029-diagnose-country-member-gaps.py",
+      "bytes": 7792,
+      "sha256": "282f6b7ff2c431a1ba779cb3f4091a8f4eb96c4961720e5f2c316490fab453c0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\diagnose-country-members-batched.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0030-diagnose-country-members-batched.py",
+      "bytes": 11991,
+      "sha256": "dbe4a78b81f5dc90c7c197c8b6733ba53cd6704cecef18e06ae8e1eaa4118b0c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\export-building-owners.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0031-export-building-owners.py",
+      "bytes": 15360,
+      "sha256": "dbe05912973c4acdfb8ea37a7c0277e8e804ce109bd6636284ab04cc13f049e9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\generate-tiny-polygon-controls.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0032-generate-tiny-polygon-controls.py",
+      "bytes": 8719,
+      "sha256": "34500181bbb9b01e64e77f2642481c5f5b44d42fe3d1417f89f81e08f898f40c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-wagyu-worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0033-geometry-kernel-wagyu-worker.py",
+      "bytes": 3566,
+      "sha256": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0034-geometry-kernel-worker.py",
+      "bytes": 3999,
+      "sha256": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\get-nga-rest.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0035-get-nga-rest.py",
+      "bytes": 10148,
+      "sha256": "4fa1127c1a21e444328747089b8d2cad63228c0d22c48d58d9d41199b12736c7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\hardware-plan.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0036-hardware-plan.py",
+      "bytes": 907,
+      "sha256": "284cf64af8855a0e0fa4d824ccd06f7c915ad6e38710e5d2686e6f86b7145e8e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\landcover-union-worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0037-landcover-union-worker.py",
+      "bytes": 9356,
+      "sha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_java_migration.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0038-building_java_migration.py",
+      "bytes": 4256,
+      "sha256": "91f81f8312103bf6a3758f539949782b00c5f1b7b51bf68dbc2ae7498cc65733"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_owner_export.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0039-building_owner_export.py",
+      "bytes": 13184,
+      "sha256": "de2531ab2271bfdaab9ef7536163f19b0a343dcf0c9fdd533736cd0453646d94"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_relocation.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0040-building_relocation.py",
+      "bytes": 2862,
+      "sha256": "eefa88660847aee420aed6398187b24645029801f40e01f0712b761e0ea67ebf"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0041-building_shards.py",
+      "bytes": 11374,
+      "sha256": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0042-core_family.py",
+      "bytes": 14655,
+      "sha256": "66d23098d0cd8a7e9ef5f1a9509f3f13975c3d4e4aae33930fffb771678ca6d1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_completion.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0043-country_completion.py",
+      "bytes": 3076,
+      "sha256": "c86c27367a5226009c87d9e1c8466c16c365264e161fc5a6b02b039036e912ad"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0044-country_osm.py",
+      "bytes": 5259,
+      "sha256": "dc5435a2d91e67b03f4f2e7d6a769d8982f770e52a56d9e5f93429fe0faccf48"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\family_proofs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0045-family_proofs.py",
+      "bytes": 11530,
+      "sha256": "b975c9316dcd5cb4b7f288c9c4fc8de60882ba8c872dd2969e1fb648ccc3f791"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\generated_files.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0046-generated_files.py",
+      "bytes": 560,
+      "sha256": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\geodesy.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0047-geodesy.py",
+      "bytes": 4055,
+      "sha256": "3e92ee4b103bdc77262167b705070cf34461096483110deb6c353da4befe4909"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\graph_keys.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0048-graph_keys.py",
+      "bytes": 1021,
+      "sha256": "697e0bc6498b3526fb2a2d18154b6bfdd0c59f8afce51feb0377265b229999fa"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\hardware_policy.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0049-hardware_policy.py",
+      "bytes": 12615,
+      "sha256": "24852034d40d058eb171ca9bd02a131ef193fab670affa6062ff613f6431941b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0050-java_toolchain.py",
+      "bytes": 838,
+      "sha256": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain_portable.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0051-java_toolchain_portable.py",
+      "bytes": 1215,
+      "sha256": "2a76deef923a8dc60713d4dce62397e20702ab47bd7790d718b065235bdfa0f5"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\member_gap_inventory.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0052-member_gap_inventory.py",
+      "bytes": 7474,
+      "sha256": "79d553df305b2b49d84f82f841c58b31dbfaaf9578ccaed6defb3475bb30fef4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\military_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0053-military_core.py",
+      "bytes": 17471,
+      "sha256": "d7ea01aab0c6c198bb876e3da99ab48e3ce999699ffd15f95314c7b3aabe39a6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\native_memory.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0054-native_memory.py",
+      "bytes": 2626,
+      "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\oracle_resources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0055-oracle_resources.py",
+      "bytes": 2710,
+      "sha256": "cedcaf957fb1288523baa92fc8c0131cb3f2ad6591153c6538000f22a2c09609"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_stac.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0056-overture_stac.py",
+      "bytes": 3181,
+      "sha256": "3eee95eecec11b1eafafdbe186a49e58e350d45890ca078f4efd18d7874caddf"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_updates.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0057-overture_updates.py",
+      "bytes": 21882,
+      "sha256": "cf05bd65b9f059d9c713ab6084367020d76c6979fe73d4016dbf4907a24e06d0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0058-owned_process.py",
+      "bytes": 2204,
+      "sha256": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\storage_paths.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0059-storage_paths.py",
+      "bytes": 798,
+      "sha256": "6894675d8dd8f284a1bc8078235062c490a80da72ba9432d0b120bd91b7bfc45"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\wagyu_kernel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0060-wagyu_kernel.py",
+      "bytes": 6324,
+      "sha256": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0061-windows_job.py",
+      "bytes": 4060,
+      "sha256": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0062-windows_large_job.py",
+      "bytes": 2378,
+      "sha256": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\merge-independent-families-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0063-merge-independent-families-parallel.py",
+      "bytes": 11727,
+      "sha256": "d9b5c9eb2eb8df5d29618d3a1b46e50e5688657d5995aa4a014da9174431421b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\merge-independent-families.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0064-merge-independent-families.py",
+      "bytes": 9876,
+      "sha256": "f9024fd302f622e11bc0697faa3ffb0512a71659ad0a436bdd731504ca8ac6ba"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\migrate-building-shared-java.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0065-migrate-building-shared-java.py",
+      "bytes": 13000,
+      "sha256": "4e93a5ce0f9a5f86a689502a2685a8b1e70ff926c93b50402b4b524d7c3f5963"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\oracle-building-areas.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0066-oracle-building-areas.py",
+      "bytes": 2067,
+      "sha256": "191897a090e19539d1ccc2871284847c5ba07813af8809aef796a6adfb6c0cae"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\oracle-tokyo-coalescing.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0067-oracle-tokyo-coalescing.py",
+      "bytes": 4361,
+      "sha256": "f1df86ddadda9d6203ab58500c3da283abc7c8225b7d2fb2d54ead8a8f4445b0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-admin.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0068-prepare-admin.py",
+      "bytes": 15003,
+      "sha256": "b3e8800d95f938143210f06d8d104825b466f0b6600b663b447ffcfc72259e1b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0069-prepare-base-osm.py",
+      "bytes": 11266,
+      "sha256": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-country-osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0070-prepare-country-osm.py",
+      "bytes": 12359,
+      "sha256": "3df87dae951adafeb2add12d15a82d572f2b58113e9d576265f0c9f3bfa49026"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-dam-targets.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0071-prepare-dam-targets.py",
+      "bytes": 7770,
+      "sha256": "280273282c334dc48d753e278902661f1b7b9cf3a72370d0fe153f7340036a1c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-disdi-source.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0072-prepare-disdi-source.py",
+      "bytes": 12348,
+      "sha256": "0789ff254a61d8a677af36245bd7135b1744c104354d19816538d78c6eb20176"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0073-prepare-global-places.py",
+      "bytes": 9348,
+      "sha256": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-hydrographic-case-output.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0074-prepare-hydrographic-case-output.py",
+      "bytes": 4595,
+      "sha256": "fb07d73a774063d1e97b3b12cb86a58a1fda4d294672ff1d5cef13330b16418a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-hydrographic-oracle-case.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0075-prepare-hydrographic-oracle-case.py",
+      "bytes": 7516,
+      "sha256": "9c4f40cfb72330f645b759f8d881cb715f31e558a6546ab7c9956d6ad8e6deb0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-hydrographic.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0076-prepare-hydrographic.py",
+      "bytes": 11818,
+      "sha256": "40561a4edde520df4cd99c55522a1beee63ecc31b70a877a6e789562878865d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-independent-osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0077-prepare-independent-osm.py",
+      "bytes": 10309,
+      "sha256": "44ab3d05de23202c1aea7e70bab93260a00a400fe1aae62adfad39332b905731"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-linear-disdi.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0078-prepare-linear-disdi.py",
+      "bytes": 5251,
+      "sha256": "9d3ee98559935c0c1fb9846b2b89a9f5ae4786524aba8de069042e028a5f8b83"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-overture-inputs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0079-prepare-overture-inputs.py",
+      "bytes": 6789,
+      "sha256": "fc94daf6e52ca9a249cfb439fca2d20b536d9a00c1c07320d1a8b3fcdd423649"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-overture-region.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0080-prepare-overture-region.py",
+      "bytes": 4987,
+      "sha256": "f9fdeb6d29ea967da42bc08043e79f63b3730f29d9731ae7ce7df2c023000d5b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-sources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0081-prepare-sources.py",
+      "bytes": 11087,
+      "sha256": "8ee94b8e102d77247ee83088b6a3aa8ccb476a7d5e54f5d60c0add02654c926d"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-vector-adapters-parallel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0082-prepare-vector-adapters-parallel.py",
+      "bytes": 12353,
+      "sha256": "e8b2bcd23263900b0d0f8e315d85df77ff39b040c18d0d18ab2fcc3fb45cf5dd"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-vector-adapters.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0083-prepare-vector-adapters.py",
+      "bytes": 4916,
+      "sha256": "6f17b82733e044a8d3db6e5478bcaef2305e398987a994a8ace99ed21e6318f1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\qualify-archive-threading.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0084-qualify-archive-threading.py",
+      "bytes": 5711,
+      "sha256": "29bf365f45fe132dfb08e70ec4294d79c18086713936f534714ceb818c9a9543"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\qualify-ocean-trace-agent.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0085-qualify-ocean-trace-agent.py",
+      "bytes": 10551,
+      "sha256": "5061dc32ba752f8a7320f9caa02ace3c4397aeb730a40cb01eb957e1b94a78b2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\qualify-parallel-stages.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0086-qualify-parallel-stages.py",
+      "bytes": 8659,
+      "sha256": "1f92f60859064831877c2a7250dee90b5be2db498c228b3199d5ac812f94b325"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\relocate-building-assembly.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0087-relocate-building-assembly.py",
+      "bytes": 9007,
+      "sha256": "e280be00ecc1dbbb309810b3d2a52938da37e355b1c32102dc3cebb3a0fc81c2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\repair-coalesced.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0088-repair-coalesced.py",
+      "bytes": 5175,
+      "sha256": "aa91ac823353f23fdf59df7365155af16f0007b0f11f667a27195b01ab33fbf5"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\replay-water-connectivity.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0089-replay-water-connectivity.py",
+      "bytes": 4700,
+      "sha256": "0fbb3f9ac1e0105d9840389c625428349abe6a2d6c173c444b0774fff7bda7c1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\replay-water-unions.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0090-replay-water-unions.py",
+      "bytes": 7005,
+      "sha256": "3ba20637d777eaf8f23eb59ebbc0eb5341e1772e0e09b968c303c48b96eb5c44"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0091-run-windows-large-job.py",
+      "bytes": 6222,
+      "sha256": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-memory-bounded.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0092-run-windows-memory-bounded.py",
+      "bytes": 2656,
+      "sha256": "e283ba6a82324a3862602cac1311d6a8f737d9a98cfc600e9d02e036d9a99d7a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\select-landcover-oracle-neighborhood.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0093-select-landcover-oracle-neighborhood.py",
+      "bytes": 8801,
+      "sha256": "329d4bb83a33865d675366e7669c5d30d8e2d1e9691af8540380b9af3cb5951a"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\stage-abt-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0094-stage-abt-oracle.py",
+      "bytes": 9740,
+      "sha256": "51cf72c1617b3123bc33ecf732bb9863ae67689da9991a75cbbbac15d8f21723"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\sync-overture.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0095-sync-overture.py",
+      "bytes": 1781,
+      "sha256": "9131e23416d19140e84a7d95a19f6dc2a3ac6f227a46162fdd8a539c0da88592"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\verify-geodata-storage.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0096-verify-geodata-storage.py",
+      "bytes": 4007,
+      "sha256": "2c2e8fc1d17acf936b39a41696404357416f834633466cdb0dfdd488ee66a4cb"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\verify-source-subgraphs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0097-verify-source-subgraphs.py",
+      "bytes": 2057,
+      "sha256": "3a66abec2e52828b495a2d07c69dc550df06528cae475cac7523290210eaa927"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\capture-polygon-import-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0098-capture-polygon-import-oracle.py",
+      "bytes": 7926,
+      "sha256": "92a4c2d147f36e73314372631d2bedfe42d7b22a982b7608f72098dd89d41a2c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\capture-polygon-simplification-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0099-capture-polygon-simplification-oracle.py",
+      "bytes": 6790,
+      "sha256": "1c920e24181a7be063a9d366729b7ba84a32be4035629dec7c9cac6b70cec4d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\cgroup-entry.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0100-cgroup-entry.py",
+      "bytes": 560,
+      "sha256": "1e2d55ecf97ef084ed943458743cddd69f46f18bf3165404c0e24d2e9bc21ae8"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\export-hydrographic-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0101-export-hydrographic-oracle.py",
+      "bytes": 7020,
+      "sha256": "a2f1b402aeb066a9b1940b711da01252d69c240be8810fe3fad27f54bafa22ad"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\export-landcover-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0102-export-landcover-oracle.py",
+      "bytes": 7201,
+      "sha256": "ff91f87246f5e2107faf2aebeb9b63db8805c87a2dedc443481395e0f0835785"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\export-military-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0103-export-military-oracle.py",
+      "bytes": 7064,
+      "sha256": "179f6573751514bc93ced9386acc29c872655e35a96d378b8510f24976535fa0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\import-hydrographic-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0104-import-hydrographic-oracle.py",
+      "bytes": 2950,
+      "sha256": "89f1fbf62998d4fc81a061f2b5e2e356dd9bcff4f254e0e577ee6e277454ede6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\landcover-cascade-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0105-landcover-cascade-oracle.py",
+      "bytes": 4061,
+      "sha256": "c115a863d7f4c6d17855263331172c3cfd11054a104387cb4cf784207149b3dc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\landcover-row-summary.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0106-landcover-row-summary.py",
+      "bytes": 2327,
+      "sha256": "a9573ab3bd352a8dc106c9f74c742df9c267ce53e360b4db260ed62a10274931"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-cgroup-bounded.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0107-run-cgroup-bounded.py",
+      "bytes": 8439,
+      "sha256": "27cc2bb41de3c6c19d620c9f7a97cbb7105b90308d9b80c450493d2230662431"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-hydrographic-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0108-run-hydrographic-oracle.py",
+      "bytes": 13981,
+      "sha256": "6c89d7de1610fa8ff68af1668705d1ffff99f3dcd749b588b093728940fefac7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-imposm-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0109-run-imposm-oracle.py",
+      "bytes": 27410,
+      "sha256": "fe45706d7ee0b5c4a5c1ce711daf97e7170145f644675b394ff6d8d5e7ebeb47"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\wsl\\run-military-oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0110-run-military-oracle.py",
+      "bytes": 12009,
+      "sha256": "067cf567ecd5488b8d00af951051610517ff93046d8e15df49c3357d83034fe4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\src\\main\\java\\org\\releasablebasemaptiles\\rbt\\RawBuildingInputs.java",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0111-RawBuildingInputs.java",
+      "bytes": 10203,
+      "sha256": "c27e589706cb3cecccfee88dbaeca235986d05401152c06c5345704bc62631da"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\src\\test\\java\\org\\releasablebasemaptiles\\rbt\\RawBuildingInputsTest.java",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0112-RawBuildingInputsTest.java",
+      "bytes": 5791,
+      "sha256": "08844e5edf9fee7bede60eac6b09c7dbd534c84ac069309813b568ffc697b7e0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_abt_oracle_staging.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0113-test_abt_oracle_staging.py",
+      "bytes": 5104,
+      "sha256": "08768e0882cdb6cf7ff0b366e43ee71917d11bd7585bea5a904a14496e12bcca"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_auxiliary_downloads.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0114-test_auxiliary_downloads.py",
+      "bytes": 5448,
+      "sha256": "80df7833d79a38f2a0370a7fab94a69cde8e0bddb3f43c021f644d75906877e4"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_base_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0115-test_base_osm.py",
+      "bytes": 6735,
+      "sha256": "71dd9466b2cebf779d379ebba18fc5bcd66df47bf06bbe1267a05d7553af29e9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_java_migration.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0116-test_building_java_migration.py",
+      "bytes": 5377,
+      "sha256": "5fc34345e31330c702f3780bb46e8afe47932f518452e64ecdaf3a04515c4537"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_owner_export.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0117-test_building_owner_export.py",
+      "bytes": 12563,
+      "sha256": "c782bfefb5a0512f0fe8beb21a5c4abde643fd25d7d7e32889ace11c47159101"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_relocation.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0118-test_building_relocation.py",
+      "bytes": 4379,
+      "sha256": "13d01e3549e9fa78ffef99d92b282f2531c34ebae827c460109a9c87cb7ac3fc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_shard_lifecycle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0119-test_building_shard_lifecycle.py",
+      "bytes": 2865,
+      "sha256": "69888629d471e5d00e653ce9099f3bf738bd097a88b41bd154578144c6697863"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_building_shards.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0120-test_building_shards.py",
+      "bytes": 5828,
+      "sha256": "16ce1182b7df218bfd2b2ffccda255e1346ee92af2fc2d000dcacef1091ecc46"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_completion.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0121-test_country_completion.py",
+      "bytes": 9423,
+      "sha256": "746ef6a760cab966425041323f92390d5dfba9ea6979d7e0dea05380badd7caf"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0122-test_country_core.py",
+      "bytes": 14746,
+      "sha256": "23c62cdd83637bb2359ea46a1bb36f55acc3d23edf57723e030073e9e82ae743"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_io.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0123-test_country_io.py",
+      "bytes": 1381,
+      "sha256": "40704109931a74965d095a015aca1f837c25d2cf01755ed8693f4560b10034a9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_member_gaps.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0124-test_country_member_gaps.py",
+      "bytes": 4641,
+      "sha256": "975373cfc7d5a9e099efbba9aff182871a26038761e23998968655fd0915a076"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_country_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0125-test_country_osm.py",
+      "bytes": 6720,
+      "sha256": "8be0b11079e667fa6d53d29540c1a99455aab907abbb6bc7521de628d653a9d7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_dam_targets.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0126-test_dam_targets.py",
+      "bytes": 5059,
+      "sha256": "d3f8953b4a29160b6960980206922c1e439778c256106f8f571f083fa7b6727e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_disdi_source.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0127-test_disdi_source.py",
+      "bytes": 3533,
+      "sha256": "85c54f9ddf0fcbda9bb2e0c5bf570f2dd377320ffa75ab4c2f4fffa1c2334663"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_family_proofs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0128-test_family_proofs.py",
+      "bytes": 7485,
+      "sha256": "83cfa6b97c6993179b01051d6cadf3291dcad08c5c37d74673b86ad9c7de7452"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_generated_files.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0129-test_generated_files.py",
+      "bytes": 1434,
+      "sha256": "356533bdbe4c0d5e676bce9311ba78cc7de19c26f3c7209c575c3e1105934c21"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_global_places.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0130-test_global_places.py",
+      "bytes": 4131,
+      "sha256": "af75a8f88439a850a6100da7758ede2ff6f04380c7e4244f9c35a43fd3f1e22d"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_graph_key_mode.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0131-test_graph_key_mode.py",
+      "bytes": 5867,
+      "sha256": "dfa5bca9be9e3c55d2ff4b0fc2d9f5e05c09df6873b5472e874cf9020933cf62"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_hardware_policy.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0132-test_hardware_policy.py",
+      "bytes": 8418,
+      "sha256": "953bb4821208702f4888fa4f39900c7725c2818dcefa5022bc5627b5d8cb8e1c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_hydrographic_oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0133-test_hydrographic_oracle.py",
+      "bytes": 6299,
+      "sha256": "1c0ff0894ef11fc04b27d9929c1aed1ebf6ed3f51ae108b8e22895428c29b570"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_independent_family.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0134-test_independent_family.py",
+      "bytes": 6608,
+      "sha256": "3df8a10057546cad59d5e688fa2b5fe8166475fe7c7da01eb0eeee1f931da2e8"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_independent_osm.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0135-test_independent_osm.py",
+      "bytes": 6458,
+      "sha256": "3cdc7e70ee2bfe5ebdbb943cee03835121e37cd2a7368a139d90014d8f45a85f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_java_toolchain.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0136-test_java_toolchain.py",
+      "bytes": 1964,
+      "sha256": "7e5b81ac130519aa72cde96f353288c80fe8367053adc93051869077229769b6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_oracle_neighborhood.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0137-test_landcover_oracle_neighborhood.py",
+      "bytes": 4287,
+      "sha256": "2ec81121f46573289fd263f053c2bb8333ecadcce8d949e18a5458a27b1daf66"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_row_summary.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0138-test_landcover_row_summary.py",
+      "bytes": 1931,
+      "sha256": "1fe9826c4116dfdedcb6429a178627015fd1688791faac196d75c88ab24cc1b2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_source.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0139-test_landcover_source.py",
+      "bytes": 3805,
+      "sha256": "08068615f2776de604e186f6a7474d971c1eb65d3ea00d592b89e2bb17d5155b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_threading.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0140-test_landcover_threading.py",
+      "bytes": 3610,
+      "sha256": "5a15cb34347d38de7a18972bcfbd2add14124e1cfe97f87b8cb247d69b468c5f"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_landcover_union_worker.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0141-test_landcover_union_worker.py",
+      "bytes": 2979,
+      "sha256": "a23389e3ed4f5229209b127f674a61266ec8b8f0a97460a9368c2891c2ab8545"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_large_windows_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0142-test_large_windows_job.py",
+      "bytes": 7467,
+      "sha256": "6f1980b5174974425cf96324c6967b753b24c1b643012cc9c71a5fbdad95eaca"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_member_gap_batch.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0143-test_member_gap_batch.py",
+      "bytes": 10574,
+      "sha256": "bdffe09f3d7e5280979d3a63bc36405cb20d8b3166493b7d23db290e3501c2f7"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_military_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0144-test_military_core.py",
+      "bytes": 14156,
+      "sha256": "1e00df541f7642b24811e788de7aa2631484d855d5601e2d1abb10704db9f81b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_military_oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0145-test_military_oracle.py",
+      "bytes": 3504,
+      "sha256": "67334d01bc5e15163fc4686d64187d9b41254e012c16ed1c19ab512a51e810e0"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_native_receipt_publication.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0146-test_native_receipt_publication.py",
+      "bytes": 4409,
+      "sha256": "2d12b810b7f826bd87d1c4eb6d7cd8d822feee94662042522cfd46ac0dcd2628"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_nga_rest.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0147-test_nga_rest.py",
+      "bytes": 4718,
+      "sha256": "7bf5e6db393fbfaaf0e3db16d4e7b4cec5b3616c4004915d0d923c5c0ab4a241"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_ocean_capture_comparison.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0148-test_ocean_capture_comparison.py",
+      "bytes": 2861,
+      "sha256": "50f8a32ffd3d00e94871f7a8f6883a47d65da39e1272c6db344660e10a637ef9"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_oracle_resources.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0149-test_oracle_resources.py",
+      "bytes": 2175,
+      "sha256": "d610e3c0e918173e5624f14db72f284252697e1b6860538896448059a6a064e6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_osm_relation_audit.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0150-test_osm_relation_audit.py",
+      "bytes": 3141,
+      "sha256": "d8438fd92b5d0a98472e0e94b06e06c495f22c6020fadb35488bb50977933722"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_overture_inputs.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0151-test_overture_inputs.py",
+      "bytes": 4640,
+      "sha256": "f6e79eeb2240c5f2d89d4faf14cf81f41aff105ed2a210da108df68fc14105e1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_overture_updates.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0152-test_overture_updates.py",
+      "bytes": 12221,
+      "sha256": "d87f33f7bebcd1e40a6b4a06669be8c8ef6f46e1daf1ebd651a4a744d980f6c5"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_parallel_country_core.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0153-test_parallel_country_core.py",
+      "bytes": 3273,
+      "sha256": "8915c20b3fafa697c31f51ae3c25746572867d36dbe611c534d03b1238d12834"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_parallel_vector_adapters.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0154-test_parallel_vector_adapters.py",
+      "bytes": 2668,
+      "sha256": "d3da9a1ca2eb5670814985d90bdb1914d0fe3fda71157415b67e905eaaed1f39"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_storage_paths.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0155-test_storage_paths.py",
+      "bytes": 2047,
+      "sha256": "4b800f7a2e49c70c30938bab14ff484d3af11d1cb23cc88335f568dd37d88f1c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_tiny_polygon_oracle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0156-test_tiny_polygon_oracle.py",
+      "bytes": 2221,
+      "sha256": "37c05e84d942ce3e29f97affd1384a48a7699e505608c33182370add6260a25b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_wagyu_kernel.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0157-test_wagyu_kernel.py",
+      "bytes": 3359,
+      "sha256": "4698d658000126238de369f682a329bcddc52236252cacd9785c401c21215f82"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_windows_memory_job.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0158-test_windows_memory_job.py",
+      "bytes": 3450,
+      "sha256": "5eec2335ed7f73e4978bd04d3bb28e74efe71ea09ea5c96c2717ea2d994ff23b"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-current-release-check-v1\\catalog.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0159-catalog.json",
+      "bytes": 324366,
+      "sha256": "0f57bb74217d7e5979df8c7b9c9379a0871995a8c3d709c57e56e2b5d0062e8e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-current-release-check-v1\\objects-0000.xml",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0160-objects-0000.xml",
+      "bytes": 211847,
+      "sha256": "a33f33c5b2d680c2d7282f06b58d4db9c8fd0e61963b54d7d6a08c83e24643ca"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-current-release-check-v1\\plan.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0161-plan.json",
+      "bytes": 584405,
+      "sha256": "284a6c24755dc8984edf43631634c7d36927e6b5e574bbd640f953b5f86e76e8"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\create-drivers.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0162-create-drivers.py",
+      "bytes": 1011,
+      "sha256": "cf18cdd48893613208725b7b491faf0d69f53180e9a59207e7ef286d6781854c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\first-object-prepared.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0163-first-object-prepared.json",
+      "bytes": 1504,
+      "sha256": "55440c12729684458104607b41afa6837630b067d051b7f08cdd22389ca10b14"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\freeze.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0164-freeze.py",
+      "bytes": 4784,
+      "sha256": "341d0bfb232cd6d6ca184c12328521cdbe6f8cc6a0a85d6a4f91e486f1ad4fb6"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\inspect-bundle.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0165-inspect-bundle.py",
+      "bytes": 1109,
+      "sha256": "0de1e5a524528f6d0cb06ebd82cbcf2f01603b9de409b60796b10dcd358ada80"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\isolated.raw-registration.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0166-isolated.raw-registration.json",
+      "bytes": 332041,
+      "sha256": "b188d26b2c7cd18675bd383ef5f003f5c228ac786566135a5851534f4fbc6a8e"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\isolated.raw-registration.log",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0167-isolated.raw-registration.log",
+      "bytes": 63,
+      "sha256": "4ee698ee9f40b0ea5bfb019f84079a48ab79ebe3e98bc1e371caf4700529feae"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\isolated.resource.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0168-isolated.resource.json",
+      "bytes": 2325,
+      "sha256": "3597e5b68db95a6c91471e231b49c23e4e946d305e7db39d5b84aaab688a46a2"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven\\maven-build\\planetiler-rbt-0.1.0-SNAPSHOT.jar",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0169-planetiler-rbt-0.1.0-SNAPSHOT.jar",
+      "bytes": 595813,
+      "sha256": "56205b3ba8e8ed04e66a4445b2295d73e0624558e2b0821bbb43a45948203f35"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven\\maven-source-pins.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0170-maven-source-pins.json",
+      "bytes": 46986,
+      "sha256": "0c05c8e984f93553b14be99fac460330f4b494d494ab57b274445caf49243885"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven\\maven.command.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0171-maven.command.json",
+      "bytes": 620,
+      "sha256": "e597aa81bd78e054aae145c19f5bbc4675ca234d249d5e7d2569b4014dffecfe"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven\\maven.log",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0172-maven.log",
+      "bytes": 4965826,
+      "sha256": "a0c2cdec2b1bb74ce8cd7c4aa13ec9cb6990b5a689e29727c93d1f69432ded01"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven\\maven.resource.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0173-maven.resource.json",
+      "bytes": 2330,
+      "sha256": "91a2259b231addbafc111c069b4107f2e6b10011a28966730181ef0140d44d5c"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven\\maven.verification.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0174-maven.verification.json",
+      "bytes": 243,
+      "sha256": "698e10293f09f09df2444d0e6e79ec480196618d0943a93a49c01c5d16e6f0db"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven.raw-registration.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0175-maven.raw-registration.json",
+      "bytes": 332041,
+      "sha256": "18a9ce8077c690bc55f205df401585c509aa5b3fa3e8bfb570e3fc9c6fcc6575"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\maven.raw-registration.log",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0176-maven.raw-registration.log",
+      "bytes": 63,
+      "sha256": "4ee698ee9f40b0ea5bfb019f84079a48ab79ebe3e98bc1e371caf4700529feae"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\offline-sync.resource.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0177-offline-sync.resource.json",
+      "bytes": 2239,
+      "sha256": "5ad879829d6e6f9b88e8152d51fae29ed3b800b356b8c824ee89dd5de3b603dc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\python\\python.command.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0178-python.command.json",
+      "bytes": 168,
+      "sha256": "ac8d26ad1a6a5aaf59ae23e2f784ac569c643e26b46ff3598ea366236270eb32"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\python\\python.log",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0179-python.log",
+      "bytes": 34514,
+      "sha256": "cdd57fb207295ebbf3ae59855366edeb68be0ed8153c6c1c300d6ca9fe5c5d69"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\python\\source-pins.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0180-source-pins.json",
+      "bytes": 21517,
+      "sha256": "2aaa075a07b80646ddb54762ad33643d80320cb84c8e98a00302b3ea5b5f5807"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\python\\verification.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0181-verification.json",
+      "bytes": 21914,
+      "sha256": "055be76f3a98e28893227d82b48db319dd02d4e3dd775bbebed6fdb79457f6fc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\raw-control.resource.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0182-raw-control.resource.json",
+      "bytes": 2132,
+      "sha256": "53ab91697eb643b742fea102b2fe161b66ca217e02aa36b788997f7f11b450fb"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\raw-control.verification.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0183-raw-control.verification.json",
+      "bytes": 743,
+      "sha256": "79144927ade1b4451d34e04ec6977424508fbc3475b241d6bce65493d06eb047"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\RawSharedStorageControl.java",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0184-RawSharedStorageControl.java",
+      "bytes": 1145,
+      "sha256": "da9139f8dc4690879f7aac43e0802d289a6dbec87906880bee4dc6480474e488"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\reference-bundle-layout.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0185-reference-bundle-layout.json",
+      "bytes": 1303,
+      "sha256": "e2f66201bada7fdcd458501ab9eb85412493451e5ee25255ce839afc574f9d53"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\run-maven.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0186-run-maven.py",
+      "bytes": 2127,
+      "sha256": "6f082f1749808f19e25a65022c64ba11bbd5f1f045ea644b5a6c70853ed10560"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\run-python.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0187-run-python.py",
+      "bytes": 1528,
+      "sha256": "347cdc41785ef23606865e7deddf411816463314c6a5a8ccd17507bbcef38a52"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\run-raw-control.py",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0188-run-raw-control.py",
+      "bytes": 2515,
+      "sha256": "285d9ec9bc52fbb54e7fc21de91f78d608c36f52fe2d6723ab20e5cf32b5a407"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\verified-files\\08ae2632aef2c5b645db61731790acd13e2e822955792916954586477f14c37a.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0189-08ae2632aef2c5b645db61731790acd13e2e822955792916954586477f14c37a.json",
+      "bytes": 489,
+      "sha256": "96d36f19ccc6cefea03a151f115cd0e4ab72b79bfc2e51ac9ea9dc779362dd7d"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-update-check-v1\\catalog.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0190-catalog.json",
+      "bytes": 324367,
+      "sha256": "3e96a744a79e74a09f0bafb6a65565297cc8bb64e1918b4fbd9786060dfdb366"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-update-check-v1\\objects-0001.xml",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0191-objects-0001.xml",
+      "bytes": 211848,
+      "sha256": "c41fb49a904d99fa4f2c454afcf7cbdac5f7c6e44cb77704be630ba559218287"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-update-check-v1\\plan.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0192-plan.json",
+      "bytes": 416990,
+      "sha256": "7b58a8f632e4ecc61b55d337058df30651cf6a952ebda8c7f2a0b8f6a0115b66"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-update-check-v1\\stac-catalog.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0193-stac-catalog.json",
+      "bytes": 6531,
+      "sha256": "71f41d2996e9e96538f29cedd52021000209c434f32eeedbc3f41719dd6b1abc"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v48-shared-overture\\junit.log",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0194-junit.log",
+      "bytes": 5223071,
+      "sha256": "55cb0deee80ca4ae4e4457017a5532cda43cf430712d09485e26f82c1b3b59ce"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v48-shared-overture\\profile.jar",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0195-profile.jar",
+      "bytes": 537833,
+      "sha256": "437b297d892f027ee3b0404b66fec3c1b20e3055ec1b153d205fe2ad5a1870a1"
+    },
+    {
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v48-shared-overture\\qualification.json",
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\overture-storage-qualification-v1\\snapshots\\0196-qualification.json",
+      "bytes": 257908,
+      "sha256": "98cb05008164e583ff521c76928055f086419f2be272af7c1b58fd8ac680fc41"
+    }
+  ]
+}

@@ -22,6 +22,13 @@ family=load('graph_key_parallel_family','build-independent-family-parallel.py')
 core=load('graph_key_parallel_core','build-country-core-parallel.py')
 
 class GraphKeyModeTest(unittest.TestCase):
+    def test_independent_publication_requires_the_exact_consumed_source_review_policy(self):
+        expected='a'*64
+        family.verify_source_review_policy({'sourceExceptionConfigSha256':expected},expected)
+        for build in [{},{'sourceExceptionConfigSha256':'b'*64},{'sourceExceptionConfigSha256':None}]:
+            with self.assertRaisesRegex(ValueError,'source-review policy'):
+                family.verify_source_review_policy(build,expected)
+
     def test_independent_actual_worker_arguments_must_match_resolved_request(self):
         args=SimpleNamespace(threads=16,join_threads=8,finish_render_threads=8,geometry_native_workers=2,job_memory_mib=16384)
         build={'joinThreads':8,'finishRenderThreads':8,'geometryNativeWorkers':2,'commandArguments':[

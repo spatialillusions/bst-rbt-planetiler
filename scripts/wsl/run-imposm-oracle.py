@@ -1,6 +1,6 @@
 """Run a tiny frozen ABT-generated Imposm import in a private Linux database.
 
-Optional land-cover mode executes unchanged original SQL, selected-layer OGR /
+Optional land-cover/park modes execute unchanged original SQL, selected-layer OGR /
 Tippecanoe export and bundling. No complete ABT orchestrator or auxiliary
 ingestion is claimed. Every invocation needs a fresh work path.
 """
@@ -55,8 +55,10 @@ def main():
     parser.add_argument('--manifest', type=Path, default=ROOT / 'config/abt-oracle-fixtures.json')
     parser.add_argument('--case', default='landcover-duplicate-edges')
     parser.add_argument('--workers', type=int, default=2)
-    parser.add_argument('--cartographic-sql', choices=['none', 'landcover'], default='none')
-    parser.add_argument('--export-runtime', type=Path, help='Optional verified original export-tools runtime; requires land-cover SQL')
+    parser.add_argument('--target-table',choices=['landcover_polygon','water_polygon','park_polygon'],default='landcover_polygon',
+                        help='Mapped polygon table for independently captured target relation geometry')
+    parser.add_argument('--cartographic-sql', choices=['none', 'landcover', 'parks'], default='none')
+    parser.add_argument('--export-runtime', type=Path, help='Optional verified original export-tools runtime; requires selected cartographic SQL')
     parser.add_argument('--export-layers', default='landcover_polygon,landcover_label')
     parser.add_argument('--bundle', action='store_true', help='Run original bundling after selected-layer export')
     parser.add_argument('--capture-landcover-cascade', action='store_true', help='Also capture read-only original source-cascade component expectations')
@@ -98,11 +100,12 @@ def main():
     summary_helper=ROOT/'scripts/wsl/landcover-row-summary.py'
     summary_helper_sha=sha(summary_helper) if aggregate else None
     if args.export_runtime:
-        if args.cartographic_sql != 'landcover':
-            raise ValueError('Original export requires actual land-cover SQL first')
+        if args.cartographic_sql not in ['landcover','parks']:
+            raise ValueError('Original export requires actual selected cartographic SQL first')
         selected_layers = args.export_layers.split(',')
-        if not selected_layers or len(set(selected_layers)) != len(selected_layers) or set(selected_layers) - {'landcover_polygon', 'landcover_label'}:
-            raise ValueError('Select distinct existing land-cover export layers')
+        allowed_layers={'park_polygon'} if args.cartographic_sql=='parks' else {'landcover_polygon','landcover_label'}
+        if not selected_layers or len(set(selected_layers)) != len(selected_layers) or set(selected_layers) - allowed_layers:
+            raise ValueError('Select distinct existing export layers for the requested SQL scope')
         export_runtime = args.export_runtime.resolve()
         export_receipt = json.loads((export_runtime / 'build.json').read_text())
         lock = ROOT / 'config/abt-export-tools.json'
@@ -156,6 +159,7 @@ def main():
               'exportLayerSources': export_sources,
               'inputVerification': verification, 'inputSha256': sha(raw), 'inputBytes': raw.stat().st_size,
               'targetRelationIds': targets,
+              'targetTable':args.target_table,
               'upstream': manifest['upstream'], 'imposmBinarySha256': sha(binary),
               'imposmBuildMetadata': binary_details, 'stages': [], 'privateDatabaseStopped': False}
     write(receipt, report)
@@ -246,7 +250,7 @@ def main():
                 cursor.execute('SELECT version(), PostGIS_Full_Version()')
                 report['databaseVersions'] = list(cursor.fetchone())
         uri = 'postgis:///' + 'oracle?' + urlencode({'host': str(socket), 'port': 55432, 'sslmode': 'disable'})
-        import_schema = 'osm' if args.cartographic_sql == 'landcover' else 'oracle'
+        import_schema = 'osm' if args.cartographic_sql != 'none' else 'oracle'
         importer = ImportImposm(mapping=mapping_file, pbf=raw, pg_uri=uri, pg_schema=import_schema,
                                 cache_directory=work / 'imposm-cache')
         command = importer.cmd
@@ -258,7 +262,7 @@ def main():
                 cursor.execute("SELECT osm_id, class, subclass, ST_SRID(geometry), ST_IsValid(geometry), "
                                "ST_IsEmpty(geometry), ST_GeometryType(geometry), ST_NPoints(geometry), "
                                "ST_Area(geometry::geography), encode(ST_AsEWKB(geometry),'hex') "
-                               f"FROM {import_schema}.osm_landcover_polygon WHERE osm_id = ANY(%s) ORDER BY osm_id", ([-i for i in targets],))
+                               f"FROM {import_schema}.osm_{args.target_table} WHERE osm_id = ANY(%s) ORDER BY osm_id", ([-i for i in targets],))
                 columns = ['osmId', 'class', 'subclass', 'srid', 'valid', 'empty', 'geometryType', 'points',
                            'geographyAreaSquareMetres', 'ewkbHex']
                 report['targetRows'] = [dict(zip(columns, row)) for row in cursor.fetchall()]
@@ -309,18 +313,36 @@ def main():
                 with closing(psycopg2.connect(dbname='oracle', **connection_args)) as connection:
                     with connection.cursor() as cursor:
                         report['sourceCascadeComponent'] = component.capture(cursor)
+        if args.cartographic_sql == 'parks':
+            scripts=[abt/'rbt-schema/carto_sql'/name for name in ['001_set_schema.sql','010_park.sql']]
+            report['cartographicSqlSources']=[{'path':str(p.relative_to(abt)),'sha256':sha(p)} for p in scripts]
+            command=[pg/'psql','-X','--set=ON_ERROR_STOP=1','--dbname',uri.replace('postgis:','postgresql:')]
+            for script in scripts:command+=['--file',script]
+            stage('original-park-cartographic-sql',command)
+            with closing(psycopg2.connect(dbname='oracle',**connection_args)) as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT osm_id,name,subclass,protect_class,area,encode(float4send(area),'hex'),"
+                                   "ST_SRID(geometry),ST_IsValid(geometry),ST_IsEmpty(geometry),ST_NPoints(geometry),"
+                                   "encode(ST_AsEWKB(geometry),'hex') FROM export.park_polygon ORDER BY osm_id LIMIT 10001")
+                    columns=['osmId','name','subclass','protectClass','area','areaFloat32Hex','srid','valid','empty','points','ewkbHex']
+                    rows=[dict(zip(columns,row)) for row in cursor.fetchall()]
+                    if len(rows)>10000 or len(json.dumps(rows).encode())>64*1024**2:
+                        raise ValueError('Park SQL capture exceeds its 10,000-row / 64-MiB budget')
+                    report['parkRows']=rows
+            report.update(scope='original-abt-imposm-and-park-sql',cartographicSqlExecuted=True)
         if args.export_runtime:
             export_command = [sys.executable, ROOT / 'scripts/wsl/export-landcover-oracle.py',
                               '--abt', abt, '--work', work, '--socket', socket, '--layers', args.export_layers]
+            if args.cartographic_sql=='parks':export_command+=['--kind','parks']
             if args.bundle:
                 export_command.append('--bundle')
-            stage('original-abt-landcover-export', export_command)
+            stage('original-abt-'+args.cartographic_sql+'-export', export_command)
             report['tileExport'] = json.loads((work / 'export/execution.json').read_text())
-            report.update(scope='original-abt-imposm-landcover-sql-and-selected-layer-export', tileExportExecuted=True)
+            report.update(scope='original-abt-imposm-'+args.cartographic_sql+'-sql-and-selected-layer-export', tileExportExecuted=True)
             if args.bundle:
                 if not report['tileExport'].get('bundleExecuted'):
                     raise RuntimeError('Original selected-layer bundling did not finish')
-                report.update(scope='original-abt-selected-landcover-import-sql-export-and-bundle', bundleExecuted=True)
+                report.update(scope='original-abt-selected-'+args.cartographic_sql+'-import-sql-export-and-bundle', bundleExecuted=True)
         if sha(raw) != report['inputSha256']:
             raise RuntimeError('Frozen source changed during import')
         if sha(binary) != report['imposmBinarySha256'] or any(sha(abt / item['path']) != item['sha256'] for item in report['mappingSources']):
@@ -334,7 +356,7 @@ def main():
         if summary_helper_sha and sha(summary_helper)!=summary_helper_sha:raise RuntimeError('SQL row summary helper changed during execution')
         if sha(ROOT/'scripts/lib/oracle_resources.py')!=report['resourceHelperSha256']:raise RuntimeError('Oracle resource helper changed during execution')
         git_identity(abt, manifest['upstream']['abtCommit'])
-        status = 'upstream-selected-layer-bundle-executed' if report['bundleExecuted'] else 'upstream-selected-layer-export-executed' if report['tileExportExecuted'] else 'upstream-landcover-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed'
+        status = 'upstream-selected-layer-bundle-executed' if report['bundleExecuted'] else 'upstream-selected-layer-export-executed' if report['tileExportExecuted'] else 'upstream-'+args.cartographic_sql+'-sql-executed' if report['cartographicSqlExecuted'] else 'upstream-import-executed'
         report.update(status=status, executionPerformed=True, completedUtc=now())
     except BaseException as error:
         report.update(status='failed', error=str(error), completedUtc=now())

@@ -50,7 +50,8 @@ class LargeWindowsJobTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT/'test-output', prefix='large-job-') as tmp:
             folder = Path(tmp)
             release = folder/'release'
-            code = 'import time;from pathlib import Path;allocation=bytearray(16*1024**2)\nwhile not Path('+repr(str(release))+').exists():time.sleep(.05)'
+            ready = folder/'ready'
+            code = 'import time;from pathlib import Path;allocation=bytearray(16*1024**2);Path('+repr(str(ready))+').write_text("ready")\nwhile not Path('+repr(str(release))+').exists():time.sleep(.05)'
             first = subprocess.Popen(self.command(folder, 'first', 32768, code), stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
             try:
                 deadline = time.monotonic()+45
@@ -58,15 +59,21 @@ class LargeWindowsJobTest(unittest.TestCase):
                     path = folder/'first.json'
                     if path.exists():
                         state = json.loads(path.read_text(encoding='utf-8'))
-                        if state.get('childPid'): break
+                        if state.get('childPid') and ready.exists(): break
+                    if first.poll() is not None:
+                        stdout,stderr=first.communicate(timeout=5)
+                        self.fail('First heavy worker exited before actual child readiness; receipt='+
+                                  (path.read_text() if path.exists() else 'missing')+'; stderr='+stderr.decode(errors='replace'))
                     time.sleep(.05)
                 else:
                     self.fail('Large child did not start; receipt='+
                               (path.read_text() if path.exists() else 'not yet created'))
                 self.assertEqual(32*1024**3, state['admission']['aggregateCommitLimitBytes'])
+                self.assertIsNone(first.poll(), 'First worker must still hold the slot before testing exclusion: '+path.read_text())
                 second = subprocess.run(self.command(folder, 'second', 32768, 'raise AssertionError("must not launch")'), capture_output=True, timeout=45)
                 self.assertEqual(1, second.returncode)
-                rejected = json.loads((folder/'second.json').read_text()); self.assertNotIn('childPid', rejected)
+                rejected = json.loads((folder/'second.json').read_text())
+                self.assertNotIn('childPid', rejected, 'First wrapper poll='+str(first.poll())+'; first receipt='+path.read_text())
                 self.assertIn('holds the host slot', rejected['error'])
                 release.write_text('release', encoding='utf-8')
                 stdout, stderr = first.communicate(timeout=45)
