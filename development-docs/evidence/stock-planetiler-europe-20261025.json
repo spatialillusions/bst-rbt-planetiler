@@ -1,0 +1,208 @@
+{
+  "kind": "stock-planetiler-europe-launch-and-stopped-rbt-baseline-v1",
+  "status": "stock-generation-running-not-completed",
+  "createdUtc": "2026-10-25T15:31:25.208223+00:00",
+  "stockExperiment": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1",
+  "stockObserverState": "generate",
+  "stockJarSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+  "sourceSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+  "stockNodeMap": "array",
+  "stockStorage": "mmap",
+  "stockHeapGiB": 20,
+  "stockLogicalThreads": 20,
+  "stockAggregateMiB": 32768,
+  "stockAuxiliaryFilesFullyHashedAndCrcChecked": 3,
+  "rbtBaselineStoppedUtc": "2026-10-25T15:03:58.740229+00:00",
+  "rbtBaselinePeakCommitBytes": 15295680512,
+  "stockArchiveQaAccepted": false,
+  "rbtParityAccepted": false,
+  "completeEuropeAccepted": false,
+  "planetCapacityProven": false,
+  "limitations": [
+    "Live files are timestamped snapshots/prefixes, not terminal receipts",
+    "Different schema/settings/cache state prevent a whole-RBT speedup claim",
+    "Thread dumps and device samples are short observations, not whole-stage attribution"
+  ],
+  "snapshots": [
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\run.py",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/00-run.py",
+      "bytes": 12005,
+      "sha256": "4bf49172ee970a56bd9e2e11906e2d6f1c71e26ff9fafe4d6cb43d08c7db6bb8"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\request.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/01-request.json",
+      "bytes": 6890,
+      "sha256": "70f9b187ef74ebf3593a908cbb0f18f0f5d4bdae271c2b9822497d75b37f9989"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\sources.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/02-sources.json",
+      "bytes": 3840,
+      "sha256": "b9f2e1ba7a6f30befce00671a4a5bf92900939e09570eb675ec1f16ac39e9861"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\download.command.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/03-download.command.json",
+      "bytes": 1758,
+      "sha256": "b54a1e5a02dac7dca3f3db1a48d588a4fd6379013670ad4359b0e4fee24250a7"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\download.memory.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/04-download.memory.json",
+      "bytes": 3355,
+      "sha256": "eb7862a74bde74c41949a00466d1710e2ca4bc5c726b2d6f16ec622f13605362"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\generate.command.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/05-generate.command.json",
+      "bytes": 1671,
+      "sha256": "aa18a4add1d9a8887c5fb6c78298a3e45cb8b7d88e14e0de8f673aaae3a1e900"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\generate.memory.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/06-generate.memory.json",
+      "bytes": 2826,
+      "sha256": "9662140616f88d65470e5c69f47a6ba401d0072ab6ca238fca0705bf888dfe40"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\state.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/07-state.json",
+      "bytes": 9468,
+      "sha256": "0b18bec088f353b33f32015df0612095962f1fc459e9f2e9e6e2c79aefab392e"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\generate.stdout.log",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/08-generate.stdout.log",
+      "bytes": 34284,
+      "sha256": "1b11f5cd87960ff550d0bd2a3e94db3820ade2a454da5d7eccd934cc9cbb8d0e"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\generate.stderr.log",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/09-generate.stderr.log",
+      "bytes": 419,
+      "sha256": "0e9decfed3e12f17c4d7ad239ec696c3785e6fcb244c4ae360c8448f84b8adbd"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\capture-pass1.py",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/10-capture-pass1.py",
+      "bytes": 1366,
+      "sha256": "e6fa833535cc155a03a312975d3c2895c62989dfdc5daba44476f9c4cd9f33a9"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\device-observation.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/11-device-observation.json",
+      "bytes": 4730,
+      "sha256": "95017ab389cff52278180111dbfa3dfb12f48127b76a391a7361786849087d33"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\upstream\\commit.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/12-commit.json",
+      "bytes": 196,
+      "sha256": "a41eb2de2f04928bb13c0a2f568a7050d0779be68bfc7c07af2354ef2599908c"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\upstream\\manifest.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/13-manifest.json",
+      "bytes": 828,
+      "sha256": "5df8f6e7e4869e69b8aae3297c4074547ebf1edbc8073042935f276395a4d7ba"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\upstream\\PLANET.md",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/14-PLANET.md",
+      "bytes": 7535,
+      "sha256": "f9d99199a051f2cbef5ea37011600bedd1c7cf7c9f53a9ac9eb336ae293471cf"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\upstream\\quickstart.sh",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/15-quickstart.sh",
+      "bytes": 4747,
+      "sha256": "750efa334c593591e823c515bd949ed8854e9cdafc030e529903f4b10c23b1e3"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\upstream\\config-example.properties",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/16-config-example.properties",
+      "bytes": 6958,
+      "sha256": "94f6899d567416a80ea321678e56c5e5cc97f95f5cd651ea79dacdcd914be5f8"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\pass1-stacks\\observed-identity.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/17-observed-identity.json",
+      "bytes": 1470,
+      "sha256": "3cdc4d76f3315dcb35d0701798b44a6ea70ee657382fa3fc14eaf9ed3da469ab"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\pass1-stacks\\0.txt",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/18-0.txt",
+      "bytes": 55921,
+      "sha256": "82c38606c1832c34f36d2c8cd1ad655f2e9ad5517636a91778bdf986137fb394"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\pass1-stacks\\1.txt",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/19-1.txt",
+      "bytes": 53856,
+      "sha256": "6dc12a9ad337c1059edf1a90153966da8bdf22576dd9f760d68f87e2087269c6"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\pass1-stacks\\2.txt",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/20-2.txt",
+      "bytes": 51269,
+      "sha256": "ef169ba7e18c53092b0719b20107d222d78304c881d25fac6cbc9506341fc183"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\stop-owned-jvm.py",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/21-stop-owned-jvm.py",
+      "bytes": 3308,
+      "sha256": "d21eed28e1561234a1913435cb21a83b98785b07c054f391222c27a56c6fc735"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\controlled-stop.request.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/22-controlled-stop.request.json",
+      "bytes": 4794,
+      "sha256": "f43444f2a0e0cdb55da627c88fe23607421737a805cf3ed0315902d963ac8874"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\controlled-stop.result.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/23-controlled-stop.result.json",
+      "bytes": 184,
+      "sha256": "2cf741d15b40d029bd82c61b60538b340a5e171efa25f32cb9a905f89d8ceda7"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\summary.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/24-summary.json",
+      "bytes": 66313,
+      "sha256": "4a181c2f1f27d3ab02d7f89a4413503e6fcd0b674d39bbcbff33876010fa5d4b"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\0.txt",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/25-0.txt",
+      "bytes": 52228,
+      "sha256": "79b25491117e906cf75b1511149151c8bf6660831473e977039445f30552fdbb"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\1.txt",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/26-1.txt",
+      "bytes": 52391,
+      "sha256": "e76dac614d4bc0e9dee9d919d4ea39519a4610eb34ea6aa5bcff1a5982662180"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-way-stall-v1\\2.txt",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/27-2.txt",
+      "bytes": 51741,
+      "sha256": "e65ffbff4a00994fca3299584682e7eee3b469d05dad1e3afa9f6976ab602c6d"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-large-core-v1\\core\\generate.memory.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/28-generate.memory.json",
+      "bytes": 5168,
+      "sha256": "b3f2eea7619d393b24db5d5f132e8311c0f5d4cb654f824445532bcb1b614f66"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\metrics.json",
+      "snapshot": "development-docs/evidence/stock-planetiler-europe-20261025-files/29-metrics.json",
+      "bytes": 691319,
+      "sha256": "b7cb5d4b251e3a0665307bca16a8271f023201d118807c4f55bfaf903e2ebd37"
+    }
+  ]
+}

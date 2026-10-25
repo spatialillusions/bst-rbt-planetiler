@@ -12,3 +12,6 @@ src/main/resources/META-INF/licenses/tippecanoe-LICENSE.md -text whitespace=-bla
 # Preserve the locked manifest's CRLF identity and the pristine upstream notice.
 vendor/wagyu-provenance.json -text whitespace=cr-at-eol
 vendor/wagyu/LICENSE.md -text whitespace=-blank-at-eol
+
+# Benchmark snapshot hashes refer to exact observed bytes, including CRLF.
+development-docs/evidence/stock-planetiler-europe-20261025-files/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

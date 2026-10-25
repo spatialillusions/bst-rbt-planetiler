@@ -1,0 +1,56 @@
+{
+  "status": "running",
+  "startedUtc": "2026-10-25T15:23:31.245403+00:00",
+  "command": [
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+    "-Xmx20g",
+    "--enable-native-access=ALL-UNNAMED",
+    "-jar",
+    "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+    "--osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf",
+    "--bounds=-34,28.5,50,83",
+    "--download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1",
+    "--output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\openmaptiles-europe.mbtiles",
+    "--tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\tmp",
+    "--nodemap-type=array",
+    "--storage=mmap",
+    "--threads=20",
+    "--use-wikidata=false",
+    "--fetch-wikidata=false",
+    "--download-osm-tile-weights=false",
+    "--color=false",
+    "--loginterval=10s",
+    "--lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip",
+    "--water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip",
+    "--natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip"
+  ],
+  "tier": "expanded-aggregate-v1",
+  "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+  "hostAtStart": {
+    "physicalBytes": 68260876288,
+    "availablePhysicalBytes": 53239959552,
+    "loadPercent": 22
+  },
+  "reservedHostBytes": 17179869184,
+  "reservedOtherBytes": 10737418240,
+  "minimumHostFreeBytes": 8589934592,
+  "sampledMinimumAvailablePhysicalBytes": 53239959552,
+  "hostSamples": 1,
+  "heavySlotRequired": true,
+  "resourcePins": {
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+    "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+  },
+  "admittedEnvelopeBytes": 62277025792,
+  "admission": {
+    "limitFlags": 8704,
+    "aggregateCommitLimitBytes": 34359738368,
+    "processCommitLimitBytes": 0,
+    "peakJobMemoryUsedBytes": 11309056,
+    "peakProcessMemoryUsedBytes": 11309056
+  },
+  "childPid": 26268
+}

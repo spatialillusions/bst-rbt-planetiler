@@ -1,0 +1,295 @@
+[0m0:00:00 DEB - argument: config=null (path to config file)
+[m[0m0:00:00 DEB - argument: download_dir=D:\geodata\Planetiler\openmaptiles-sources-20261025-v1 (download directory)
+[m[0m0:00:00 DEB - argument: area=monaco (name of the extract to download if osm_url/osm_path not specified (i.e. 'monaco' 'rhode island' 'australia' or 'planet'))
+[m[0m0:00:00 INF - argument: stats=use in-memory stats
+[m[0m0:00:00 DEB - argument: madvise=true (default value for whether to use linux madvise(random) to improve memory-mapped read performance for temporary storage)
+[m[0m0:00:00 DEB - argument: storage=mmap (default storage type for temporary data, one of [ram, mmap, direct])
+[m[0m0:00:00 DEB - argument: parallel_tmp_io=false (Use unlimited parallelism reading/writing temp files (ie. if using tmpfs or ramfs for temp storage))
+[m[0m0:00:00 DEB - argument: threads=20 (num threads)
+[m[0m0:00:00 DEB - argument: write_threads=1 (number of threads to use when writing temp features)
+[m[0m0:00:00 DEB - argument: process_threads=19 (number of threads to use when processing input features)
+[m[0m0:00:00 DEB - argument: bounds=Envelope(-34.0,28.5,50.0,83.0) (bounds)
+[m[0m0:00:00 DEB - argument: polygon=null (a .poly file that limits output to tiles intersecting the shape)
+[m[0m0:00:00 DEB - argument: minzoom=0 (minimum zoom level)
+[m[0m0:00:00 DEB - argument: maxzoom=14 (maximum zoom level up to 16)
+[m[0m0:00:00 DEB - argument: render_maxzoom=14 (maximum rendering zoom level up to 16)
+[m[0m0:00:00 DEB - argument: tmpdir=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tmp (temp directory)
+[m[0m0:00:00 DEB - argument: extra_name_tags= (Extra name tags to copy from OSM to output)
+[m[0m0:00:00 DEB - argument: mlt_advanced=false (Use FSST and FastPFOR encoding schemes when tile format=MLT)
+[m[0m0:00:00 DEB - argument: feature_read_threads=1 (number of threads to use when reading features at tile write time)
+[m[0m0:00:00 DEB - argument: tile_write_threads=1 (number of threads used to write tiles - only supported by [files, csv, tsv, proto, pbf, json])
+[m[0m0:00:00 DEB - argument: loginterval=10 seconds (time between logs)
+[m[0m0:00:00 DEB - argument: force=false (overwriting output file and ignore disk/RAM warnings)
+[m[0m0:00:00 DEB - argument: append=false (append to the output file - only supported by [files, csv, tsv, proto, pbf, json])
+[m[0m0:00:00 DEB - argument: compress_temp=false (compress temporary feature storage (uses more CPU, but less disk space))
+[m[0m0:00:00 DEB - argument: mmap_temp=true (use memory-mapped IO for temp feature files)
+[m[0m0:00:00 DEB - argument: sort_max_readers=6 (maximum number of concurrent read threads to use when sorting chunks)
+[m[0m0:00:00 DEB - argument: sort_max_writers=6 (maximum number of concurrent write threads to use when sorting chunks)
+[m[0m0:00:00 DEB - argument: nodemap_type=array (type of node location map, one of [noop, sortedtable, sparsearray, array])
+[m[0m0:00:00 DEB - argument: nodemap_storage=mmap (storage for node location map, one of [ram, mmap, direct])
+[m[0m0:00:00 DEB - argument: nodemap_madvise=true (use linux madvise(random) for node locations)
+[m[0m0:00:00 DEB - argument: multipolygon_geometry_storage=mmap (storage for multipolygon geometries, one of [ram, mmap, direct])
+[m[0m0:00:00 DEB - argument: multipolygon_geometry_madvise=true (use linux madvise(random) for temporary multipolygon geometry storage)
+[m[0m0:00:00 DEB - argument: http_user_agent=Planetiler downloader (https://github.com/onthegomap/planetiler) (User-Agent header to set when downloading files over HTTP)
+[m[0m0:00:00 DEB - argument: http_timeout=30 seconds (Timeout to use when downloading files over HTTP)
+[m[0m0:00:00 DEB - argument: http_retries=5 (Retries to use when downloading files over HTTP)
+[m[0m0:00:00 DEB - argument: http_retry_wait=5 seconds (How long to wait before retrying HTTP request)
+[m[0m0:00:00 DEB - argument: download_chunk_size_mb=100 (Size of file chunks to download in parallel in megabytes)
+[m[0m0:00:00 DEB - argument: download_threads=1 (Number of parallel threads to use when downloading each file)
+[m[0m0:00:00 DEB - argument: download_max_bandwidth= (Maximum bandwidth to consume when downloading files in units mb/s, mbps, kbps, etc.)
+[m[0m0:00:00 DEB - argument: min_feature_size_at_max_zoom=0.0625 (Default value for the minimum size in tile pixels of features to emit at the maximum zoom level to allow for overzooming)
+[m[0m0:00:00 DEB - argument: min_feature_size=1.0 (Default value for the minimum size in tile pixels of features to emit below the maximum zoom level)
+[m[0m0:00:00 DEB - argument: simplify_tolerance_at_max_zoom=0.0625 (Default value for the tile pixel tolerance to use when simplifying features at the maximum zoom level to allow for overzooming)
+[m[0m0:00:00 DEB - argument: simplify_tolerance=0.1 (Default value for the tile pixel tolerance to use when simplifying features below the maximum zoom level)
+[m[0m0:00:00 DEB - argument: osm_lazy_reads=true (Read OSM blocks from disk in worker threads)
+[m[0m0:00:00 DEB - argument: skip_filled_tiles=false (Skip writing tiles containing only polygon fills to the output)
+[m[0m0:00:00 DEB - argument: tile_warning_size_mb=1.0 (Maximum size in megabytes of a tile to emit a warning about)
+[m[0m0:00:00 DEB - argument: color=false (Color the terminal output)
+[m[0m0:00:00 DEB - argument: keep_unzipped=false (keep unzipped sources by default after reading)
+[m[0m0:00:00 DEB - argument: tile_compression=gzip (the tile compression, one of [none, gzip])
+[m[0m0:00:00 DEB - argument: tile_format=mvt (the tile format, one of [mlt, mvt])
+[m[0m0:00:00 DEB - argument: exclude_ids=false (Exclude feature IDs from generated vector tiles)
+[m[0m0:00:00 DEB - argument: mlt_fastpfor=false (Use FastPFOR encoding when tile format=MLT)
+[m[0m0:00:00 DEB - argument: mlt_fsst=false (Use FSST encoding when tile format=MLT)
+[m[0m0:00:00 DEB - argument: mlt_tessellate_polygons=false (Pre-triangulate polygons when tile format=MLT so that clients do not need to)
+[m[0m0:00:00 DEB - argument: mlt_polygon_outline=false (Store polygon outlines together with pre-triangulated polygons)
+[m[0m0:00:00 DEB - argument: mlt_reorder_features=false (Allow re-ordering output features within each layer when tile format=MLT to reduce tile sizes)
+[m[0m0:00:00 DEB - argument: mlt_shared_dict=false (Share dictionaries between string fields when tile format=MLT)
+[m[0m0:00:00 DEB - argument: output_layerstats=false (output a tsv.gz file for each tile/layer size)
+[m[0m0:00:00 DEB - argument: debug_url=https://onthegomap.github.io/planetiler-demo/#{z}/{lat}/{lon} (debug url to use for displaying tiles with {z} {lat} {lon} placeholders)
+[m[0m0:00:00 DEB - argument: tile_weights=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tile_weights.tsv.gz (tsv.gz file with columns z,x,y,loads to generate weighted average tile size stat)
+[m[0m0:00:00 DEB - argument: max_point_buffer=Infinity (Additional global limit for the max tile pixels to include points outside tile bounds of all layers. Set to a lower value to reduce tile size for clients that handle label collisions across tiles (most web and native clients). NOTE: Do not reduce if you need to support raster tile rendering)
+[m[0m0:00:00 DEB - argument: log_jts_exceptions=false (Emit verbose details to debug JTS geometry errors)
+[m[0m0:00:00 DEB - argument: feature_source_id_multiplier=10 (Set vector tile feature IDs to (featureId * thisValue) + sourceId where sourceId is 1 for OSM nodes, 2 for ways, 3 for relations, and 0 for other sources. Set to false to disable.)
+[m[0m0:00:00 DEB - argument: reuse_featuredb=false (Reuse existing feature DB on disk, skipping source reading stages (for iterating on post-processing logic))
+[m[0m0:00:00 DEB - argument: only_download=false (download source data then exit)
+[m[0m0:00:00 DEB - argument: tests=null (run test cases in a yaml then quit)
+[m[0m0:00:00 DEB - argument: download=false (download sources)
+[m[0m0:00:00 DEB - argument: refresh_sources=false (download new version of source files if they have changed)
+[m[0m0:00:00 DEB - argument: download_osm_tile_weights=false (download OSM tile weights file)
+[m[0m0:00:00 DEB - argument: temp_nodes=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tmp\node.db (temp node db location)
+[m[0m0:00:00 DEB - argument: temp_multipolygons=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tmp\multipolygon.db (temp multipolygon db location)
+[m[0m0:00:00 DEB - argument: temp_features=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tmp\feature.db (temp feature db location)
+[m[0m0:00:00 DEB - argument: osm_parse_node_bounds=false (parse bounds from OSM nodes instead of header)
+[m[0m0:00:00 DEB - argument: only_fetch_wikidata=false (fetch wikidata translations then quit)
+[m[0m0:00:00 DEB - argument: fetch_wikidata=false (fetch wikidata translations then continue)
+[m[0m0:00:00 DEB - argument: use_wikidata=false (use wikidata translations)
+[m[0m0:00:00 DEB - argument: wikidata_cache=D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\wikidata_names.json (wikidata cache file)
+[m[0m0:00:00 DEB - argument: wikidata_max_age=0 seconds (Maximum age of Wikidata translations (in ISO-8601 duration format PnDTnHnMn.nS; 0S = disabled))
+[m[0m0:00:00 DEB - argument: wikidata_update_limit=0 (Limit on how many old translations to update during one download (0 = disabled))
+[m[0m0:00:00 DEB - argument: lake_centerlines_path=D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\lake_centerline.shp.zip (lake_centerlines shapefile path)
+[m[0m0:00:00 DEB - argument: refresh_lake_centerlines=false (Download new version of lake_centerlines if changed)
+[m[0m0:00:00 DEB - argument: free_lake_centerlines_after_read=false (delete lake_centerlines input file after reading to make space for output (reduces peak disk usage))
+[m[0m0:00:00 DEB - argument: water_polygons_path=D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\water-polygons-split-3857.zip (water_polygons shapefile path)
+[m[0m0:00:00 DEB - argument: refresh_water_polygons=false (Download new version of water_polygons if changed)
+[m[0m0:00:00 DEB - argument: free_water_polygons_after_read=false (delete water_polygons input file after reading to make space for output (reduces peak disk usage))
+[m[0m0:00:00 DEB - argument: natural_earth_path=D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\natural_earth_vector.sqlite.zip (natural_earth sqlite db path)
+[m[0m0:00:00 DEB - argument: refresh_natural_earth=false (Download new version of natural_earth if changed)
+[m[0m0:00:00 DEB - argument: free_natural_earth_after_read=false (delete natural_earth input file after reading to make space for output (reduces peak disk usage))
+[m[0m0:00:00 DEB - argument: natural_earth_keep_unzipped=false (keep unzipped natural_earth after reading)
+[m[0m0:00:00 DEB - argument: osm_path=D:\geodata\projects\bst-rbt-planetiler\inputs\extracts\europe-processing-v1.osm.pbf (osm OSM input file path)
+[m[0m0:00:00 DEB - argument: refresh_osm=false (Download new version of osm if changed)
+[m[0m0:00:00 DEB - argument: free_osm_after_read=false (delete osm input file after reading to make space for output (reduces peak disk usage))
+[m[0m0:00:00 INF - madvise not available on this system
+[m[0m0:00:00 DEB - argument: output=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\openmaptiles-europe.mbtiles (output tile archive path)
+[m[0m0:00:00 DEB - argument: version=false (show version then exit)
+[m[0m0:00:00 INF - Planetiler build git hash: d88cf89f88b7feed75f2e5c9c87d6e7793c4e614
+[m[0m0:00:00 INF - Planetiler build version: 0.10.3-SNAPSHOT
+[m[0m0:00:00 INF - Planetiler build timestamp: 2026-10-17T16:10:05.139Z
+[m[0m0:00:00 DEB - argument: transliterate=false (attempt to transliterate latin names)
+[m[0m0:00:00 DEB - argument: languages=af,am,ar,az,be,bg,bn,br,bs,ca,co,cs,cy,da,de,el,en,eo,es,et,eu,fa,fi,fr,fy,ga,gd,he,hi,hr,hu,hy,id,is,it,ja,ja_kana,ja_rm,ja-Latn,ja-Hira,ka,kk,kn,ko,ko-Latn,ku,la,lb,lt,lv,mk,mt,ml,nl,no,oc,pa,pnb,pl,pt,rm,ro,ru,sk,sl,sq,sr,sr-Latn,sv,ta,te,th,tok,tr,uk,ur,vi,zh,zh-Hant,zh-Hans (Languages to include labels for. "default" expands to the default set of languages configured by the profile. "-lang" excludes "lang". "*" includes every language not listed.)
+[m[0m0:00:00 DEB - argument: only_layers= (Include only certain layers)
+[m[0m0:00:00 DEB - argument: exclude_layers= (Exclude certain layers)
+[m[0m0:00:00 DEB - argument: boundary_country_names=true (boundary layer: add left/right codes of neighboring countries)
+[m[0m0:00:00 DEB - argument: boundary_osm_only=false (boundary layer: only use OSM, even at low zoom levels)
+[m[0m0:00:00 DEB - argument: transportation_z13_paths=false (transportation(_name) layer: show all paths on z13)
+[m[0m0:00:00 DEB - argument: building_merge_z13=true (building layer: merge nearby buildings at z13)
+[m[0m0:00:00 DEB - argument: transportation_name_brunnel=false (transportation_name layer: set to false to omit brunnel and help merge long highways)
+[m[0m0:00:00 DEB - argument: transportation_name_size_for_shield=false (transportation_name layer: allow road names on shorter segments (ie. they will have a shield))
+[m[0m0:00:00 DEB - argument: transportation_name_limit_merge=false (transportation_name layer: limit merge so we don't combine different relations to help merge long highways)
+[m[0m0:00:00 DEB - argument: transportation_name_minor_refs=false (transportation_name layer: include name and refs from minor road networks if not present on a way)
+[m[0m0:00:00 DEB - argument: help=false (show arguments then exit)
+[m[0m0:00:00 DEB - argument: layer_stats=D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\openmaptiles-europe.mbtiles.layerstats.tsv.gz (layer stats output path)
+[m[0m0:00:00 INF - Building OpenMapTilesProfile profile into file:///D:/geodata/projects/bst-rbt-planetiler/outputs/stock-planetiler-europe-v1/openmaptiles-europe.mbtiles in these phases:
+[m[0m0:00:00 INF -   lake_centerlines: Process features in D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\lake_centerline.shp.zip
+[m[0m0:00:00 INF -   water_polygons: Process features in D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\water-polygons-split-3857.zip
+[m[0m0:00:00 INF -   natural_earth: Process features in D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\natural_earth_vector.sqlite.zip
+[m[0m0:00:00 INF -   osm_pass1: Pre-process OpenStreetMap input (store node locations then relation members)
+[m[0m0:00:00 INF -   osm_pass2: Process OpenStreetMap nodes, ways, then relations
+[m[0m0:00:00 INF -   sort: Sort rendered features by tile ID
+[m[0m0:00:00 INF -   archive: Encode each tile and write to TileArchiveConfig[format=MBTILES, scheme=FILE, uri=file:///D:/geodata/projects/bst-rbt-planetiler/outputs/stock-planetiler-europe-v1/openmaptiles-europe.mbtiles, options={}]
+[m[0m0:00:00 DEB - ✓ 225G storage on Data (D:) requested for read phase disk, 1,6T available
+[m[0m0:00:00 DEB -  - 76G used for temporary node location cache
+[m[0m0:00:00 DEB -  - 6,5G used for temporary multipolygon geometry cache
+[m[0m0:00:00 DEB -  - 143G used for temporary feature storage
+[m[0m0:00:00 DEB - ✓ 214G storage on Data (D:) requested for write phase disk, 1,6T available
+[m[0m0:00:00 DEB -  - 143G used for temporary feature storage
+[m[0m0:00:00 DEB -  - 71G used for archive output
+[m[0m0:00:00 DEB - ✓ 82G storage on Data (D:) requested for read phase, 1,6T available
+[m[0m0:00:00 DEB -  - 76G used for array node location cache (switch to sparsearray to reduce size)
+[m[0m0:00:00 DEB -  - 6,5G used for multipolygon way geometries
+[m[0m0:00:00 DEB - ✓ 12G JVM heap requested for read phase, 21G available
+[m[0m0:00:00 DEB -  - 12G used for temporary profile storage
+[m[33m0:00:00 WAR - Planetiler will use ~82G memory-mapped files for node locations and multipolygon geometries but the OS only
+has 46G available to cache pages, this may slow the import down. To speed up, run on a machine with more
+memory or reduce the -Xmx setting.
+
+[m[0m0:00:00 DEB - argument: archive_name=OpenMapTiles ('name' attribute for tileset metadata)
+[m[0m0:00:00 DEB - argument: archive_description=A tileset showcasing all layers in OpenMapTiles. https://openmaptiles.org ('description' attribute for tileset metadata)
+[m[0m0:00:00 DEB - argument: archive_attribution=<a href="https://www.openmaptiles.org/" target="_blank">&copy; OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a> ('attribution' attribute for tileset metadata)
+[m[0m0:00:00 DEB - argument: archive_version=3.16.0 ('version' attribute for tileset metadata)
+[m[0m0:00:00 DEB - argument: archive_type=baselayer ('type' attribute for tileset metadata)
+[m[0m0:00:00 DEB - argument: compact=true (mbtiles: reduce the DB size by separating and deduping the tile data)
+[m[0m0:00:00 DEB - argument: no_index=false (mbtiles: skip adding index to sqlite DB)
+[m[0m0:00:00 DEB - argument: vacuum_analyze=false (mbtiles: vacuum analyze sqlite DB after writing)
+[m[0m0:00:00 INF - Using merge sort feature map, chunk size=2000mb max workers=20
+[m[0m0:00:00 INF [lake_centerlines] - 
+[m[0m0:00:00 INF [lake_centerlines] - Starting...
+[m[0m0:00:01 INF [lake_centerlines:write] - madvise not available on this system to speed up temporary feature IO.
+[m[0m0:00:02 INF [lake_centerlines] -  read: [  20k 100 %  29k/s ] write: [    0    0/s ] 0    
+    cpus:   2 gc: 1 % heap: 302M/21G direct: 229k postGC: 90M
+    ->     (0/3) -> read( -%) ->    (0/1k) -> process( -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%) ->   (0/70k) -> write( -%)
+[m[0m0:00:02 INF [lake_centerlines] - Finished in 2s cpu:8s avg:4,1
+[m[0m0:00:02 INF [lake_centerlines] -   read     1x(28 % 0,6s done:1s)
+[m[0m0:00:02 INF [lake_centerlines] -   process 19x(1 % 0s done:1s)
+[m[0m0:00:02 INF [lake_centerlines] -   write    1x(0 % 0s done:1s)
+[m[0m0:00:02 INF [water_polygons] - 
+[m[0m0:00:02 INF [water_polygons] - Starting...
+[m[0m0:00:17 INF [water_polygons] -  read: [  775 40 %   77/s ] write: [ 3,3M 337k/s ] 2G   
+    cpus: 17,3 gc: 9 % heap: 5,3G/21G direct: 54M postGC: 1,4G
+    ->     (0/3) -> read(84 %) ->   (88/1k) -> process(63 % 69 % 71 % 67 % 80 % 75 % 73 % 76 % 77 % 80 % 70 % 76 % 68 % 73 % 68 % 76 % 72 % 72 % 74 %) -> (9,1k/70k) -> write(8 %)
+[m[0m0:00:27 INF [water_polygons] -  read: [ 1,9k 100 %  117/s ] write: [  21M 1,7M/s ] 2,9G 
+    cpus: 16,4 gc: 9 % heap: 1,7G/21G direct: 54M postGC: 1,7G
+    ->     (0/3) -> read( -%) ->    (0/1k) -> process( -%  -%  -%  -%  -%  -%  -%  -%  -%  -% 87 % 87 %  -%  -%  -%  -% 88 %  -%  -%) -> (7,5k/70k) -> write(20 %)
+[m[0m0:00:32 INF [water_polygons] -  read: [ 1,9k 100 %    0/s ] write: [  21M 2,7k/s ] 1G   
+    cpus: 1,3 gc: 0 % heap: 7,6G/21G direct: 54M postGC: 1,7G
+    ->     (0/3) -> read( -%) ->    (0/1k) -> process( -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%) ->   (0/70k) -> write( -%)
+[m[0m0:00:32 INF [water_polygons] - Finished in 30s cpu:5m51s gc:2s avg:11,7
+[m[0m0:00:32 INF [water_polygons] -   read     1x(38 % 12s sys:3s done:16s)
+[m[0m0:00:32 INF [water_polygons] -   process 19x(51 % 15s sys:2s wait:2s done:10s)
+[m[0m0:00:32 INF [water_polygons] -   write    1x(10 % 3s wait:22s done:5s)
+[m[0m0:00:32 INF [natural_earth] - 
+[m[0m0:00:32 INF [natural_earth] - Starting...
+[m[0m0:00:32 INF [natural_earth] - unzipping D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\natural_earth_vector.sqlite.zip to D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tmp\%2Fpackages%2Fnatural_earth_vector.sqlite
+[m[0m0:00:36 INF [natural_earth] - unzipping D:\geodata\Planetiler\openmaptiles-sources-20261025-v1\natural_earth_vector.sqlite.zip to D:\geodata\projects\bst-rbt-planetiler\outputs\stock-planetiler-europe-v1\tmp\%2Fpackages%2Fnatural_earth_vector.sqlite
+[m[0m0:00:44 INF [natural_earth] -  read: [ 349k 100 %  45k/s ] write: [  21M 1,1k/s ] 1G   
+    cpus: 1,8 gc: 0 % heap: 3,2G/21G direct: 54M postGC: 1,6G
+    ->     (0/3) -> read( -%) ->    (0/1k) -> process( -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%  -%) ->   (0/70k) -> write( -%)
+[m[0m0:00:44 INF [natural_earth] - Finished in 12s cpu:18s avg:1,5
+[m[0m0:00:44 INF [natural_earth] -   read     1x(61 % 7s sys:2s done:4s)
+[m[0m0:00:44 INF [natural_earth] -   process 19x(1 % 0,1s wait:7s done:4s)
+[m[0m0:00:44 INF [natural_earth] -   write    1x(0 % 0s wait:8s done:4s)
+[m[0m0:00:45 INF [osm_pass1] - 
+[m[0m0:00:45 INF [osm_pass1] - Starting...
+[m[0m0:00:55 INF [osm_pass1] -  nodes: [  10M   1M/s ] 637M  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 1,3k  136/s ]
+    cpus: 0,6 gc: 0 % heap: 13G/21G direct: 54M postGC: 5,6G hppc: 287k
+    read(2 %) ->    (0/58) -> process(2 % 4 % 3 % 3 % 2 % 3 % 3 % 3 % 2 % 4 % 2 % 3 % 2 % 2 % 3 % 3 % 3 % 2 % 3 %)
+[m[0m0:01:05 INF [osm_pass1] -  nodes: [  21M   1M/s ] 2G    ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 2,7k  134/s ]
+    cpus: 0,5 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,9G hppc: 287k
+    read(1 %) ->    (0/58) -> process(2 % 3 % 2 % 2 % 3 % 3 % 2 % 2 % 3 % 2 % 3 % 3 % 3 % 2 % 3 % 2 % 3 % 2 % 2 %)
+[m[0m0:01:15 INF [osm_pass1] -  nodes: [  36M 1,5M/s ] 2,3G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 4,6k  189/s ]
+    cpus: 0,5 gc: 0 % heap: 8,6G/21G direct: 54M postGC: 7,8G hppc: 287k
+    read(1 %) ->    (0/58) -> process(3 % 3 % 2 % 3 % 3 % 2 % 3 % 3 % 2 % 3 % 2 % 3 % 3 % 3 % 3 % 3 % 3 % 2 % 2 %)
+[m[0m0:01:25 INF [osm_pass1] -  nodes: [  54M 1,7M/s ] 2,7G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 6,7k  214/s ]
+    cpus: 0,5 gc: 0 % heap: 11G/21G direct: 54M postGC: 7,8G hppc: 287k
+    read(2 %) ->    (0/58) -> process(3 % 3 % 3 % 3 % 2 % 2 % 2 % 2 % 2 % 2 % 2 % 2 % 4 % 2 % 2 % 3 % 3 % 3 % 3 %)
+[m[0m0:01:35 INF [osm_pass1] -  nodes: [  72M 1,7M/s ] 3,3G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [   9k  224/s ]
+    cpus: 0,6 gc: 0 % heap: 9,1G/21G direct: 54M postGC: 7,8G hppc: 287k
+    read(2 %) ->    (0/58) -> process(2 % 3 % 3 % 3 % 3 % 2 % 3 % 2 % 3 % 3 % 3 % 3 % 2 % 3 % 4 % 3 % 4 % 2 % 4 %)
+[m[0m0:01:45 INF [osm_pass1] -  nodes: [  91M 1,9M/s ] 3,9G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  11k  239/s ]
+    cpus: 0,5 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(3 %) ->    (0/58) -> process(3 % 3 % 3 % 3 % 3 % 2 % 2 % 2 % 3 % 4 % 2 % 3 % 3 % 2 % 3 % 2 % 2 % 3 % 2 %)
+[m[0m0:01:55 INF [osm_pass1] -  nodes: [ 110M 1,8M/s ] 4,4G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  13k  234/s ]
+    cpus: 0,5 gc: 0 % heap: 9,3G/21G direct: 54M postGC: 7,8G hppc: 287k
+    read(2 %) ->    (0/58) -> process(3 % 3 % 2 % 3 % 3 % 3 % 2 % 2 % 3 % 2 % 3 % 3 % 2 % 2 % 2 % 3 % 3 % 3 % 2 %)
+[m[0m0:02:05 INF [osm_pass1] -  nodes: [ 129M 1,9M/s ] 5,2G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  16k  241/s ]
+    cpus: 0,6 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(2 %) ->    (0/58) -> process(3 % 2 % 3 % 3 % 3 % 2 % 2 % 3 % 3 % 3 % 2 % 3 % 2 % 3 % 3 % 2 % 3 % 4 % 3 %)
+[m[0m0:02:15 INF [osm_pass1] -  nodes: [ 148M 1,9M/s ] 5,7G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  18k  238/s ]
+    cpus: 0,6 gc: 0 % heap: 9,5G/21G direct: 54M postGC: 7,8G hppc: 287k
+    read(2 %) ->    (0/58) -> process(3 % 4 % 3 % 3 % 1 % 3 % 3 % 3 % 3 % 3 % 4 % 3 % 4 % 3 % 2 % 3 % 2 % 2 % 4 %)
+[m[0m0:02:25 INF [osm_pass1] -  nodes: [ 167M 1,9M/s ] 6,2G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  20k  242/s ]
+    cpus: 0,5 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(2 %) ->    (0/58) -> process(4 % 3 % 3 % 3 % 2 % 2 % 3 % 2 % 2 % 2 % 2 % 3 % 3 % 3 % 2 % 3 % 2 % 2 % 2 %)
+[m[0m0:02:35 INF [osm_pass1] -  nodes: [ 188M   2M/s ] 6,5G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  23k  254/s ]
+    cpus: 0,5 gc: 0 % heap: 9,7G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(1 %) ->    (0/58) -> process(2 % 2 % 1 % 3 % 2 % 2 % 2 % 2 % 2 % 3 % 3 % 2 % 3 % 2 % 3 % 4 % 3 % 3 % 3 %)
+[m[0m0:02:45 INF [osm_pass1] -  nodes: [ 246M 5,7M/s ] 7,6G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  30k  724/s ]
+    cpus: 1,5 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(3 %) ->    (0/58) -> process(7 % 7 % 7 % 6 % 7 % 6 % 7 % 10 % 8 % 7 % 10 % 9 % 7 % 8 % 7 % 7 % 8 % 6 % 7 %)
+[m[0m0:02:55 INF [osm_pass1] -  nodes: [ 293M 4,7M/s ] 8,4G  ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  36k  589/s ]
+    cpus: 1,2 gc: 0 % heap: 11G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(3 %) ->    (0/58) -> process(7 % 5 % 5 % 6 % 5 % 7 % 5 % 5 % 7 % 6 % 6 % 5 % 5 % 6 % 5 % 7 % 6 % 6 % 7 %)
+[m[0m0:03:05 INF [osm_pass1] -  nodes: [ 458M  16M/s ] 11G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  57k   2k/s ]
+    cpus: 6,2 gc: 0 % heap: 9G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(12 %) ->   (35/58) -> process(30 % 32 % 29 % 30 % 33 % 32 % 31 % 28 % 31 % 32 % 31 % 34 % 31 % 33 % 30 % 30 % 32 % 34 % 30 %)
+[m[0m0:03:15 INF [osm_pass1] -  nodes: [ 622M  16M/s ] 14G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  77k   2k/s ]
+    cpus: 5,2 gc: 0 % heap: 9,9G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(12 %) ->   (39/58) -> process(25 % 23 % 25 % 27 % 27 % 27 % 26 % 26 % 27 % 28 % 27 % 26 % 25 % 25 % 25 % 23 % 29 % 29 % 25 %)
+[m[0m0:03:25 INF [osm_pass1] -  nodes: [ 787M  16M/s ] 17G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [  98k   2k/s ]
+    cpus: 4,7 gc: 0 % heap: 10G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(9 %) ->   (39/58) -> process(25 % 22 % 24 % 27 % 25 % 24 % 22 % 25 % 24 % 22 % 22 % 22 % 24 % 24 % 23 % 23 % 24 % 23 % 22 %)
+[m[0m0:03:35 INF [osm_pass1] -  nodes: [ 910M  12M/s ] 19G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 113k 1,5k/s ]
+    cpus: 2,6 gc: 0 % heap: 10G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(5 %) ->   (34/58) -> process(11 % 12 % 13 % 15 % 15 % 15 % 14 % 15 % 12 % 13 % 14 % 12 % 13 % 11 % 13 % 13 % 12 % 13 % 13 %)
+[m[0m0:03:45 INF [osm_pass1] -  nodes: [ 941M 3,1M/s ] 20G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 117k  390/s ]
+    cpus: 0,7 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(2 %) ->   (37/58) -> process(4 % 3 % 3 % 3 % 2 % 3 % 2 % 3 % 5 % 3 % 3 % 3 % 5 % 4 % 4 % 4 % 4 % 3 % 2 %)
+[m[0m0:04:47 INF [osm_pass1] -  nodes: [   1B 2,3M/s ] 22G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 136k  297/s ]
+    cpus: 0,6 gc: 0 % heap: 8,4G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(2 %) ->   (35/58) -> process(3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 % 3 %)
+[m[0m0:04:57 INF [osm_pass1] -  nodes: [ 1,1B 2,9M/s ] 23G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 140k  371/s ]
+    cpus: 0,6 gc: 0 % heap: 9,9G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(1 %) ->   (32/58) -> process(3 % 3 % 3 % 3 % 4 % 4 % 3 % 3 % 3 % 3 % 3 % 2 % 2 % 3 % 5 % 4 % 3 % 3 % 2 %)
+[m[0m0:05:07 INF [osm_pass1] -  nodes: [ 1,1B 4,7M/s ] 23G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 146k  598/s ]
+    cpus: 1,2 gc: 0 % heap: 13G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(4 %) ->   (32/58) -> process(5 % 5 % 7 % 6 % 6 % 4 % 5 % 6 % 6 % 9 % 6 % 7 % 6 % 7 % 6 % 8 % 8 % 5 % 6 %)
+[m[0m0:05:17 INF [osm_pass1] -  nodes: [ 1,3B  19M/s ] 27G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 169k 2,3k/s ]
+    cpus:   6 gc: 0 % heap: 11G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(14 %) ->   (36/58) -> process(34 % 30 % 28 % 33 % 31 % 29 % 29 % 32 % 27 % 29 % 30 % 29 % 32 % 28 % 29 % 29 % 30 % 38 % 27 %)
+[m[0m0:05:27 INF [osm_pass1] -  nodes: [ 1,5B  14M/s ] 31G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 187k 1,7k/s ]
+    cpus: 2,8 gc: 0 % heap: 12G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(5 %) ->   (37/58) -> process(15 % 13 % 12 % 12 % 14 % 13 % 17 % 14 % 13 % 14 % 15 % 14 % 14 % 15 % 14 % 13 % 14 % 15 % 15 %)
+[m[0m0:05:37 INF [osm_pass1] -  nodes: [ 1,6B  14M/s ] 34G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 205k 1,8k/s ]
+    cpus: 2,8 gc: 0 % heap: 8G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(6 %) ->   (38/58) -> process(16 % 12 % 15 % 14 % 14 % 15 % 13 % 15 % 12 % 14 % 14 % 16 % 13 % 13 % 12 % 16 % 13 % 17 % 13 %)
+[m[0m0:05:47 INF [osm_pass1] -  nodes: [ 1,7B  14M/s ] 38G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 223k 1,7k/s ]
+    cpus: 2,9 gc: 0 % heap: 8,5G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(5 %) ->   (36/58) -> process(13 % 13 % 17 % 13 % 14 % 16 % 16 % 15 % 16 % 13 % 14 % 15 % 13 % 17 % 14 % 16 % 14 % 13 % 14 %)
+[m[0m0:05:57 INF [osm_pass1] -  nodes: [ 1,9B  14M/s ] 42G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 241k 1,7k/s ]
+    cpus: 2,9 gc: 0 % heap: 8,9G/21G direct: 54M postGC: 7,7G hppc: 287k
+    read(5 %) ->   (35/58) -> process(15 % 14 % 12 % 14 % 14 % 16 % 16 % 18 % 14 % 14 % 13 % 13 % 16 % 14 % 15 % 15 % 16 % 14 % 15 %)
+[m[0m0:06:07 INF [osm_pass1] -  nodes: [   2B  13M/s ] 46G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 258k 1,7k/s ]
+    cpus: 2,8 gc: 0 % heap: 7,6G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(7 %) ->   (37/58) -> process(15 % 14 % 14 % 15 % 11 % 15 % 15 % 14 % 15 % 14 % 15 % 13 % 14 % 14 % 13 % 14 % 13 % 17 % 16 %)
+[m[0m0:06:17 INF [osm_pass1] -  nodes: [ 2,3B  23M/s ] 52G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 288k 2,9k/s ]
+    cpus:   8 gc: 0 % heap: 8G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(16 %) ->   (29/58) -> process(79 % 40 % 37 % 39 % 35 % 39 % 37 % 39 % 39 % 35 % 40 % 38 % 39 % 38 % 36 % 38 % 40 % 39 % 40 %)
+[m[0m0:06:27 INF [osm_pass1] -  nodes: [ 2,5B  22M/s ] 59G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 316k 2,8k/s ]
+    cpus: 7,6 gc: 0 % heap: 9,6G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(17 %) ->   (38/58) -> process(72 % 36 % 37 % 36 % 35 % 36 % 36 % 36 % 36 % 37 % 34 % 36 % 36 % 37 % 35 % 37 % 37 % 34 % 36 %)
+[m[0m0:06:37 INF [osm_pass1] -  nodes: [ 2,7B  23M/s ] 64G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 346k 2,9k/s ]
+    cpus: 8,1 gc: 0 % heap: 8,8G/21G direct: 54M postGC: 8G hppc: 287k
+    read(18 %) ->   (28/58) -> process(85 % 38 % 35 % 40 % 38 % 40 % 38 % 39 % 35 % 37 % 39 % 39 % 38 % 39 % 39 % 37 % 38 % 38 % 37 %)
+[m[0m0:06:47 INF [osm_pass1] -  nodes: [ 2,9B  21M/s ] 71G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 373k 2,6k/s ]
+    cpus: 7,1 gc: 0 % heap: 10G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(17 %) ->   (33/58) -> process(81 % 33 % 31 % 35 % 38 % 35 % 34 % 32 % 32 % 34 % 36 % 30 % 33 % 35 % 33 % 33 % 29 % 32 % 35 %)
+[m[0m0:06:57 INF [osm_pass1] -  nodes: [ 3,1B  18M/s ] 80G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 396k 2,3k/s ]
+    cpus: 6,1 gc: 0 % heap: 11G/21G direct: 54M postGC: 8G hppc: 287k
+    read(12 %) ->   (39/58) -> process(77 % 27 % 27 % 27 % 30 % 27 % 29 % 29 % 27 % 32 % 28 % 30 % 29 % 27 % 26 % 27 % 29 % 27 % 30 %)
+[m[0m0:07:08 INF [osm_pass1] -  nodes: [ 3,3B  20M/s ] 85G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 422k 2,5k/s ]
+    cpus: 6,9 gc: 0 % heap: 9,9G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(14 %) ->   (36/58) -> process(77 % 30 % 35 % 31 % 30 % 32 % 32 % 33 % 35 % 33 % 35 % 33 % 32 % 31 % 31 % 32 % 33 % 27 % 32 %)
+[m[0m0:07:18 INF [osm_pass1] -  nodes: [ 3,5B  21M/s ] 92G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 449k 2,6k/s ]
+    cpus: 7,2 gc: 0 % heap: 11G/21G direct: 54M postGC: 7,9G hppc: 287k
+    read(16 %) ->   (22/58) -> process(82 % 34 % 34 % 32 % 34 % 34 % 33 % 33 % 32 % 35 % 36 % 32 % 33 % 35 % 34 % 31 % 31 % 35 % 33 %)
+[m[0m0:07:28 INF [osm_pass1] -  nodes: [ 3,6B 2,1M/s ] 92G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 451k  274/s ]
+    cpus: 0,6 gc: 0 % heap: 9,3G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(2 %) ->   (39/58) -> process(6 % 2 % 4 % 2 % 3 % 3 % 3 % 3 % 3 % 2 % 1 % 2 % 3 % 3 % 4 % 3 % 3 % 2 % 3 %)
+[m[0m0:07:40 INF [osm_pass1] -  nodes: [ 3,6B 196k/s ] 93G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 452k   24/s ]
+    cpus:   0 gc: 0 % heap: 10G/21G direct: 54M postGC: 7,6G hppc: 287k
+    read(0 %) ->   (39/58) -> process(1 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 % 0 %)
+[m[0m0:07:50 INF [osm_pass1] -  nodes: [ 3,7B 8,7M/s ] 96G   ways: [    0    0/s ] rels: [    0    0/s ] blocks: [ 463k   1k/s ]
+    cpus: 3,1 gc: 0 % heap: 11G/21G direct: 54M postGC: 7,8G hppc: 287k
+    read(6 %) ->   (33/58) -> process(34 % 14 % 16 % 14 % 14 % 14 % 14 % 13 % 15 % 15 % 15 % 13 % 15 % 16 % 13 % 16 % 13 % 16 % 15 %)
+[m

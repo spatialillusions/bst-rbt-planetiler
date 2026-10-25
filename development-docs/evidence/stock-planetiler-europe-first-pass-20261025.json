@@ -1,0 +1,26 @@
+{
+  "kind": "stock-europe-first-pass-observation-v1",
+  "status": "pass1-complete-full-generation-still-running",
+  "observedUtc": "2026-10-25T15:35:59.093250+00:00",
+  "sourceSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+  "producerLogPrefixBytes": 46599,
+  "producerLogPrefixSha256": "a31a1b0b0e8a2ce105033f5d3cf33cb945d53e5ca610cccf9f0d7d8d86cffd2d",
+  "pass1WallSeconds": 533,
+  "pass1CpuSeconds": 2514,
+  "pass1GcSeconds": 5,
+  "nodes": 4064170411,
+  "ways": 495174259,
+  "relations": 8726461,
+  "rawStageLines": [
+    "0:09:38 DEB [osm_pass1] - Processed 571\u00a0010 blocks:",
+    "0:09:38 DEB [osm_pass1] -   nodes: 4\u00a0064\u00a0170\u00a0411 (9M/s) in 7m27s cpu:19m50s avg:2,7",
+    "0:09:38 DEB [osm_pass1] -   ways: 495\u00a0174\u00a0259 (6,2M/s) in 1m19s cpu:21m29s gc:4s avg:16,2",
+    "0:09:38 DEB [osm_pass1] -   relations: 8\u00a0726\u00a0461 (1,1M/s) in 7s cpu:38s avg:5,1",
+    "0:09:38 INF [osm_pass1] - Finished in 8m53s cpu:41m54s gc:5s avg:4,7",
+    "0:09:38 INF [osm_pass1] -   read     1x(7\u00a0% 35s sys:31s wait:1m28s)",
+    "0:09:38 INF [osm_pass1] -   process 19x(23\u00a0% 2m4s sys:7s block:3m49s wait:1m55s)"
+  ],
+  "fullArchiveQaAccepted": false,
+  "rbtParityAccepted": false,
+  "singleVariableSpeedupEstablished": false
+}

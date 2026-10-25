@@ -1,0 +1,15 @@
+{
+  "pid": 26268,
+  "parentPid": 19228,
+  "created": "/Date(1792941811254)/",
+  "name": "java.exe",
+  "command": "\"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx20g --enable-native-access=ALL-UNNAMED -jar D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar --osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf --bounds=-34,28.5,50,83 --download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1 --output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\openmaptiles-europe.mbtiles --tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v1\\tmp --nodemap-type=array --storage=mmap --threads=20 --use-wikidata=false --fetch-wikidata=false --download-osm-tile-weights=false --color=false --loginterval=10s --lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip --water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip --natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip",
+  "threads": 58,
+  "workingSetBytes": 15133933568,
+  "privateBytes": 15222394880,
+  "cpuSeconds": 461.328125,
+  "ioReadTransferBytes": 4185667303,
+  "ioWriteTransferBytes": 9720075328,
+  "ioReadOperations": 743203,
+  "ioWriteOperations": 881616
+}

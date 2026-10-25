@@ -1,0 +1,20 @@
+[
+  {
+    "file": "PLANET.md",
+    "url": "https://raw.githubusercontent.com/onthegomap/planetiler/a7bf72e80900735d233924c623daa27c1eaf14c9/PLANET.md",
+    "bytes": 7535,
+    "sha256": "f9d99199a051f2cbef5ea37011600bedd1c7cf7c9f53a9ac9eb336ae293471cf"
+  },
+  {
+    "file": "quickstart.sh",
+    "url": "https://raw.githubusercontent.com/onthegomap/planetiler/a7bf72e80900735d233924c623daa27c1eaf14c9/quickstart.sh",
+    "bytes": 4747,
+    "sha256": "750efa334c593591e823c515bd949ed8854e9cdafc030e529903f4b10c23b1e3"
+  },
+  {
+    "file": "config-example.properties",
+    "url": "https://raw.githubusercontent.com/onthegomap/planetiler/a7bf72e80900735d233924c623daa27c1eaf14c9/config-example.properties",
+    "bytes": 6958,
+    "sha256": "94f6899d567416a80ea321678e56c5e5cc97f95f5cd651ea79dacdcd914be5f8"
+  }
+]
