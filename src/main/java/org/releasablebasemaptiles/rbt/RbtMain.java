@@ -45,9 +45,9 @@ public final class RbtMain {
     if(!Set.of("planetiler","imposm").contains(pointPlacement))throw new IllegalArgumentException("Unknown point placement mode");
     if(pointPlacement.equals("imposm")&&!nodeCoordinates.equals("imposm"))throw new IllegalArgumentException("Imposm point placement requires --node-coordinates=imposm");
     System.setProperty("rbt.point_placement",pointPlacement);
-    String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off, cemeteries or landcover","off");
-    if(!Set.of("off","cemeteries","landcover").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
-    if(tinyPolygons.equals("landcover")&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover reduction pilot requires --polygon-grid=tippecanoe");
+    String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off, cemeteries, landcover or military","off");
+    if(!Set.of("off","cemeteries","landcover","military").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
+    if(Set.of("landcover","military").contains(tinyPolygons)&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover/military reduction pilot requires --polygon-grid=tippecanoe");
     System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
     org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
     String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts, heap or experimental postgis","jts");

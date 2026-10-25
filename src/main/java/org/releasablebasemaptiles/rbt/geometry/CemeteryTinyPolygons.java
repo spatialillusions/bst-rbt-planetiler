@@ -18,13 +18,18 @@ public final class CemeteryTinyPolygons {
   private static final LongAdder INPUTS=new LongAdder(), REDUCED=new LongAdder(), DROPPED=new LongAdder(), OUTPUTS=new LongAdder(), EMPTY_COMMANDS=new LongAdder();
   public static boolean enabled(String layer,int zoom) {
     String mode=System.getProperty("rbt.tiny_polygon_reduction","off");
-    return zoom<13 && (mode.equals("cemeteries") && layer.equals("cemetery_polygon") && zoom>=9 ||
+    return mode.equals("military") && layer.equals("us_military_installations_polygon") && zoom>=9 && zoom<=13 ||
+      zoom<13 && (mode.equals("cemeteries") && layer.equals("cemetery_polygon") && zoom>=9 ||
       mode.equals("landcover") && layer.equals("landcover_polygon") && zoom>=4);
+  }
+  public static boolean usesImportOrder(String layer) {
+    return TippecanoePolygonGrid.enabled() && (layer.equals("landcover_polygon") ||
+      layer.equals("us_military_installations_polygon") && "military".equals(System.getProperty("rbt.tiny_polygon_reduction","off")));
   }
   public static void reset() { INPUTS.reset(); REDUCED.reset(); DROPPED.reset(); OUTPUTS.reset(); EMPTY_COMMANDS.reset(); }
   public static Map<String,Long> diagnostics() { return Map.of("inputTileFeatures",INPUTS.sum(),"featuresWithReducedRings",REDUCED.sum(),"droppedTileFeatures",DROPPED.sum(),"outputTileFeatures",OUTPUTS.sum(),"emptyCommandTileFeatures",EMPTY_COMMANDS.sum()); }
   public static int scale(int zoom) {
-    if (zoom<4 || zoom>=13) throw new IllegalArgumentException("Raw polygon precision is supported only at z4–12");
+    if (zoom<4 || zoom>13) throw new IllegalArgumentException("Raw polygon precision is supported only at z4–13");
     return 32-zoom-12;
   }
   private static long round(double value) { return (long)(value<0?Math.ceil(value-.5):Math.floor(value+.5)); }
@@ -62,7 +67,7 @@ public final class CemeteryTinyPolygons {
   /** Called on clipped geometry in local 256-pixel tile units, before encoding. */
   public static Geometry intermediateGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,(1L<<(32-zoom))/256d); }
   public static long orderingId(Geometry world,String layer,int zoom,long fallback) {
-    boolean nativeOrder=TippecanoePolygonGrid.enabled()&&layer.equals("landcover_polygon");
+    boolean nativeOrder=usesImportOrder(layer);
     // Native uncut import keys are assigned once by the profile, before clipping.
     if(nativeOrder)return fallback;
     if(!enabled(layer,zoom)&&!nativeOrder)return fallback;
@@ -106,6 +111,8 @@ public final class CemeteryTinyPolygons {
   }
   public static List<VectorTile.Feature> process(List<VectorTile.Feature> features,int zoom,Stats stats,int maximumVertices,double tolerance) throws Exception {
     var ordered=new ArrayList<>(features);ordered.sort((a,b)->Long.compareUnsigned(a.id(),b.id()));
+    // --extra-detail affects final encoding, not the original line-detail
+    // simplification/tiny-polygon threshold (tile.cpp keeps line_detail=12).
     var reducer=new TinyPolygonReducer(zoom,12,2,0);var output=new ArrayList<VectorTile.Feature>();double factor=(1L<<(32-zoom))/256d;
     for(var feature:ordered) {
       INPUTS.increment();if(feature.geometry().scale()!=scale(zoom))throw new IllegalArgumentException("Raw cemetery precision was lost before tile processing");
@@ -128,7 +135,7 @@ public final class CemeteryTinyPolygons {
       if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");
       result=orient(result);
       var encoded=VectorTile.encodeGeometry(result,RbtPrecision.outputScale(zoom));
-      if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(TippecanoePolygonGrid.enabled()&&feature.layer().equals("landcover_polygon")?feature.id():0,encoded));OUTPUTS.increment();}else DROPPED.increment();
+      if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(usesImportOrder(feature.layer())?feature.id():0,encoded));OUTPUTS.increment();}else DROPPED.increment();
     }
     return output;
   }

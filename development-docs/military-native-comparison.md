@@ -1,5 +1,7 @@
 # Original military pipeline comparison and curved DISDI correction
 
+**25 October update:** [Raw military renderer qualification and remaining phases MR-01–07](military-raw-renderer-qualification.md) improves exact original polygon matches **7,825→18,050 / 18,906**, with identical polygon counts/tile coverage, zero complete-QA errors, 50 new native z13 cases, ten actual-original renderer fixtures and **247 passing Java tests**. Pilot-disabled output preserves every 18,926 old military payloads. The mode remains opt-in: **856 geometry residuals, three previously matching losses**, one extra label, sequence/buffer and numeric wire-type differences still prevent adoption. The older country-running and raw-decoder-blocker observations below are historical; that country repair is complete.
+
 24 October 2026. This advances the [US branch acceptance plan](us-regression-and-large-area-verification.md). It executes the complete **825-polygon DISDI family** through unchanged original military SQL and the original two-layer exporter/bundler. It is a targeted military comparison; OSM import, raw FileGDB import, USGS water names and US road branches remain separate gates.
 
 ## Completed phases and independent evidence
@@ -29,7 +31,7 @@ Polygon fidelity remains open: v3 matches **7,825 / 18,906 original instances**,
 - [x] Full QA of corrected v3: **18,926 tiles / 23,401 instances**, zero errors.
 - [ ] Targeted five-style comparison of the corrected output, with residuals retained.
 - [ ] Resolve Jim Creek buffer eligibility with an original CLI boundary fixture; resolve coincident-point ties using original repeatability/input-order evidence.
-- [ ] Diagnose polygon residuals from independent original clipping/simplification/coalescing controls; preserve formerly matching output. Explicitly test the original tiny-polygon reducer and adjacent coalescing: the current raw-renderer pilot is enabled only for cemetery/land-cover families, so changing the grid alone does not exercise the complete original military polygon path. Resolve the [country raw-decoding failure](sweden-landcover-encoding-failure.md) before broadening that renderer.
+- [ ] Finish polygon residual attribution from independent original clipping/simplification/coalescing controls; preserve formerly matching output. The [opt-in military raw path](military-raw-renderer-qualification.md) now exercises reduction/simplification/coalescing through z13; country raw-decoding repair is complete. The remaining 856 exact residuals and three formerly matching losses still require independent explanation/correction.
 - [ ] Verify raw downloaded FileGDB ingestion/packaging separately; the current comparison begins at the shared field-preserving GeoPackage.
 - [ ] Integrate/adopt the versioned adapter in fresh country/large-area controller inventories and signatures, then regenerate matching profile-bound context indices as needed. The current live Sweden core remains on its frozen CC5/default source, so it does not certify this adoption.
 - [ ] Complete USGS/US-road/shooting-range controls, all geographic/zoom cases, five-style acceptance and final world-window checks in US-03–06.

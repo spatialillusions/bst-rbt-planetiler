@@ -89,9 +89,14 @@ public final class TippecanoePolygonImport {
   }
   /** Original extra-detail=14 import uses geometry_scale=0, including ring closure in its hash. */
   public static long orderingId(Geometry world) {
+    return orderingId(world,true);
+  }
+  /** Preserve each export's selected index: land cover uses --hilbert, military uses the default quadkey. */
+  public static long orderingId(Geometry world,boolean hilbertOrder) {
     var coordinates=prepare(world,0x1.0p32).getCoordinates();if(coordinates.length==0)return 0;
     long total=0;for(var coordinate:coordinates)total+=integer(coordinate.x*0x1.0p32)+integer(coordinate.y*0x1.0p32);
     var point=coordinates[(int)Long.remainderUnsigned(total,coordinates.length)];
-    return hilbert(integer(point.x*0x1.0p32),integer(point.y*0x1.0p32));
+    long x=integer(point.x*0x1.0p32),y=integer(point.y*0x1.0p32);
+    return hilbertOrder?hilbert(x,y):PointOrder.quadkey(x,y);
   }
 }

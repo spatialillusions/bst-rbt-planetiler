@@ -1,0 +1,66 @@
+{
+  "kind": "military-raw-polygon-native-qualification-v1",
+  "recordedUtc": "2026-10-25T03:07:01.649913+00:00",
+  "status": "complete-native-controlled-opt-in-pilot-default-preserved-residuals-open",
+  "parityAccepted": false,
+  "planetAdmitted": false,
+  "defaultEnabled": false,
+  "profileArtifactSha256": "fdabd3bc87add7c072bbecd2f97a4ffef15a888530cf551e873b2b41654594c5",
+  "output": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\military-global-v12-raw-military.mbtiles",
+    "bytes": 3923968,
+    "sha256": "359bd1261d767dc7a0d11a51fc8501220524459299d9e932455f058232fa60f2"
+  },
+  "qa": {
+    "tiles": 18919,
+    "instances": 23391,
+    "errors": 0,
+    "workers": 4
+  },
+  "polygons": {
+    "reference": 18906,
+    "candidate": 18906,
+    "equivalentFeatures": 18050,
+    "extraReference": 856,
+    "extraCandidate": 856,
+    "tilesWithSequenceChanges": 856,
+    "oldEquivalentFeatures": 7825,
+    "recoveredOriginalInstances": 10228,
+    "previouslyMatchingLost": 3
+  },
+  "labels": {
+    "originalInstances": 4484,
+    "candidateInstances": 4485,
+    "allOriginalNumericValuesAndPositionsMatched": true,
+    "exactNumericCarriersMatched": false,
+    "carrierHistogram": {
+      "reference": {
+        "us_military_installations_label.area:int": 2118,
+        "us_military_installations_label.sitename:string": 4484,
+        "us_military_installations_label.area:float": 2366
+      },
+      "old": {
+        "us_military_installations_label.area:double": 4485,
+        "us_military_installations_label.sitename:string": 4485
+      },
+      "candidate": {
+        "us_military_installations_label.area:double": 4485,
+        "us_military_installations_label.sitename:string": 4485
+      }
+    }
+  },
+  "defaultPreservedTilePayloads": 18926,
+  "javaTestsPass": 247,
+  "nativeZoom13BoundaryDpCases": 50,
+  "existingDefaultNativeCasesConserved": 450,
+  "actualOriginalEndToEndTileFixtures": 10,
+  "generationSeconds": 5.015999999995984,
+  "generationPeakCommittedBytes": 1456762880,
+  "artifactManifest": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\military-raw-qualification-v1\\artifact-manifest.json",
+    "bytes": 1281360,
+    "sha256": "558de0bc940da7f6f6510e0573c271353f6c8bd2ab94c261faaad2bc23175d88"
+  },
+  "indexedArtifacts": 4175,
+  "scope": "Full 825-polygon original DISDI family, verified GDAL-linearized input, opt-in raw renderer/reducer/simplifier/quantizer/coalescer through z13, original line-detail12/output-extra-detail14 and per-export quadkey/Hilbert choice. Every archived default military payload preserved. Three formerly matching losses and 856 exact polygon residuals remain; label buffer/sequence/numeric carrier, raw FileGDB and large-area controller adoption are open. No relaxed geometry threshold, release acceptance or scale-capacity claim. Retains rejected profiles/runs/controls; full native historical proof is separately indexed in military-native-20261024.json."
+}

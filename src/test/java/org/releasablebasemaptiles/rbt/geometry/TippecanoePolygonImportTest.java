@@ -31,6 +31,14 @@ class TippecanoePolygonImportTest {
         assertEquals(expected.size(),actual.length,row.path("id").asText());
         for(int i=0;i<actual.length;i++){assertEquals(expected.get(i).get(1).asDouble(),actual[i].x*0x1.0p32);assertEquals(expected.get(i).get(2).asDouble(),actual[i].y*0x1.0p32);}
         assertEquals(row.path("expected").path("index").asText(),Long.toUnsignedString(TippecanoePolygonImport.orderingId(original)),row.path("id").asText());
+        // Reuse the original captured winding/rotation/hash anchor, with the
+        // separately native-qualified default quadkey instead of --hilbert.
+        if(expected.isEmpty())assertEquals(0,TippecanoePolygonImport.orderingId(original,false),row.path("id").asText());
+        else {
+          long total=0;for(var command:expected)total+=command.get(1).asLong()+command.get(2).asLong();
+          var anchor=expected.get((int)Long.remainderUnsigned(total,expected.size()));
+          assertEquals(PointOrder.quadkey(anchor.get(1).asLong(),anchor.get(2).asLong()),TippecanoePolygonImport.orderingId(original,false),row.path("id").asText());
+        }
         assertEquals(4326,prepared.getSRID());assertTrue(original.equalsExact(before));count++;
       }
     }

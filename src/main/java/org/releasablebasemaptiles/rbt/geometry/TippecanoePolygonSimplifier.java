@@ -34,7 +34,7 @@ public final class TippecanoePolygonSimplifier {
   private TippecanoePolygonSimplifier() {}
   private record Vertex(long x,long y,boolean necessary) {}
   public static Geometry simplify(Geometry geometry,int zoom,double tolerance) {
-    if(zoom<4||zoom>12||!Double.isFinite(tolerance)||tolerance<0)throw new IllegalArgumentException("Unsupported polygon simplification zoom/tolerance");
+    if(zoom<4||zoom>13||!Double.isFinite(tolerance)||tolerance<0)throw new IllegalArgumentException("Unsupported polygon simplification zoom/tolerance");
     if(geometry.getNumPoints()>2_000_000)throw new IllegalArgumentException("Polygon simplification exceeds coordinate budget");
     double factor=Math.scalb(1d,24-zoom);long extent=1L<<(32-zoom);
     return transform(geometry,ring->simplifyRing(ring,factor,extent,tolerance*factor));

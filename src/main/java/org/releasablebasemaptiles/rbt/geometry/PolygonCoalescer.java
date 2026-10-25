@@ -18,7 +18,7 @@ public final class PolygonCoalescer {
   public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features,int zoom,com.onthegomap.planetiler.stats.Stats stats,int maximumRepairVertices) {
     var groups = new ArrayList<List<VectorTile.Feature>>();
     var ordinaryGroups = new LinkedHashMap<Map<String,Object>, List<VectorTile.Feature>>();
-    boolean nativeOrder=TippecanoePolygonGrid.enabled()&&!features.isEmpty()&&features.getFirst().layer().equals("landcover_polygon");
+    boolean nativeOrder=!features.isEmpty()&&CemeteryTinyPolygons.usesImportOrder(features.getFirst().layer());
     var input=nativeOrder?features.stream().sorted((a,b)->Long.compareUnsigned(a.id(),b.id())).toList():features;
     for (var feature : input) {
       if (feature.geometry().isEmpty()) continue;

@@ -414,8 +414,8 @@ public final class RbtProfile implements Profile {
       // Reuse the internal feature-ID slot to retain the whole-line index through
       // clipping. Strip it before encoding; RBT output IDs remain zero.
       long orderingKey=lineOrder.equals("tippecanoe") && layer.geometry().equals("linestring") ? org.releasablebasemaptiles.rbt.geometry.LineOrder.fromWorldGeometry(feature.getGeometry()) : 0;
-      if(id.equals("landcover_polygon")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
-        orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(feature.getGeometry());
+      if(org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.usesImportOrder(id))
+        orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(feature.getGeometry(),java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--hilbert"));
       if(pointOrder.equals("tippecanoe")&&layer.geometry().equals("point")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
         orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.orderingId(feature.getGeometry());
       feature.setId(orderingKey).setZoomRange(start, end).setBufferPixels(5)
@@ -452,7 +452,7 @@ public final class RbtProfile implements Profile {
       try {
         var measuredStats=stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats;
         var reduced=org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.process(features,zoom,measuredStats,maximumTileRepairVertices,SIMPLIFICATION_PIXELS);
-        return id.equals("landcover_polygon") ? org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(reduced,zoom,measuredStats,maximumTileRepairVertices) : reduced;
+        return id.equals("landcover_polygon")||id.equals("us_military_installations_polygon") ? org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(reduced,zoom,measuredStats,maximumTileRepairVertices) : reduced;
       }
       catch(Exception error) { processingFailures.increment(); if(failureExamples.size()<100)failureExamples.add(Map.of("source","tiny_polygon:"+id,"id",-1,"error",error.toString()));throw new IllegalStateException("Raw polygon tile processing failed",error); }
     }
