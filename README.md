@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+[Windows cache-policy counter qualification](development-docs/windows-cache-policy-counter-qualification.md) now passes 204 Windows Python tests, 20 policy tests on Windows/Linux, bounded live API controls and all 21 legacy building pins. The versioned candidate library leaves build launchers unchanged. Owned-file residency collection, an enforcing wrapper, actual Java C:/D: lookup replay and a complete Europe build remain open.
+
 [C: versus D: storage measurements](development-docs/c-vs-d-storage-performance.md) favor C: for a future temporary node store: about 174k versus 88k IOPS in repeated queued 4-KiB reads. D: shows large variability and a low short write result. All follow-up checks and full source hashes pass; no production paths change. Per-volume scratch admission, actual Java lookup replay and the cache-aware memory policy remain gates before a new large build.
 
 [Untagged OSM point processing](development-docs/untagged-osm-node-dispatch.md) now avoids unused tag copying and layer dispatch while retaining all way-coordinate nodes. Isolated and standard Maven builds each pass 281 tests and three actual archive comparisons with identical complete bytes. Representative regional performance/adoption remain pending.

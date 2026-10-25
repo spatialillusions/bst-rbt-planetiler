@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+**Resource-policy foundation qualified:** [CP-01 and CP-02](windows-cache-policy-counter-qualification.md) implement global commitment/availability sampling and candidate decisions without changing launchers. All 204 Windows Python tests, 20 new tests on each Windows/Linux platform, live bounded counters and 21 legacy pins pass. CP-03 through CP-06 track owned residency, enforcement, safe Java lookup replay and fresh complete Europe/planet admission. Synthetic cache flags never authorize a build.
+
 **Storage experiment complete:** [C: versus D: measurements and handover](c-vs-d-storage-performance.md) record 18 successful follow-up cases, full unchanged node hashes and 138 frozen evidence snapshots. C: is faster in these tests; D: varies sharply. Keep geodata/publication on D: and qualify opt-in C: scratch, per-volume reservation and actual Java lookup replay before production adoption. The mapped-cache resource-policy gate remains open.
 
 **Point-processing progress:** [ND-01 through ND-07](untagged-osm-node-dispatch.md) adds an OSM-point fast path with 281 passing tests and complete byte conservation in three actual archive pairs in both isolated and standard Maven builds. Referenced untagged PBF vertices remain available for geometry. Real-region adoption remains open. Stock sparsearray v2 records a separate explicit-GC phase, then stops at the existing physical-availability guard; the [versioned cache-aware policy plan](windows-mapped-cache-resource-policy.md) is the next admission gate.
