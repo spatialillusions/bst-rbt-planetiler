@@ -19,6 +19,7 @@ import zipfile
 from lib.owned_process import run
 from lib.java_toolchain import java_executable
 from lib.generated_files import apparent_bytes
+from lib import graph_keys
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rbt_family_source',ROOT/'scripts/prepare-independent-osm.py')
@@ -33,6 +34,7 @@ def generated(path):
 
 # CLI name, build-receipt field, allowed values, unchanged profile default.
 PROFILE_OPTIONS=(
+    ('jts-graph-keys','jtsGraphKeys',graph_keys.MODES,'legacy'),
     ('tag-compatibility','tagCompatibility',('reference-2026-09','upstream'),'reference-2026-09'),
     ('multipolygon-segments','multipolygonSegments',('planetiler','imposm-duplicates','imposm'),'planetiler'),
     ('landcover-simplifier','landcoverSimplifier',('jts','heap','postgis'),'jts'),
@@ -57,6 +59,7 @@ def profile_arguments(options):return ['--'+flag+'='+options[field] for flag,fie
 
 def verify_profile_options(build,options):
     if any(build.get(field)!=value for field,value in options.items()):raise ValueError('Generated profile options differ from the signed family request; use a compatible frozen profile')
+    if '--jts-graph-keys='+options['jtsGraphKeys'] not in build.get('commandArguments',[]):raise ValueError('Generated graph-key mode command differs from signed request')
 
 def native_profile_pins(options):
     if options['landcoverUnion']!='geos' and options['landcoverSimplifier']!='postgis':return []
@@ -113,6 +116,7 @@ def main():
     if output.is_relative_to(work) or source==output or not 1<=args.threads<=32 or not __import__('re').fullmatch(r'[1-9][0-9]*[gm]',args.heap):raise ValueError('Invalid independent job paths/worker budget')
     if not 0<args.maximum_output_gib<=64 or not 0<args.maximum_scratch_gib<=128 or not 0<=args.reserve_free_gib<=1024 or not 0<=args.additional_reserved_gib<=1024:raise ValueError('Invalid independent job capacity budgets')
     work.mkdir(parents=True,exist_ok=True);output.parent.mkdir(parents=True,exist_ok=True)
+    profile=work/'frozen-profile.jar';graph_keys.require_profile(profile)
     recipe=preparer.family_recipe(args.family,read(ROOT/'config/independent-osm-families.json'),ROOT/'config/osm-area-rules.json')
     source_manifest=Path(str(source)+'.source.json');state=read(source_manifest);initial=source.stat();source_sha=sha(source)
     validate_source(state,args.family,recipe,initial.st_size,source_sha,args.expected_parent_sha256)
@@ -121,8 +125,6 @@ def main():
         if native.exists():
             old=read(native)
             if old.get('status')=='running' and common.alive(old['pid']):raise RuntimeError('Recorded family child is alive; do not start a second writer')
-        profile=work/'frozen-profile.jar'
-        if not profile.exists():shutil.copyfile(ROOT/'target/planetiler-rbt-0.1.0-SNAPSHOT.jar',profile)
         with zipfile.ZipFile(profile) as archive:
             required={'org/releasablebasemaptiles/rbt/RbtMain.class','com/onthegomap/planetiler/VectorTile.class',
                       'org/releasablebasemaptiles/rbt/geometry/NativeGeometryWorkers.class',
@@ -139,6 +141,7 @@ def main():
         pins += [ROOT/'scripts/Start-IndependentFamily.ps1',ROOT/'scripts/Resolve-SharedJava.ps1',ROOT/'scripts/lib/java_toolchain.py',Path(java),Path(java).parent.parent/'release']
         pins += sorted(p for p in (ROOT/'vendor/rbt-schema/import/osm').rglob('*') if p.is_file())
         pins += native_profile_pins(options)
+        pins.append(ROOT/'scripts/lib/graph_keys.py')
         identities={str(p):sha(p) for p in pins}
         signature={'family':args.family,'input':str(source),'sourceSha256':source_sha,'parentSourceSha256':state['parentSourceSha256'],'pins':identities,'heap':args.heap,'threads':args.threads,'nodemapType':args.nodemap_type,'bounds':args.bounds,'output':str(output),'workDirectory':str(work),'profileOptions':options,'execution':execution}
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();receipt=Path(str(output)+'.family.json')

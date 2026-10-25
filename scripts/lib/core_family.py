@@ -109,15 +109,16 @@ def auxiliary_inventory(root):
     return result
 
 
-def dam_identity(root, source_sha, profile, compatibility):
+def dam_identity(root, source_sha, profile, compatibility, graph_keys='legacy'):
+    from .graph_keys import context_identity
     root = Path(root); mapping = root/'vendor/rbt-schema/import/osm'
     files = {p.name: sha(p) for p in mapping.glob('*.yml')}
     files['../imposm_base.yml'] = sha(mapping.parent/'imposm_base.yml')
     mapping_sha = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
-    return {'version': 'dam-target-envelopes-v1', 'sourceSha256': source_sha,
+    return context_identity({'version': 'dam-target-envelopes-v1', 'sourceSha256': source_sha,
             'mappingSha256': mapping_sha, 'tagCompatibility': compatibility, 'nodeCoordinates': 'imposm',
             'profileSha256': sha(profile), 'sdkSha256': sha(root/'.tools/planetiler/planetiler-d88cf89.jar'),
-            'sourceReviewConfigSha256': sha(root/'config/source-geometry-exceptions.json')}
+            'sourceReviewConfigSha256': sha(root/'config/source-geometry-exceptions.json')}, graph_keys)
 
 
 def verify_dam(path, expected):
@@ -144,6 +145,8 @@ def verify_build(build, signature, inventory, profile_sha, contract_sha, credits
     arguments = set(build.get('commandArguments', []))
     required_arguments = {'--dam-context='+signature['damContext']['path'], '--nodemap-type=sortedtable', '--nodemap-storage=mmap',
                           '--threads='+str(signature['threads']), '--bounds='+','.join(map(str, signature['bounds']))}
+    if 'jtsGraphKeys' in signature['profileOptions']:
+        required_arguments.add('--jts-graph-keys='+signature['profileOptions']['jtsGraphKeys'])
     if not required_arguments <= arguments: raise ValueError('Core command settings were ignored/differ')
     if any(row.get('reviewed') is not True for row in build.get('partialSourceGeometryAudit', [])):
         raise ValueError('Core source geometry has unreviewed partial assembly')

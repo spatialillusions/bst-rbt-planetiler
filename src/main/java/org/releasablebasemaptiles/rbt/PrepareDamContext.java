@@ -22,6 +22,7 @@ public final class PrepareDamContext {
   private PrepareDamContext() {}
   public static void main(String[] argv) throws Exception {
     var args=Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom",0).withDefault("maxzoom",0);
+    String jtsGraphKeys=JtsGraphKeys.configure(args);
     Path source=Path.of(args.getString("osm_path","Complete parent OSM PBF",null)).toAbsolutePath().normalize();
     Path input=Path.of(args.getString("target_input","Optional verified dam-target PBF",source.toString())).toAbsolutePath().normalize();
     Path output=GeneratedPaths.canonical(Path.of(args.getString("output","Fresh dam dependency index",null)));
@@ -44,7 +45,7 @@ public final class PrepareDamContext {
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(sourceReviews);
     String targetSha=input.equals(source)?sourceSha:DamDependencyIndex.sha256(input);
     if(!input.equals(source))validateTargetReceipt(input,sourceSha,targetSha);
-    var identity=DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates);
+    var identity=DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates,jtsGraphKeys);
     Files.createDirectories(work);Files.createDirectories(output.getParent());
     Path database=work.resolve("targets.partial.sqlite");
     args=args.withDefault("tmpdir",work.resolve("sdk-temp").toString());
@@ -82,7 +83,7 @@ public final class PrepareDamContext {
       var audit=new LinkedHashMap<String,Object>();audit.put("status",failureCount.get()==0 && losses.isEmpty() && !unreviewedPartial?"pass":"rejected");audit.put("identity",identity);audit.put("targetFailureCount",failureCount.get());audit.put("targetFailures",targetFailures.stream().sorted(java.util.Comparator.comparingLong(row->((Number)row.get("id")).longValue())).toList());audit.put("diagnosedSourceGeometryFailures",java.util.List.copyOf(reviewedOmissions));audit.put("sdkGeometryFailures",losses);audit.put("partialSourceGeometryAudit",partial);
       new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(work.resolve("target-geometry-audit.json").toFile(),audit);
       if(failureCount.get()!=0 || !losses.isEmpty() || unreviewedPartial)throw new IllegalStateException("Dam context rejected: target/SDK geometry failures or partial source rings; inspect "+work.resolve("target-geometry-audit.json"));
-      if(Files.size(source)!=sourceBytes || Files.getLastModifiedTime(source).toMillis()!=sourceTime || !targetSha.equals(DamDependencyIndex.sha256(input)) || !identity.equals(DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates)))throw new IllegalStateException("Dam context input/code changed during preparation");
+      if(Files.size(source)!=sourceBytes || Files.getLastModifiedTime(source).toMillis()!=sourceTime || !targetSha.equals(DamDependencyIndex.sha256(input)) || !identity.equals(DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates,jtsGraphKeys)))throw new IllegalStateException("Dam context input/code changed during preparation");
       counts=builder.complete();
     }
     String sha=DamDependencyIndex.sha256(database);

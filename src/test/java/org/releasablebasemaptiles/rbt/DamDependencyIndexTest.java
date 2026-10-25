@@ -60,6 +60,18 @@ class DamDependencyIndexTest {
     assertThrows(IllegalArgumentException.class,()->DamDependencyIndex.open(path,identity));
     receipt(path);assertThrows(IllegalArgumentException.class,()->DamDependencyIndex.open(path,identity));
   }
+  @Test void graphModesCannotReuseTheSamePackagedSourceContext() throws Exception {
+    var legacy=JtsGraphKeys.contextIdentity(Map.of("version","dam-target-envelopes-v1","profileSha256","same-profile","sourceSha256","same-source"),"legacy");
+    var uniform=JtsGraphKeys.contextIdentity(legacy,"uniform");
+    for(var mode:java.util.List.of(legacy,uniform)) {
+      Path path=temporary.resolve(mode.get("version")+".sqlite");
+      try(var builder=new DamDependencyIndex.Builder(path,mode,10,1024*1024)){builder.complete();}
+      receipt(path);
+      try(var accepted=DamDependencyIndex.open(path,mode)){assertNotNull(accepted);}
+      var other=mode.equals(legacy)?uniform:legacy;
+      assertThrows(IllegalArgumentException.class,()->DamDependencyIndex.open(path,other));
+    }
+  }
   @Test void targetLimitAndExistingPathsFailWithoutOverwritingEvidence() throws Exception {
     Path path=temporary.resolve("budget.sqlite");
     try(var builder=new DamDependencyIndex.Builder(path,identity,1,1024*1024)) {

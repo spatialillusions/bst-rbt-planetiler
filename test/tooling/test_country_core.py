@@ -143,6 +143,21 @@ class CountryCoreTest(unittest.TestCase):
         state['sourceGeometryAudit']['targetFailureCount'] = 1; write(manifest, state)
         with self.assertRaisesRegex(ValueError, 'geometry audit'): core.verify_dam(data['path'], expected)
 
+    def test_signed_graph_mode_requires_actual_manifest_and_child_argument(self):
+        signature, inventory, build = self.build_fixture()
+        signature['profileOptions']['jtsGraphKeys'] = 'uniform'
+        build['jtsGraphKeys'] = 'uniform'
+        build['commandArguments'].append('--jts-graph-keys=uniform')
+        def check(candidate): core.verify_build(candidate, signature, inventory, 'p'*64, 'c'*64, 'd'*64)
+        check(build)
+        for key in ['jtsGraphKeys','commandArguments']:
+            bad=copy.deepcopy(build);bad.pop(key)
+            with self.assertRaises(ValueError):check(bad)
+        bad=copy.deepcopy(build);bad['jtsGraphKeys']='legacy'
+        with self.assertRaises(ValueError):check(bad)
+        bad=copy.deepcopy(build);bad['commandArguments'].remove('--jts-graph-keys=uniform')
+        with self.assertRaises(ValueError):check(bad)
+
     def test_supported_publication_retains_ownership_of_geographically_empty_layers(self):
         from lib.family_proofs import inspect_family
         signature, inventory, build = self.build_fixture()

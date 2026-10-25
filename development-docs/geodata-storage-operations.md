@@ -35,10 +35,10 @@ The selected planet and original RBT/TERRAIN archives use NTFS hard links to the
 
 Current qualification: `test-output/geodata-storage-qualification-v1/verification.json`. Regional proof: `test-output/geodata-storage-regional-v1/native/verification.json` and `comparison.json`. Keep the failed first Java launcher (missing GIS DLL search path) and Python run (two country checks rejected canonical external data paths). Corrected launch environment and country containment handling pass the complete suites; checks were not skipped or weakened.
 
-Use the frozen **junction-aware v17 profile** for fresh builds, with the experimental ocean correction off. Stable `target/` and older profile JARs remain unchanged. Direct launches can select the qualified artifact explicitly:
+For current managed parallel builds use the **explicit-mode v21 profile** from [graph-key operations](graph-key-mode-operations.md), defaulting to `--jts-graph-keys=legacy`. Its regional/native conservation is complete. The v17 artifact remains the historical storage qualification; updated managed controllers require the explicit graph-mode capability. Stable `target/` and older profile JARs remain unchanged. Direct launches can select the qualified artifact explicitly:
 
 ```powershell
-$env:RBT_PROFILE_ARTIFACT = (Resolve-Path 'test-output/parallel-stages-development-v17-storage/profile.jar').Path
+$env:RBT_PROFILE_ARTIFACT = (Resolve-Path 'test-output/parallel-stages-development-v21-graph-mode/profile.jar').Path
 ```
 
 Managed parallel producers still require staging that exact JAR as `frozen-profile.jar` in a fresh work directory. Profile-bound dam/source contexts must match the selected profile as before. Do not assume every old frozen native entry point supports newly canonicalized paths; old JARs remain historical reproducer artifacts. Current controls prove the maintained profile works with both the repository aliases and physical storage paths.

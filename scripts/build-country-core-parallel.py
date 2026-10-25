@@ -16,6 +16,7 @@ import shutil
 import sys
 import zipfile
 from lib import core_family as core
+from lib import graph_keys
 from lib.country_osm import bounds, contains, read, sha
 from lib.java_toolchain import java_executable
 from lib.generated_files import apparent_bytes
@@ -29,6 +30,18 @@ OPTIONS = {'tagCompatibility': 'reference-2026-09', 'nodeCoordinates': 'imposm',
            'polygonRepairOrder': 'planetiler', 'polygonGrid': 'planetiler', 'pointGrid': 'planetiler',
            'pointPlacement': 'planetiler', 'tinyPolygonReduction': 'off', 'landcoverSimplifier': 'jts',
            'landcoverUnion': 'jts', 'pointOrder': 'tippecanoe', 'lineOrder': 'tippecanoe'}
+
+
+def profile_options(mode):
+    return {**OPTIONS, 'jtsGraphKeys': graph_keys.validate(mode)}
+
+
+def profile_arguments(options):
+    flags = {'tagCompatibility':'tag-compatibility', 'nodeCoordinates':'node-coordinates', 'multipolygonSegments':'multipolygon-segments',
+             'polygonRepairOrder':'polygon-repair-order', 'polygonGrid':'polygon-grid', 'pointGrid':'point-grid', 'pointPlacement':'point-placement',
+             'tinyPolygonReduction':'tiny-polygon-reduction', 'landcoverSimplifier':'landcover-simplifier', 'landcoverUnion':'landcover-union',
+             'pointOrder':'point-order', 'lineOrder':'line-order', 'jtsGraphKeys':'jts-graph-keys'}
+    return ['--'+flags[key]+'='+value for key,value in options.items()]
 
 
 def generated(path):
@@ -64,6 +77,7 @@ def execution_arguments(execution):
 
 
 def require_parallel_profile(profile):
+    graph_keys.require_profile(profile)
     if not profile.is_file(): raise ValueError('Stage a qualified isolated profile in WORK/frozen-profile.jar')
     with zipfile.ZipFile(profile) as jar:
         required = {'org/releasablebasemaptiles/rbt/RbtMain.class', 'com/onthegomap/planetiler/VectorTile.class',
@@ -104,6 +118,7 @@ def main():
     parser.add_argument('--water-union-threads', type=int, default=8)
     parser.add_argument('--geometry-native-workers', type=int, default=2)
     parser.add_argument('--qa-threads', type=int, default=8)
+    parser.add_argument('--jts-graph-keys', choices=graph_keys.MODES, default='legacy')
     parser.add_argument('--maximum-seconds', type=int, default=43200)
     parser.add_argument('--minimum-host-free-mib', type=int, default=8192)
     parser.add_argument('--reserve-host-mib', type=int, default=16384)
@@ -120,6 +135,7 @@ def main():
     if any(not 0 <= x <= 65536 for x in [args.minimum_host_free_mib, args.reserve_host_mib, args.reserve_other_mib]) or not 0 < args.maximum_output_gib <= 64 or not 0 < args.maximum_scratch_gib <= 128 or any(not 0 <= x <= 1024 for x in [args.reserve_free_gib, args.additional_reserved_gib]):
         raise ValueError('Invalid core host/disk capacity budget')
     execution = execution_controls(args)
+    options = profile_options(args.jts_graph_keys)
     work.mkdir(parents=True, exist_ok=True); output.parent.mkdir(parents=True, exist_ok=True)
     with common.lock(work/'manager.lock'), common.lock(Path(str(output)+'.core.lock')):
         profile = work/'frozen-profile.jar'; require_parallel_profile(profile)
@@ -132,7 +148,7 @@ def main():
         emission = bounds(list(map(float, args.bounds.split(',')))) if args.bounds else state['processingBounds']
         if not contains(state['processingBounds'], emission): raise ValueError('Core emission bounds exceed verified country processing context')
         layers = core.core_layers(ROOT/'config/layer-contract.json'); inventory = core.auxiliary_inventory(ROOT)
-        dam = args.dam_context.resolve(); dam_proof = core.verify_dam(dam, core.dam_identity(ROOT, actual['sha256'], profile, OPTIONS['tagCompatibility']))
+        dam = args.dam_context.resolve(); dam_proof = core.verify_dam(dam, core.dam_identity(ROOT, actual['sha256'], profile, options['tagCompatibility'], options['jtsGraphKeys']))
         java = java_executable(ROOT); sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
         if not java: raise ValueError('Initialize the pinned JDK')
         paths = [Path(__file__), controller, ROOT/'scripts/lib/generated_files.py', ROOT/'scripts/lib/core_family.py', ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/owned_process.py',
@@ -141,12 +157,13 @@ def main():
                  ROOT/'scripts/Use-Toolchain.ps1', ROOT/'scripts/Resolve-SharedJava.ps1', manifest, profile, sdk, Path(java), Path(java).parent.parent/'release',
                  ROOT/'config/layer-contract.json', ROOT/'config/source-credits.json', ROOT/'config/toolchain-lock.json', ROOT/'config/source-geometry-exceptions.json',
                  ROOT/'config/osm-area-rules.json', dam, Path(str(dam)+'.source.json'), ROOT/'vendor/rbt-schema/import/imposm_base.yml']
+        paths.append(ROOT/'scripts/lib/graph_keys.py')
         paths += sorted((ROOT/'vendor/rbt-schema/import/osm').glob('*.yml'))
         paths += [Path(row['path']) for group in inventory for row in [group['manifest'], *group['files']]]
         pins = {str(p): sha(p) for p in paths}
         signature = {'kind': 'country-core-family-v1', 'input': str(source), 'sourceSha256': actual['sha256'], 'parentSourceSha256': args.expected_parent_sha256,
                      'execution': execution, 'layers': layers, 'processingBounds': state['processingBounds'], 'bounds': emission, 'heap': args.heap, 'threads': args.threads,
-                     'nodemapType': 'sortedtable', 'nodemapStorage': 'mmap', 'profileOptions': OPTIONS, 'damContext': dam_proof,
+                     'nodemapType': 'sortedtable', 'nodemapStorage': 'mmap', 'profileOptions': options, 'damContext': dam_proof,
                      'memoryMiB': args.memory_mib, 'maximumSeconds': args.maximum_seconds, 'minimumHostFreeMiB': args.minimum_host_free_mib,
                      'reserveHostMiB': args.reserve_host_mib, 'reserveOtherMiB': args.reserve_other_mib,
                      'maximumOutputGiB': args.maximum_output_gib, 'maximumScratchGiB': args.maximum_scratch_gib,
@@ -195,10 +212,7 @@ def main():
                      '--nga-places-path='+file('nga_geonames_populated_places'), '--nga-places-manifest='+str(ROOT/'test-data/auxiliary/nga-rest/global/populated_places/records.source.json'),
                      '--nga-places-index='+file('nga_places_index'), '--hydrographic-path='+file('hydrographic_labels'),
                      '--admin-path='+str(ROOT/'test-data/prepared/adapters/admin'), '--dam-context='+str(dam)]
-        flags = {'tagCompatibility':'tag-compatibility', 'nodeCoordinates':'node-coordinates', 'multipolygonSegments':'multipolygon-segments',
-                 'polygonRepairOrder':'polygon-repair-order', 'polygonGrid':'polygon-grid', 'pointGrid':'point-grid', 'pointPlacement':'point-placement',
-                 'tinyPolygonReduction':'tiny-polygon-reduction', 'landcoverSimplifier':'landcover-simplifier', 'landcoverUnion':'landcover-union', 'pointOrder':'point-order', 'lineOrder':'line-order'}
-        arguments += ['--'+flags[k]+'='+v for k, v in OPTIONS.items()]
+        arguments += profile_arguments(options)
         arguments += execution_arguments(execution)
         generate_resource = stage('generate', arguments, args.memory_mib)
         build_path = Path(str(output)+'.build.json'); build = read(build_path); metrics = performance/'metrics.json'

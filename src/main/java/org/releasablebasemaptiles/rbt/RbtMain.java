@@ -20,6 +20,7 @@ public final class RbtMain {
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
       .withDefault("tile_format", "mvt");
+    String jtsGraphKeys = JtsGraphKeys.configure(args);
     int nativeWorkers=args.getInteger("geometry_native_workers","Process-wide native union/repair workers, each capped at 2 GiB",2);
     if(nativeWorkers<1||nativeWorkers>8)throw new IllegalArgumentException("Native geometry workers must be 1..8");
     System.setProperty("rbt.geometry_native_workers",Integer.toString(nativeWorkers));
@@ -150,7 +151,7 @@ public final class RbtMain {
     String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
     if(!damContext.isEmpty()) {
       if(!readOsm || enabled.stream().noneMatch(Set.of("dam_polygon","dam_line","dam_label")::contains))throw new IllegalArgumentException("Dam context requires OSM input and enabled dam layers");
-      var identity=DamContextIdentity.create(sha256(input),Path.of(args.getString("osm_mapping","Pinned OSM mapping folder","vendor/rbt-schema/import/osm")),mappings.compatibility(),nodeCoordinates);
+      var identity=DamContextIdentity.create(sha256(input),Path.of(args.getString("osm_mapping","Pinned OSM mapping folder","vendor/rbt-schema/import/osm")),mappings.compatibility(),nodeCoordinates,jtsGraphKeys);
       profile.setDamDependencyIndex(org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.open(Path.of(damContext),identity));
     }
     if (!fixtureMode && (enabled.contains("airport_label") || enabled.contains("heliport_point"))) {
@@ -192,6 +193,7 @@ public final class RbtMain {
     manifest.put("nodeCoordinates",nodeCoordinates);
     manifest.put("multipolygonSegments",multipolygonSegments);
     manifest.put("polygonRepairOrder",polygonRepairOrder);
+    manifest.put("jtsGraphKeys",jtsGraphKeys);
     manifest.put("polygonGrid",polygonGrid);
     manifest.put("pointGrid",pointGrid);
     manifest.put("pointPlacement",pointPlacement);
