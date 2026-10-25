@@ -1,0 +1,566 @@
+{
+  "kind": "node-dispatch-and-cache-headroom-followup-v1",
+  "status": "stock-v2-headroom-stop-coordinate-conservation-pass-next-policy-not-implemented",
+  "createdUtc": "2026-10-25T17:40:49.133356+00:00",
+  "dispatchEvidence": {
+    "path": "development-docs\\evidence\\untagged-node-dispatch-20261025.json",
+    "sha256": "21fbd28ccfdd7fe5bdbb2057db9e3329aa0c7fb8cd6e162d5ca753613e8ac620"
+  },
+  "stockGeneration": {
+    "completedUtc": "2026-10-25T16:45:02.438607+00:00",
+    "elapsedSeconds": 3020.297000000006,
+    "error": "RuntimeError('Expanded worker reached host physical-memory headroom')",
+    "peakCommitBytes": 14854684672,
+    "minimumAvailablePhysicalBytes": 8573587456,
+    "availabilityFloorBytes": 8589934592,
+    "approximateLastWays": 50000000,
+    "lateWayRateRangePerSecond": [
+      42000,
+      47000
+    ]
+  },
+  "lastTelemetry": {
+    "processes": [
+      {
+        "pid": 11884,
+        "parentPid": 26720,
+        "created": "/Date(1792943682051)/",
+        "name": "python.exe",
+        "command": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py --memory-mib 32768 --seconds 43200 --receipt D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\generate.memory.json -- \"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx20g --enable-native-access=ALL-UNNAMED -jar D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar --osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf --bounds=-34,28.5,50,83 --download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1 --output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\openmaptiles-europe.mbtiles --tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\tmp --nodemap-type=sparsearray --storage=mmap --threads=20 --use-wikidata=false --fetch-wikidata=false --download-osm-tile-weights=false --color=false --loginterval=10s --lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip --water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip --natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip",
+        "threads": 1,
+        "workingSetBytes": 20672512,
+        "privateBytes": 10878976,
+        "cpuSeconds": 2.4375,
+        "ioReadTransferBytes": 1376793,
+        "ioWriteTransferBytes": 5643,
+        "ioReadOperations": 127,
+        "ioWriteOperations": 2
+      },
+      {
+        "pid": 20116,
+        "parentPid": 26376,
+        "created": "/Date(1792943682169)/",
+        "name": "conhost.exe",
+        "command": "\\??\\C:\\Windows\\system32\\conhost.exe 0x4",
+        "threads": 2,
+        "workingSetBytes": 8011776,
+        "privateBytes": 1249280,
+        "cpuSeconds": 0.015625,
+        "ioReadTransferBytes": 3970,
+        "ioWriteTransferBytes": 0,
+        "ioReadOperations": 1,
+        "ioWriteOperations": 0
+      },
+      {
+        "pid": 26376,
+        "parentPid": 11884,
+        "created": "/Date(1792943682146)/",
+        "name": "java.exe",
+        "command": "\"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx20g --enable-native-access=ALL-UNNAMED -jar D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar --osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf --bounds=-34,28.5,50,83 --download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1 --output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\openmaptiles-europe.mbtiles --tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\tmp --nodemap-type=sparsearray --storage=mmap --threads=20 --use-wikidata=false --fetch-wikidata=false --download-osm-tile-weights=false --color=false --loginterval=10s --lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip --water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip --natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip",
+        "threads": 59,
+        "workingSetBytes": 44956065792,
+        "privateBytes": 7901405184,
+        "cpuSeconds": 9871.578125,
+        "ioReadTransferBytes": 4203974418,
+        "ioWriteTransferBytes": 49565249052,
+        "ioReadOperations": 2846129,
+        "ioWriteOperations": 1848646
+      },
+      {
+        "pid": 26684,
+        "parentPid": 11884,
+        "created": "/Date(1792943682068)/",
+        "name": "conhost.exe",
+        "command": "\\??\\C:\\Windows\\system32\\conhost.exe 0x4",
+        "threads": 2,
+        "workingSetBytes": 7991296,
+        "privateBytes": 1224704,
+        "cpuSeconds": 0,
+        "ioReadTransferBytes": 3970,
+        "ioWriteTransferBytes": 0,
+        "ioReadOperations": 1,
+        "ioWriteOperations": 0
+      }
+    ],
+    "memory": {
+      "AvailableBytes": 8574763008,
+      "CommittedBytes": 25293651968,
+      "PagesInputPersec": 18413,
+      "PagesOutputPersec": 0
+    },
+    "hostPhysicalDisk": [
+      {
+        "Name": "_Total",
+        "DiskReadBytesPersec": 3077552,
+        "DiskWriteBytesPersec": 0,
+        "CurrentDiskQueueLength": 0,
+        "PercentDiskTime": 60
+      }
+    ],
+    "hostCpu": {
+      "PercentProcessorTime": 17
+    },
+    "pagefileMiB": 83,
+    "utc": "2026-10-25T16:44:58.128533+00:00",
+    "stage": "generate",
+    "elapsedSeconds": 3016.077999999994,
+    "freeDiskBytes": 1428839895040,
+    "scratchApparentBytes": 81116512730,
+    "outputBytes": 4096,
+    "aggregatePrivateBytes": 7914758144,
+    "aggregateWorkingSetBytes": 44992741376,
+    "intervalEffectiveCores": 1.088791809606182
+  },
+  "gcIntervention": {
+    "kind": "explicit-gc-diagnostic-intervention-v1",
+    "requestedUtc": "2026-10-25T16:31:32.784927+00:00",
+    "target": {
+      "pid": 26376,
+      "parentPid": 11884,
+      "created": "/Date(1792943682146)/",
+      "name": "java.exe",
+      "command": "\"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx20g --enable-native-access=ALL-UNNAMED -jar D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar --osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf --bounds=-34,28.5,50,83 --download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1 --output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\openmaptiles-europe.mbtiles --tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\tmp --nodemap-type=sparsearray --storage=mmap --threads=20 --use-wikidata=false --fetch-wikidata=false --download-osm-tile-weights=false --color=false --loginterval=10s --lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip --water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip --natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip",
+      "threads": 59,
+      "workingSetBytes": 34823254016,
+      "privateBytes": 14793420800,
+      "cpuSeconds": 8427.40625,
+      "ioReadTransferBytes": 4203877623,
+      "ioWriteTransferBytes": 49078162189,
+      "ioReadOperations": 2834735,
+      "ioWriteOperations": 1838788
+    },
+    "verifiedCreationUnixMillis": 1792943682146,
+    "preEventTelemetry": {
+      "processes": [
+        {
+          "pid": 11884,
+          "parentPid": 26720,
+          "created": "/Date(1792943682051)/",
+          "name": "python.exe",
+          "command": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py --memory-mib 32768 --seconds 43200 --receipt D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\generate.memory.json -- \"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx20g --enable-native-access=ALL-UNNAMED -jar D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar --osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf --bounds=-34,28.5,50,83 --download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1 --output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\openmaptiles-europe.mbtiles --tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\tmp --nodemap-type=sparsearray --storage=mmap --threads=20 --use-wikidata=false --fetch-wikidata=false --download-osm-tile-weights=false --color=false --loginterval=10s --lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip --water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip --natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip",
+          "threads": 1,
+          "workingSetBytes": 20672512,
+          "privateBytes": 10878976,
+          "cpuSeconds": 1.9375,
+          "ioReadTransferBytes": 1376793,
+          "ioWriteTransferBytes": 5643,
+          "ioReadOperations": 127,
+          "ioWriteOperations": 2
+        },
+        {
+          "pid": 20116,
+          "parentPid": 26376,
+          "created": "/Date(1792943682169)/",
+          "name": "conhost.exe",
+          "command": "\\??\\C:\\Windows\\system32\\conhost.exe 0x4",
+          "threads": 2,
+          "workingSetBytes": 8011776,
+          "privateBytes": 1249280,
+          "cpuSeconds": 0.015625,
+          "ioReadTransferBytes": 3970,
+          "ioWriteTransferBytes": 0,
+          "ioReadOperations": 1,
+          "ioWriteOperations": 0
+        },
+        {
+          "pid": 26376,
+          "parentPid": 11884,
+          "created": "/Date(1792943682146)/",
+          "name": "java.exe",
+          "command": "\"C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe\" -Xmx20g --enable-native-access=ALL-UNNAMED -jar D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar --osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf --bounds=-34,28.5,50,83 --download-dir=D:\\geodata\\Planetiler\\openmaptiles-sources-20261025-v1 --output=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\openmaptiles-europe.mbtiles --tmpdir=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\tmp --nodemap-type=sparsearray --storage=mmap --threads=20 --use-wikidata=false --fetch-wikidata=false --download-osm-tile-weights=false --color=false --loginterval=10s --lake-centerlines-url=https://github.com/acalcutt/osm-lakelines/releases/download/latest/lake_centerline.shp.zip --water-polygons-url=https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip --natural-earth-url=https://naciscdn.org/naturalearth/packages/natural_earth_vector.sqlite.zip",
+          "threads": 59,
+          "workingSetBytes": 34823254016,
+          "privateBytes": 14793420800,
+          "cpuSeconds": 8427.40625,
+          "ioReadTransferBytes": 4203877623,
+          "ioWriteTransferBytes": 49078162189,
+          "ioReadOperations": 2834735,
+          "ioWriteOperations": 1838788
+        },
+        {
+          "pid": 26684,
+          "parentPid": 11884,
+          "created": "/Date(1792943682068)/",
+          "name": "conhost.exe",
+          "command": "\\??\\C:\\Windows\\system32\\conhost.exe 0x4",
+          "threads": 2,
+          "workingSetBytes": 7991296,
+          "privateBytes": 1224704,
+          "cpuSeconds": 0,
+          "ioReadTransferBytes": 3970,
+          "ioWriteTransferBytes": 0,
+          "ioReadOperations": 1,
+          "ioWriteOperations": 0
+        }
+      ],
+      "memory": {
+        "AvailableBytes": 18702868480,
+        "CommittedBytes": 32194531328,
+        "PagesInputPersec": 14588,
+        "PagesOutputPersec": 0
+      },
+      "hostPhysicalDisk": [
+        {
+          "Name": "_Total",
+          "DiskReadBytesPersec": 65788861,
+          "DiskWriteBytesPersec": 0,
+          "CurrentDiskQueueLength": 19,
+          "PercentDiskTime": 964
+        }
+      ],
+      "hostCpu": {
+        "PercentProcessorTime": 5
+      },
+      "pagefileMiB": 83,
+      "utc": "2026-10-25T16:31:28.239709+00:00",
+      "stage": "generate",
+      "elapsedSeconds": 2206.1870000000054,
+      "freeDiskBytes": 1439993737216,
+      "scratchApparentBytes": 69963399656,
+      "outputBytes": 4096,
+      "aggregatePrivateBytes": 14806773760,
+      "aggregateWorkingSetBytes": 34859929600,
+      "intervalEffectiveCores": 0.3085878480465135
+    },
+    "command": [
+      "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\jcmd.exe",
+      "26376",
+      "GC.run"
+    ],
+    "reason": "Measure whether full collection returns committed garbage heap to Windows and improves node-cache headroom.",
+    "timingInterpretation": "All subsequent stock timings belong to the explicit-GC intervention phase; no isolated whole-build speedup claim.",
+    "completedUtc": "2026-10-25T16:31:33.476017+00:00",
+    "elapsedSeconds": 0.6870000000053551,
+    "status": "one-explicit-gc-completed",
+    "vmFlagsChanged": false
+  },
+  "coordinateComparison": {
+    "kind": "full-stock-node-store-coordinate-and-padding-conservation-v1",
+    "status": "pass",
+    "completedUtc": "2026-10-25T17:33:39.459750+00:00",
+    "elapsedSeconds": 288.5159999999887,
+    "workers": 4,
+    "nodeCoordinatesCompared": 4064170411,
+    "paddingSlotsValidated": 1844005307,
+    "presentZeroValues": 0,
+    "buckets": [
+      {
+        "bucket": 0,
+        "nodes": 762840106,
+        "paddingSlots": 656870995,
+        "presentZeroValues": 0,
+        "sparseStart": 0,
+        "sparseEnd": 1419711101,
+        "windows": 755,
+        "arrayBytesRead": 17178687856,
+        "sparseBytesRead": 11357688808,
+        "keyStreamSha256": "9759757f80deb50aa31ceb3a3e1a0a717eb61d07ff156d18ef59fcb4242875c4",
+        "coordinateStreamSha256": "77dd789fc44ab1c35a270d895d33575a3c682dc849fff4b10f711e21afc6a021"
+      },
+      {
+        "bucket": 1,
+        "nodes": 879246675,
+        "paddingSlots": 364527563,
+        "presentZeroValues": 0,
+        "sparseStart": 1419711101,
+        "sparseEnd": 2663485339,
+        "windows": 839,
+        "arrayBytesRead": 17179851792,
+        "sparseBytesRead": 9950193904,
+        "keyStreamSha256": "d50da86ef8a7ffebdb858fc95420f9f77483015ed065ee22f01cc99e5c0a50c7",
+        "coordinateStreamSha256": "5a14c6f98d07459ae6e27d067cef9a50bccedba47dd9e12a36db7329b201f59c"
+      },
+      {
+        "bucket": 2,
+        "nodes": 576750698,
+        "paddingSlots": 245642445,
+        "presentZeroValues": 0,
+        "sparseStart": 2663485339,
+        "sparseEnd": 3485878482,
+        "windows": 551,
+        "arrayBytesRead": 17179862152,
+        "sparseBytesRead": 6579145144,
+        "keyStreamSha256": "21ee6c14ab0739794a0a9274ee8aacddd3156e80faa6e89fd977b518c41202df",
+        "coordinateStreamSha256": "f41c9b812cf1dcdb54aa5a5ef90a496cd187481feefcdde8bbfad43571c85c93"
+      },
+      {
+        "bucket": 3,
+        "nodes": 524363696,
+        "paddingSlots": 187998465,
+        "presentZeroValues": 0,
+        "sparseStart": 3485878482,
+        "sparseEnd": 4198240643,
+        "windows": 510,
+        "arrayBytesRead": 17179204752,
+        "sparseBytesRead": 5698897288,
+        "keyStreamSha256": "5eb77c7bb988e8f5525af0aa069af8961ddc4e9b89e14c7e31ce19104061b219",
+        "coordinateStreamSha256": "bffd78c14b6bc53f7894c4650afd9db4d7bb202f429e33d5a6542b4d56a11bbc"
+      },
+      {
+        "bucket": 4,
+        "nodes": 486957687,
+        "paddingSlots": 153918725,
+        "presentZeroValues": 0,
+        "sparseStart": 4198240643,
+        "sparseEnd": 4839117055,
+        "windows": 497,
+        "arrayBytesRead": 17144800016,
+        "sparseBytesRead": 5127011296,
+        "keyStreamSha256": "79c24c945f9991ef77734a7ab8bfab3b337db018ad82cc4309ccd675e4f53634",
+        "coordinateStreamSha256": "1c7e7b29afc13c06ec5122e2de64465b7cc9a514898f8d9f7e97bb0a0b280f1f"
+      },
+      {
+        "bucket": 5,
+        "nodes": 531133198,
+        "paddingSlots": 147308380,
+        "presentZeroValues": 0,
+        "sparseStart": 4839117055,
+        "sparseEnd": 5517558633,
+        "windows": 514,
+        "arrayBytesRead": 17179009616,
+        "sparseBytesRead": 5427532624,
+        "keyStreamSha256": "1d4160575ba2abf1d27a6cb63b9e5c6f99635f3d24f33efca259e5a402718adf",
+        "coordinateStreamSha256": "32e309a5f4af4d6d1fa9c5a738153a1ff853ec4f58e114d4ef5fc7c4a5927e2a"
+      },
+      {
+        "bucket": 6,
+        "nodes": 302878351,
+        "paddingSlots": 87738734,
+        "presentZeroValues": 0,
+        "sparseStart": 5517558633,
+        "sparseEnd": 5908175718,
+        "windows": 300,
+        "arrayBytesRead": 10536650408,
+        "sparseBytesRead": 3124936680,
+        "keyStreamSha256": "5aaa9cb78d28d3a62e68e21e437b4d4f6757d2fb947db4d3e215248af38851dc",
+        "coordinateStreamSha256": "7543532855557b1d400594b8a16f0ed596a1ff41c965b15ebfc96dae0c83bb1a"
+      },
+      {
+        "bucket": 7,
+        "nodes": 0,
+        "paddingSlots": 0,
+        "presentZeroValues": 0,
+        "sparseStart": 5908175718,
+        "sparseEnd": 5908175718,
+        "windows": 0,
+        "arrayBytesRead": 0,
+        "sparseBytesRead": 0,
+        "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "coordinateStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bucket": 8,
+        "nodes": 0,
+        "paddingSlots": 0,
+        "presentZeroValues": 0,
+        "sparseStart": 5908175718,
+        "sparseEnd": 5908175718,
+        "windows": 0,
+        "arrayBytesRead": 0,
+        "sparseBytesRead": 0,
+        "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "coordinateStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bucket": 9,
+        "nodes": 0,
+        "paddingSlots": 0,
+        "presentZeroValues": 0,
+        "sparseStart": 5908175718,
+        "sparseEnd": 5908175718,
+        "windows": 0,
+        "arrayBytesRead": 0,
+        "sparseBytesRead": 0,
+        "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "coordinateStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "scope": "All same-source stock array/sparsearray present-node coordinate bits and all stored sparse padding; no Java API timing, RBT codec comparison, tile/schema/global-parity or capacity acceptance"
+  },
+  "coordinateComparisonResource": {
+    "status": "complete",
+    "startedUtc": "2026-10-25T17:28:50.695917+00:00",
+    "command": [
+      ".tools/geo/python.exe",
+      "-X",
+      "utf8",
+      "test-output/node-store-conservation-v1/compare.py"
+    ],
+    "tier": "expanded-aggregate-v1",
+    "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+    "hostAtStart": {
+      "physicalBytes": 68260876288,
+      "availablePhysicalBytes": 53816250368,
+      "loadPercent": 21
+    },
+    "reservedHostBytes": 17179869184,
+    "reservedOtherBytes": 10737418240,
+    "minimumHostFreeBytes": 8589934592,
+    "sampledMinimumAvailablePhysicalBytes": 53039550464,
+    "hostSamples": 579,
+    "heavySlotRequired": false,
+    "resourcePins": {
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+    },
+    "admittedEnvelopeBytes": 32212254720,
+    "admission": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 4294967296,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 11157504,
+      "peakProcessMemoryUsedBytes": 11157504
+    },
+    "childPid": 25660,
+    "exitCode": 0,
+    "kernel": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 4294967296,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 656928768,
+      "peakProcessMemoryUsedBytes": 644493312
+    },
+    "completedUtc": "2026-10-25T17:33:39.554252+00:00",
+    "elapsedSeconds": 288.85899999999674,
+    "hostAtEnd": {
+      "physicalBytes": 68260876288,
+      "availablePhysicalBytes": 53733531648,
+      "loadPercent": 21
+    }
+  },
+  "newCachePolicyImplemented": false,
+  "fullStockArchiveAccepted": false,
+  "rbtParityAccepted": false,
+  "planetCapacityProven": false,
+  "snapshots": [
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\state.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-000-state.json",
+      "bytes": 7642,
+      "sha256": "1cb85157146079f4df35fd4abcbc9ef27fc34a9430d3a2323ac7aea5a20b8f3e"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\generate.memory.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-001-generate.memory.json",
+      "bytes": 3343,
+      "sha256": "68aba6ab99060f0fec646562495e170d9ffeca9fa7f00fe781a96176b64626da"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\generate.stdout.log",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-002-generate.stdout.log",
+      "bytes": 143143,
+      "sha256": "2f5c81006c8c646c5e33cdfe8aa15788b5173c443d04df40ff9804ebcd5ec79c"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\generate.stderr.log",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-003-generate.stderr.log",
+      "bytes": 419,
+      "sha256": "0e9decfed3e12f17c4d7ad239ec696c3785e6fcb244c4ae360c8448f84b8adbd"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\generate.telemetry.jsonl",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-004-generate.telemetry.jsonl",
+      "bytes": 1299009,
+      "sha256": "64e9763b1965d853fbe7047339ec7166cb03e07a832e54a093e68c89f97a96f2"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-planetiler-europe-v2\\post-stop-pin-audit.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-005-post-stop-pin-audit.json",
+      "bytes": 2203,
+      "sha256": "8c678277ec36c7e1d470a63755203480b1fd32c60fc3c10e510933fd6214c436"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\observed-identity.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-006-observed-identity.json",
+      "bytes": 1573,
+      "sha256": "5bb36903429e05a6fc7b3f2a1c3bd4e9bba0977e377bbf855d6574a32ace3464"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\heap-info.txt",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-007-heap-info.txt",
+      "bytes": 197,
+      "sha256": "5a5eac6546f3bcd9dced346c358f863fbc48f3e751f440760fceea0d3662307a"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\vm-flags.txt",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-008-vm-flags.txt",
+      "bytes": 58839,
+      "sha256": "5271324d947ccbd9594db0cd5b1ffae680750c49e54d6367d0d393e14bd44ea3"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\host-memory.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-009-host-memory.json",
+      "bytes": 901,
+      "sha256": "20bedcdd375f454e22c7572a06441b4434ce4d868d62a5644ae53654861f9a55"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\controlled-gc.py",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-010-controlled-gc.py",
+      "bytes": 3779,
+      "sha256": "8fa66e0ad043da8c0d45269e891685f1070b8455eb50896d4278ba5e80d42968"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\gc-intervention.request.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-011-gc-intervention.request.json",
+      "bytes": 7218,
+      "sha256": "c5d68c5f90c3ded27c9c7200146c49596de0f8abd2b645ff6d82b6efff9ed29b"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\gc-intervention.result.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-012-gc-intervention.result.json",
+      "bytes": 7380,
+      "sha256": "b71b5bd027f5a07649f573a666ab681bd13d56d5c531afa21f6d547dc8cf8105"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\pre-gc-heap.txt",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-013-pre-gc-heap.txt",
+      "bytes": 197,
+      "sha256": "3d2fc8d608599358898d66394102570f95669207d4deefee84279a9a0f9f975c"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\explicit-gc.txt",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-014-explicit-gc.txt",
+      "bytes": 39,
+      "sha256": "ae6d741736c6e50869b5c12fe91c65b5773c6141ffbbea7036ba81c6d4ebd3f1"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\stock-sparse-memory-v1\\post-gc-heap.txt",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-015-post-gc-heap.txt",
+      "bytes": 188,
+      "sha256": "fc204b6bede6846477ef22ba282b5dbb333778a43c5bf4b90418d5728f169dc9"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-store-conservation-v1\\compare.py",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-016-compare.py",
+      "bytes": 11186,
+      "sha256": "e7c57bbd1e426bd4077329eb98d5048e2748db1d975d205ff099b5f3e98175bc"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-store-conservation-v1\\request.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-017-request.json",
+      "bytes": 6088,
+      "sha256": "5c341ecab530540bf2493d20b05a1310b2e22339621bceb1e569f3125bac15c4"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-store-conservation-v1\\result.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-018-result.json",
+      "bytes": 5146,
+      "sha256": "b69d636c65c5346f06046de6b860ca8256d274d709b64b849206aa9d44f40d83"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-store-conservation-v1\\resource.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-019-resource.json",
+      "bytes": 2141,
+      "sha256": "d9a859ee0a00b06fed44eddd83d5b59d777401aae41a37fe079697dbe6ee5906"
+    },
+    {
+      "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-store-conservation-v1\\small-controls.json",
+      "snapshot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\untagged-node-evidence-v1\\snapshots\\cache-020-small-controls.json",
+      "bytes": 550,
+      "sha256": "2094cebe0fdbd2669e38c84237cc01a36d964069be6e41d4d5a2f1ffc92246c9"
+    }
+  ]
+}

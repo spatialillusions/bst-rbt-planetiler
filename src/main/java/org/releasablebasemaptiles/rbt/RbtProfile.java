@@ -192,6 +192,10 @@ public final class RbtProfile implements Profile {
 
   private void processFeatureInternal(SourceFeature source, FeatureCollector features) {
     if (!source.getSource().equals("osm")) { processAuxiliary(source, features); return; }
+    // Every OSM point output/dependency requires a mapped tag. Most planet
+    // nodes only supply way coordinates; avoid filtering/calling every layer
+    // for them. The SDK still stores all their locations in its first pass.
+    if (source.isPoint() && source.tags().isEmpty()) return;
     source = mappings.prepare(source);
     DirectLayers.process(source, features, mappings, enabled, this::emit);
     RailLayers.process(source, features, mappings, enabled, this::emit);
