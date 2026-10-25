@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import uuid
-from lib.building_owner_export import CommittedReader, copy_owner, subset_plan
+from lib.building_owner_export import CommittedReader, copy_owner, subset_plan, require_source_manifest, validation_report_argument
 from lib.building_shards import Assembly, canonical, file_sha
 from lib.country_osm import bounds, contains
 from lib.family_proofs import build_gate, inspect_family, verified
@@ -89,8 +89,7 @@ def main():
             raise ValueError('Selected building cells do not cover country comparison bounds')
         owners = reader.owners(selected)
         source_manifest = Path(request['sourceManifest']).resolve()
-        if parent_signature['pins'].get(str(source_manifest)) != request['sourceManifestSha256'] or sha(source_manifest) != request['sourceManifestSha256']:
-            raise ValueError('Parent building source manifest differs')
+        require_source_manifest(parent_signature['pins'],source_manifest,request['sourceManifestSha256'],sha)
         profile_pin = [(p, digest) for p, digest in parent_signature['pins'].items() if p.replace('\\', '/').endswith('/frozen-profile.jar')]
         if len(profile_pin) != 1 or profile_pin[0][1] != request['profileArtifactSha256']:
             raise ValueError('Parent building profile differs')
@@ -166,7 +165,7 @@ def main():
         report = work/('subset-'+uuid.uuid4().hex+'.validation.json')
         memory = work/('validate-'+uuid.uuid4().hex+'.memory.json')
         java = java_executable(ROOT); sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
-        run([ROOT/'.tools/geo/python.exe', ROOT/'scripts/run-windows-memory-bounded.py', '--memory-mib', '4096', '--seconds', '21600', '--receipt', memory, '--', java, '-Xmx2g', '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow', '-cp', str(frozen)+os.pathsep+str(sdk), 'org.releasablebasemaptiles.rbt.ValidateArchive', partial, report], work, 'validate', os.environ.copy(), guard, ROOT)
+        run([ROOT/'.tools/geo/python.exe', ROOT/'scripts/run-windows-memory-bounded.py', '--memory-mib', '4096', '--seconds', '21600', '--receipt', memory, '--', java, '-Xmx2g', '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow', '-cp', str(frozen)+os.pathsep+str(sdk), 'org.releasablebasemaptiles.rbt.ValidateArchive', partial, validation_report_argument(report,ROOT)], work, 'validate', os.environ.copy(), guard, ROOT)
         validation = read(report); resource = read(memory)
         if validation.get('status') != 'pass' or validation.get('tiles') != summary['tiles'] or resource.get('status') != 'complete' or resource['kernel']['aggregateCommitLimitBytes'] != 4*1024**3:
             raise ValueError('Exported building subset QA/resource evidence failed')

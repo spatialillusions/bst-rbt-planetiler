@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
-from lib.building_owner_export import CommittedReader, copy_owner, subset_plan
+from lib.building_owner_export import CommittedReader, copy_owner, subset_plan, require_source_manifest, validation_report_argument
 from lib.building_shards import Assembly, canonical, file_sha
 from lib.family_proofs import inspect_family
 
@@ -29,6 +29,23 @@ def write(path, value):
 
 
 class OwnerExportTest(unittest.TestCase):
+    def test_legacy_validator_alias_cannot_escape_real_generated_output_root(self):
+        output=self.root/'test-output';output.mkdir();inside=output/'nested/report.json';inside.parent.mkdir()
+        self.assertEqual(inside.resolve(),validation_report_argument(inside,self.root).resolve())
+        for path in [output,self.root/'outside.json',output/'..'/'outside.json']:
+            with self.assertRaisesRegex(ValueError,'escaped generated'):validation_report_argument(path,self.root)
+
+    def test_source_manifest_alias_keeps_unique_path_and_content_binding(self):
+        source=self.root/'manifest.json';source.write_bytes(b'authenticated manifest')
+        alias_dir=self.root/'alias';alias_dir.mkdir();alias=alias_dir/'..'/'manifest.json'
+        expected=file_sha(source)
+        require_source_manifest({str(alias):expected},source,expected,file_sha)
+        copy=self.root/'unrelated.json';copy.write_bytes(source.read_bytes())
+        for pins in [{str(copy):expected},{str(source):expected,str(alias):expected},{str(source):'0'*64},{}]:
+            with self.assertRaisesRegex(ValueError,'Parent building source manifest'):require_source_manifest(pins,source,expected,file_sha)
+        source.write_bytes(b'changed manifest')
+        with self.assertRaises(ValueError):require_source_manifest({str(alias):expected},source,expected,file_sha)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.root = Path(self.temp.name)
         self.source = self.root/'parent.partial.mbtiles'; self.final = self.root/'parent.mbtiles'

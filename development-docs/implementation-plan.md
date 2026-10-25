@@ -1,5 +1,9 @@
 # Planetiler RBT phased implementation plan
 
+**Latest source gate:** [EC-07 is complete](europe-source-publication-20261025.md): final member/order/count audits, publication, independent consumer and identical-command cache proof all pass; supervisor is terminal. Earlier source-running statements below are historical. EC-08 residual attribution, EC-09 Europe geometry admission and EC-10 performance remain open.
+
+**Current regional/scale milestone:** [EC-01–10](europe-completion-and-us-basemap-operations.md) records completed Europe dependency recovery, immutable building reuse/versioned portable discovery, a validated Washington 59-layer family assembly, 30 style pairs and independently verified source review. Europe full-source audit/publication/cache remains live. Native/context/absence/style residual and Europe/planet generation gates remain open.
+
 **Current source gate:** [EM-01–07](europe-member-recovery-handover.md) implements and tests area/waterway batching and both native completion paths. All 167 Python tests pass; actual Europe recovery is live with 21 gaps/three parent relations independently reproduced and matched. A successful dependency supplement, full source publication and Europe generation admission are separate remaining gates.
 
 **Platform requirement, 25 October:** all new conversion work must support Windows and Linux and separate acquisition from disconnected operation. Follow [HP-01–05](hardware-portability-and-offline-plan.md) for the implemented automatic worker policy, remaining controller adoption, OS execution/native adapters, logical data roots, dependency bundles and clean offline acceptance. Core/family automatic controls and offline cached Maven validation pass; complete Linux and offline deployment remain open.

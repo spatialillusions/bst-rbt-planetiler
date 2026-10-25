@@ -17,7 +17,7 @@ import shutil
 import zipfile
 
 from lib.owned_process import run
-from lib.java_toolchain import java_executable
+from lib.java_toolchain_portable import java_executable
 from lib.generated_files import apparent_bytes
 from lib import graph_keys
 from lib import hardware_policy
@@ -154,7 +154,7 @@ def main():
         sdk=ROOT/'.tools/planetiler/planetiler-d88cf89.jar';java=java_executable(ROOT)
         if not java:raise ValueError('Initialize the pinned JDK')
         pins=[Path(__file__),controller,ROOT/'scripts/geometry-kernel-worker.py',ROOT/'scripts/lib/generated_files.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-independent-osm.py',ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/Run-Rbt.ps1',ROOT/'scripts/Measure-Rbt.ps1',ROOT/'scripts/Use-Toolchain.ps1',ROOT/'config/independent-osm-families.json',ROOT/'config/osm-area-rules.json',ROOT/'config/layer-contract.json',ROOT/'config/toolchain-lock.json',ROOT/'config/source-credits.json',source_manifest,profile,sdk]
-        pins += [ROOT/'scripts/Start-IndependentFamily.ps1',ROOT/'scripts/Resolve-SharedJava.ps1',ROOT/'scripts/lib/java_toolchain.py',Path(java),Path(java).parent.parent/'release']
+        pins += [ROOT/'scripts/Start-IndependentFamily.ps1',ROOT/'scripts/Resolve-SharedJava.ps1',ROOT/'scripts/lib/java_toolchain_portable.py',Path(java),Path(java).parent.parent/'release']
         pins += sorted(p for p in (ROOT/'vendor/rbt-schema/import/osm').rglob('*') if p.is_file())
         pins += native_profile_pins(options)
         pins.append(ROOT/'scripts/lib/graph_keys.py')

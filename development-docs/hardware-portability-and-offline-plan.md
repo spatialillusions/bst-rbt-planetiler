@@ -1,5 +1,9 @@
 # Automatic workers, Windows/Linux and offline operation
 
+**Latest qualification:** fresh automatic core/land-cover/cemetery producers and the versioned portable JDK resolver pass current controls; the complete Python suite is now **170 tests**, Java is **268 tests in each build path**, with 13 additional Linux JDK/owner-helper controls. [Europe source publication/cache is terminal and successful](europe-source-publication-20261025.md), with automatically selected 16 native I/O threads. The initial evidence section below remains a historical checkpoint. Complete Linux conversion, adoption in remaining controllers and clean disconnected-machine acceptance remain open.
+
+**Compatibility correction:** portable discovery now lives in `scripts/lib/java_toolchain_portable.py`, explicitly imported/signed by fresh parallel core/family producers. The original `java_toolchain.py` is restored byte-for-byte because the completed global building archive pins it; a regression test and actual owner export verify compatibility. Do not edit frozen helper bytes for new behavior. [Current proof/storage alias fixes](europe-completion-and-us-basemap-operations.md) also verify all 21 parent pins, fresh automatic core/cache/archive conservation and Linux tests. Earlier module paths below describe the initial checkpoint; full Linux/offline deployment remains open.
+
 25 October 2026. These are implementation requirements for future work: support both Windows and Linux, keep source acquisition separate from conversion, and make a disconnected installation reproducible from transferred data and matching runtime packages. This does not establish complete Linux/offline support today.
 
 ## Implemented automatic worker selection
@@ -69,7 +73,7 @@ The [Linux kernel cgroup documentation](https://www.kernel.org/doc/html/latest/a
 - [x] Adopt and sign frozen plans in the maintained parallel core/independent controllers. Keep old completed producer evidence intact.
 - [x] Test nested cgroup v1/v2/namespace limits, fractional CPU budgets, memory pressure, explicit counts, frozen cache stability and changed/tampered requests on Windows and Linux.
 - [x] Complete actual automatic core/family generation, full archive equality, complete QA, cache and changed-request controls; record evidence below.
-- [ ] After the live Europe source job is terminal, adopt automatic I/O in a new version of the extractor. Preserve explicit settings and source/cache identity; repeat byte equality and member audits.
+- [ ] Adopt automatic I/O in a new version of the maintained extractor. The completed Europe supervisor already selects it automatically, but the underlying legacy extractor still uses explicit settings. Preserve source/cache identity and qualify full byte equality/member audits in a fresh namespace.
 - [ ] Adopt the policy in fresh building/export/merge/validation/adapter controllers, with an operation-specific memory/I/O ceiling. A scan of existing explicit worker defaults is the inventory; do not mass-rewrite frozen historical runners.
 - [ ] Remeasure the chosen pools on Europe before any world-generation admission. Test lower/higher counts on the same frozen inputs and compare every output, not selected tiles.
 
@@ -120,4 +124,4 @@ The offline Maven profile hash remains `5f4a5c1cc32215f301a2b8f564ee83ec65a922b5
 
 Completed controls are under `test-output/hardware-auto-core-v3`, `hardware-auto-family-v2`, `hardware-platform-v3`, `hardware-tooling-v1` (offline Maven) and `hardware-tooling-v2` (final Python). Earlier failed/intermediate controls are retained and superseded, never rewritten. The checked-in [frozen evidence index](evidence/hardware-portability-20261025.json) records completed reports, source/runtime identities and the terminal Europe audit observations.
 
-Europe source preparation is now terminal with a preserved extraction but failed member-publication gate; see [EP-05 recovery](europe-admission-and-thread-budgets.md). All of its pinned bytes were retained throughout the active run. Full Linux native conversion, source-root relocation, adoption in remaining controllers and clean disconnected end-to-end acceptance remain open as specified above.
+The initial source preparation failed its member-publication gate; the separately bounded same-planet recovery and [completed publication/cache proof](europe-source-publication-20261025.md) now resolve it. All pinned bytes were retained throughout both runs. Full Linux native conversion, source-root relocation, adoption in remaining controllers and clean disconnected end-to-end acceptance remain open as specified above.

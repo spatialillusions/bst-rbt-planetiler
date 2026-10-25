@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "washington-partial-rings",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          19520997
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/washington-partial-rings.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 8699,
+          "sha256": "cec31c7fd4daf7fa1cdf1fcc7eff000fc89aa057fdaf73b0a81700be7c3d9374"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Actual Washington relation 19520997 has complete dependencies but one open and one closed ring. Original behavior is unresolved; do not waive or omit geometry without independent native evidence."
+    }
+  ]
+}

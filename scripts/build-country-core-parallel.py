@@ -21,7 +21,7 @@ from lib import graph_keys
 from lib import military_core
 from lib import hardware_policy
 from lib.country_osm import bounds, contains, read, sha
-from lib.java_toolchain import java_executable
+from lib.java_toolchain_portable import java_executable
 from lib.generated_files import apparent_bytes
 from lib.owned_process import now, run
 
@@ -181,7 +181,7 @@ def main():
         if not java: raise ValueError('Initialize the pinned JDK')
         paths = [Path(__file__), controller, ROOT/'scripts/lib/generated_files.py', ROOT/'scripts/lib/core_family.py', ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py', ROOT/'scripts/lib/owned_process.py',
                  ROOT/'scripts/prepare-global-places.py', ROOT/'scripts/run-windows-large-job.py', ROOT/'scripts/lib/windows_large_job.py',
-                 ROOT/'scripts/lib/windows_job.py', ROOT/'scripts/lib/java_toolchain.py', ROOT/'scripts/Run-Rbt.ps1', ROOT/'scripts/Measure-Rbt.ps1',
+                 ROOT/'scripts/lib/windows_job.py', ROOT/'scripts/lib/java_toolchain_portable.py', ROOT/'scripts/Run-Rbt.ps1', ROOT/'scripts/Measure-Rbt.ps1',
                  ROOT/'scripts/Use-Toolchain.ps1', ROOT/'scripts/Resolve-SharedJava.ps1', manifest, profile, sdk, Path(java), Path(java).parent.parent/'release',
                  ROOT/'config/layer-contract.json', ROOT/'config/source-credits.json', ROOT/'config/toolchain-lock.json', ROOT/'config/source-geometry-exceptions.json',
                  ROOT/'config/osm-area-rules.json', dam, Path(str(dam)+'.source.json'), ROOT/'vendor/rbt-schema/import/imposm_base.yml']

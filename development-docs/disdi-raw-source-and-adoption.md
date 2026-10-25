@@ -1,5 +1,7 @@
 # Raw DISDI preparation and managed-adoption handover
 
+**Current DR-08 assembly result:** [The actual Washington regional 59-layer family merge](europe-completion-and-us-basemap-operations.md) passes complete source payload/count conservation and eight-worker full QA, with 53 populated layers, 17,261 tiles and zero errors. All 30 regional style pairs/five repeats execute with complete family footprints. The full-family merge is no longer pending; targeted absence, park/route residual attribution and broader DR-09 source/native/context gates remain open. This is a US regional control, not an entire-USA build.
+
 25 October 2026. A fresh converter input can now be prepared **directly from the authenticated FileGDB**, without the old curated/curved GeoPackage. All **1,656 records** match the previously native-qualified linear adapter's complete ordered FID/typed-field/null/CRS/WKB fingerprints. The raw-derived build preserves **all 18,919 military tile payloads and the entire archive SHA256** from [the complete original military-family qualification](military-labels-and-family-qualification.md). Subsequent [military-only grid qualification](military-scoped-grid-qualification.md) completes DR-05. [Managed source/native publication operations](military-managed-core-operations.md) now complete DR-06–07, actual US core/cache/rejection and independent family-consumer controls. Full-US family merging and broader context/style/scale gates remain open.
 
 ## Source, conversion and publication

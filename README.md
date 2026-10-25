@@ -1,6 +1,6 @@
 # Planetiler RBT
 
-[Europe member recovery](development-docs/europe-member-recovery-handover.md) now batches area/waterway dependencies with automatic native I/O threads. All 167 Python tests pass. The actual diagnostic has reproduced all 21 gaps and matched the three original parent relations; way/node recovery is in progress. Complete source publication and Europe generation remain open.
+[Washington's complete family assembly](development-docs/europe-completion-and-us-basemap-operations.md) now verifies **17,261 tiles / 21,218,879 instances / zero errors**, all 59 base layers accounted for (53 populated), and 30 five-style image pairs. [Europe source publication and cache verification](development-docs/europe-source-publication-20261025.md) are complete, including the 21-way recovery and all required-member audits. **170 Python tests and 268 Java tests in both build paths pass**. Final native/context/style acceptance, Europe geometry and global output remain open.
 
 [Automatic worker selection and the Windows/Linux/offline handover](development-docs/hardware-portability-and-offline-plan.md) now guide fresh parallel core/family builds. On this 20-logical-processor host, an 8-GiB heap/16-GiB job selects 16 source, 8 geometry/QA and 2 native workers, with explicit overrides and a signed frozen plan. Actual automatic core/family builds preserve complete archive bytes. Full Linux native conversion and clean disconnected-machine acceptance remain planned work.
 
@@ -8,7 +8,7 @@ The [complete Sweden development archive and visual gallery](development-docs/sw
 
 Country-scale work follows [Sweden, Europe, then planet](development-docs/country-to-planet-validation.md). See the [current checkpoint](development-docs/current-checkpoint.md) for validated outputs and remaining acceptance gates.
 
-[Europe source preparation and higher-thread controls](development-docs/europe-admission-and-thread-budgets.md) preserve the entire archive in actual 8/16/20-thread core trials. The 40-GiB Europe extraction completed with zero missing node references, but required-member audits rejected publication for 21 distinct missing ways. Same-planet area/waterway dependency recovery and Europe generation admission remain open.
+[Higher-thread controls](development-docs/europe-admission-and-thread-budgets.md) preserve the entire archive in actual 8/16/20-thread core trials. The approximately 40-GiB Europe input now passes node/member/order/count verification, independent publication consumption and cache reuse after same-planet dependency recovery. Europe geometry generation requires separate admission.
 
 A development implementation of the Releasable Basemap Tiles schema using Planetiler. The base converter targets the supplied RBT MBTiles' 59 non-contour layers and five TileServer GL styles. External contours and mountain peaks are an optional extension.
 

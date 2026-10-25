@@ -1,0 +1,97 @@
+{
+  "kind": "complete-europe-mapped-member-audit-v1",
+  "createdUtc": "2026-10-25T11:02:12.148691+00:00",
+  "status": "complete-member-audits-publication-pending",
+  "inputSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+  "inputBytes": 42914506040,
+  "area": {
+    "status": "complete",
+    "areaRelations": 5215654,
+    "ways": 495174259,
+    "requiredWayMembers": 24286550,
+    "missingRequiredWayMembers": 0,
+    "missingIgnoredWayMembers": 0,
+    "examples": [],
+    "inputSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+    "inputBytes": 42914506040,
+    "checker": "disk-bounded-merge-v1",
+    "checkerSha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca",
+    "areaRulesSha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+    "sqlitePageCacheBytes": 67108864,
+    "maximumDatabaseBytes": 17179869184,
+    "scratchBytes": 1610432512
+  },
+  "waterway": {
+    "status": "complete",
+    "ways": 495174259,
+    "matchedRelations": 212066,
+    "requiredWayMembers": 897949,
+    "missingRequiredWayMembers": 0,
+    "missingRelations": [],
+    "missingRelationsCount": 0,
+    "examples": [],
+    "ruleSha256": "ff31acae03c3ad16e50648a54802d814bc4adf07e8f6bd9fab6b781368c1bc77",
+    "note": "Conservatively requires closed-way members too; geometry eligibility is evaluated by the profile. Missing relation examples are capped at 100.",
+    "inputSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+    "inputBytes": 42914506040,
+    "checker": "disk-bounded-merge-v1",
+    "checkerSha256": "9a9a72e7dcc0643fc0cd710d86d7d22e65ebce42cc13b25ea9b96a53de3228ca",
+    "areaRulesSha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+    "sqlitePageCacheBytes": 67108864,
+    "maximumDatabaseBytes": 17179869184,
+    "scratchBytes": 1610432512
+  },
+  "contextElapsedSeconds": 1499.702999999994,
+  "contextPeakCommittedBytes": 346578944,
+  "artifacts": [
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\0-country.merged.osm.pbf.area-check.json",
+      "bytes": 645,
+      "sha256": "2635d414b68b5f1090bbaa6e888a0d57e5e78e7d97c8f6441fbedad810640ca7",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-completed-v1\\country.merged.osm.pbf.area-check.json"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\1-country.merged.osm.pbf.river-check.json",
+      "bytes": 911,
+      "sha256": "5edabea9eae999e59d6cdb7a97ea2cc83ebb353bde54e4b3d98335952b8c1434",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-completed-v1\\country.merged.osm.pbf.river-check.json"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\2-context-e0dc04c0ee7840eb85e62653d046934d.memory.json",
+      "bytes": 1402,
+      "sha256": "7aa9542698b2da7686a88faba49e7bc1c36997f6b9e5c74e80f4ac944213a3e6",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-completed-v1\\context-e0dc04c0ee7840eb85e62653d046934d.memory.json"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\3-merge.complete.json",
+      "bytes": 1873,
+      "sha256": "63c31c13805c00449dccdacad3653f573c670299b8335cd66501bb67b13b8515",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-completed-v1\\merge.complete.json"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\4-freeze.py",
+      "bytes": 2712,
+      "sha256": "f2d63ea9bbe818e03333523a414813ea19f286416e8a416993443b5897c44d86",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\freeze.py"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\5-context-e0dc04c0ee7840eb85e62653d046934d.stdout.log",
+      "bytes": 17202,
+      "sha256": "c738684b91d678d8f122740b7e812fa6db65ffdbbad7b590461e032d54bff11e",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-completed-v1\\context-e0dc04c0ee7840eb85e62653d046934d.stdout.log"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-member-audit-v1\\snapshots\\6-context-e0dc04c0ee7840eb85e62653d046934d.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\extraction\\europe-completed-v1\\context-e0dc04c0ee7840eb85e62653d046934d.stderr.log"
+    }
+  ],
+  "remaining": [
+    "Final ordered/single-snapshot fileinfo",
+    "Complete country publication",
+    "Independent full source consumer and unchanged cache proof",
+    "Europe geometry admission and global output"
+  ],
+  "scope": "All actual mapped area/waterway required ways verified against the full merged input. Not a geometry-validity, global-closure or published-source claim."
+}

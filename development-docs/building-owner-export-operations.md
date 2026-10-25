@@ -1,5 +1,7 @@
 # Verified building owner export for Sweden
 
+**Shared-storage reuse correction:** [Actual Washington export and all-family proof](europe-completion-and-us-basemap-operations.md) restores the exact legacy JDK helper pinned by the completed global parent, versions portable discovery separately and fixes strict canonical manifest/report aliases. All 21 parent pins pass without metadata/data migration; one US owner exports 17,013 exact tiles with full QA/publication. Same-content unrelated files, ambiguous aliases, changed pins/bytes and escaped report destinations reject. Windows and Linux helper tests pass; older frozen validators and producer bytes remain intact.
+
 24 October 2026. This implements the country building reuse part of [SE-01](country-to-planet-validation.md). It reuses already generated global buildings without reading all raw Overture Parquets again. Other country layers, final composition and visual/native acceptance remain separate work.
 
 ## Scope and provenance

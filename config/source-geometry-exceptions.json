@@ -244,6 +244,17 @@
       "evidence": "development-docs/sweden-core-source-review.md",
       "acceptance": "Diagnosed source defect for this exact country snapshot/development output only. Unknown IDs, inputs and geometry errors still reject publication; full parity remains open.",
       "equivalentSubgraphSha256": "d5cddc99e9c38bf7d2fbe71eed9622e2ad4d030be74e372cf4973b3de68f2d89"
+    },
+    {
+      "inputSha256": "81228cdbd25871689e6ff1d67ed6a34b0a88be7cc41fa0f58a01e61007faeba9",
+      "source": "osm",
+      "type": "relation",
+      "id": 19520997,
+      "errorContains": "error building multipolygon 19520997: 1 unclosed rings discarded while retaining 1 closed rings",
+      "reason": "Complete two-way/982-node subgraph. Actual pinned normal ABT-generated Imposm import retains one valid 981-point wood polygon. Our source port matches its independent geographic EWKB at 1e-14 world tolerance while retaining the same diagnostic. Original/private-cgroup cleanup and all 268 Java tests pass.",
+      "evidence": "development-docs/washington-partial-source-review.md",
+      "acceptance": "Exact-input development source review only. Preserve original partial geometry and explicit diagnostics; no changed-input, Europe/planet or release-parity waiver. Unknown partial rings still reject.",
+      "nativeFixturePbfSha256": "cec31c7fd4daf7fa1cdf1fcc7eff000fc89aa057fdaf73b0a81700be7c3d9374"
     }
   ]
 }

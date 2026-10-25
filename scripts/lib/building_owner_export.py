@@ -14,6 +14,25 @@ import time
 from lib.building_shards import canonical, owns, validate_plan
 
 
+def require_source_manifest(pins,path,expected,sha):
+    """Resolve known filesystem aliases while retaining one exact parent pin."""
+    path=Path(path).resolve()
+    matches=[digest for name,digest in pins.items() if Path(name).resolve()==path]
+    if matches!=[expected] or sha(path)!=expected:
+        raise ValueError('Parent building source manifest differs or has ambiguous aliases')
+
+
+def validation_report_argument(path,root):
+    """Use the approved logical output root for an older frozen validator.
+
+    Older JARs check the lexical repository prefix. Validate the real target
+    first so translating its known junction never permits an escaped output.
+    """
+    root=Path(root).resolve();allowed=(root/'test-output').resolve();path=Path(path).resolve()
+    if path==allowed or not path.is_relative_to(allowed):raise ValueError('Validation report escaped generated output root')
+    return root/'test-output'/path.relative_to(allowed)
+
+
 def subset_plan(parent, selected):
     jobs = validate_plan(parent)
     if not selected or len(selected) != len(set(selected)) or not set(selected) <= jobs.keys():
