@@ -25,7 +25,10 @@ import org.releasablebasemaptiles.rbt.geometry.ParallelWaterUnion;
 public final class WaterUnionReplay {
   private record Pending(long root, int vertices, long started, ForkJoinTask<Geometry> result) {}
   public static void main(String[] args) throws Exception {
+    if(args.length<3||args.length>4)throw new IllegalArgumentException("Use capture report workers [legacy|uniform]");
+    String graphKeys=JtsGraphKeys.configure(com.onthegomap.planetiler.config.Arguments.of("jts_graph_keys",args.length==4?args[3]:"legacy"));
     int workers = Integer.parseInt(args[2]);
+    if(workers<0||workers>64)throw new IllegalArgumentException("Replay workers must be 0..64");
     var precision = new PrecisionModel(1_000_000);
     var reader = new WKBReader(); var writer = new WKBWriter();
     var results = new ArrayList<Map<String,Object>>();
@@ -74,6 +77,7 @@ public final class WaterUnionReplay {
         }
         var report = new LinkedHashMap<String,Object>();
         report.put("workers", workers); report.put("components", results);
+        report.put("jtsGraphKeys",graphKeys);
         report.put("orderedWkbSha256", HexFormat.of().formatHex(digest.digest()));
         report.put("elapsedSeconds", (System.nanoTime()-started)/1e9);
         report.put("cpuSeconds", (ProcessHandle.current().info().totalCpuDuration().orElseThrow().toNanos()-cpuBefore)/1e9);

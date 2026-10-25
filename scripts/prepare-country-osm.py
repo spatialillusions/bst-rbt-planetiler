@@ -16,13 +16,23 @@ ROOT=Path(__file__).resolve().parents[1]
 module=importlib.util.spec_from_file_location('country_existing_common',ROOT/'scripts/prepare-global-places.py');common=importlib.util.module_from_spec(module);module.loader.exec_module(common)
 
 
+def io_environment(threads):
+    if threads is not None and (type(threads) is not int or not 1 <= threads <= 32):
+        raise ValueError('Country native I/O threads must be 1..32')
+    environment=os.environ.copy()
+    if threads is not None:
+        environment.update(OSMIUM_POOL_THREADS=str(threads),OSMIUM_USE_POOL_THREADS_FOR_PBF_PARSING='true')
+    return environment
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,required=True);parser.add_argument('--output',type=Path,required=True);parser.add_argument('--work-directory',type=Path,required=True)
     parser.add_argument('--maximum-output-gib',type=float,default=16);parser.add_argument('--maximum-work-gib',type=float,default=32);parser.add_argument('--maximum-context-gib',type=float,default=4)
     parser.add_argument('--reserve-free-gib',type=float,default=64);parser.add_argument('--additional-reserved-gib',type=float,default=80)
     parser.add_argument('--memory-mib',type=int,default=12288);parser.add_argument('--minimum-host-free-gib',type=float,default=8);parser.add_argument('--maximum-seconds',type=int,default=21600);parser.add_argument('--rehash-input',action='store_true')
-    args=parser.parse_args();spec=load_spec(args.config,ROOT);source=(ROOT/spec['input']).resolve();output=args.output.resolve();work=args.work_directory.resolve()
+    parser.add_argument('--io-threads',type=int,help='Explicit libosmium PBF input/output pool; recorded in new signatures')
+    args=parser.parse_args();environment=io_environment(args.io_threads);spec=load_spec(args.config,ROOT);source=(ROOT/spec['input']).resolve();output=args.output.resolve();work=args.work_directory.resolve()
     if os.name!='nt':raise ValueError('Country preparation currently requires the tested Windows resource tier')
     if source==output or output.is_relative_to(work) or not work.is_relative_to((ROOT/'test-output').resolve()) or not any(output.is_relative_to((ROOT/p).resolve()) for p in ['test-data/extracts','test-output']):raise ValueError('Use separate generated country output/work paths')
     if not 0<args.maximum_output_gib<=64 or not 0<args.maximum_work_gib<=128 or not 0<args.maximum_context_gib<=16 or not 0<=args.reserve_free_gib<=1024 or not 0<=args.additional_reserved_gib<=1024 or not 256<=args.memory_mib<=16384 or not 0<=args.minimum_host_free_gib<=32 or not 30<=args.maximum_seconds<=21600:raise ValueError('Invalid country resource budget')
@@ -48,6 +58,8 @@ def main():
         paths=[Path(__file__),ROOT/'scripts/Start-CountryOsm.ps1',ROOT/'scripts/lib/country_osm.py', ROOT/'scripts/lib/storage_paths.py',ROOT/'scripts/lib/windows_job.py',ROOT/'scripts/run-windows-memory-bounded.py',ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/check-osm-context.py',ROOT/'config/osm-area-rules.json',ROOT/'config/osm-relation-member-rules.json',ROOT/'config/geo-environment-win-64.lock',args.config.resolve(),ROOT/spec['outline']['path'],osmium]
         pins={str(p.resolve()):sha(p) for p in paths}
         signature={'kind':'country-validation-osm-v1','recipe':spec,'input':identity,'pins':pins,'memoryMiB':args.memory_mib,'maximumOutputBytes':maximum,'maximumWorkBytes':scratch,'maximumContextBytes':int(args.maximum_context_gib*1024**3),'reservedFreeBytes':reserve,'minimumHostFreeBytes':int(args.minimum_host_free_gib*1024**3)}
+        if args.io_threads is not None:
+            signature.update(ioThreads=args.io_threads,ioEnvironment={key:environment[key] for key in ['OSMIUM_POOL_THREADS','OSMIUM_USE_POOL_THREADS_FOR_PBF_PARSING']})
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();manifest=Path(str(output)+'.source.json');pending=Path(str(manifest)+'.pending');staging=work/'country.staging.osm.pbf'
         def check_pins():
             guard()
@@ -68,7 +80,7 @@ def main():
         capacity={'checkedUtc':now(),'freeBytes':shutil.disk_usage(work).free,'maximumOutputBytes':maximum,'maximumWorkBytes':scratch,'reservedFreeBytes':reserve,'requiredBytes':maximum+scratch+reserve,'host':physical_memory(),'aggregateStageCommitLimitBytes':args.memory_mib*1024**2,'scope':'Extraction and dependency verification only; not full-country generator capacity'}
         common.write(work/'capacity.json',capacity)
         if capacity['freeBytes']<capacity['requiredBytes']:raise RuntimeError('Country preparation capacity preflight failed')
-        checkpoint=work/'extraction.complete.json';environment=os.environ.copy()
+        checkpoint=work/'extraction.complete.json'
         def stage(name,command):
             receipt=work/(name+'.memory.json')
             if receipt.exists():receipt=work/(name+'-'+__import__('uuid').uuid4().hex+'.memory.json')

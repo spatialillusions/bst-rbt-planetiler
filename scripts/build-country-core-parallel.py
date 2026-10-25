@@ -145,7 +145,7 @@ def main():
     args = parser.parse_args(); source = args.input.resolve(); work = generated(args.work_directory); output = generated(args.output)
     if work.is_relative_to(output) or output.is_relative_to(work) or output == source or not re.fullmatch('[0-9a-f]{64}', args.expected_parent_sha256):
         raise ValueError('Use separate core input/output/work and a pinned planet parent')
-    if not 1 <= args.threads <= 16 or not re.fullmatch('[1-9][0-9]*g', args.heap) or not 4096 <= args.memory_mib <= 45056 or int(args.heap[:-1])*1024 > args.memory_mib-2048 or not 30 <= args.maximum_seconds <= 86400:
+    if not 1 <= args.threads <= 32 or not re.fullmatch('[1-9][0-9]*g', args.heap) or not 4096 <= args.memory_mib <= 45056 or int(args.heap[:-1])*1024 > args.memory_mib-2048 or not 30 <= args.maximum_seconds <= 86400:
         raise ValueError('Invalid core heap/aggregate/deadline budget')
     if any(not 0 <= x <= 65536 for x in [args.minimum_host_free_mib, args.reserve_host_mib, args.reserve_other_mib]) or not 0 < args.maximum_output_gib <= 64 or not 0 < args.maximum_scratch_gib <= 128 or any(not 0 <= x <= 1024 for x in [args.reserve_free_gib, args.additional_reserved_gib]):
         raise ValueError('Invalid core host/disk capacity budget')

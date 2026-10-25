@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "kind": "country-validation-osm-v1",
+  "id": "europe-validation-v1",
+  "input": "test-data/openstreetmap/planet-260921.osm.pbf",
+  "inputBytes": 94983340321,
+  "inputSha256": "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed",
+  "strategy": "smart",
+  "strategyOptions": [
+    "types=multipolygon,boundary,waterway"
+  ],
+  "processingBounds": [
+    -34,
+    28.5,
+    50,
+    83
+  ],
+  "comparisonBounds": [
+    -33,
+    29,
+    48,
+    82.5
+  ],
+  "outline": {
+    "path": "config/regions/europe-geofabrik-20261025.poly",
+    "bytes": 2924,
+    "sha256": "1244bf7b4ba17f46a90437e697f3642a85aecf4a576c65aaaac159f6a6e4aafa",
+    "bounds": [
+      -32.683233,
+      29.635548,
+      46.75348,
+      81.47299
+    ],
+    "sourceUrl": "https://download.geofabrik.de/europe.poly"
+  },
+  "spatialContext": "processing-bounds-not-global-closure",
+  "notes": "Geofabrik Europe selection plus wider rectangular context, including neighboring portions of Africa/Asia. This is not a claim of all European Russia to the Urals or global transitive relation/dissolve/rank closure. Required members are separately verified and recovered if needed. Same local September planet and existing auxiliary snapshots; no new OSM PBF download."
+}

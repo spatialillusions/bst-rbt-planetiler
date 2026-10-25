@@ -1,0 +1,28 @@
+{
+  "sourceUrl": "https://download.geofabrik.de/europe.poly",
+  "finalUrl": "https://download.geofabrik.de/europe.poly",
+  "bytes": 2924,
+  "sha256": "1244bf7b4ba17f46a90437e697f3642a85aecf4a576c65aaaac159f6a6e4aafa",
+  "bounds": [
+    -32.683233,
+    29.635548,
+    46.75348,
+    81.47299
+  ],
+  "vertices": 116,
+  "headers": {
+    "Date": "Sat, 24 Oct 2026 05:05:26 GMT",
+    "Server": "Apache",
+    "Last-Modified": "Fri, 23 Oct 2026 22:07:43 GMT",
+    "ETag": "\"b6c-65e89359aeb4a\"",
+    "Accept-Ranges": "bytes",
+    "Content-Length": "2924",
+    "Cache-Control": "max-age=604800, public",
+    "Age": "94623",
+    "Cache-Status": "download-proxy11;hit;detail=match",
+    "Via": "1.1 download-proxy11 (squid/6.14)",
+    "Connection": "close"
+  },
+  "retrievedUtc": "2026-10-25T07:27:58.460923+00:00",
+  "use": "Validation selection envelope only; actual extraction is the declared wider processing rectangle, not the exact polygon. Original RBT administrative sources are unchanged."
+}

@@ -9,6 +9,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import struct
@@ -39,12 +40,16 @@ def main():
     state = json.loads(core.read_text(encoding='utf-8-sig'))
     if state.get('processingFailures') != 0:
         raise ValueError('Expected a successful terminal core build with zero processing failures')
+    profile = Path(state['profileArtifactPath']).resolve()
+    if not profile.is_file() or sha(profile) != state['profileArtifactSha256']:
+        raise ValueError('Replay requires the exact recorded production profile')
+    graph_keys = state.get('jtsGraphKeys', 'legacy')
+    if graph_keys not in ['legacy', 'uniform']: raise ValueError('Unknown production graph-key mode')
     database = Path(state['deferredGeometry']['water']['database']).resolve()
     identity = (database.stat().st_size, database.stat().st_mtime_ns)
-    sources = [Path(__file__).resolve(), ROOT/'scripts/lib/storage_paths.py', core,
-               ROOT/'src/main/java/org/releasablebasemaptiles/rbt/geometry/ParallelWaterUnion.java',
-               ROOT/'src/test/java/org/releasablebasemaptiles/rbt/WaterUnionReplay.java',
-               ROOT/'.tools/planetiler/planetiler-d88cf89.jar']
+    replay_source = ROOT/'src/test/java/org/releasablebasemaptiles/rbt/WaterUnionReplay.java'
+    sdk = ROOT/'.tools/planetiler/planetiler-d88cf89.jar'
+    sources = [Path(__file__).resolve(), ROOT/'scripts/lib/storage_paths.py', core, replay_source, sdk, profile]
     pins = {str(p): sha(p) for p in sources}
     output.mkdir(parents=True)
     classes = output/'classes'; classes.mkdir()
@@ -64,20 +69,20 @@ def main():
                 for row in connection.execute('SELECT geom FROM water_clusters JOIN features USING(fid) WHERE cluster=? ORDER BY fid', (root,)):
                     stream.write(struct.pack('>i', len(row[0]))); stream.write(row[0])
     java = java_executable(ROOT)
-    sdk = sources[-1]
     compile_command = [str(java.with_name('javac.exe')), '--source-path', str(output/'empty-source-path'),
-                       '-implicit:none', '-cp', str(sdk), '-d', str(classes), str(sources[2]), str(sources[3])]
+                       '-implicit:none', '-cp', os.pathsep.join(map(str,[profile,sdk])), '-d', str(classes), str(replay_source)]
     with (output/'compile.log').open('w', encoding='utf-8') as log:
         subprocess.run(compile_command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
     runs = []
     for workers in [0, *dict.fromkeys(args.workers)]:
         report = output/f'workers-{workers}.json'
-        command = [str(java), '-Xmx2g', '-cp', str(classes)+';'+str(sdk),
-                   'org.releasablebasemaptiles.rbt.WaterUnionReplay', str(capture), str(report), str(workers)]
+        command = [str(java), '-Xmx2g', '-cp', os.pathsep.join(map(str,[classes,profile,sdk])),
+                   'org.releasablebasemaptiles.rbt.WaterUnionReplay', str(capture), str(report), str(workers), graph_keys]
         (output/f'workers-{workers}.command.json').write_text(json.dumps(command, indent=2)+'\n', encoding='utf-8')
         with (output/f'workers-{workers}.log').open('w', encoding='utf-8') as log:
             subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
         runs.append(json.loads(report.read_text(encoding='utf-8')))
+        if runs[-1].get('jtsGraphKeys') != graph_keys: raise ValueError('Replay ignored production graph-key mode')
         print(f"workers={workers}: {runs[-1]['elapsedSeconds']:.3f}s, {len(runs[-1]['components'])} components", flush=True)
     def results(run):
         return [(r['root'], r['inputVertices'], r['wkbBytes'], r['wkbSha256']) for r in run['components']]
@@ -88,6 +93,7 @@ def main():
         raise RuntimeError('Source database or pinned verification input changed')
     report = {'status': 'exact-ordered-wkb-match', 'scope': 'Water union replay; includes decoding, precision reduction, hashing and validity checks; excludes connectivity and MVT emission',
               'coreBuild': str(core), 'database': str(database), 'databaseBytes': identity[0], 'databaseMtimeNs': identity[1],
+              'profileSha256': sha(profile), 'jtsGraphKeys': graph_keys,
               'sourcePins': pins, 'captureSha256': sha(capture), 'captureBytes': capture.stat().st_size,
               'components': len(roots), 'compileCommand': compile_command, 'elapsedSeconds': time.monotonic()-started,
               'runs': [{k: v for k, v in r.items() if k != 'components'} for r in runs],

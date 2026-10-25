@@ -4,6 +4,8 @@ The [complete Sweden development archive and visual gallery](development-docs/sw
 
 Country-scale work follows [Sweden, Europe, then planet](development-docs/country-to-planet-validation.md). See the [current checkpoint](development-docs/current-checkpoint.md) for validated outputs and remaining acceptance gates.
 
+[Europe source preparation and higher-thread controls](development-docs/europe-admission-and-thread-budgets.md) are now underway. Actual 8/16/20-thread core builds preserve the entire archive; sixteen improves this regional trial while twenty adds little. Europe extraction uses sixteen explicitly recorded I/O threads. Complete Europe source audits and geometry-generation admission remain open.
+
 A development implementation of the Releasable Basemap Tiles schema using Planetiler. The base converter targets the supplied RBT MBTiles' 59 non-contour layers and five TileServer GL styles. External contours and mountain peaks are an optional extension.
 
 Implementation and visual parity are incomplete. Start with the [handover and phased plan](development-docs/README.md), then the [execution log and working commands](development-docs/execution-log.md). Large inputs and generated maps stay outside Git. Shared data lives under `D:\geodata`; this project's prepared inputs and outputs use `D:\geodata\projects\bst-rbt-planetiler\inputs` and `outputs`. Repository paths `test-data/` and `test-output/` remain compatibility links. See [storage layout, migration and recovery](development-docs/geodata-storage-operations.md).
