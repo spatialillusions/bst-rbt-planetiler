@@ -1,11 +1,15 @@
 # Shared geodata storage and compatibility paths
 
+**Current preview layout:** [separate original and BattleStaffTools deployments](tileserver-layout-and-publication.md) move the original tree into `D:\geodata\RBT-US-Army\tileserver-gl`, retaining the old root as a compatibility junction. Published generated maps/styles/configuration now live in `D:\geodata\RBT-BattleStaffTools\tileserver-gl`; immutable build work/evidence remain in project outputs. The earlier migration receipts below remain historical.
+
 25 October 2026. Geodata belongs under `D:\geodata`; code, portable tools and compiled artifacts remain in the checkout. Shared datasets may be used by several repositories. **Migration and post-move qualification are complete.** All 61,011 original files pass size/time/identity checks, except the three deliberately shared hard links; 27,518 small receipt/code hashes and all 5,331 indexed historical artifacts pass. The exact regional control preserves 2,181 tile payloads and 1,149 native operations. All 231 Java / 119 Python / 45 Node tests pass. Duplicate reclamation frees **375,398,744,064 allocated bytes**, about 375 GB, without removing shared data or the project paths.
 
 | Location | Purpose |
 | --- | --- |
 | `D:\geodata\OpenStreetMap` | Shared versioned planet/country PBFs already supplied by the user |
-| `D:\geodata\tileserver-gl` | Shared original RBT/TERRAIN archives and supplied preview assets |
+| `D:\geodata\RBT-US-Army\tileserver-gl` | Original RBT/TERRAIN archives and supplied preview assets |
+| `D:\geodata\RBT-BattleStaffTools\tileserver-gl` | Published generated basemaps, derived styles and local preview assets |
+| `D:\geodata\tileserver-gl` | Compatibility junction to the original US Army folder |
 | `D:\geodata\Contours` | Optional external contours/peaks; no dependency for base conversion |
 | `D:\geodata\Mapterhorn`, `D:\geodata\Hexgraphs` | Other shared user datasets; unchanged by this migration |
 | `D:\geodata\projects\bst-rbt-planetiler\inputs` | Project source receipts, selected inputs, extracts and prepared indexes |

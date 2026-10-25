@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+**Preview organization:** [separate original/generated TileServer deployments](tileserver-layout-and-publication.md) documents the new US Army and BattleStaffTools roots, compatibility paths, publication procedure and two-server verification.
+
 **Latest source status:** [Europe input publication and cache verification are complete](europe-source-publication-20261025.md), with zero missing required node/area/waterway references and complete ordering/count proofs. EC-07 is closed; all current workers are terminal. The earlier running snapshots below are historical. Europe geometry generation still needs separate resource, building-coverage and global-context admission.
 
 **Current Europe/US checkpoint:** [EC-01–10 operations and evidence](europe-completion-and-us-basemap-operations.md) completes the Europe supplement and Washington all-family assembly: **17,261 tiles / 21,218,879 instances / zero errors**, all **59 owned layers / 53 populated**, with every family payload conserved. Thirty style pairs/five exact repeats and a local gallery are complete; named park/route residuals remain open. The independently reviewed partial source polygon changes no LC archive bytes. **170 Python / 268 Java tests in each build path pass**, production JARs unchanged. Exact legacy JDK bytes/global-building parent pins are restored; portable discovery is versioned. Europe merge/node checks pass; full source publication/cache and geometry admission remain open. Earlier recovery-running observations below are historical.

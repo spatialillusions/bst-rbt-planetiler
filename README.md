@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+[Two complete local TileServer GL configurations](development-docs/tileserver-layout-and-publication.md) now separate the original data in `D:\geodata\RBT-US-Army\tileserver-gl` from our published Sweden/Washington maps in `D:\geodata\RBT-BattleStaffTools\tileserver-gl`. The guide includes launch commands for ports 8080 and 8081. Internal build work and historical evidence remain in project outputs.
+
 [Washington's complete family assembly](development-docs/europe-completion-and-us-basemap-operations.md) now verifies **17,261 tiles / 21,218,879 instances / zero errors**, all 59 base layers accounted for (53 populated), and 30 five-style image pairs. [Europe source publication and cache verification](development-docs/europe-source-publication-20261025.md) are complete, including the 21-way recovery and all required-member audits. **170 Python tests and 268 Java tests in both build paths pass**. Final native/context/style acceptance, Europe geometry and global output remain open.
 
 [Automatic worker selection and the Windows/Linux/offline handover](development-docs/hardware-portability-and-offline-plan.md) now guide fresh parallel core/family builds. On this 20-logical-processor host, an 8-GiB heap/16-GiB job selects 16 source, 8 geometry/QA and 2 native workers, with explicit overrides and a signed frozen plan. Actual automatic core/family builds preserve complete archive bytes. Full Linux native conversion and clean disconnected-machine acceptance remain planned work.

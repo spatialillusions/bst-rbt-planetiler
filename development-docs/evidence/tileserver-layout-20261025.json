@@ -1,0 +1,436 @@
+{
+  "kind": "separate-tileserver-deployments-v1",
+  "status": "pass",
+  "createdUtc": "2026-10-25T11:24:17.006525+00:00",
+  "reference": "D:\\geodata\\RBT-US-Army\\tileserver-gl",
+  "generated": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl",
+  "compatibility": "D:\\geodata\\tileserver-gl",
+  "originalFilesPreserved": 3363,
+  "originalSmallFileHashes": 3361,
+  "largeReferenceFilesRehashed": false,
+  "archiveCopiesRehashed": [
+    {
+      "path": "data/sweden-basemap-v1.mbtiles",
+      "bytes": 5708025856,
+      "sha256": "d4e66c78d7193d2684341522b0f45b80ad1061178b8aa7b2f7c1d4424c0d230b"
+    },
+    {
+      "path": "data/washington-basemap-v5.mbtiles",
+      "bytes": 466620416,
+      "sha256": "5656dfba8997bbd4296cb56973a9fdac1e699dca47234b3d14fe0f3fd7cf7920"
+    }
+  ],
+  "copiedAssetsConserved": 3375,
+  "stylesRendered": 15,
+  "maintainedLaunchersVerified": 2,
+  "ownedServersStopped": true,
+  "sharedTerrainSameFile": true,
+  "inputConfigAndStylesUntouched": true,
+  "parityAccepted": false,
+  "contours": false,
+  "peaks": false,
+  "artifacts": [
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\000-tileserver-layout-and-publication.md",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\development-docs\\tileserver-layout-and-publication.md",
+      "bytes": 7023,
+      "sha256": "d15b8c51491f4f11f3a078e80170a9ecde234f14c0027f4fb25c3b7b51dfd225"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\001-candidate-provenance.mjs",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\candidate-provenance.mjs",
+      "bytes": 10777,
+      "sha256": "09deabf1a2672818109c8c61a0fb55cc92f65fe2f1d8168138cc7984e8856e9a"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\002-publish-tileserver.mjs",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\publish-tileserver.mjs",
+      "bytes": 7595,
+      "sha256": "133f347ed1385af36aa36790076babd5866eab662cada23f44bd300ec61260a7"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\003-serve-tileserver.mjs",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\serve-tileserver.mjs",
+      "bytes": 2029,
+      "sha256": "893238698310e9748e75a20550d05627914bf59c5e6e65d0ced7183f1948b2ea"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\004-asset-conservation.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\asset-conservation.json",
+      "bytes": 587296,
+      "sha256": "9eb363c0843e34c41ca3ae9f60ac2ec33935931d6ae70482f1e96bfa2e603b55"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\005-candidate.server.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\candidate.server.json",
+      "bytes": 401,
+      "sha256": "cc049f1058e83a043e08315433cdb1e44319b86b3a0efe5e7780205e8a412fde"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\006-candidate.stderr.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\candidate.stderr.log",
+      "bytes": 245,
+      "sha256": "9b438984bad758904916e56a018a3eb5c2568343906510713fbfedd5fb54e3e5"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\007-candidate.stdout.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\candidate.stdout.log",
+      "bytes": 3222,
+      "sha256": "7fe45ab1371a9615464ab0adabb7a5d5952b83d006e8a7531b808857a7e0ceb8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\008-cleanup.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\cleanup.log",
+      "bytes": 345,
+      "sha256": "3fdcb5685eaf9756fc2090903e22276737840f5e6b83b360e561fd376761f91b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\009-freeze.py",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\freeze.py",
+      "bytes": 4610,
+      "sha256": "bd7beccb6bd5eaf6ff08d21433f6ad0af6ae0c3a89abdae382e28cfe782096e8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\010-generated.launcher.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\generated.launcher.log",
+      "bytes": 424,
+      "sha256": "8a8f2a553583efce5cb5893e0c3400202cec5b8374a55c4e90c081f0f16f69e7"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\011-generated.launcher.stderr.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\generated.launcher.stderr.log",
+      "bytes": 245,
+      "sha256": "9b438984bad758904916e56a018a3eb5c2568343906510713fbfedd5fb54e3e5"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\012-launcher-cleanup.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\launcher-cleanup.log",
+      "bytes": 517,
+      "sha256": "3005cfc286ce327ff83c5ad8d0069ea3ac18e5ed18d267d25ead337966bca2e8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\013-launcher-smoke.py",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\launcher-smoke.py",
+      "bytes": 1770,
+      "sha256": "06babd2fa620992ca900c69d2260d250598eddd75a21fb24c6b9f34f8706d607"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\014-launcher.resource.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\launcher.resource.json",
+      "bytes": 2117,
+      "sha256": "47960ff8f36479c4d8b73000da432f8fd92ebae86bfdac6380fc2e2a38fac4bc"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\015-launcher.verification.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\launcher.verification.json",
+      "bytes": 877,
+      "sha256": "075c419be4f294d0f3929b7a032f6826c4a702d33926aca2174316b2ea82c51b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\016-original.launcher.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\original.launcher.log",
+      "bytes": 407,
+      "sha256": "60920e9d5395856f644d6982ba83ee3b93e3b68c80aaf22ad2e6b16a5742b809"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\017-original.launcher.stderr.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\original.launcher.stderr.log",
+      "bytes": 245,
+      "sha256": "9b438984bad758904916e56a018a3eb5c2568343906510713fbfedd5fb54e3e5"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\018-prepare-reference.py",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\prepare-reference.py",
+      "bytes": 1079,
+      "sha256": "43999e4b0ec98cac72278e9d7eb10a4a21835fe9aee2d689f5209d4160809437"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\019-publication.resource.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\publication.resource.json",
+      "bytes": 2424,
+      "sha256": "d6d0d36e28d4b04a7709d0433b042d2e66d8679e77c9cc9c9b70101e08963aad"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\020-reference-preview.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\reference-preview.json",
+      "bytes": 230,
+      "sha256": "f7a5c508c1172c25f677dff052aba75209d1f1cdc992b20cd1f8f36fb2c6d18b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\021-reference.server.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\reference.server.json",
+      "bytes": 393,
+      "sha256": "87e4088b10a73e2633c770d0e53ea7fbba87bcc52ed9b376bf309c2edfa60c7b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\022-reference.stderr.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\reference.stderr.log",
+      "bytes": 245,
+      "sha256": "9b438984bad758904916e56a018a3eb5c2568343906510713fbfedd5fb54e3e5"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\023-reference.stdout.log",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\reference.stdout.log",
+      "bytes": 1643,
+      "sha256": "53fc2512fc578c09bcb6cd40ad22fb5fbd5f47be720f99e8fdfad696b6ef2e1d"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\024-candidate--RBT-BROWN-SWEDEN.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-BROWN-SWEDEN.png",
+      "bytes": 290480,
+      "sha256": "2c67ba7c8e0c696ec61a33538e799dda78670b376f6b2251a4fd425aefb8b4a2"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\025-candidate--RBT-BROWN-WASHINGTON.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-BROWN-WASHINGTON.png",
+      "bytes": 356918,
+      "sha256": "7968901eb519bec66dbb878e1a59584459af1ce89c84dbb22fc7334ff6ab1893"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\026-candidate--RBT-DARK-SWEDEN.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-DARK-SWEDEN.png",
+      "bytes": 357921,
+      "sha256": "1ffbce700c8ba513d87fb66e5c5881ca37a5ea1749dec11a181dacf2ec5ca1fe"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\027-candidate--RBT-DARK-WASHINGTON.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-DARK-WASHINGTON.png",
+      "bytes": 452815,
+      "sha256": "2ac364f39f0bf521585c7ac2d3bfb005286e9a71fa36cb710b508bf45f66bbb8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\028-candidate--RBT-GRAY-SWEDEN.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-GRAY-SWEDEN.png",
+      "bytes": 271861,
+      "sha256": "a088978d9cbab14af2e7bdd98c0a62d6c99ab19659edc01fdb4278e1b535ad38"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\029-candidate--RBT-GRAY-WASHINGTON.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-GRAY-WASHINGTON.png",
+      "bytes": 325175,
+      "sha256": "b6c2c93e7f7450e5bcbe9fdb547fae6b2b49ca5fd7fdbed900d308dd00f437a8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\030-candidate--RBT-LIGHT-SWEDEN.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-LIGHT-SWEDEN.png",
+      "bytes": 286697,
+      "sha256": "d432ee7408367a8167eaaa2e53e35f77f8f2abae821bf378c29b545a6fffea8c"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\031-candidate--RBT-LIGHT-WASHINGTON.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-LIGHT-WASHINGTON.png",
+      "bytes": 332343,
+      "sha256": "2254bbda991a9949337a4eed34faad25765ef8c8280c79da021a6faa7a19991c"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\032-candidate--RBT-TOPO-SWEDEN.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-TOPO-SWEDEN.png",
+      "bytes": 366259,
+      "sha256": "93d5c3828e3e23a38ded922b49045e625c20f8df16aa603fe393449ede73aa27"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\033-candidate--RBT-TOPO-WASHINGTON.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\candidate--RBT-TOPO-WASHINGTON.png",
+      "bytes": 453009,
+      "sha256": "840aa098d7d78c85388f7ed6ae064f876d5e315a701f9d4d496a17d251d63e95"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\034-reference--RBT-BROWN.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\reference--RBT-BROWN.png",
+      "bytes": 289001,
+      "sha256": "8bab69e2b7f121c02a9d8b3464f465662d90bef945223e4affd726394793d4af"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\035-reference--RBT-DARK.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\reference--RBT-DARK.png",
+      "bytes": 358883,
+      "sha256": "e91c12f4351d51a09de84db08474a56ab2917025c258b264522c616a9276256d"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\036-reference--RBT-GRAY.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\reference--RBT-GRAY.png",
+      "bytes": 270647,
+      "sha256": "8c051591298ec1ae2e2fd5260f6581ebd4696fa069a2b3ff8ec9aa331e2cbecd"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\037-reference--RBT-LIGHT.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\reference--RBT-LIGHT.png",
+      "bytes": 285437,
+      "sha256": "528cf239b194a9c45a3b67830071107b0859edd6b8101cddf3c49affb0ffc5b6"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\038-reference--RBT-TOPO.png",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\renders\\reference--RBT-TOPO.png",
+      "bytes": 367193,
+      "sha256": "2096ce8e43266384f4e2462cb49b8e25ee686b3f84bcb807971736fae897972b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\039-smoke.py",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\smoke.py",
+      "bytes": 4378,
+      "sha256": "66423d6631a556e5296def6921db0d0a46533275a49c0c594ced0f9d9e9db9d0"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\040-smoke.resource.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\smoke.resource.json",
+      "bytes": 2112,
+      "sha256": "09af1cb066495e762e78e4ce7da59dba2b7836eacfc18fe8ecfd72f0cc0d7cdc"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\041-verification.json",
+      "originalPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\verification.json",
+      "bytes": 4884,
+      "sha256": "34d10d9d97045cc54c34b443839f8979ce24ba41866ca413d0173b01974e274e"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\042-README.md",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\README.md",
+      "bytes": 1622,
+      "sha256": "02acf5c91d95b8d8251aebdcd36aac2127fd8d04c44e76b0a42c33fb636a7535"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\043-config.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\config\\config.json",
+      "bytes": 1989,
+      "sha256": "193797c39f1a3f4b5cb3e1700a4cfc226686b8fdb11bb14074357398d68f9f0a"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\044-sweden-basemap-v1.mbtiles.original-publication.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\data\\sweden-basemap-v1.mbtiles.original-publication.json",
+      "bytes": 48795,
+      "sha256": "d2f0f3050e7a34cb34ed8e67651714874fba9ca16217bd56455da96c5f810d69"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\045-washington-basemap-v5.mbtiles.original-publication.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\data\\washington-basemap-v5.mbtiles.original-publication.json",
+      "bytes": 46725,
+      "sha256": "b0d565584afd36e41ce6af66dde5c347c5efc273af10b75fe11301672a628f19"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\046-publication.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\publication.json",
+      "bytes": 12544,
+      "sha256": "421073c906658678fa9093f152a06a3437ccfcdee1908e016e0f3e7abab12e35"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\047-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-BROWN-SWEDEN\\style.json",
+      "bytes": 350634,
+      "sha256": "15b01be241ef154d0ae841e6feabd478020ff285f05eaf689bcc2c93fadd86a9"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\048-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-BROWN-WASHINGTON\\style.json",
+      "bytes": 350647,
+      "sha256": "99843c4bf35f4ac762409d1b4b850583fe94f356a13a33151df6f9b7a75ef885"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\049-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-DARK-SWEDEN\\style.json",
+      "bytes": 608910,
+      "sha256": "e9aa390ced971ff5b5bea2d401c88d176e101d14ed36f4788cf1e49a413f4b1f"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\050-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-DARK-WASHINGTON\\style.json",
+      "bytes": 608923,
+      "sha256": "3e306629a7ac54a812358a60cd9924b1f09ba8e7b4dc88dda4cb4edcbc42d3b4"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\051-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-GRAY-SWEDEN\\style.json",
+      "bytes": 350700,
+      "sha256": "c829eabb3903090f11d880edd3d5a4c56f192a748b0f44c7b87e0050e7f974df"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\052-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-GRAY-WASHINGTON\\style.json",
+      "bytes": 350713,
+      "sha256": "d510525cf9fd52d59f280f31c0b25c8a1f3190542b2cd6216b462e22359193a3"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\053-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-LIGHT-SWEDEN\\style.json",
+      "bytes": 350791,
+      "sha256": "8881f8e5b247e705c3e42d182be1e521931d9774a94aad8bd968621da98484a7"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\054-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-LIGHT-WASHINGTON\\style.json",
+      "bytes": 350804,
+      "sha256": "2ea933258048b729ce255157eb98c84858b63ce241d41ca1b09ea139d290ff00"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\055-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-TOPO-SWEDEN\\style.json",
+      "bytes": 607331,
+      "sha256": "98500edfc8cee4229189ac1a33a2ce175b12312cd7cb9338ad0039857ba64f63"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\056-style.json",
+      "originalPath": "D:\\geodata\\RBT-BattleStaffTools\\tileserver-gl\\styles\\RBT-TOPO-WASHINGTON\\style.json",
+      "bytes": 607344,
+      "sha256": "c45809b3c5b993714c2661770ba430b08c28cd5ee66ea6d5eeffe01754559cfc"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\057-README.md",
+      "originalPath": "D:\\geodata\\RBT-US-Army\\tileserver-gl\\README.md",
+      "bytes": 950,
+      "sha256": "98194e8f2edf72c03f1d4b710777f6058c7c2e4bd9179b02488ea28cb7da92b6"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\058-config.json",
+      "originalPath": "D:\\geodata\\RBT-US-Army\\tileserver-gl\\config\\config.json",
+      "bytes": 1293,
+      "sha256": "9aff274d73fe15b9f46b03d27bfb679bd02e6d24b0626879383264ba9bbac871"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\059-preview.json",
+      "originalPath": "D:\\geodata\\RBT-US-Army\\tileserver-gl\\config\\preview.json",
+      "bytes": 1149,
+      "sha256": "d3b8286b5d3d05439191d7856eafe045c68222384cd89366b55ce92429c5b10e"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\060-README.md",
+      "originalPath": "D:\\geodata\\README.md",
+      "bytes": 3014,
+      "sha256": "e9d142f03ade15055c5f76ea098c55fbc868f6348f970433188dd8acd708b59c"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\061-before.json",
+      "originalPath": "D:\\geodata\\migrations\\rbt-tileserver-layout-20261025-v1\\before.json",
+      "bytes": 917249,
+      "sha256": "e8386c565716491fa3bf5f6e8802a21194189b1e0ed378fa391495981637bb01"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\062-inventory.py",
+      "originalPath": "D:\\geodata\\migrations\\rbt-tileserver-layout-20261025-v1\\inventory.py",
+      "bytes": 2094,
+      "sha256": "c8f10b92771c2f300eb8b8b0af1ef37eeb9185b713e17e7c9853cf2fdf5ff741"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\063-move.json",
+      "originalPath": "D:\\geodata\\migrations\\rbt-tileserver-layout-20261025-v1\\move.json",
+      "bytes": 229,
+      "sha256": "505502325a9fb596906383ac1cb667310602a5c7d5ba731619dc656a30e3739d"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\064-move.ps1",
+      "originalPath": "D:\\geodata\\migrations\\rbt-tileserver-layout-20261025-v1\\move.ps1",
+      "bytes": 1320,
+      "sha256": "b7cbe048dc0b6710cacacd80d24bb5d1ad094b44fc9fc3da46ca1c93862fd857"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\065-shared-geodata-readme.before.md",
+      "originalPath": "D:\\geodata\\migrations\\rbt-tileserver-layout-20261025-v1\\shared-geodata-readme.before.md",
+      "bytes": 2235,
+      "sha256": "89fc8c9d71a6701249573180515ba16652dfac264357a66b0a80c490106952bc"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\tileserver-layout-v1\\snapshots\\066-verification.json",
+      "originalPath": "D:\\geodata\\migrations\\rbt-tileserver-layout-20261025-v1\\verification.json",
+      "bytes": 357,
+      "sha256": "3b59ea074237035042ad20aa451792cbae9a84bcdb74d414ea76a798e08d476f"
+    }
+  ]
+}
