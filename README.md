@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+[SDK mapping registration and lifecycle](development-docs/mmap-registry-producer-handover.md) now pass 290 Java tests in each build path, 261 Windows Python tests, 17 Linux protocol tests and 18 complete archive controls with identical bytes. Actual nine-GiB SDK registration, clean-file preparation, residency sampling and safe retirement pass together. The opt-in hook leaves existing launchers unchanged; enforcing-monitor integration, actual Java lookup timing and complete Europe/planet acceptance remain open.
+
 [Owned mapped-cache qualification](development-docs/windows-mapped-residency-qualification.md) now verifies 9 GiB of real node data through the pinned SDK's Java mmap path under a 512-MiB inner commit cap. Residency sampling takes 0.547s, excludes duplicate views and leaves target page-fault counts unchanged. All 244 Windows Python tests, 60 policy/observer/lease tests on Linux and 21 legacy building pins pass. Trusted production registration and a new enforcing wrapper remain the next gates before restarting Europe.
 
 [Windows cache-policy counter qualification](development-docs/windows-cache-policy-counter-qualification.md) now passes 204 Windows Python tests, 20 policy tests on Windows/Linux, bounded live API controls and all 21 legacy building pins. The versioned candidate library leaves build launchers unchanged. Owned-file residency collection, an enforcing wrapper, actual Java C:/D: lookup replay and a complete Europe build remain open.
