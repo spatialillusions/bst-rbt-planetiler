@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+The [complete Sweden development archive and visual gallery](development-docs/sweden-basemap-visual-qualification.md) now cover all 59 base layers and 70 image pairs across the five supplied styles. Original/US/source-context and scale acceptance remain open.
+
 Country-scale work follows [Sweden, Europe, then planet](development-docs/country-to-planet-validation.md). See the [current checkpoint](development-docs/current-checkpoint.md) for validated outputs and remaining acceptance gates.
 
 A development implementation of the Releasable Basemap Tiles schema using Planetiler. The base converter targets the supplied RBT MBTiles' 59 non-contour layers and five TileServer GL styles. External contours and mountain peaks are an optional extension.

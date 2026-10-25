@@ -1,5 +1,7 @@
 # Explicit graph-key mode and context qualification
 
+**25 October completed country controls:** corrected core attribution, whole uniform land-cover archive/**81,016 native operations**, all-59-layer assembly and 70 Swedish style pairs are verified. Eight core source workers preserve the entire archive with a 14.9% elapsed reduction. [Current commands, receipts, coverage limits and remaining US/context/scale gates](sweden-basemap-visual-qualification.md). Default graph mode remains legacy; old running and pending-country phases below are historical, not current recovery instructions.
+
 **Later country qualification:** [Complete Sweden core attribution](country-core-uniform-qualification.md) now passes 245 Java / 127 Python tests. All 25 changed tiles are accounted for; the uniform land-cover primary is running. The v22 qualifier produces the same entire v21 JAR. Default legacy and final style/global gates are unchanged.
 
 25 October 2026. The ocean correction can now be selected and audited in managed builds. It remains experimental and **defaults to legacy**. [Native geometry attribution](ocean-correction-native-qualification.md) is complete for the observed 22 ocean changes; original ABT/full-country/style acceptance is separate.

@@ -3,17 +3,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generatedPath } from './lib/output-path.mjs';
 import { DatabaseSync } from 'node:sqlite';
-import { assertCandidateStatus } from './lib/candidate-status.mjs';
+import { loadCandidateProvenance } from './lib/candidate-provenance.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (key, fallback) => { const i = args.indexOf(key); return i < 0 ? fallback : args[i + 1]; };
 const candidate = opt('--candidate');
+const rendererWorkers=Number(opt('--renderer-workers','2'));
+if(!Number.isInteger(rendererWorkers)||rendererWorkers<1||rendererWorkers>4)throw new Error('Renderer workers per style must be 1..4');
 let candidateStatus=null;
 if (candidate) {
-  const buildManifest=candidate+'.build.json';
-  if (!fs.existsSync(buildManifest)) throw new Error('Candidate requires its successful .build.json provenance');
-  candidateStatus=assertCandidateStatus(JSON.parse(fs.readFileSync(buildManifest,'utf8')));
+  candidateStatus=await loadCandidateProvenance(candidate);
 }
 const output = generatedPath(opt('--output', 'test-output/comparisons/current'));
 const assets = path.join(root, 'test-data/tileserver-gl');
@@ -40,7 +40,7 @@ for (const side of candidate ? ['reference', 'candidate'] : ['reference']) {
       paths: { root, fonts: path.join(assets, 'fonts'), styles: path.join(target, 'styles'), mbtiles: root },
       serveAllFonts: true, maxScaleFactor: 2,
       // Lower idle renderer pools on the development machine; same setting for both sides.
-      minRendererPoolSizes: [0, 0], maxRendererPoolSizes: [2, 1],
+      minRendererPoolSizes: [0, 0], maxRendererPoolSizes: [rendererWorkers, 1],
     },
     data: {
       RBT: { mbtiles: side === 'reference' ? path.join(assets, 'data/RBT.mbtiles') : path.resolve(candidate) },
@@ -57,6 +57,8 @@ for (const side of candidate ? ['reference', 'candidate'] : ['reference']) {
   manifest.sides.push({ side, config: configPath, archive, archiveBytes: fs.statSync(archive).size,
     bounds: metadata.bounds?.split(',').map(Number), minzoom: Number(metadata.minzoom), maxzoom: Number(metadata.maxzoom),
     buildManifest: fs.existsSync(archive + '.build.json') ? archive + '.build.json' : null,
+    ...(side==='candidate'?{provenanceReceipt:candidateStatus.receipt}:{}),
+    ...(side==='candidate'&&candidateStatus.familyProfiles?{familyCoverage:candidateStatus.familyProfiles}:{}),
     ...(side==='candidate'?{candidateStatus}:{}) });
 }
 fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

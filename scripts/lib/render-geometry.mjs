@@ -20,3 +20,13 @@ export function coversViewport(sourceBounds, view) {
   const longitudeCovered = west <= -180 && east >= 180 || view.west >= west && view.east <= east;
   return longitudeCovered && view.south >= south && view.north <= north;
 }
+
+export function sourceViewportCoverage(source,view,tileZoom) {
+  const outerBoundsCovered=coversViewport(source.bounds,view);
+  const families=(source.familyCoverage??[]).map(family=>{
+    const active=tileZoom>=family.minzoom&&tileZoom<=family.maxzoom;
+    return {layers:family.layers,bounds:family.bounds,minzoom:family.minzoom,maxzoom:family.maxzoom,
+      activeAtTileZoom:active,viewportCovered:!active||coversViewport(family.bounds,view)};
+  });
+  return {outerBoundsCovered,viewportCovered:outerBoundsCovered&&families.every(family=>family.viewportCovered),families};
+}

@@ -1,6 +1,6 @@
 # Sweden core: complete uniform-mode delta qualification
 
-25 October 2026. The fresh uniform-mode country core passes complete generation, archive QA and attribution of every changed tile. **The default remains legacy.** Full uniform land cover, 59-layer assembly, original/style/context and scale acceptance remain open. Read [mode/context operations](graph-key-mode-operations.md) and [native recipe qualification](ocean-correction-native-qualification.md) for the underlying correction.
+25 October 2026. The fresh uniform-mode country core passes complete generation, archive QA and attribution of every changed tile. **The default remains legacy.** Full uniform land cover, all-59-layer assembly, 70 Swedish style pairs and an archive-identical eight-source-worker experiment now also pass their controls; [completed deliverables and remaining original/US/context/scale gates](sweden-basemap-visual-qualification.md). Read [mode/context operations](graph-key-mode-operations.md) and [native recipe qualification](ocean-correction-native-qualification.md) for the underlying correction.
 
 ## Accepted evidence scope
 
@@ -49,9 +49,9 @@ Retain these rejected attempts:
 
 Successful built-up capture is `builtup-country-trace-v2/`; exact stage/native/legacy/root controls are `builtup-native-attribution-v1/`. Current default-ocean compatibility, source-repair and wrong-class controls pass in `ocean-source-trace-agent-v6-layer-budget/`.
 
-## Active land-cover trial and recovery
+## Completed land-cover trial and recovery
 
-The next serialized primary is **running**: `test-output/candidates/sweden-landcover-v5-uniform.mbtiles`. Its launcher/guard state is in `test-output/graph-mode-landcover-v2/`; managed work is `test-output/independent-families/sweden-landcover-v5-uniform/`; performance work is `test-output/performance/ifamily_landcover_37c955c0efb2/`.
+The serialized primary is **terminal and verified**: `test-output/candidates/sweden-landcover-v5-uniform.mbtiles`. Complete QA passes **188,178 tiles / 10,619,606 instances / zero errors**; every compressed payload, entire archive and **81,016 native operations** match accepted six-worker v4. Guarded generation is **919.031s / 12.32 GiB** under 32 GiB. Launcher/verification is in `test-output/graph-mode-landcover-v2/`; managed work is `test-output/independent-families/sweden-landcover-v5-uniform/`; performance work is `test-output/performance/ifamily_landcover_37c955c0efb2/`.
 
 It keeps the accepted country recipe: eight source workers, six join/render/native workers, eight QA workers, **18g heap / 32-GiB aggregate cap**, upstream tags, Imposm segment joining, PostGIS simplifier, whole-group GEOS union, Tippecanoe grid and land-cover tiny-polygon handling. The only intended geometry choice change is explicit uniform graph keys; the new JAR/main/context manifest changes remain signed. It uses the exact existing source SHA `0c027f16fbb18adad7cdcf32690197c51ebd6440568f167e1e4f74ade1366916` and parent `312615902ee60032241d3aef146ea7e72eb294f7720b91948fa4392479c9517e`.
 
@@ -63,10 +63,10 @@ Observe the actual recorded guard/native process handles, not a state file alone
 
 - [x] **CU-01:** Explicit mode/context signing and regional/native qualification.
 - [x] **CU-02:** Full corrected core generation, complete QA and all 25 changed-tile attributions, with strict independent fixtures and 245 Java / 127 Python tests.
-- [ ] **CU-03:** Finish the active uniform land-cover publication and resource/source/QA checks. Compare every tile and the entire archive SHA against `sweden-landcover-parallel-v4-six-native.mbtiles`, then use `compare-landcover-threading.py` to check all **81,016 native operations**, input/output WKBs, source/cascade levels and contexts. Attribute any change independently; do not accept valid topology or unchanged counts alone.
-- [ ] **CU-04:** Use `merge-independent-families-parallel.py` to assemble the supported Sweden building subset, cemeteries, accepted uniform core and qualified land cover into all **59 base layers**. Require complete per-layer opaque payload conservation and eight-worker whole-archive QA, with explicit individual family coverage/profiles. Preserve source receipts.
-- [ ] **CU-05:** Extend preview preparation to verify supported `.merge.json` assembly provenance. `prepare-comparison.mjs` currently requires `.build.json`; do not manufacture a fake ordinary build manifest. Create preview styles/configuration in fresh project outputs, leave supplied assets intact and exclude contours from this base goal.
-- [ ] **CU-06:** Compare all five styles over representative urban/coastal/lake/river/rural/mountain cases; complete original/US/source-context and legitimate-absence checks in the country acceptance ledger. Retain the known regional original/candidate residuals and classify snapshot differences separately.
-- [ ] **CU-07:** With uniform core bytes stable, qualify an eight-source-worker core run as a separate performance experiment, changing only that setting. Require every payload to match. Continue largest-task/source preparation/CPU utilization and Europe capacity gates before planet; do not repartition union trees merely for speed.
+- [x] **CU-03:** Uniform land-cover publication, complete QA, entire archive/payload equality and all **81,016 native/source/cascade/context operations** verified. No geometry differences.
+- [x] **CU-04:** Supported parallel merger assembles all **59 base layers**, conserving every opaque payload and passing eight-worker whole-archive QA, with individual profiles/coverage retained.
+- [x] **CU-05:** Preview preparation verifies real `.merge.json` provenance, source receipts, archive SHA, conservation and QA; fresh copied styles/configuration exclude contours and preserve supplied assets. Coverage checks inspect each active family.
+- [ ] **CU-06:** Swedish urban/coastal/lake/river/rural/mountain subset is complete: **70 pairs**, all five styles, retained residuals/exact repeats/NGA tie classification. Remaining original/US/source-context and legitimate-absence ledger acceptance is still open.
+- [ ] **CU-07:** Eight-source-worker experiment is complete with identical whole core archive, **14.9% elapsed reduction / 16.42-GiB peak**. Largest-task/source preparation/CPU utilization and Europe capacity gates remain open; do not repartition union trees merely for speed.
 
 Full corrected core attribution resolves the earlier ocean/coalescer adoption blocker. The global objective remains active; no Europe or planet run is admitted by this country proof alone.

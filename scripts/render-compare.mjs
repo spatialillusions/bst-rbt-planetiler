@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 import { generatedPath } from './lib/output-path.mjs';
-import { staticRequestZoom, viewportBounds, coversViewport } from './lib/render-geometry.mjs';
+import { staticRequestZoom, viewportBounds, sourceViewportCoverage } from './lib/render-geometry.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { gunzipSync } from 'node:zlib';
 
@@ -49,7 +49,7 @@ for (const [side, base] of [['reference', referenceUrl], ['candidate', candidate
     if (!Buffer.from(normalize(local)).equals(body)) throw new Error(`${side} server is serving different tile bytes; restart it with the prepared configuration`);
     tileSha256 = createHash('sha256').update(body).digest('hex');
   } else if (![204,404].includes(remote.status)) throw new Error(`${side} served an unexpected center tile`);
-  report.sourceChecks.push({ side, archive: source.archive, centerTile: [z,x,y], tileSha256, viewportCovered: coversViewport(source.bounds, viewBounds), sourceBounds: source.bounds });
+  report.sourceChecks.push({ side, archive: source.archive, centerTile: [z,x,y], tileSha256, ...sourceViewportCoverage(source,viewBounds,z), sourceBounds: source.bounds });
 }
 report.coverageComplete = report.sourceChecks.every(s => s.viewportCovered);
 for (const style of styles) {
