@@ -6,6 +6,7 @@
   <version>0.1.0-SNAPSHOT</version>
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
+    <rbt.build.directory>${project.basedir}/target</rbt.build.directory>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- Stable ZIP timestamps keep exact-profile context fingerprints reusable
          across identical rebuilds. Code/resource changes still change the SHA. -->
@@ -22,6 +23,7 @@
     </dependency>
   </dependencies>
   <build>
+    <directory>${rbt.build.directory}</directory>
     <plugins>
       <plugin>
         <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.1</version>
@@ -29,9 +31,16 @@
           <configuration><sources><source>${project.build.directory}/generated-sources/planetiler-overlay</source></sources></configuration>
         </execution></executions>
       </plugin>
-      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version>
+        <configuration>
+          <debug>true</debug><debuglevel>lines,vars,source</debuglevel>
+          <!-- The pinned SDK JAR also contains Java sources. Compile only our
+               explicit source roots and generated overlays, never implicit SDK sources. -->
+          <compilerArgs><arg>-implicit:none</arg><arg>--source-path</arg><arg>${project.build.directory}/empty-source-path</arg></compilerArgs>
+        </configuration>
+      </plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version>
-        <configuration><argLine>--enable-native-access=ALL-UNNAMED</argLine></configuration>
+        <configuration><argLine>-Xmx4g --enable-native-access=ALL-UNNAMED</argLine></configuration>
       </plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>
         <configuration><archive><manifest><mainClass>org.releasablebasemaptiles.rbt.RbtMain</mainClass></manifest></archive></configuration>

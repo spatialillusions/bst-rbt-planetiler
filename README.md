@@ -18,6 +18,8 @@ A **single final MBTiles file** remains an optional packaging alternative after 
 
 Run `scripts/Test-Repository.ps1` after provisioning the pinned portable toolchain. The small tests do not require the planet or downloaded auxiliary datasets. Real regional builds require prepared sources, as documented in the execution log.
 
+SDK renderer changes also have a [qualified isolated overlay and standard Maven build recipe](development-docs/military-clipping-and-build-handover.md). Maven uses explicit source roots, a bounded test heap and optional `rbt.build.directory` for fresh output outside `target`; original artifacts remain available for comparisons.
+
 Java is shared with `bst-rbt-vectorvector`: Eclipse Temurin **25.0.4.1+1** is installed
 account-wide at `%LOCALAPPDATA%\Programs\Eclipse Adoptium\jdk-25.0.4.1+1`.
 User-level `JAVA_HOME`, `JDK25_HOME` and `PATH` select it in new terminals.

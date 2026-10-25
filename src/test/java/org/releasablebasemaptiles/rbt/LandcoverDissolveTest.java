@@ -126,6 +126,12 @@ class LandcoverDissolveTest {
   }
   @Test void nativeWholeGroupKernelAlsoReconcilesCrossCellWoods() throws Exception {
     org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isRegularFile(Path.of(org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython())));
+    // This manual profile bypasses RbtMain's native-worker lifecycle. Own that
+    // lifecycle explicitly so a preceding real-pipeline test cannot leave the
+    // process-wide pool closed, and this test cannot leak workers into the next.
+    String previousWorkers=System.getProperty("rbt.geometry_native_workers");System.setProperty("rbt.geometry_native_workers","1");
+    org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.reset();
+    try {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon","landcover_label"));
     profile.enableGeometryJoins(Path.of("test-output/tests/native-landcover-profile",java.util.UUID.randomUUID()+".sqlite"),10000,100000,false,"geos");
     var output = run(profile,List.of(source(1,rectangle(99000,0,100000.5,1000),"broadleaved"),source(2,rectangle(99999.5,0,101000,1000),"broadleaved")));
@@ -133,5 +139,9 @@ class LandcoverDissolveTest {
     assertEquals(2,output.stream().filter(f -> f.getLayer().equals("landcover_label")).count());
     var diagnostics = (Map<?,?>)profile.deferredDiagnostics().get("landcover"); assertEquals("geos",diagnostics.get("unionKernel"));
     assertTrue(((Number)((Map<?,?>)diagnostics.get("nativeUnion")).get("completedCalls")).longValue()>2); assertEquals(0,profile.processingFailures());
+    } finally {
+      try{org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.close();}
+      finally{if(previousWorkers==null)System.clearProperty("rbt.geometry_native_workers");else System.setProperty("rbt.geometry_native_workers",previousWorkers);}
+    }
   }
 }

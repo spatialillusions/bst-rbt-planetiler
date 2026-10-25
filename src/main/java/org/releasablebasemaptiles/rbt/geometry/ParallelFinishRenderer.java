@@ -22,12 +22,19 @@ import java.util.function.Consumer;
  * renderers run in workers; the original encoder/writer is used only by the caller.
  */
 public final class ParallelFinishRenderer implements Consumer<FeatureCollector.Feature>,AutoCloseable {
-  private static final String PIN="76545fa55bd86d7644cbc051c37ec93f500052b4bd669ecae97beb7d6d87b2a6";
+  // Exact old renderer and military rectangle-clipping hook (isolated javac
+  // and normal Maven debug metadata). Private field and
+  // method signatures are independently byte-compared; both must also pass the
+  // command/carrier/order spool control and full real-data integration suite.
+  private static final Set<String> PINS=Set.of("76545fa55bd86d7644cbc051c37ec93f500052b4bd669ecae97beb7d6d87b2a6",
+    "bc4b08a60b223584a16d5844e0cd4831a3cdec1534bcc31972ef877623f83d1f",
+    "409e6fd5ae51ba541f237408e16d595cdeaaf3ca718d5f23be6bca015642d95d");
   private static final long SPOOL_LIMIT=1024L*1024*1024;
   private final Consumer<FeatureCollector.Feature> serial;
   private final Consumer<RenderedFeature> destination;
   private final PlanetilerConfig config;
   private final Stats stats;
+  private final String rendererClassSha256;
   private final Path root;
   private final OrderedWorkQueue<Path> work;
   private final AtomicLong bytes=new AtomicLong(),peakBytes=new AtomicLong();
@@ -44,12 +51,13 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   public ParallelFinishRenderer(Consumer<FeatureCollector.Feature> serial,int threads,long vertexBudget,Path directory) throws Exception {
     this.serial=serial;
     if(threads==1 || !(serial instanceof FeatureRenderer)) {
-      destination=null;config=null;stats=null;root=null;work=null;return;
+      destination=null;config=null;stats=null;rendererClassSha256=null;root=null;work=null;return;
     }
     // Reflection is limited to this exact, locally patched SDK class. Fail closed
     // on upgrades instead of assuming private encoder/writer fields are compatible.
     try(var input=FeatureRenderer.class.getResourceAsStream("FeatureRenderer.class")) {
-      if(input==null||!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input.readAllBytes())).equals(PIN))
+      rendererClassSha256=input==null?null:HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input.readAllBytes()));
+      if(rendererClassSha256==null||!PINS.contains(rendererClassSha256))
         throw new IllegalStateException("Unqualified SDK renderer; revalidate the finish-render adapter before upgrading");
     }
     java.lang.reflect.Field c=FeatureRenderer.class.getDeclaredField("config"),s=FeatureRenderer.class.getDeclaredField("stats"),d=FeatureRenderer.class.getDeclaredField("consumer");
@@ -138,6 +146,6 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
     } finally {Files.delete(file);bytes.addAndGet(-length);replayNanos+=System.nanoTime()-started;}
   }
   public void drain() throws Exception {if(work!=null){flush();work.drain();}complete=true;}
-  public Map<String,Object> diagnostics() {return work==null?Map.of("mode","serial-or-collector-test"):Map.of("mode","parallel-pinned-sdk","rendererClassSha256",PIN,"workers",work.diagnostics(),"peakSpoolBytes",peakBytes.get(),"maximumSpoolBytes",SPOOL_LIMIT,"targetBatchFeatures",128,"targetBatchVertices",65_536,"replayedFeatures",replayedFeatures,"orderedReplaySeconds",replayNanos/1e9);}
+  public Map<String,Object> diagnostics() {return work==null?Map.of("mode","serial-or-collector-test"):Map.of("mode","parallel-pinned-sdk","rendererClassSha256",rendererClassSha256,"workers",work.diagnostics(),"peakSpoolBytes",peakBytes.get(),"maximumSpoolBytes",SPOOL_LIMIT,"targetBatchFeatures",128,"targetBatchVertices",65_536,"replayedFeatures",replayedFeatures,"orderedReplaySeconds",replayNanos/1e9);}
   @Override public void close() throws Exception {if(work!=null){work.close();if(complete&&bytes.get()!=0)throw new IOException("Finish spool was not fully drained");}}
 }

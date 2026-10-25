@@ -1,8 +1,22 @@
+param([string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath("$PSScriptRoot/..")
 $manifest = Get-Content -LiteralPath "$repo/vendor/planetiler-provenance.json" -Raw | ConvertFrom-Json
 $base = "$repo/vendor/planetiler"
 $out = "$repo/target/generated-sources/planetiler-overlay"
+if ($OutputDirectory) {
+    $aliasRoot = [IO.Path]::GetFullPath("$repo/test-output").TrimEnd('\')
+    $aliasItem = Get-Item -LiteralPath $aliasRoot
+    $dataRoot = if ($aliasItem.Target) { [IO.Path]::GetFullPath($aliasItem.Target[0]).TrimEnd('\') } else { $aliasRoot }
+    $out = [IO.Path]::GetFullPath($OutputDirectory)
+    if ($out.StartsWith($aliasRoot+'\',[StringComparison]::OrdinalIgnoreCase)) { $out = $dataRoot + $out.Substring($aliasRoot.Length) }
+    if (-not $out.StartsWith($dataRoot+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $out)) { throw 'Custom overlay output must be fresh beneath test-output' }
+    $ancestor = [IO.Path]::GetDirectoryName($out)
+    while ($ancestor -and -not $ancestor.Equals($dataRoot,[StringComparison]::OrdinalIgnoreCase)) {
+        if ((Test-Path -LiteralPath $ancestor) -and ((Get-Item -LiteralPath $ancestor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Custom overlay output has an unexpected junction ancestor' }
+        $ancestor = [IO.Path]::GetDirectoryName($ancestor)
+    }
+}
 
 function Replace-ExactlyOnce([string]$Text, [string]$Old, [string]$New) {
     if ([regex]::Matches($Text, [regex]::Escape($Old)).Count -ne 1) { throw "Patch context not unique/found: $Old" }
@@ -90,7 +104,8 @@ foreach ($file in $manifest.files) {
         $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
         $text = Replace-ExactlyOnce $text '          geom = GeoUtils.snapAndFixPolygon(geom, stats, "render");' @'
           if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
-            geom = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom);
+            geom = militaryClipper == null ? org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom) :
+              militaryClipper.clip(tile,feature.getBufferPixelsAtZoom(zoom));
             scale = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.scale(zoom);
           } else {
             if (org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
@@ -100,6 +115,15 @@ foreach ($file in $manifest.files) {
           }
 '@
         $text = Replace-ExactlyOnce $text '          geom = geom.reverse();' '          if (!org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) geom = geom.reverse();'
+        $text = Replace-ExactlyOnce $text @'
+    int emitted = 0;
+    for (var entry : sliced.getTileData().entrySet()) {
+'@ @'
+    var militaryClipper = org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.enabled(feature.getLayer()) ?
+      org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.fromSource(feature.source(),zoom) : null;
+    int emitted = 0;
+    for (var entry : sliced.getTileData().entrySet()) {
+'@
         $text = Replace-ExactlyOnce $text '    GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);' @'
     GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);
     if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())

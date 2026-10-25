@@ -28,6 +28,7 @@ def main():
     parser.add_argument('--output-directory', type=Path, required=True)
     parser.add_argument('--base-profile', type=Path, required=True)
     parser.add_argument('--minimum-tests', type=int, default=218)
+    parser.add_argument('--refresh-renderer-overlay', action='store_true', help='Generate and compile the current pinned FeatureRenderer hook in this isolated profile')
     args = parser.parse_args(); output = args.output_directory.resolve(); base = args.base_profile.resolve()
     if output.exists() or not output.is_relative_to((ROOT/'test-output').resolve()) or args.minimum_tests < 200:
         raise ValueError('Use fresh test-output directory and at least 200 required tests')
@@ -35,6 +36,17 @@ def main():
     if sha(sdk) != '356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e':
         raise ValueError('SDK differs from the qualified version')
     main_sources = sorted((ROOT/'src/main/java').rglob('*.java'))
+    preparation = None
+    overlay_inputs = []
+    if args.refresh_renderer_overlay:
+        output.mkdir(parents=True)
+        command = ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(ROOT/'scripts/Prepare-PlanetilerPatch.ps1'), '-OutputDirectory', str(output/'renderer-overlay-sources')]
+        with (output/'renderer-overlay-prepare.log').open('xb') as log:
+            subprocess.run(command, cwd=ROOT, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=60)
+        main_sources.append(output/'renderer-overlay-sources/com/onthegomap/planetiler/render/FeatureRenderer.java')
+        provenance = ROOT/'vendor/planetiler-provenance.json'
+        overlay_inputs = [ROOT/'scripts/Prepare-PlanetilerPatch.ps1', provenance, *[ROOT/'vendor/planetiler'/item['path'] for item in json.loads(provenance.read_text(encoding='utf-8'))['files']]]
+        preparation = {'command': command, 'scope': 'Pinned FeatureRenderer only; remaining qualified SDK overlay retained from base artifact'}
     test_sources = sorted((ROOT/'src/test/java').rglob('*.java'))+[ROOT/'test/tooling/java/ParallelStageSuite.java']
     junit = sorted(p for p in (ROOT/'.tools/maven-repository').rglob('*.jar')
                    if ('junit' in str(p) and '6.0.0' in str(p)) or 'opentest4j' in str(p) or 'apiguardian' in str(p))
@@ -44,8 +56,10 @@ def main():
     auxiliary += [p for name in ['python.exe', 'python3.dll', 'python312.dll', 'Library/bin/geos_c.dll', 'Library/bin/geos.dll'] if (p := ROOT/'.tools/geo'/name).is_file()]
     inputs = [Path(__file__), ROOT/'scripts/lib/java_toolchain.py', base, sdk, java, java.with_name('javac.exe'),
               ROOT/'scripts/geometry-kernel-worker.py', ROOT/'scripts/landcover-union-worker.py', ROOT/'scripts/lib/native_memory.py',
-              *main_sources, *test_sources, *junit, *resources, *auxiliary]
-    pins = {str(p): sha(p) for p in inputs}; output.mkdir(parents=True)
+              *main_sources, *test_sources, *junit, *resources, *auxiliary, *overlay_inputs]
+    pins = {str(p): sha(p) for p in inputs}
+    if not args.refresh_renderer_overlay:
+        output.mkdir(parents=True)
     snapshot = {}
     for name, digest in pins.items():
         path = Path(name)
@@ -65,7 +79,7 @@ def main():
                  os.pathsep.join([str(tests), cp, str(ROOT/'src/main/resources'), str(ROOT/'src/test/resources')]),
                  'ParallelStageSuite', str(tests), str(args.minimum_tests)]]
     environment = os.environ.copy(); environment['PATH'] = str(ROOT/'.tools/geo/Library/bin')+os.pathsep+environment['PATH']
-    report = {'status': 'running', 'sourcePins': pins, 'sourceSnapshot': snapshot, 'commands': commands, 'stages': []}
+    report = {'status': 'running', 'sourcePins': pins, 'sourceSnapshot': snapshot, 'commands': commands, 'stages': [], 'rendererOverlayPreparation': preparation}
     record = output/'qualification.json'; record.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
     for name, command in zip(['main-compile', 'test-compile', 'junit'], commands):
         started = time.monotonic()

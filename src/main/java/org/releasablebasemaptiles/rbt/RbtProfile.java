@@ -415,7 +415,9 @@ public final class RbtProfile implements Profile {
       // clipping. Strip it before encoding; RBT output IDs remain zero.
       long orderingKey=lineOrder.equals("tippecanoe") && layer.geometry().equals("linestring") ? org.releasablebasemaptiles.rbt.geometry.LineOrder.fromWorldGeometry(feature.getGeometry()) : 0;
       if(org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.usesImportOrder(id))
-        orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(feature.getGeometry(),java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--hilbert"));
+        orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(
+          org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.enabled(id) ? org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.originalGeometry(source) : feature.getGeometry(),
+          java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--hilbert"));
       if(pointOrder.equals("tippecanoe")&&layer.geometry().equals("point")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
         orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.orderingId(feature.getGeometry());
       feature.setId(orderingKey).setZoomRange(start, end).setBufferPixels(5)

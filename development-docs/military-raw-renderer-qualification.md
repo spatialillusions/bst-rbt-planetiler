@@ -1,5 +1,7 @@
 # Military raw polygon renderer: native controls and remaining residuals
 
+**Current update:** [Parent clipping/source-order/build handover MC-01–06](military-clipping-and-build-handover.md) improves exact original polygon matches to **18,615 / 18,906**, fixes the three old-baseline losses and preserves every 7,825 old-baseline match. Two complete suites pass **252 tests each**, including all 190 independently observed parent-clipped streams across 175 tiles. Final standard Maven output and disabled-mode payload conservation are verified. **291 residuals / two earlier raw-pilot matches lost**, label carrier/buffer/sequence and controller/source adoption remain open; the mode stays opt-in. The 18,050-match results below are the retained earlier pilot.
+
 25 October 2026. The military polygon investigation now exercises the raw world-coordinate renderer, original tiny-polygon reduction and integer simplifier, followed by output quantization/coalescing. It uses the entire frozen **825-polygon DISDI family** and the actual unchanged original SQL/OGR/Tippecanoe/bundler output from [the native military comparison](military-native-comparison.md). The mode is explicitly experimental and **default off**. Remaining exact geometry, wire-type, buffer and sequence differences prevent adoption. [Frozen evidence index](evidence/military-raw-renderer-20261025.json).
 
 ## Independent controls
