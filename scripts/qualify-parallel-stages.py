@@ -53,6 +53,8 @@ def main():
     resources = [p for folder in ['src/main/resources', 'src/test/resources'] for p in (ROOT/folder).rglob('*') if p.is_file()]
     auxiliary = sorted(p for folder in ['config', 'vendor/rbt-schema/import/osm'] for p in (ROOT/folder).rglob('*') if p.is_file())
     auxiliary += sorted((ROOT/'scripts').rglob('*.py'))
+    auxiliary += sorted(p for folder in ['native', 'vendor/wagyu'] for p in (ROOT/folder).rglob('*') if p.is_file())
+    auxiliary += [ROOT/'vendor/wagyu-provenance.json', ROOT/'.tools/wagyu-kernel-v1/wagyu.dll']
     auxiliary += [p for name in ['python.exe', 'python3.dll', 'python312.dll', 'Library/bin/geos_c.dll', 'Library/bin/geos.dll'] if (p := ROOT/'.tools/geo'/name).is_file()]
     inputs = [Path(__file__), ROOT/'scripts/lib/java_toolchain.py', base, sdk, java, java.with_name('javac.exe'),
               ROOT/'scripts/geometry-kernel-worker.py', ROOT/'scripts/landcover-union-worker.py', ROOT/'scripts/lib/native_memory.py',

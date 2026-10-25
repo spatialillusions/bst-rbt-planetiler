@@ -1,5 +1,7 @@
 # Military clipping, source order and reproducible renderer builds
 
+**Superseded cleanup checkpoint:** [Original Wagyu operations](military-wagyu-operations.md) now matches all **18,906 original military polygons**, preserves every earlier exact match, and closes MC-05 for the frozen prepared source. Both full 254-test build suites pass. Labels, raw/controller/source adoption and broad US/scale gates remain open; the 291-residual numbers below describe the retained JTS checkpoint.
+
 25 October 2026. This continues [MR-04](military-raw-renderer-qualification.md) with independently observed original clipping stages. Military rendering remains **opt-in**, and complete US/release/scale acceptance remains open. The original three previously matching polygon losses are explained and fixed by preserving clipped ring origins. **Both standard Maven and isolated suites pass all 252 tests, no skips.** The final Maven-generated military archive matches **18,615 / 18,906** original polygons, preserves every old-baseline match and has **291 exact residuals**, including two matches lost from the earlier raw pilot. [Frozen evidence](evidence/military-clipping-20261025.json).
 
 ## Completed causal controls
@@ -77,5 +79,5 @@ All **7,825** older-baseline matches are preserved. Against raw v12, final outpu
 - [x] **MC-02:** Trace all 175 direct-clip regressions; prove every original payload conserved; reproduce all 190 raw streams by world-to-target parent clipping.
 - [x] **MC-03:** Add bounded, opt-in source/parent clipping and independent native fixtures; preserve original source part order and quadkey/Hilbert policy.
 - [x] **MC-04:** Standard Maven and isolated complete suites pass **252 tests each, no skips**. Final Maven-family archive, complete QA, all disabled-pilot payloads and every original/previous-pilot feature multiset are verified; exact hashes/resources and all residuals are retained.
-- [ ] **MC-05:** Resolve remaining tiny/reducer/grid/repair/coalescer differences, including the two raw-pilot losses. Native raw or DP equality alone does not establish final cleanup equality; preserve all earlier exact matches or independently attribute every change.
+- [x] **MC-05:** [Original Wagyu qualification](military-wagyu-operations.md) closes the 291 final polygon residuals and both raw-pilot losses for the frozen prepared source, with all 18,906 polygons matching and every earlier exact match preserved. Raw/controller/source and label adoption remain MC-06.
 - [ ] **MC-06:** Complete original label buffer/sequence and numeric carrier tests, raw FileGDB/controller adoption and broader US/style cases from MR-05–07. Then complete country/context/largest-task/Europe admission before the planet.

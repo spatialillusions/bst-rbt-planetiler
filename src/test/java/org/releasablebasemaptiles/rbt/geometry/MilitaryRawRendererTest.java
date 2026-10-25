@@ -17,6 +17,17 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.WKBReader;
 
 class MilitaryRawRendererTest {
+  @Test void originalWagyuRestoresBothFormerlyMatchingCleanupLosses() throws Exception {
+    var saved=new HashMap<String,String>();
+    for(String key:List.of("rbt.military_cleaner","rbt.geometry_native_workers","rbt.geometry_repair_directory"))saved.put(key,System.getProperty(key));
+    try {
+      System.setProperty("rbt.military_cleaner","wagyu");System.setProperty("rbt.geometry_native_workers","2");
+      System.setProperty("rbt.geometry_repair_directory","test-output/military-wagyu-tests/"+UUID.randomUUID());
+      NativeGeometryWorkers.reset();checkOriginal("military-cleanup-loss-original.json.gz",2);
+    } finally {
+      NativeGeometryWorkers.close();saved.forEach((key,value)->{if(value==null)System.clearProperty(key);else System.setProperty(key,value);});
+    }
+  }
   private static List<String> rings(Geometry geometry) {
     var result=new ArrayList<String>();
     for(int part=0;part<geometry.getNumGeometries();part++) {

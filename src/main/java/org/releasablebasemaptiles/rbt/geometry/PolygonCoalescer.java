@@ -43,6 +43,14 @@ public final class PolygonCoalescer {
         encoded=merger.finish();
       }
       try {
+        // Original tile.cpp repeats cleanup only when multiple features were
+        // actually coalesced; a singleton already passed per-feature cleanup.
+        if(group.size()>1&&NativeWagyu.enabled(group.getFirst().layer())) {
+          try {
+            var cleaned=NativeWagyu.clean(encoded.decodeSignedArea(),zoom,"military-coalesced-z"+zoom,maximumRepairVertices);
+            encoded=VectorTile.encodeGeometry(cleaned,scale);
+          } catch(Exception failure) {throw new IllegalStateException("Original military coalescing failed",failure);}
+        }
         var geometry=encoded.decode();
         if(!geometry.isValid()) {
           if(geometry.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget: "+geometry.getNumPoints());

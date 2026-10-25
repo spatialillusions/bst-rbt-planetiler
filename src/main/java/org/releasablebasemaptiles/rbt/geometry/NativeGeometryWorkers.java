@@ -48,7 +48,7 @@ public final class NativeGeometryWorkers {
       available=new ArrayBlockingQueue<>(count);for(int i=0;i<count;i++){var slot=new Slot();slots.add(slot);available.add(slot);}
     }
     Geometry apply(String operation,List<Geometry> input,String context,int maximumVertices) throws Exception {
-      if(!List.of("union","make-valid").contains(operation)||operation.equals("make-valid")&&input.size()!=1)throw new IllegalArgumentException("Invalid native operation/input count");
+      if(!List.of("union","make-valid","wagyu-clean").contains(operation)||!operation.equals("union")&&input.size()!=1)throw new IllegalArgumentException("Invalid native operation/input count");
       if(failed)throw new IllegalStateException("Shared native pool failed");
       long vertices=input.stream().mapToLong(Geometry::getNumPoints).sum();
       if(input.isEmpty() || vertices>maximumVertices || maximumVertices>workerVertices)throw new IllegalArgumentException("Native request exceeds caller's vertex budget");
@@ -62,7 +62,11 @@ public final class NativeGeometryWorkers {
           slot.operation="mixed";
         }
         if(failed){slot.worker.abort();throw new IllegalStateException("Native pool closed during worker startup");}
-        Geometry result=operation.equals("union")?slot.worker.union(input,context):slot.worker.makeValid(input.getFirst(),context);
+        Geometry result=switch(operation) {
+          case "union" -> slot.worker.union(input,context);
+          case "make-valid" -> slot.worker.makeValid(input.getFirst(),context);
+          default -> slot.worker.wagyuClean(input.getFirst(),context);
+        };
         if(result.getNumPoints()>maximumVertices)throw new IllegalStateException("Native output exceeds caller's vertex budget");
         synchronized(this){completed++;}return result;
       } catch(Exception error){firstFailure.compareAndSet(null,error);failed=true;for(var peer:slots)if(peer.worker!=null)peer.worker.abort();throw error;}

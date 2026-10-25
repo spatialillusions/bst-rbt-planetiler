@@ -1,0 +1,267 @@
+{
+  "repository": "https://github.com/felt/tippecanoe",
+  "commit": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "scope": "Pristine original polygon cleanup and bundled Mapbox Wagyu headers; used only by opt-in military cleanup.",
+  "files": [
+    {
+      "path": "LICENSE.md",
+      "bytes": 1329,
+      "sha256": "b2bf0673f687af82bd8b6b442fcf64631bcca7614f5ac7a752bb9676bf6b57c4"
+    },
+    {
+      "path": "clip.cpp",
+      "bytes": 60607,
+      "sha256": "9e5fd5513fdf994e37b8ce90775c8549ae92fffde4b5b774e48a52694dc8d43e"
+    },
+    {
+      "path": "errors.hpp",
+      "bytes": 558,
+      "sha256": "eec6f8488867d7e0c06aab3af52b424d4a2e3b996c8bee1e28095faf32113e79"
+    },
+    {
+      "path": "geometry.hpp",
+      "bytes": 6716,
+      "sha256": "a1e99ee67636a39fb024e6e681554a14d658e577610165ff34ff2ea00c0b6e17"
+    },
+    {
+      "path": "mapbox/LICENSE-geometry.hpp",
+      "bytes": 724,
+      "sha256": "44b7f71c4d7f3da85e5e6a5d0cfa6942055d326a24f4d60a3728ebed26ea2b9d"
+    },
+    {
+      "path": "mapbox/LICENSE-variant",
+      "bytes": 1460,
+      "sha256": "7686f81e580cd6774f609a2d8a41b2cebdf79bc30e6b46c3efff5a656158981c"
+    },
+    {
+      "path": "mapbox/LICENSE-wagyu",
+      "bytes": 2011,
+      "sha256": "550cd9f7db66d2b44d4d71e3d68a30c0e9e54beed3541dbdbf40ba4a9e94355a"
+    },
+    {
+      "path": "mapbox/geometry/box.hpp",
+      "bytes": 645,
+      "sha256": "9a8a9aeaa739481863be214b89b2bf8922b876ea6371973b3febb9709fa5f59b"
+    },
+    {
+      "path": "mapbox/geometry/envelope.hpp",
+      "bytes": 845,
+      "sha256": "37548b96737bb1cf2529cabaa70d36bed92be9cce622445b3452df36e45c93f8"
+    },
+    {
+      "path": "mapbox/geometry/feature.hpp",
+      "bytes": 2521,
+      "sha256": "d23c491972ee0b6aaa660c08ad8c5e5d80402813b3fd72787c66f7d0e6a4cf15"
+    },
+    {
+      "path": "mapbox/geometry/for_each_point.hpp",
+      "bytes": 1124,
+      "sha256": "6c7c0a086b747090da876236e45cb7b5d347a6230eb36ed8c708edf4fcc58bda"
+    },
+    {
+      "path": "mapbox/geometry/geometry.hpp",
+      "bytes": 1608,
+      "sha256": "6003d08aabb6e2ba39f2803f56c2ec2bbb33213c59d5d6fd112b6f28fd5cebf3"
+    },
+    {
+      "path": "mapbox/geometry/line_string.hpp",
+      "bytes": 439,
+      "sha256": "e2ae98aa0752bb0275cc156e798445cf9f83f8e3efdb2c1dc7b5376fdbb2bbed"
+    },
+    {
+      "path": "mapbox/geometry/multi_line_string.hpp",
+      "bytes": 474,
+      "sha256": "ed00605df5cafe319fd7f63d908368da15ffd63d748a8765710880de5ea2bdf6"
+    },
+    {
+      "path": "mapbox/geometry/multi_point.hpp",
+      "bytes": 438,
+      "sha256": "edb9b68f7e9b9b5aacb6e36e3075896dd9410d5864245f53bf964f6449ebc49c"
+    },
+    {
+      "path": "mapbox/geometry/multi_polygon.hpp",
+      "bytes": 450,
+      "sha256": "0e593e306811737c60f2d9652890b5e934d664b144339ed016c4c687d4feb88b"
+    },
+    {
+      "path": "mapbox/geometry/point.hpp",
+      "bytes": 564,
+      "sha256": "658aaf619b3c242f965e24ad0e7b0fac9820e1f72a41f744e00440b05dee958d"
+    },
+    {
+      "path": "mapbox/geometry/point_arithmetic.hpp",
+      "bytes": 2405,
+      "sha256": "6a708efd2aab3e3c2ebbcc0427cd62b01543307995da0b9af76ac73c587498b5"
+    },
+    {
+      "path": "mapbox/geometry/polygon.hpp",
+      "bytes": 723,
+      "sha256": "1a71c1235d300625c385b54fae86ae35cfeb23c5735d744d5f34e387a25747bc"
+    },
+    {
+      "path": "mapbox/geometry/snap_rounding.hpp",
+      "bytes": 13683,
+      "sha256": "37a2aaa5aaa6d4b1b014a1bad037c39cd266f911fcd63fad4604d8431a0feea8"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/active_bound_list.hpp",
+      "bytes": 14719,
+      "sha256": "05e92d88f62b28480e3604157c7ec7f12c8586d9acdaa069d6f0369058fcf6e7"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/almost_equal.hpp",
+      "bytes": 9903,
+      "sha256": "0eb7c1b843599b49bf090b12fdc290db257c1e20bab21d60657dff36ac592860"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/bound.hpp",
+      "bytes": 3182,
+      "sha256": "c98dcd38fd2ec3cf1661637824f206d99fc56f0e731cfd0cf55b8fca668e9ac6"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/bubble_sort.hpp",
+      "bytes": 681,
+      "sha256": "7efc7648d1acba7b1fd82386f7849a8d3237da3793a7193e4cc5db9f3d763bd9"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/build_edges.hpp",
+      "bytes": 5852,
+      "sha256": "029d5684dab32d5b073b6c381a616fed01ad542802073724a8ee5ac493ade510"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/build_local_minima_list.hpp",
+      "bytes": 827,
+      "sha256": "2b782a940fc5cf41a5c8cfc2648cc227ad7480e9b02b8a117217dfdc6969049f"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/build_result.hpp",
+      "bytes": 2135,
+      "sha256": "a7bc7bdbc8e4be212eb4aea97550975c26d11ebb0675b46c0df72ecf194262b6"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/config.hpp",
+      "bytes": 1468,
+      "sha256": "dc8f7be764526cae68aaf9792506e1c2e6558c3c34107355081ecea01a282024"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/edge.hpp",
+      "bytes": 3472,
+      "sha256": "b884a7931ec2cd080bfccea7246bb41d53f8cc5916820f0e45bbd5fa140cc03e"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/interrupt.hpp",
+      "bytes": 1038,
+      "sha256": "c6e758c8eb75c2d2f392ee60d77ccf31a3168f50222ebc999591165b96b76119"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/intersect.hpp",
+      "bytes": 1898,
+      "sha256": "9dc987a1a2a675c9b0b1d4f943217aec6e20df7b646cac25e177a95d5991979f"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/intersect_util.hpp",
+      "bytes": 12672,
+      "sha256": "51ee4a7da3e8f3dd96b75cac91605ebce43891886db02d7ea54d65d479e04536"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/local_minimum.hpp",
+      "bytes": 3337,
+      "sha256": "38fa802e4ffb2289fa8a5ecc1424fb3f9ba84e530450bc3be2b332d7b02a2804"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/local_minimum_util.hpp",
+      "bytes": 12172,
+      "sha256": "86fe543f3fd142ea3841b64c0c185c3fa51db513312ba5b2928a3a5b898cbad4"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/point.hpp",
+      "bytes": 2807,
+      "sha256": "2df622a1ad9d8b5a28688184c49e5a2595a295b24e2165e247c7705f2143fd02"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/process_horizontal.hpp",
+      "bytes": 11294,
+      "sha256": "4add5d49b5ae30e061c222c01b055b689a988c42ed5d903d797962e20107e97a"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/process_maxima.hpp",
+      "bytes": 5006,
+      "sha256": "ddd69b7dddc24d2b2b8c032ca7b9b5d69ec2b02e5d0144aa208aa8965df28e5f"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/quick_clip.hpp",
+      "bytes": 5014,
+      "sha256": "23f19ed1b7b1bbc81e23f4cbdd941efa4abc645a600c3e9e83f3cc94ca0cfbc4"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/ring.hpp",
+      "bytes": 18639,
+      "sha256": "9544662dc3b4e0c3d405c85cc56855c10f1871e092271a4c1aca91d17e63705f"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/ring_util.hpp",
+      "bytes": 27835,
+      "sha256": "2d1f2fca4b2afa5589c6a047cc92919b1ea47551f94b3e8c1ab7f5d4dea378dc"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/scanbeam.hpp",
+      "bytes": 1109,
+      "sha256": "6a5950c1147c4bcb4499cd5160bcb485fe8d5da13add1e31dc593cb0273dcb53"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/snap_rounding.hpp",
+      "bytes": 7804,
+      "sha256": "bb3a1c5dcfeb880481b53ee5327cd6946c995e122fb4605690f49840d10f0ea0"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/topology_correction.hpp",
+      "bytes": 46343,
+      "sha256": "6b7fcfdaf6c56275c1ec1f2963499b55564507d5544ea60e1386150d386e562b"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/util.hpp",
+      "bytes": 3308,
+      "sha256": "08a904973a396462d6cfd21a957f53a2a48fd4b05ec20bb78a1037c625328e84"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/vatti.hpp",
+      "bytes": 2627,
+      "sha256": "27c43e5ad4831feeb1eadb09ae490f3cdc5ce51dd1a65fb74fc73da72321101e"
+    },
+    {
+      "path": "mapbox/geometry/wagyu/wagyu.hpp",
+      "bytes": 4625,
+      "sha256": "563aad931f2654ce3c7dd9ab54152532558ffbc19fae96ed9f565d053e8052f2"
+    },
+    {
+      "path": "mapbox/geometry.hpp",
+      "bytes": 483,
+      "sha256": "f7b59f1130c37491b9aa6c0fc737718cea4a3e8b68856fc015d18825dbb01104"
+    },
+    {
+      "path": "mapbox/optional.hpp",
+      "bytes": 1575,
+      "sha256": "0b7666c9111b3f3e41f151633593d33677d6a503dce5c8fd0df84f07daaa1ffd"
+    },
+    {
+      "path": "mapbox/recursive_wrapper.hpp",
+      "bytes": 2632,
+      "sha256": "4aed71c36ec2b5fed333c8ac0d4f1219788a83daccf4bbf1121f1b5226869d1d"
+    },
+    {
+      "path": "mapbox/variant.hpp",
+      "bytes": 31575,
+      "sha256": "4ec028150de7ae75f04bc73183644b8aee94ec2c591981e6226ee61de9938120"
+    },
+    {
+      "path": "mapbox/variant_io.hpp",
+      "bytes": 912,
+      "sha256": "45d903d039754b4faad3e80212e54f8b21184cb63356ea88d197605620c834de"
+    },
+    {
+      "path": "mapbox/variant_visitor.hpp",
+      "bytes": 743,
+      "sha256": "2623ec32f526d15f0ffdc5f133704c1eb08093e714d891b3580a0ae53d9ef432"
+    }
+  ]
+}

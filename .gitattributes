@@ -8,3 +8,7 @@ src/test/resources/fixtures/*.parquet -text
 
 # Preserve the original BSD license bytes, including its Markdown hard line break.
 src/main/resources/META-INF/licenses/tippecanoe-LICENSE.md -text whitespace=-blank-at-eol
+
+# Preserve the locked manifest's CRLF identity and the pristine upstream notice.
+vendor/wagyu-provenance.json -text whitespace=cr-at-eol
+vendor/wagyu/LICENSE.md -text whitespace=-blank-at-eol

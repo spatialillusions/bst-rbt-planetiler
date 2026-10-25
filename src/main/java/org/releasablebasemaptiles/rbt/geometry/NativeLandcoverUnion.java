@@ -28,6 +28,8 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private final String helperSha, memoryHelperSha, originalHelperSha;
   private final int maximumVertices;
   private final String operation;
+  private final boolean wagyu;
+  private final Map<Path,String> wagyuPins=new LinkedHashMap<>();
   private final BufferedWriter calls;
   private final DataInputStream input;
   private final DataOutputStream output;
@@ -43,7 +45,15 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   public NativeLandcoverUnion(Path root, int maximumVertices,String operation) throws Exception {
     if(!Set.of("union","make-valid","mixed").contains(operation))throw new IllegalArgumentException("Unknown native land-cover operation");
     this.operation=operation;
-    helper=Path.of(operation.equals("mixed")?"scripts/geometry-kernel-worker.py":"scripts/landcover-union-worker.py").toAbsolutePath();
+    wagyu=operation.equals("mixed")&&"wagyu".equals(System.getProperty("rbt.military_cleaner","jts"));
+    helper=Path.of(operation.equals("mixed")?(wagyu?"scripts/geometry-kernel-wagyu-worker.py":"scripts/geometry-kernel-worker.py"):"scripts/landcover-union-worker.py").toAbsolutePath();
+    if(wagyu) {
+      Path config=Path.of("config/wagyu-kernel.json");
+      var lock=json.readTree(config.toFile());
+      Path library=Path.of(lock.path("library").asText());
+      if(!library.toRealPath().startsWith(Path.of(".tools").toRealPath())||!NativePolygonRepair.sha(library).equals(lock.path("binarySha256").asText()))throw new IOException("Wagyu binary differs from qualified lock");
+      for(var path:List.of(config,library,Path.of("scripts/lib/wagyu_kernel.py"),Path.of("scripts/geometry-kernel-worker.py")))wagyuPins.put(path,NativePolygonRepair.sha(path));
+    }
     this.maximumVertices = maximumVertices;
     if (maximumVertices < 1 || maximumVertices > 100_000_000) throw new IllegalArgumentException("Invalid native land-cover vertex budget");
     Path generated = org.releasablebasemaptiles.rbt.GeneratedPaths.canonical(Path.of("test-output"));
@@ -67,6 +77,10 @@ public final class NativeLandcoverUnion implements AutoCloseable {
       if(!operation.equals(greeting.get("operation")))throw new IOException("Native land-cover operation differs from request");
       if (!Objects.equals(greeting.get("formatVersion"),operation.equals("mixed")?2:1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || ((Number)greeting.get("processMemoryLimitBytes")).longValue()!=2L*1024*1024*1024) throw new IOException("Unexpected native union greeting");
       if(operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(greeting.get("originalHelperSha256")))throw new IOException("Original GEOS operation helper differs");
+      if(wagyu&&(!Objects.equals(greeting.get("wagyuConfigSha256"),wagyuPins.get(Path.of("config/wagyu-kernel.json")))||
+        !Objects.equals(greeting.get("mixedHelperSha256"),wagyuPins.get(Path.of("scripts/geometry-kernel-worker.py")))||
+        !Objects.equals(greeting.get("wagyuLibrarySha256"),json.readTree(Path.of("config/wagyu-kernel.json").toFile()).path("binarySha256").asText())||
+        !List.of("union","make-valid","wagyu-clean").equals(greeting.get("operations"))))throw new IOException("Unexpected Wagyu native capability or identity");
       session("running",null);
     } catch (Exception error) { fail(error); throw error; }
   }
@@ -79,11 +93,15 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     if(!operation.equals("make-valid")&&!operation.equals("mixed"))throw new IllegalArgumentException("This worker is configured for union");
     return call(List.of(shape),context,"make-valid");
   }
+  public synchronized Geometry wagyuClean(Geometry shape,String context) throws Exception {
+    if(!wagyu)throw new IllegalArgumentException("Original military cleanup is not enabled on this worker");
+    return call(List.of(shape),context,"wagyu-clean");
+  }
   private Geometry call(List<Geometry> shapes,String context,String requestedOperation) throws Exception {
     if (closed || failed) throw new IOException("Native union worker is not available: "+directory);
     long vertices = 0;
     for (var shape : shapes) {
-      if (requestedOperation.equals("union") && !(shape instanceof Polygonal)) throw new IllegalArgumentException("Native union input must be polygonal");
+      if (!requestedOperation.equals("make-valid") && !(shape instanceof Polygonal)) throw new IllegalArgumentException("Native polygon input must be polygonal");
       vertices += shape.getNumPoints();
     }
     if (shapes.isEmpty() || vertices > maximumVertices) throw new IllegalArgumentException("Native union input exceeds its vertex budget or is empty");
@@ -92,7 +110,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
       verifyHelpers();
       Geometry result = exchange(() -> {
         var digest = MessageDigest.getInstance("SHA-256"); var writer = new WKBWriter(); long bytes = 0;
-        if(operation.equals("mixed"))output.writeInt(requestedOperation.equals("union")?1:2);
+        if(operation.equals("mixed"))output.writeInt(switch(requestedOperation){case "union"->1;case "make-valid"->2;default->3;});
         output.writeInt(shapes.size());
         for (var shape : shapes) {
           byte[] raw = writer.write(shape); bytes += raw.length;
@@ -106,7 +124,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
         String outputSha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));
         if (((Number)receipt.get("call")).longValue()!=completedCalls+1 || ((Number)receipt.get("inputGeometries")).intValue()!=shapes.size() || ((Number)receipt.get("inputVertices")).longValue()!=expectedVertices || ((Number)receipt.get("inputBytes")).longValue()!=bytes || !HexFormat.of().formatHex(digest.digest()).equals(receipt.get("inputSha256")) || !outputSha.equals(receipt.get("outputSha256")) || ((Number)receipt.get("outputBytes")).intValue()!=raw.length) throw new IOException("Native union reply identity differs from the request");
         Geometry geometry = new WKBReader().read(raw);
-        if (!geometry.isValid() || requestedOperation.equals("union") && !geometry.isEmpty() && !(geometry instanceof Polygonal) || geometry.getNumPoints()>maximumVertices || ((Number)receipt.get("outputVertices")).intValue()!=geometry.getNumPoints()) throw new IOException("Native operation violates output geometry/vertex requirements");
+        if (!geometry.isValid() || !requestedOperation.equals("make-valid") && !geometry.isEmpty() && !(geometry instanceof Polygonal) || geometry.getNumPoints()>maximumVertices || ((Number)receipt.get("outputVertices")).intValue()!=geometry.getNumPoints()) throw new IOException("Native operation violates output geometry/vertex requirements");
         long nonGridValues = 0; double maximumGridDistance = 0;
         for (var coordinate : geometry.getCoordinates()) for (double value : new double[]{coordinate.x,coordinate.y}) {
           if (!Double.isFinite(value)) throw new IOException("Native union returned a nonfinite coordinate");
@@ -147,14 +165,16 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     catch (TimeoutException | InterruptedException error) { process.destroyForcibly(); future.cancel(true); throw error; }
   }
   private void verifyHelpers() throws IOException {
-    String key=operation.equals("mixed")?"rbt.geometry_mixed_helper_sha256":"rbt.landcover_union_helper_sha256";
+    String key=operation.equals("mixed")?(wagyu?"rbt.geometry_wagyu_helper_sha256":"rbt.geometry_mixed_helper_sha256"):"rbt.landcover_union_helper_sha256";
     if (!NativePolygonRepair.sha(helper).equals(System.getProperty(key,helperSha)) || !NativePolygonRepair.sha(memoryHelper).equals(System.getProperty("rbt.landcover_memory_helper_sha256",memoryHelperSha))) throw new IOException("Native land-cover helper changed since startup");
     if(operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(System.getProperty("rbt.landcover_union_helper_sha256",originalHelperSha)))throw new IOException("Original GEOS helper changed");
+    for(var pin:wagyuPins.entrySet())if(!NativePolygonRepair.sha(pin.getKey()).equals(pin.getValue()))throw new IOException("Wagyu runtime changed: "+pin.getKey());
   }
   private void session(String status, Exception error) throws IOException {
     var state = new LinkedHashMap<String,Object>(); state.put("status",status); state.put("pid",process.pid()); state.put("directory",directory.toString());
     state.put("helperSha256",helperSha); state.put("memoryHelperSha256",memoryHelperSha); state.put("completedCalls",completedCalls);
     state.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));
+    if(wagyu)state.put("wagyuRuntimePins",wagyuPins.entrySet().stream().collect(java.util.stream.Collectors.toMap(e->e.getKey().toString(),Map.Entry::getValue)));
     if (error!=null) state.put("error",error.toString());
     json.writerWithDefaultPrettyPrinter().writeValue(directory.resolve("session.json").toFile(),state);
   }

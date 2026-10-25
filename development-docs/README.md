@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+**Latest polygon fidelity proof:** [Original Wagyu operations and WK-01-08](military-wagyu-operations.md) now match **all 18,906 original military polygons**, losing no previous exact matches. Complete QA, disabled/JTS payload conservation and both 254-test Java suites pass. Shared bounded workers retain outer parallelism. Labels, raw-source/controller adoption and broader US/scale acceptance remain open; prior polygon residual counts below are historical.
+
 **Latest native fidelity/build proof:** [Military clipping and standard-build operations](military-clipping-and-build-handover.md) closes the prior ring-origin regressions, matches all 190 original parent-clipped streams, and passes **252 tests in both Maven and isolated suites**. Final military output matches **18,615 / 18,906** original polygons, preserves every old-baseline match and all disabled-mode payloads; 291 residuals and two earlier raw-pilot losses keep adoption open. Continue MC-05–06 rather than treating earlier 856-residual notes as current.
 
 **Next fidelity work:** [Military raw renderer handover MR-01–07](military-raw-renderer-qualification.md) records **18,050 / 18,906 exact original polygon matches**, 247 passing Java tests, preserved default output and independently captured renderer/native fixtures. The new mode stays opt-in because 856 exact residuals, three formerly matching losses and label carrier/buffer/sequence differences remain. Continue those controls before US/global acceptance.

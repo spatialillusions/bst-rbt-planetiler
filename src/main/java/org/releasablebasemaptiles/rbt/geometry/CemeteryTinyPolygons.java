@@ -129,8 +129,11 @@ public final class CemeteryTinyPolygons {
       Geometry result=geometry(reduced.commands(),factor);
       if(reduced.stillNeedsSimplification())result=TippecanoePolygonGrid.enabled()?TippecanoePolygonSimplifier.simplify(result,zoom,tolerance):DouglasPeuckerSimplifier.simplify(result,tolerance);
       if(result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery feature exceeds vertex budget");
-      if(TippecanoePolygonGrid.enabled())result=TippecanoePolygonGrid.tileGeometry(result,zoom);
-      result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
+      if(NativeWagyu.enabled(feature.layer()))result=NativeWagyu.clean(result,zoom,"military-per-feature-z"+zoom,maximumVertices);
+      else {
+        if(TippecanoePolygonGrid.enabled())result=TippecanoePolygonGrid.tileGeometry(result,zoom);
+        result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
+      }
       if(result.isEmpty()){DROPPED.increment();continue;}
       if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");
       result=orient(result);

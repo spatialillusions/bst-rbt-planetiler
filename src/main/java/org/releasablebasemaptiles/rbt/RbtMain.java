@@ -49,6 +49,11 @@ public final class RbtMain {
     if(!Set.of("off","cemeteries","landcover","military").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
     if(Set.of("landcover","military").contains(tinyPolygons)&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover/military reduction pilot requires --polygon-grid=tippecanoe");
     System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
+    String militaryCleaner=args.getString("military_cleaner","Military cleanup: jts or opt-in pinned original wagyu","jts");
+    if(!Set.of("jts","wagyu").contains(militaryCleaner)||militaryCleaner.equals("wagyu")&&!tinyPolygons.equals("military"))throw new IllegalArgumentException("Wagyu cleanup requires --tiny-polygon-reduction=military");
+    System.setProperty("rbt.military_cleaner",militaryCleaner);
+    if(militaryCleaner.equals("wagyu"))System.setProperty("rbt.geometry_wagyu_helper_sha256",sha256(Path.of("scripts/geometry-kernel-wagyu-worker.py")));
+    else System.clearProperty("rbt.geometry_wagyu_helper_sha256");
     org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
     String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts, heap or experimental postgis","jts");
     if(!Set.of("jts","heap","postgis").contains(landcoverSimplifier))throw new IllegalArgumentException("Unknown land-cover simplifier");
@@ -132,7 +137,7 @@ public final class RbtMain {
     boolean landcoverCellPartition=args.getBoolean("landcover_cell_partition","Enable experimental envelope partition of oversized land-cover cells; geometry acceptance pending",false);
     String landcoverUnion=args.getString("landcover_union","Land-cover whole-group union kernel: jts or experimental geos","jts");
     if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
-    if (landcoverUnion.equals("geos") || landcoverSimplifier.equals("postgis")) {
+    if (landcoverUnion.equals("geos") || landcoverSimplifier.equals("postgis") || militaryCleaner.equals("wagyu")) {
       System.setProperty("rbt.landcover_union_helper_sha256",sha256(Path.of("scripts/landcover-union-worker.py")));
       System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
     } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
@@ -141,9 +146,13 @@ public final class RbtMain {
     if(joinThreads<1||joinThreads>64)throw new IllegalArgumentException("Join workers must be 1..64");
     int finishRenderThreads=args.getInteger("finish_render_threads","Parallel clipping/simplification after source joins",joinThreads);
     profile.setFinishRenderThreads(finishRenderThreads);
-    if(enabled.contains("landcover_polygon")&&(landcoverUnion.equals("geos")||landcoverSimplifier.equals("postgis"))) {
+    if(enabled.contains("landcover_polygon")&&(landcoverUnion.equals("geos")||landcoverSimplifier.equals("postgis"))||militaryCleaner.equals("wagyu")) {
       long allowance=args.getLong("geometry_job_memory_mib","Aggregate job planning limit; heap plus native workers and 2-GiB overhead must fit",32768)*1024*1024;
-      if(Runtime.getRuntime().maxMemory()+nativeGeometryReservation(nativeWorkers,landcoverUnion.equals("geos"),landcoverSimplifier.equals("postgis"))+2L*1024*1024*1024>allowance)
+      long nativeAllowance=militaryCleaner.equals("wagyu")?nativeWorkers*2L*1024*1024*1024:0;
+      // GEOS's serial reference may retain separate processes; reserve those
+      // in addition when it is combined with a Wagyu pool in one build.
+      nativeAllowance+=militaryCleaner.equals("wagyu")&&nativeWorkers>1?0:nativeGeometryReservation(nativeWorkers,landcoverUnion.equals("geos"),landcoverSimplifier.equals("postgis"));
+      if(Runtime.getRuntime().maxMemory()+nativeAllowance+2L*1024*1024*1024>allowance)
         throw new IllegalArgumentException("Heap plus shared native-worker reservations exceed geometry job planning budget");
     }
     profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads);
@@ -198,6 +207,11 @@ public final class RbtMain {
     manifest.put("pointGrid",pointGrid);
     manifest.put("pointPlacement",pointPlacement);
     manifest.put("tinyPolygonReduction",tinyPolygons);
+    manifest.put("militaryCleaner",militaryCleaner);
+    if(militaryCleaner.equals("wagyu")) {
+      manifest.put("wagyuKernelLock",new ObjectMapper().readTree(Path.of("config/wagyu-kernel.json").toFile()));
+      manifest.put("wagyuKernelLockSha256",sha256(Path.of("config/wagyu-kernel.json")));
+    }
     manifest.put("landcoverSimplifier",landcoverSimplifier);
     manifest.put("landcoverSourceRepair",org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.diagnostics());
     manifest.put("tinyPolygonDiagnostics",org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.diagnostics());

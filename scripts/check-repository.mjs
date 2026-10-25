@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 const git = fs.existsSync('C:/Program Files/Git/cmd/git.exe') ? 'C:/Program Files/Git/cmd/git.exe' : 'git';
 const files = [...new Set(execFileSync(git, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\0').filter(Boolean))];
 let vendoredFiles = 0;
-for (const manifestPath of ['vendor/rbt-schema-provenance.json', 'vendor/planetiler-provenance.json']) {
+for (const manifestPath of ['vendor/rbt-schema-provenance.json', 'vendor/planetiler-provenance.json', 'vendor/wagyu-provenance.json']) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
   const base = manifestPath.replace('-provenance.json', '');
   for (const file of manifest.files) {

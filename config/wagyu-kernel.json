@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "sourceRevision": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "provenanceSha256": "36d58bb8c2c6c0aee3618e660c1b3878b0992f05223d00c473288fb4763bbc7c",
+  "driverSha256": "d2bf4844b6cfec6dc5c0e4f352c25eee0eb8a0026b2c998c8c87a7bea990007c",
+  "extractedSha256": "5239c2a55d0dbe4b4b1fac32bc80e98502b81d03197dcc161369a07c8e1d1ed9",
+  "library": ".tools/wagyu-kernel-v1/wagyu.dll",
+  "binarySha256": "b3ea04abcadd6722aa5ba8929640300ddd78c061ffab48aae031d7f22f4f6558",
+  "maximumVertices": 2000000,
+  "maximumBytes": 67108864,
+  "maximumCoordinate": 33554432
+}
