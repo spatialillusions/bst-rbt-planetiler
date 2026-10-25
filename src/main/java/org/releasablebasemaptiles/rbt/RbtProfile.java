@@ -420,7 +420,7 @@ public final class RbtProfile implements Profile {
         orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(
           org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.enabled(id) ? org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.originalGeometry(source) : feature.getGeometry(),
           java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--hilbert"));
-      if(pointOrder.equals("tippecanoe")&&layer.geometry().equals("point")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
+      if(pointOrder.equals("tippecanoe")&&layer.geometry().equals("point")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled(id))
         orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.orderingId(feature.getGeometry());
       feature.setId(orderingKey).setZoomRange(start, end).setBufferPixels(5)
         .setMinPixelSize(0).setMinPixelSizeAtMaxZoom(0).setPixelTolerance(SIMPLIFICATION_PIXELS)

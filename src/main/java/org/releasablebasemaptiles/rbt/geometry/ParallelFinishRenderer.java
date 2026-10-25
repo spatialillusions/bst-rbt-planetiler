@@ -22,13 +22,15 @@ import java.util.function.Consumer;
  * renderers run in workers; the original encoder/writer is used only by the caller.
  */
 public final class ParallelFinishRenderer implements Consumer<FeatureCollector.Feature>,AutoCloseable {
-  // Exact old renderer and military rectangle-clipping hook (isolated javac
-  // and normal Maven debug metadata). Private field and
+  // Exact old renderer, military rectangle-clipping and layer-scoped grid hooks
+  // (isolated javac and normal Maven debug metadata). Private field and
   // method signatures are independently byte-compared; both must also pass the
   // command/carrier/order spool control and full real-data integration suite.
   private static final Set<String> PINS=Set.of("76545fa55bd86d7644cbc051c37ec93f500052b4bd669ecae97beb7d6d87b2a6",
     "bc4b08a60b223584a16d5844e0cd4831a3cdec1534bcc31972ef877623f83d1f",
-    "409e6fd5ae51ba541f237408e16d595cdeaaf3ca718d5f23be6bca015642d95d");
+    "409e6fd5ae51ba541f237408e16d595cdeaaf3ca718d5f23be6bca015642d95d",
+    "5806563c07d3ef2c219f7f198acb5ef3e1310ee25cc57cdf71b2d5f41ec605e1",
+    "4cb096f3cb42444d2a034273d377ff550cb5057d617f1cc01c81915c097b15bf");
   private static final long SPOOL_LIMIT=1024L*1024*1024;
   private final Consumer<FeatureCollector.Feature> serial;
   private final Consumer<RenderedFeature> destination;

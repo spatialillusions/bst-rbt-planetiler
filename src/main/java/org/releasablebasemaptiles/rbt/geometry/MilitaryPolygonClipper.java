@@ -48,7 +48,7 @@ public final class MilitaryPolygonClipper {
 
   public static boolean enabled(String layer) {
     return layer.equals("us_military_installations_polygon") &&
-      "military".equals(System.getProperty("rbt.tiny_polygon_reduction","off")) && TippecanoePolygonGrid.enabled();
+      "military".equals(System.getProperty("rbt.tiny_polygon_reduction","off")) && TippecanoePolygonGrid.enabled(layer);
   }
   /** SimpleFeature sorts world multipolygons by area. Keep the original source
    * part order for the reducer's shared accumulator and native ring traversal. */

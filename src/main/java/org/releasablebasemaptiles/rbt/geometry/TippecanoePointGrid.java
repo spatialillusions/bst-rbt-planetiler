@@ -7,6 +7,9 @@ import org.locationtech.jts.geom.Puntal;
 public final class TippecanoePointGrid {
   private TippecanoePointGrid() {}
   public static boolean enabled(){return "tippecanoe".equals(System.getProperty("rbt.point_grid","planetiler"));}
+  public static boolean enabled(String layer) {
+    return enabled()||"us_military_installations_label".equals(layer)&&"tippecanoe".equals(System.getProperty("rbt.military_grid","planetiler"));
+  }
   public static Geometry sourceGeometry(Geometry geometry,int zoom){return TippecanoePolygonGrid.sourceGeometry(geometry,zoom);}
   public static Geometry tileGeometry(Geometry geometry,int zoom){return TippecanoePolygonGrid.tileGeometry(geometry,zoom);}
   public static long orderingId(Geometry world) {

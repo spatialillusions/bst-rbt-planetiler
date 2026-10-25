@@ -23,7 +23,7 @@ public final class CemeteryTinyPolygons {
       mode.equals("landcover") && layer.equals("landcover_polygon") && zoom>=4);
   }
   public static boolean usesImportOrder(String layer) {
-    return TippecanoePolygonGrid.enabled() && (layer.equals("landcover_polygon") ||
+    return TippecanoePolygonGrid.enabled(layer) && (layer.equals("landcover_polygon") ||
       layer.equals("us_military_installations_polygon") && "military".equals(System.getProperty("rbt.tiny_polygon_reduction","off")));
   }
   public static void reset() { INPUTS.reset(); REDUCED.reset(); DROPPED.reset(); OUTPUTS.reset(); EMPTY_COMMANDS.reset(); }
@@ -33,29 +33,29 @@ public final class CemeteryTinyPolygons {
     return 32-zoom-12;
   }
   private static long round(double value) { return (long)(value<0?Math.ceil(value-.5):Math.floor(value+.5)); }
-  private static boolean counterClockwise(LineString ring) {
+  private static boolean counterClockwise(LineString ring,boolean originalGrid) {
     // A clipped self-intersecting ring can have a different highest-vertex
     // orientation from its signed area. The native reducer uses signed area;
     // disagreeing here can turn an exterior into an orphan hole and drop it.
-    return TippecanoePolygonGrid.enabled() ?
+    return originalGrid ?
       org.locationtech.jts.algorithm.Area.ofRingSigned(ring.getCoordinateSequence()) < 0 :
       Orientation.isCCW(ring.getCoordinateSequence());
   }
-  private static Geometry orient(Geometry geometry) {
+  private static Geometry orient(Geometry geometry,boolean originalGrid) {
     if (geometry instanceof Polygon polygon) {
-      var shell=(LinearRing)polygon.getExteriorRing(); if (!counterClockwise(shell)) shell=(LinearRing)shell.reverse();
+      var shell=(LinearRing)polygon.getExteriorRing(); if (!counterClockwise(shell,originalGrid)) shell=(LinearRing)shell.reverse();
       var holes=new LinearRing[polygon.getNumInteriorRing()];
-      for(int i=0;i<holes.length;i++) { holes[i]=(LinearRing)polygon.getInteriorRingN(i); if(counterClockwise(holes[i]))holes[i]=(LinearRing)holes[i].reverse(); }
+      for(int i=0;i<holes.length;i++) { holes[i]=(LinearRing)polygon.getInteriorRingN(i); if(counterClockwise(holes[i],originalGrid))holes[i]=(LinearRing)holes[i].reverse(); }
       return geometry.getFactory().createPolygon(shell,holes);
     }
     if (geometry instanceof MultiPolygon) {
-      var parts=new Polygon[geometry.getNumGeometries()]; for(int i=0;i<parts.length;i++)parts[i]=(Polygon)orient(geometry.getGeometryN(i));
+      var parts=new Polygon[geometry.getNumGeometries()]; for(int i=0;i<parts.length;i++)parts[i]=(Polygon)orient(geometry.getGeometryN(i),originalGrid);
       return geometry.getFactory().createMultiPolygon(parts);
     }
     throw new IllegalArgumentException("Raw cemetery input must be polygonal");
   }
-  private static Geometry snappedCopy(Geometry geometry,double factor) {
-    Geometry copy=orient(geometry).copy();
+  private static Geometry snappedCopy(Geometry geometry,double factor,boolean originalGrid) {
+    Geometry copy=orient(geometry,originalGrid).copy();
     copy.apply(new CoordinateSequenceFilter() {
       @Override public void filter(CoordinateSequence sequence,int index) { sequence.setOrdinate(index,0,round(sequence.getX(index)*factor)/factor);sequence.setOrdinate(index,1,round(sequence.getY(index)*factor)/factor); }
       @Override public boolean isDone(){return false;}
@@ -63,9 +63,11 @@ public final class CemeteryTinyPolygons {
     });return copy;
   }
   /** Called in global tile units before slicing, preserving integer world32 vertices. */
-  public static Geometry sourceGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,1L<<(32-zoom)); }
+  public static Geometry sourceGeometry(Geometry geometry,int zoom) { return sourceGeometry(geometry,zoom,null); }
+  public static Geometry sourceGeometry(Geometry geometry,int zoom,String layer) { return snappedCopy(geometry,1L<<(32-zoom),TippecanoePolygonGrid.enabled(layer)); }
   /** Called on clipped geometry in local 256-pixel tile units, before encoding. */
-  public static Geometry intermediateGeometry(Geometry geometry,int zoom) { return snappedCopy(geometry,(1L<<(32-zoom))/256d); }
+  public static Geometry intermediateGeometry(Geometry geometry,int zoom) { return intermediateGeometry(geometry,zoom,null); }
+  public static Geometry intermediateGeometry(Geometry geometry,int zoom,String layer) { return snappedCopy(geometry,(1L<<(32-zoom))/256d,TippecanoePolygonGrid.enabled(layer)); }
   public static long orderingId(Geometry world,String layer,int zoom,long fallback) {
     boolean nativeOrder=usesImportOrder(layer);
     // Native uncut import keys are assigned once by the profile, before clipping.
@@ -73,7 +75,7 @@ public final class CemeteryTinyPolygons {
     if(!enabled(layer,zoom)&&!nativeOrder)return fallback;
     // Candidate order uses the oriented, uncut feature's arbitrary-vertex index.
     // Input tie order and Tippecanoe's full serializer behavior need a CLI oracle.
-    var coordinates=orient(world).getCoordinates(); if(coordinates.length==0)return 0;
+    var coordinates=orient(world,TippecanoePolygonGrid.enabled(layer)).getCoordinates(); if(coordinates.length==0)return 0;
     long total=0;for(var coordinate:coordinates)total+=round(coordinate.x*0x1.0p32)+round(coordinate.y*0x1.0p32);
     var point=coordinates[(int)Long.remainderUnsigned(total,coordinates.length)];
     long x=round(point.x*0x1.0p32),y=round(point.y*0x1.0p32);
@@ -122,21 +124,22 @@ public final class CemeteryTinyPolygons {
       // nothing without touching its accumulator. Check the command stream
       // itself; an arbitrary non-polygonal decode remains an error below.
       if(feature.geometry().commands().length==0){EMPTY_COMMANDS.increment();DROPPED.increment();continue;}
-      Geometry raw=TippecanoePolygonGrid.enabled()?feature.geometry().decodeSignedArea():feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
+      boolean originalGrid=TippecanoePolygonGrid.enabled(feature.layer());
+      Geometry raw=originalGrid?feature.geometry().decodeSignedArea():feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
       var commands=new ArrayList<TinyPolygonReducer.Command>();append(raw,factor,commands);var reduced=reducer.reduce(commands);
       if(reduced.reducedAway())REDUCED.increment();
       if(reduced.commands().isEmpty()){DROPPED.increment();continue;}
       Geometry result=geometry(reduced.commands(),factor);
-      if(reduced.stillNeedsSimplification())result=TippecanoePolygonGrid.enabled()?TippecanoePolygonSimplifier.simplify(result,zoom,tolerance):DouglasPeuckerSimplifier.simplify(result,tolerance);
+      if(reduced.stillNeedsSimplification())result=originalGrid?TippecanoePolygonSimplifier.simplify(result,zoom,tolerance):DouglasPeuckerSimplifier.simplify(result,tolerance);
       if(result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery feature exceeds vertex budget");
       if(NativeWagyu.enabled(feature.layer()))result=NativeWagyu.clean(result,zoom,"military-per-feature-z"+zoom,maximumVertices);
       else {
-        if(TippecanoePolygonGrid.enabled())result=TippecanoePolygonGrid.tileGeometry(result,zoom);
+        if(originalGrid)result=TippecanoePolygonGrid.tileGeometry(result,zoom);
         result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
       }
       if(result.isEmpty()){DROPPED.increment();continue;}
       if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");
-      result=orient(result);
+      result=orient(result,originalGrid);
       var encoded=VectorTile.encodeGeometry(result,RbtPrecision.outputScale(zoom));
       if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(usesImportOrder(feature.layer())?feature.id():0,encoded));OUTPUTS.increment();}else DROPPED.increment();
     }

@@ -9,6 +9,9 @@ import org.locationtech.jts.geom.Geometry;
 public final class TippecanoePolygonGrid {
   private TippecanoePolygonGrid() {}
   public static boolean enabled() { return "tippecanoe".equals(System.getProperty("rbt.polygon_grid","planetiler")); }
+  public static boolean enabled(String layer) {
+    return enabled()||"us_military_installations_polygon".equals(layer)&&"tippecanoe".equals(System.getProperty("rbt.military_grid","planetiler"));
+  }
   private static double round(double value) {
     if (!Double.isFinite(value) || Math.abs(value)>0x1.0p52) throw new IllegalArgumentException("Polygon grid coordinate is nonfinite or exceeds exact integer precision");
     double rounded=value<0 ? Math.ceil(value-.5) : Math.floor(value+.5);

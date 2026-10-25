@@ -17,6 +17,15 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.io.WKBReader;
 
 class MilitaryRawRendererTest {
+  @Test void scopedMilitaryGridReproducesEveryCapturedFinalNativeTileWithoutGlobalGridFlags() throws Exception {
+    var saved=new HashMap<String,String>();for(var key:List.of("rbt.military_grid","rbt.military_cleaner","rbt.geometry_native_workers","rbt.geometry_repair_directory"))saved.put(key,System.getProperty(key));
+    try {
+      System.setProperty("rbt.military_grid","tippecanoe");System.setProperty("rbt.military_cleaner","wagyu");System.setProperty("rbt.geometry_native_workers","2");
+      System.setProperty("rbt.geometry_repair_directory","test-output/military-scoped-grid-tests/"+UUID.randomUUID());NativeGeometryWorkers.reset();
+      checkOriginal("military-raw-original-tiles.json.gz",10,true);checkOriginal("military-buffer-origin-original.json.gz",3,true);
+      checkOriginal("military-parent-clipping-original.json.gz",5,true);checkOriginal("military-cleanup-loss-original.json.gz",2,true);
+    } finally {NativeGeometryWorkers.close();saved.forEach((key,value)->{if(value==null)System.clearProperty(key);else System.setProperty(key,value);});}
+  }
   @Test void originalWagyuRestoresBothFormerlyMatchingCleanupLosses() throws Exception {
     var saved=new HashMap<String,String>();
     for(String key:List.of("rbt.military_cleaner","rbt.geometry_native_workers","rbt.geometry_repair_directory"))saved.put(key,System.getProperty(key));
@@ -105,10 +114,13 @@ class MilitaryRawRendererTest {
     }
   }
   private void checkOriginal(String fixture,int expectedCases) throws Exception {
+    checkOriginal(fixture,expectedCases,false);
+  }
+  private void checkOriginal(String fixture,int expectedCases,boolean scoped) throws Exception {
     var saved=new HashMap<String,String>();
     for(String key:List.of("rbt.polygon_grid","rbt.tiny_polygon_reduction","rbt.precision.enabled"))saved.put(key,System.getProperty(key));
     try {
-      System.setProperty("rbt.polygon_grid","tippecanoe");System.setProperty("rbt.tiny_polygon_reduction","military");System.setProperty("rbt.precision.enabled","true");
+      System.setProperty("rbt.polygon_grid",scoped?"planetiler":"tippecanoe");System.setProperty("rbt.tiny_polygon_reduction","military");System.setProperty("rbt.precision.enabled","true");
       var config=PlanetilerConfig.from(Arguments.of("minzoom",9,"maxzoom",13));int count=0;
       try(var stream=new GZIPInputStream(Files.newInputStream(Path.of("src/test/resources/fixtures/"+fixture)))) {
         for(var row:new ObjectMapper().readTree(stream).path("cases")) {

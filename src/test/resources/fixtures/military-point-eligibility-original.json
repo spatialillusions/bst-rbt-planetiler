@@ -1,0 +1,658 @@
+{
+  "kind": "original-tippecanoe-point-eligibility-v1",
+  "revision": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "sourceHashes": {
+    "clip.cpp": "9e5fd5513fdf994e37b8ce90775c8549ae92fffde4b5b774e48a52694dc8d43e",
+    "geometry.hpp": "a1e99ee67636a39fb024e6e681554a14d658e577610165ff34ff2ea00c0b6e17",
+    "tile.cpp": "71d082b61dd07fb2344baa9bcc9e70f5921b39d406646a9a24729240217b7ea3"
+  },
+  "extractedHashes": {
+    "original-point.inc": "0abd253f6136761e1bd1904ad761c9c6ffc36c81b44524379b54d5d796bed388",
+    "original-wrap.inc": "48b7618101337616c89bda4a5920b332e705dde38ec36c0a1d92c1dc1f896003"
+  },
+  "compilerSha256": "d408dd38eed3e5204af841bcebf70502a4dbbb8399a3a3262be55059370bc018",
+  "driverSha256": "12a89bf280696bbe0b0e4abb590354e2551c3468de1c6c9831486e8293a7123a",
+  "binarySha256": "2254fb81128a99f4704f3415800ec798fbb93624515a987e13618bd7ab22f79d",
+  "scope": "Original unmodified point clip overloads and z0 world-wrap block, with driver clipping through every ancestor. Raw eligibility only; candidate rendering and output conservation are separate.",
+  "cases": [
+    {
+      "name": "z9-x-min--1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1425899519,
+      "worldY": 1430257664,
+      "originalCount": 0
+    },
+    {
+      "name": "z9-x-min-+0",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1425899520,
+      "worldY": 1430257664,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-x-min-+1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1425899521,
+      "worldY": 1430257664,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-x-max--1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1434615807,
+      "worldY": 1430257664,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-x-max-+0",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1434615808,
+      "worldY": 1430257664,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-x-max-+1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1434615809,
+      "worldY": 1430257664,
+      "originalCount": 0
+    },
+    {
+      "name": "z9-y-min--1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1430257664,
+      "worldY": 1425899519,
+      "originalCount": 0
+    },
+    {
+      "name": "z9-y-min-+0",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1430257664,
+      "worldY": 1425899520,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-y-min-+1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1430257664,
+      "worldY": 1425899521,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-y-max--1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1430257664,
+      "worldY": 1434615807,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-y-max-+0",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1430257664,
+      "worldY": 1434615808,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-y-max-+1",
+      "z": 9,
+      "x": 170,
+      "y": 170,
+      "worldX": 1430257664,
+      "worldY": 1434615809,
+      "originalCount": 0
+    },
+    {
+      "name": "z9-west-wrap",
+      "z": 9,
+      "x": 511,
+      "y": 170,
+      "worldX": 1,
+      "worldY": 1430257664,
+      "originalCount": 1
+    },
+    {
+      "name": "z9-east-wrap",
+      "z": 9,
+      "x": 0,
+      "y": 170,
+      "worldX": 4294967295,
+      "worldY": 1430257664,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-x-min--1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1430175743,
+      "worldY": 1432354816,
+      "originalCount": 0
+    },
+    {
+      "name": "z10-x-min-+0",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1430175744,
+      "worldY": 1432354816,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-x-min-+1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1430175745,
+      "worldY": 1432354816,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-x-max--1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1434533887,
+      "worldY": 1432354816,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-x-max-+0",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1434533888,
+      "worldY": 1432354816,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-x-max-+1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1434533889,
+      "worldY": 1432354816,
+      "originalCount": 0
+    },
+    {
+      "name": "z10-y-min--1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1432354816,
+      "worldY": 1430175743,
+      "originalCount": 0
+    },
+    {
+      "name": "z10-y-min-+0",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1432354816,
+      "worldY": 1430175744,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-y-min-+1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1432354816,
+      "worldY": 1430175745,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-y-max--1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1432354816,
+      "worldY": 1434533887,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-y-max-+0",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1432354816,
+      "worldY": 1434533888,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-y-max-+1",
+      "z": 10,
+      "x": 341,
+      "y": 341,
+      "worldX": 1432354816,
+      "worldY": 1434533889,
+      "originalCount": 0
+    },
+    {
+      "name": "z10-west-wrap",
+      "z": 10,
+      "x": 1023,
+      "y": 341,
+      "worldX": 1,
+      "worldY": 1432354816,
+      "originalCount": 1
+    },
+    {
+      "name": "z10-east-wrap",
+      "z": 10,
+      "x": 0,
+      "y": 341,
+      "worldX": 4294967295,
+      "worldY": 1432354816,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-x-min--1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1430216703,
+      "worldY": 1431306240,
+      "originalCount": 0
+    },
+    {
+      "name": "z11-x-min-+0",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1430216704,
+      "worldY": 1431306240,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-x-min-+1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1430216705,
+      "worldY": 1431306240,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-x-max--1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1432395775,
+      "worldY": 1431306240,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-x-max-+0",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1432395776,
+      "worldY": 1431306240,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-x-max-+1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1432395777,
+      "worldY": 1431306240,
+      "originalCount": 0
+    },
+    {
+      "name": "z11-y-min--1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1431306240,
+      "worldY": 1430216703,
+      "originalCount": 0
+    },
+    {
+      "name": "z11-y-min-+0",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1431306240,
+      "worldY": 1430216704,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-y-min-+1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1431306240,
+      "worldY": 1430216705,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-y-max--1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1431306240,
+      "worldY": 1432395775,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-y-max-+0",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1431306240,
+      "worldY": 1432395776,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-y-max-+1",
+      "z": 11,
+      "x": 682,
+      "y": 682,
+      "worldX": 1431306240,
+      "worldY": 1432395777,
+      "originalCount": 0
+    },
+    {
+      "name": "z11-west-wrap",
+      "z": 11,
+      "x": 2047,
+      "y": 682,
+      "worldX": 1,
+      "worldY": 1431306240,
+      "originalCount": 1
+    },
+    {
+      "name": "z11-east-wrap",
+      "z": 11,
+      "x": 0,
+      "y": 682,
+      "worldX": 4294967295,
+      "worldY": 1431306240,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-x-min--1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431285759,
+      "worldY": 1431830528,
+      "originalCount": 0
+    },
+    {
+      "name": "z12-x-min-+0",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431285760,
+      "worldY": 1431830528,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-x-min-+1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431285761,
+      "worldY": 1431830528,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-x-max--1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1432375295,
+      "worldY": 1431830528,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-x-max-+0",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1432375296,
+      "worldY": 1431830528,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-x-max-+1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1432375297,
+      "worldY": 1431830528,
+      "originalCount": 0
+    },
+    {
+      "name": "z12-y-min--1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431830528,
+      "worldY": 1431285759,
+      "originalCount": 0
+    },
+    {
+      "name": "z12-y-min-+0",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431830528,
+      "worldY": 1431285760,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-y-min-+1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431830528,
+      "worldY": 1431285761,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-y-max--1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431830528,
+      "worldY": 1432375295,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-y-max-+0",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431830528,
+      "worldY": 1432375296,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-y-max-+1",
+      "z": 12,
+      "x": 1365,
+      "y": 1365,
+      "worldX": 1431830528,
+      "worldY": 1432375297,
+      "originalCount": 0
+    },
+    {
+      "name": "z12-west-wrap",
+      "z": 12,
+      "x": 4095,
+      "y": 1365,
+      "worldX": 1,
+      "worldY": 1431830528,
+      "originalCount": 1
+    },
+    {
+      "name": "z12-east-wrap",
+      "z": 12,
+      "x": 0,
+      "y": 1365,
+      "worldX": 4294967295,
+      "worldY": 1431830528,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-x-min--1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431295999,
+      "worldY": 1431568384,
+      "originalCount": 0
+    },
+    {
+      "name": "z13-x-min-+0",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431296000,
+      "worldY": 1431568384,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-x-min-+1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431296001,
+      "worldY": 1431568384,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-x-max--1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431840767,
+      "worldY": 1431568384,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-x-max-+0",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431840768,
+      "worldY": 1431568384,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-x-max-+1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431840769,
+      "worldY": 1431568384,
+      "originalCount": 0
+    },
+    {
+      "name": "z13-y-min--1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431568384,
+      "worldY": 1431295999,
+      "originalCount": 0
+    },
+    {
+      "name": "z13-y-min-+0",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431568384,
+      "worldY": 1431296000,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-y-min-+1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431568384,
+      "worldY": 1431296001,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-y-max--1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431568384,
+      "worldY": 1431840767,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-y-max-+0",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431568384,
+      "worldY": 1431840768,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-y-max-+1",
+      "z": 13,
+      "x": 2730,
+      "y": 2730,
+      "worldX": 1431568384,
+      "worldY": 1431840769,
+      "originalCount": 0
+    },
+    {
+      "name": "z13-west-wrap",
+      "z": 13,
+      "x": 8191,
+      "y": 2730,
+      "worldX": 1,
+      "worldY": 1431568384,
+      "originalCount": 1
+    },
+    {
+      "name": "z13-east-wrap",
+      "z": 13,
+      "x": 0,
+      "y": 2730,
+      "worldX": 4294967295,
+      "worldY": 1431568384,
+      "originalCount": 1
+    },
+    {
+      "name": "jim-creek-before-rounding",
+      "z": 13,
+      "x": 1321,
+      "y": 2841,
+      "worldX": 692887955,
+      "worldY": 1489491966,
+      "originalCount": 0
+    }
+  ]
+}

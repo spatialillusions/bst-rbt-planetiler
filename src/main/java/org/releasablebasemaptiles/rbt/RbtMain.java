@@ -41,8 +41,11 @@ public final class RbtMain {
     String pointGrid=args.getString("point_grid","Point renderer grid: planetiler or experimental tippecanoe","planetiler");
     if(!Set.of("planetiler","tippecanoe").contains(pointGrid))throw new IllegalArgumentException("Unknown point grid mode");
     System.setProperty("rbt.point_grid",pointGrid);
+    String militaryGrid=args.getString("military_grid","Military-only polygon/point grid: planetiler or tippecanoe","planetiler");
+    if(!Set.of("planetiler","tippecanoe").contains(militaryGrid))throw new IllegalArgumentException("Unknown military-only grid");
+    System.setProperty("rbt.military_grid",militaryGrid);
     String militaryLabels=args.getString("military_labels","Military label fidelity: planetiler or opt-in tippecanoe","planetiler");
-    if(!Set.of("planetiler","tippecanoe").contains(militaryLabels)||militaryLabels.equals("tippecanoe")&&!pointGrid.equals("tippecanoe"))throw new IllegalArgumentException("Original military labels require --point-grid=tippecanoe");
+    if(!Set.of("planetiler","tippecanoe").contains(militaryLabels)||militaryLabels.equals("tippecanoe")&&!pointGrid.equals("tippecanoe")&&!militaryGrid.equals("tippecanoe"))throw new IllegalArgumentException("Original military labels require a global or military-only Tippecanoe point grid");
     System.setProperty("rbt.military_labels",militaryLabels);
     String pointPlacement=args.getString("point_placement","Polygon label placement: planetiler or experimental imposm node-lattice recovery","planetiler");
     if(!Set.of("planetiler","imposm").contains(pointPlacement))throw new IllegalArgumentException("Unknown point placement mode");
@@ -50,7 +53,7 @@ public final class RbtMain {
     System.setProperty("rbt.point_placement",pointPlacement);
     String tinyPolygons=args.getString("tiny_polygon_reduction","Tiny-polygon pilot: off, cemeteries, landcover or military","off");
     if(!Set.of("off","cemeteries","landcover","military").contains(tinyPolygons))throw new IllegalArgumentException("Unknown tiny-polygon pilot mode");
-    if(Set.of("landcover","military").contains(tinyPolygons)&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Land-cover/military reduction pilot requires --polygon-grid=tippecanoe");
+    if((tinyPolygons.equals("landcover")||tinyPolygons.equals("military")&&!militaryGrid.equals("tippecanoe"))&&!polygonGrid.equals("tippecanoe"))throw new IllegalArgumentException("Reduction pilot requires its global or military-only Tippecanoe polygon grid");
     System.setProperty("rbt.tiny_polygon_reduction",tinyPolygons);
     String militaryCleaner=args.getString("military_cleaner","Military cleanup: jts or opt-in pinned original wagyu","jts");
     if(!Set.of("jts","wagyu").contains(militaryCleaner)||militaryCleaner.equals("wagyu")&&!tinyPolygons.equals("military"))throw new IllegalArgumentException("Wagyu cleanup requires --tiny-polygon-reduction=military");
@@ -212,6 +215,7 @@ public final class RbtMain {
     manifest.put("tinyPolygonReduction",tinyPolygons);
     manifest.put("militaryCleaner",militaryCleaner);
     manifest.put("militaryLabels",militaryLabels);
+    manifest.put("militaryGrid",militaryGrid);
     if(militaryCleaner.equals("wagyu")) {
       manifest.put("wagyuKernelLock",new ObjectMapper().readTree(Path.of("config/wagyu-kernel.json").toFile()));
       manifest.put("wagyuKernelLockSha256",sha256(Path.of("config/wagyu-kernel.json")));

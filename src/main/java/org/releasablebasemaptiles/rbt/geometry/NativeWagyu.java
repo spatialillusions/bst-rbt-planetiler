@@ -14,7 +14,7 @@ public final class NativeWagyu {
   }
   /** Pixel coordinates are rounded once to integer output units before native cleanup. */
   public static Geometry clean(Geometry geometry,int zoom,String context,int maximumVertices) throws Exception {
-    if(!TippecanoePolygonGrid.enabled())throw new IllegalStateException("Original cleanup requires Tippecanoe grid");
+    if(!TippecanoePolygonGrid.enabled("us_military_installations_polygon"))throw new IllegalStateException("Original cleanup requires Tippecanoe grid");
     int factor=16<<RbtPrecision.outputScale(zoom);
     Geometry input=geometry.copy();
     input.apply(new CoordinateSequenceFilter() {

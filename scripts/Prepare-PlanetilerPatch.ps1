@@ -111,11 +111,11 @@ foreach ($file in $manifest.files) {
         $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
         $text = Replace-ExactlyOnce $text '          geom = GeoUtils.snapAndFixPolygon(geom, stats, "render");' @'
           if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
-            geom = militaryClipper == null ? org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom) :
+            geom = militaryClipper == null ? org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom,feature.getLayer()) :
               militaryClipper.clip(tile,feature.getBufferPixelsAtZoom(zoom));
             scale = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.scale(zoom);
           } else {
-            if (org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
+            if (org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled(feature.getLayer()))
               geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.tileGeometry(geom,zoom);
             geom = GeoUtils.snapAndFixPolygon(geom,
               new org.locationtech.jts.geom.PrecisionModel(16 << RbtPrecision.outputScale(zoom)), stats, "render");
@@ -133,9 +133,9 @@ foreach ($file in $manifest.files) {
 '@
         $text = Replace-ExactlyOnce $text '    GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);' @'
     GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);
-    if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled())
+    if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled(feature.getLayer()))
       geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.sourceGeometry(geom,zoom);
-    if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
+    if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled(feature.getLayer()))
       geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.sourceGeometry(geom,zoom);
 '@
         $text = Replace-ExactlyOnce $text @'
@@ -143,14 +143,14 @@ foreach ($file in $manifest.files) {
     consumer.accept(new RenderedFeature(
 '@ @'
     TileCoord tile, Geometry geom, RenderedFeature.Group groupInfo, int scale) {
-    if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled())
+    if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled(feature.getLayer()))
       geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.tileGeometry(geom,tile.z());
     consumer.accept(new RenderedFeature(
 '@
         $text = Replace-ExactlyOnce $text '    if (pipeline != null) {' @'
     if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
       if (pipeline != null) throw new IllegalArgumentException("Custom geometry transforms are unsupported in the raw cemetery pilot");
-      geom = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.sourceGeometry(geom,zoom);
+      geom = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.sourceGeometry(geom,zoom,feature.getLayer());
     } else if (pipeline != null) {
 '@
         $text = Replace-ExactlyOnce $text @'

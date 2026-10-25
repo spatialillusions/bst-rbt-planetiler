@@ -25,7 +25,7 @@ public final class NativeMilitaryLabels {
     return metadata(world,0);
   }
   public static Map<String,Object> metadata(Geometry world,long sourceOrder) {
-    if(!TippecanoePointGrid.enabled()||!(world instanceof Point)||world.isEmpty())throw new IllegalArgumentException("Original military labels require a nonempty point and Tippecanoe grid");
+    if(!TippecanoePointGrid.enabled("us_military_installations_label")||!(world instanceof Point)||world.isEmpty())throw new IllegalArgumentException("Original military labels require a nonempty point and Tippecanoe grid");
     if(sourceOrder<0)throw new IllegalArgumentException("Military source order must be nonnegative");
     var coordinate=TippecanoePointGrid.sourceGeometry(world,0).getCoordinate();
     return Map.of(X,Math.round(coordinate.x*0x1.0p32),Y,Math.round(coordinate.y*0x1.0p32),ORDER,sourceOrder);
@@ -50,7 +50,11 @@ public final class NativeMilitaryLabels {
     for(var feature:features) {
       if(!enabled(feature.layer()))throw new IllegalArgumentException("Original point filter received another layer");
       long x=coordinate(feature.tags(),X)-tile.x()*width,y=coordinate(feature.tags(),Y)-tile.y()*width;
-      if(x < -buffer||x > width+buffer||y < -buffer||y > width+buffer)continue;
+      // Original z0 clipping duplicates antimeridian points by one world. At
+      // this family's z9-13 range only one copy can be eligible in a tile.
+      long world=1L<<32;
+      boolean insideX=x>=-buffer&&x<=width+buffer||x+world>=-buffer&&x+world<=width+buffer||x-world>=-buffer&&x-world<=width+buffer;
+      if(!insideX||y < -buffer||y > width+buffer)continue;
       long sourceOrder=coordinate(feature.tags(),ORDER);
       var tags=new LinkedHashMap<>(feature.tags());tags.remove(X);tags.remove(Y);tags.remove(ORDER);
       // FeatureGroup's MessagePack decoder widens float32 attributes to Double.
