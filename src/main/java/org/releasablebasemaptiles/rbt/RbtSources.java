@@ -111,13 +111,29 @@ public final class RbtSources {
 
   static Path verifiedDisdi(Path data,Path manifest) throws Exception {
     var state=new ObjectMapper().readTree(manifest.toFile());
-    if(!"complete".equals(state.path("status").asText()) || !"gdal-linearized-disdi-v1".equals(state.path("kind").asText()) ||
+    boolean legacy="gdal-linearized-disdi-v1".equals(state.path("kind").asText());
+    boolean raw="gdal-raw-linearized-disdi-v2".equals(state.path("kind").asText());
+    if(!"complete".equals(state.path("status").asText()) || !(legacy||raw) ||
       state.path("bytes").asLong()!=Files.size(data) || !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(data).equals(state.path("sha256").asText()) ||
-      !"1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d".equals(state.path("sourceSha256").asText()) || state.path("arcStepDegrees").asDouble()!=4)
+      legacy&&!"1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d".equals(state.path("sourceSha256").asText()) || state.path("arcStepDegrees").asDouble()!=4)
       throw new IllegalArgumentException("Versioned DISDI adapter identity/linearization receipt differs");
     var layers=new java.util.HashMap<String,Long>();
     for(var layer:state.path("layers"))if(layers.put(layer.path("layer").asText(),layer.path("features").asLong())!=null)throw new IllegalArgumentException("Duplicate DISDI layer receipt");
     if(!layers.equals(Map.of("MirtaLocations",831L,"MirtaLocations_A",825L)))throw new IllegalArgumentException("Versioned DISDI adapter has incomplete source coverage");
+    if(raw) {
+      Path config=Path.of("config/disdi-source-preparation.json");var lock=new ObjectMapper().readTree(config.toFile());
+      String configSha=org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(config);
+      if(!lock.path("rawArchiveSha256").asText().equals(state.path("sourceSha256").asText())||
+        !lock.path("gdalVersion").asText().equals(state.path("gdalVersion").asText())||
+        lock.path("expectedMembers").asInt()!=state.path("rawMembers").asInt()||!configSha.equals(state.path("configurationSha256").asText()))throw new IllegalArgumentException("Raw DISDI source/runtime/member identity differs");
+      var expected=new java.util.HashMap<String,String>();for(var row:lock.path("layers"))expected.put(row.path("layer").asText(),row.path("fingerprintSha256").asText());
+      for(var row:state.path("layers"))if(!java.util.Objects.equals(expected.get(row.path("layer").asText()),row.path("fingerprintSha256").asText()))throw new IllegalArgumentException("Raw DISDI ordered source fingerprint differs");
+      var mapper=new ObjectMapper().configure(com.fasterxml.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS,true);
+      @SuppressWarnings("unchecked") var signature=mapper.treeToValue(state.path("signature"),Map.class);
+      String signatureSha=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(mapper.writeValueAsBytes(signature)));
+      if(!signatureSha.equals(state.path("signatureSha256").asText())||!configSha.equals(state.path("signature").path("configurationSha256").asText())||
+        !state.path("sourceSha256").equals(state.path("signature").path("sourceSha256"))||!state.path("kind").equals(state.path("signature").path("kind")))throw new IllegalArgumentException("Raw DISDI preparation signature differs");
+    }
     return data;
   }
 

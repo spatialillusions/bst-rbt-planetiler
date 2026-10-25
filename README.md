@@ -22,6 +22,8 @@ SDK renderer changes also have a [qualified isolated overlay and standard Maven 
 
 The opt-in [complete military-family qualification](development-docs/military-labels-and-family-qualification.md) now matches all 18,906 original polygons and 4,484 labels, including numeric carriers and feature order. All 35 military-only image pairs are byte-identical across the five supplied styles. It shares the bounded native worker pool; raw-source/controller adoption and broader US/scale acceptance remain open.
 
+The [direct raw FileGDB preparer](development-docs/disdi-raw-source-and-adoption.md) now reproduces that complete military archive from verified raw data, without the curated adapter. Managed adoption still requires military-only grid selection and unaffected-core regression checks.
+
 Java is shared with `bst-rbt-vectorvector`: Eclipse Temurin **25.0.4.1+1** is installed
 account-wide at `%LOCALAPPDATA%\Programs\Eclipse Adoptium\jdk-25.0.4.1+1`.
 User-level `JAVA_HOME`, `JDK25_HOME` and `PATH` select it in new terminals.

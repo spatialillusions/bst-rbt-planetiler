@@ -1,0 +1,304 @@
+{
+  "formatVersion": 2,
+  "kind": "gdal-raw-linearized-disdi-v2",
+  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "sourceManifest": "test-data/prepared/auxiliary/disdi/prepared.json",
+  "rawArchiveSha256": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+  "sourceDataset": "test-data/prepared/auxiliary/disdi/FY24_MIRTA_Final.gdb",
+  "gdalVersion": "3.13.3",
+  "arcStepDegrees": 4,
+  "expectedMembers": 52,
+  "maximumArchiveBytes": 67108864,
+  "maximumExtractedBytes": 134217728,
+  "maximumScratchBytes": 2147483648,
+  "referenceControl": {
+    "preparedSourceSha256": "2e5da04794f8a30eeb91f109c98cff740675c2e1558e01f2369a7bab642a1856",
+    "scope": "Complete previously native-qualified GDAL-linear source fingerprints, not a required preparation input"
+  },
+  "layers": [
+    {
+      "layer": "MirtaLocations",
+      "sourceLayer": "FY24MirtaLocations",
+      "features": 831,
+      "fingerprint": {
+        "schema": {
+          "fields": [
+            [
+              "countryName",
+              4,
+              0,
+              25,
+              0,
+              1,
+              null
+            ],
+            [
+              "featureDescription",
+              4,
+              0,
+              2000,
+              0,
+              1,
+              null
+            ],
+            [
+              "featureName",
+              4,
+              0,
+              80,
+              0,
+              1,
+              null
+            ],
+            [
+              "isCui",
+              4,
+              0,
+              3,
+              0,
+              1,
+              null
+            ],
+            [
+              "isFirrmaSite",
+              4,
+              0,
+              3,
+              0,
+              1,
+              null
+            ],
+            [
+              "isJointBase",
+              4,
+              0,
+              3,
+              0,
+              1,
+              null
+            ],
+            [
+              "mediaId",
+              4,
+              0,
+              40,
+              0,
+              1,
+              null
+            ],
+            [
+              "mirtaLocationsIdpk",
+              4,
+              0,
+              40,
+              0,
+              0,
+              null
+            ],
+            [
+              "sdsId",
+              4,
+              0,
+              0,
+              0,
+              1,
+              null
+            ],
+            [
+              "siteName",
+              4,
+              0,
+              100,
+              0,
+              1,
+              null
+            ],
+            [
+              "siteOperationalStatus",
+              4,
+              0,
+              4,
+              0,
+              1,
+              null
+            ],
+            [
+              "siteReportingComponent",
+              4,
+              0,
+              22,
+              0,
+              1,
+              null
+            ],
+            [
+              "stateNameCode",
+              4,
+              0,
+              5,
+              0,
+              1,
+              null
+            ]
+          ],
+          "geometryType": 0,
+          "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+        },
+        "features": 831,
+        "orderedFeatureSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99"
+      },
+      "fingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81"
+    },
+    {
+      "layer": "MirtaLocations_A",
+      "sourceLayer": "FY24MirtaLocations_A",
+      "features": 825,
+      "fingerprint": {
+        "schema": {
+          "fields": [
+            [
+              "countryName",
+              4,
+              0,
+              25,
+              0,
+              1,
+              null
+            ],
+            [
+              "featureDescription",
+              4,
+              0,
+              2000,
+              0,
+              1,
+              null
+            ],
+            [
+              "featureName",
+              4,
+              0,
+              80,
+              0,
+              1,
+              null
+            ],
+            [
+              "isCui",
+              4,
+              0,
+              3,
+              0,
+              1,
+              null
+            ],
+            [
+              "isFirrmaSite",
+              4,
+              0,
+              3,
+              0,
+              1,
+              null
+            ],
+            [
+              "isJointBase",
+              4,
+              0,
+              3,
+              0,
+              1,
+              null
+            ],
+            [
+              "mediaId",
+              4,
+              0,
+              40,
+              0,
+              1,
+              null
+            ],
+            [
+              "mirtaLocationsIdpk",
+              4,
+              0,
+              40,
+              0,
+              0,
+              null
+            ],
+            [
+              "sdsId",
+              4,
+              0,
+              0,
+              0,
+              1,
+              null
+            ],
+            [
+              "siteName",
+              4,
+              0,
+              100,
+              0,
+              1,
+              null
+            ],
+            [
+              "siteOperationalStatus",
+              4,
+              0,
+              4,
+              0,
+              1,
+              null
+            ],
+            [
+              "siteReportingComponent",
+              4,
+              0,
+              22,
+              0,
+              1,
+              null
+            ],
+            [
+              "stateNameCode",
+              4,
+              0,
+              5,
+              0,
+              1,
+              null
+            ],
+            [
+              "SHAPE_Length",
+              2,
+              0,
+              0,
+              0,
+              1,
+              null
+            ],
+            [
+              "SHAPE_Area",
+              2,
+              0,
+              0,
+              0,
+              1,
+              null
+            ]
+          ],
+          "geometryType": 0,
+          "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+        },
+        "features": 825,
+        "orderedFeatureSha256": "f305a503a1d09f7acd150221084ba3208dd456f0b0cbb698db91b5d9f67245be"
+      },
+      "fingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb"
+    }
+  ]
+}

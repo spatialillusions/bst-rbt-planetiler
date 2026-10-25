@@ -9,6 +9,24 @@ import org.junit.jupiter.api.io.TempDir;
 import org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex;
 
 class RbtSourcesTest {
+  @Test void rawDisdiRequiresAuthenticatedRecipeFingerprintSignatureAndActualData() throws Exception {
+    var json=new ObjectMapper();var lock=json.readTree(Path.of("config/disdi-source-preparation.json").toFile());
+    Path data=directory.resolve("raw-linear.gpkg"),receipt=directory.resolve("raw-linear.source.json");Files.writeString(data,"raw source identity fixture");
+    var state=new LinkedHashMap<String,Object>();String configSha=DamDependencyIndex.sha256(Path.of("config/disdi-source-preparation.json"));
+    state.put("status","complete");state.put("kind",lock.path("kind").asText());state.put("bytes",Files.size(data));state.put("sha256",DamDependencyIndex.sha256(data));
+    state.put("sourceSha256",lock.path("rawArchiveSha256").asText());state.put("configurationSha256",configSha);state.put("gdalVersion",lock.path("gdalVersion").asText());state.put("arcStepDegrees",4);state.put("rawMembers",52);
+    var rows=new ArrayList<Map<String,Object>>();for(var row:lock.path("layers"))rows.add(Map.of("layer",row.path("layer").asText(),"features",row.path("features").asLong(),"fingerprintSha256",row.path("fingerprintSha256").asText()));state.put("layers",rows);
+    var signature=Map.of("kind",state.get("kind"),"configurationSha256",configSha,"sourceSha256",state.get("sourceSha256"));state.put("signature",signature);
+    var canonical=new ObjectMapper().configure(com.fasterxml.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS,true);
+    state.put("signatureSha256",HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(canonical.writeValueAsBytes(signature))));json.writeValue(receipt.toFile(),state);
+    assertEquals(data,RbtSources.verifiedDisdi(data,receipt));
+    for(String key:List.of("sourceSha256","configurationSha256","signatureSha256","gdalVersion")) {
+      var changed=new LinkedHashMap<>(state);changed.put(key,"changed");json.writeValue(receipt.toFile(),changed);assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt),key);
+    }
+    var changed=new LinkedHashMap<>(state);changed.put("rawMembers",51);json.writeValue(receipt.toFile(),changed);assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt));
+    changed=new LinkedHashMap<>(state);changed.put("layers",List.of(Map.of("layer","MirtaLocations","features",831,"fingerprintSha256","0".repeat(64)),rows.get(1)));json.writeValue(receipt.toFile(),changed);assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt));
+    json.writeValue(receipt.toFile(),state);Files.writeString(data,"changed raw data");assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt));
+  }
   @TempDir Path directory;
   @Test void originalNativeCurveCasesRetainTheirProjectedFloatAreasAfterLinearization() throws Exception {
     var fixture=new ObjectMapper().readTree(Path.of("src/test/resources/fixtures/military-curved-disdi-native.json").toFile());

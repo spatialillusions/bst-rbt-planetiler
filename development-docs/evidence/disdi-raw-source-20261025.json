@@ -1,0 +1,78 @@
+{
+  "kind": "raw-disdi-source-preparation-and-consumer-qualification-v1",
+  "recordedUtc": "2026-10-25T05:48:13.219095+00:00",
+  "status": "complete-authenticated-raw-source-feature-and-military-archive-conservation",
+  "parityAccepted": false,
+  "planetAdmitted": false,
+  "managedAdoptionComplete": false,
+  "storageRoot": "D:/geodata",
+  "adapter": {
+    "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg",
+    "bytes": 12718080,
+    "sha256": "7cad44cd776e39b5868a861ee3b0d459aecb2ddc2f757d06029712c15f64f242",
+    "kind": "gdal-raw-linearized-disdi-v2",
+    "sourceSha256": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+    "rawMembersAuthenticated": 52,
+    "completeFeatures": 1656,
+    "curatedAdapterRequired": false,
+    "layers": [
+      {
+        "layer": "MirtaLocations",
+        "features": 831,
+        "fingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81"
+      },
+      {
+        "layer": "MirtaLocations_A",
+        "features": 825,
+        "fingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb"
+      }
+    ]
+  },
+  "profileSha256": "c7ef79cad043db14930f34f6766d8dfdf6e6dc8fafbedfe6578522b2f0109b6d",
+  "mavenProfileSha256": "aab1fe8a7b47aa818823d165a30a767b264fa69ac0373d245d6808ab6d9b6114",
+  "tests": {
+    "javaIsolated": 262,
+    "javaMaven": 262,
+    "python": 135,
+    "node": 50,
+    "skipped": 0
+  },
+  "fullFamily": {
+    "tiles": 18919,
+    "features": 23390,
+    "qaErrors": 0,
+    "isolatedPayloadsConserved": 18919,
+    "mavenPayloadsConserved": 18919,
+    "archiveSha256": "024005f45eef4e3433ec795fa3ee07fde41a81cf91d36bab8157910fbf00f409",
+    "originalPolygonMatches": 18906,
+    "originalLabelMatches": 4484,
+    "scope": "Same complete prepared-source military archive payloads conserved from actual raw-derived builds; previous strict/native/style proofs are not redefined."
+  },
+  "preparation": {
+    "elapsedSeconds": 3.514999999999418,
+    "peakAggregateCommitBytes": 131231744,
+    "aggregateLimitBytes": 4294967296,
+    "conversionWorkers": 2,
+    "verificationWorkers": 2,
+    "hashWorkers": 4,
+    "singleWriterAssembly": "Fixed bounded two-layer GeoPackage only"
+  },
+  "artifactManifest": {
+    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\disdi-raw-qualification-v1\\artifact-manifest.json",
+    "bytes": 531390,
+    "sha256": "33292d266e36001e648798521ea36de24ea4636fef0c33ac114ee02924f2811b",
+    "artifacts": 1936
+  },
+  "retainedFailures": [
+    "Initial raw probe omitted pinned GDAL/PROJ data directories and failed assembly",
+    "Initial unit setup used unresolved Windows short temporary paths; original test source retained before canonical-root correction"
+  ],
+  "remaining": [
+    "Military-only grid scoping before any managed core adoption; current global flags also affect other layers",
+    "Explicit managed raw-source/controller/capability/native-runtime signature support",
+    "Zero-work legacy versus bounded qualified-native execution verification",
+    "Real managed 54-layer US counterfactual conserving every unaffected 52-layer payload",
+    "Broader US road/shooting/border/context/full-style, country/largest-task/Europe and verified planet gates"
+  ],
+  "scope": "Raw current FY24 FileGDB authentication, complete feature preservation, new signed versioned source consumer, actual isolated/Maven full-family tile conservation. Default adapters, stable target and managed recipes remain unchanged."
+}
