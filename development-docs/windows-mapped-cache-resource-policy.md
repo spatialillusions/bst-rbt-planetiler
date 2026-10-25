@@ -1,5 +1,7 @@
 # Windows mapped-cache admission: measured failure and implementation plan
 
+The [asynchronous lifecycle manager](async-mapped-cache-manager-handover.md) now qualifies off-loop preparation/sampling, exact node-file admission, cancellation and deadlines with 276 Windows tests, 15 Linux manager tests and actual nine-GiB/SDK cleanup controls. This completes another part of MC-03/MC-05; the enforcing launcher, trusted policy attestation, continuous evidence age and production adoption are still open.
+
 25 October 2026. **Counters, residency, clean preparation and the actual SDK mapping registry/lifecycle are qualified; enforcing monitor and adoption remain open.** [Producer qualification](mmap-registry-producer-handover.md) passes 290 Java tests in both build paths, 261 Windows Python tests, all 18 complete archive controls, actual array cleanup/timeout and actual nine-GiB producer/lease sampling. The earlier [mapped-residency](windows-mapped-residency-qualification.md) and [counter](windows-cache-policy-counter-qualification.md) proofs are retained. Stock sparsearray Europe v2 is terminal after the existing host-memory guard stops it. Its source/runtime pins remain unchanged and no completed map is accepted. This plan addresses the measured resource-policy limit before another large run; it does not establish planet capacity.
 
 ## Evidence and interpretation
