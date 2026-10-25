@@ -1,5 +1,7 @@
 # Ocean precision reduction: reproducible blocker
 
+**Superseded investigation checkpoint:** [25 October native qualification](ocean-correction-native-qualification.md) now resolves the three coalescer controls and attributes all 22 observed ocean changes. Read that handover first. The diagnostic profile is the junction-aware v17/v20 JAR; the correction remains default off pending explicit mode signing and full-country adoption. Statements below describing unexplained coalescer differences or unaccepted native fixtures record the earlier investigation stage.
+
 25 October 2026, Stockholm. All country/probe jobs described here are terminal. The accepted production profile remains v14, SHA-256 `7423b90ceb7e77e1a5eee1abb1d0ee8a377dbbf0bf93b91fb63aac51e17f2726`. No Europe or planet build is admitted. Diagnostic overlays and agents are not adopted production fixes. A normalized-key correction is now implemented behind the default-off JVM property `rbt.experimental_normalized_graph_keys`; its broader geometry adoption is blocked.
 
 ## Completed country and repeated-input controls

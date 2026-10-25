@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+**25 October update: ocean native attribution completed.** All 22 observed ocean changes now have complete source/coalescer controls: 1,186 identical source inputs, 50 repaired outputs independently matching native topology, and 4,218 actual tile binary unions matching normalized native WKB. The three existing Tokyo/Washington cases also match all 75,422 native binary operations. Full corrected ocean comparison preserves all 138,826 payloads against the uninstrumented corrected run. Tests pass **238 Java / 122 Python**; the previously qualified 45 Node tests have unchanged maintained code. The correction stays **default off**: explicit signed graph-key mode, mode-bound dam context and full-country/native/style adoption remain open. [Completed evidence, rejected controls and junior implementation phases](ocean-correction-native-qualification.md). The earlier ocean investigation entries below are historical. Shared geodata migration is complete.
+
 Geodata now uses [central storage under D:/geodata](geodata-storage-operations.md), with repository compatibility links, shared versioned inputs and separate project outputs. Use the junction-aware qualified profile recorded there for fresh conversions.
 
 Latest country input: [completed member repair/publication](country-member-completion-operations.md), [59-layer acceptance ledger](sweden-layer-validation.md), and fresh [dam context](dam-context-operations.md). Sweden building/cemetery data QA passes; the complete basemap remains open.

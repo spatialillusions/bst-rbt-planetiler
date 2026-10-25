@@ -1,0 +1,251 @@
+{
+  "formatVersion": 1,
+  "status": "independent-native-binary-tree-reference",
+  "profileSha256": "da9057a53530146b924e6a54c5709ebe4f1ab0b61dca47f99222ec3acad46cc7",
+  "experimentalNormalizedKeys": true,
+  "binaryUnionsIndependentlyVerified": 75667,
+  "sourceControl": "test-output/coalescer-union-tree-control-v3/native-verification.json",
+  "rootControl": "test-output/coalescer-native-root-fixtures-v2/verification.json",
+  "scope": "Native expected geometry for the actual JTS fixed-grid reduction tree, followed by original polygon-only extraction; not the separate floating-precision native fallback recipe or original ABT parity. Existing fallback fixtures remain unchanged.",
+  "attribution": "Derived OpenStreetMap geometry; retain existing fixture/source credits.",
+  "fixtures": [
+    {
+      "stem": "tokyo-coalescing",
+      "inputSha256": "7980cf10ab06f9521b5bc5132239b3e44b19d4290eb60894463583b39ad5c0d1",
+      "binaryUnionCallsVerified": 34392,
+      "nativeRootSequence": 34391,
+      "discardedNonPolygonVertices": 12,
+      "expectedSha256": "276fb23e28bdf25815d1b2fab8edb44647a600f40daa1fe4d3398877a247bf22",
+      "expectedVertices": 134099,
+      "expectedArea": 2117.84375,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "276fb23e28bdf25815d1b2fab8edb44647a600f40daa1fe4d3398877a247bf22"
+        },
+        {
+          "stage": "fixed",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "276fb23e28bdf25815d1b2fab8edb44647a600f40daa1fe4d3398877a247bf22"
+        },
+        {
+          "stage": "snapped",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "276fb23e28bdf25815d1b2fab8edb44647a600f40daa1fe4d3398877a247bf22"
+        },
+        {
+          "stage": "encoded-decoded",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "276fb23e28bdf25815d1b2fab8edb44647a600f40daa1fe4d3398877a247bf22"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "276fb23e28bdf25815d1b2fab8edb44647a600f40daa1fe4d3398877a247bf22"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches normalized native WKB. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "tokyo-coalescing-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "a671c27242483a8bcd4702636efc519dbfee868ce048ce3c3d51c2124a8a64c3",
+      "originalFixture": "tokyo-coalescing-topology.json.gz",
+      "originalFixtureSha256": "482d9baddcf99ee6e3f504f3930c2a04ad2fbf58ba16531a182e267b08674919"
+    },
+    {
+      "stem": "tokyo-mapping-order-z9",
+      "inputSha256": "e19c61c298d12d8a5c350c273a900d533b328b6239647400b9729574a950295e",
+      "binaryUnionCallsVerified": 35513,
+      "nativeRootSequence": 35512,
+      "discardedNonPolygonVertices": 4,
+      "expectedSha256": "d1a3941dd746563a52190dfce691a514492756db9545a8fac590e0ac32d398b4",
+      "expectedVertices": 155297,
+      "expectedArea": 5392.705078125,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "d1a3941dd746563a52190dfce691a514492756db9545a8fac590e0ac32d398b4"
+        },
+        {
+          "stage": "fixed",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "d1a3941dd746563a52190dfce691a514492756db9545a8fac590e0ac32d398b4"
+        },
+        {
+          "stage": "snapped",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "d1a3941dd746563a52190dfce691a514492756db9545a8fac590e0ac32d398b4"
+        },
+        {
+          "stage": "encoded-decoded",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "d1a3941dd746563a52190dfce691a514492756db9545a8fac590e0ac32d398b4"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "d1a3941dd746563a52190dfce691a514492756db9545a8fac590e0ac32d398b4"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches normalized native WKB. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "tokyo-mapping-order-z9-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "9423b76d26d11a8c70d7e5388c6d502f2086e878db86ff630f90109cc2c58c0a",
+      "originalFixture": "tokyo-mapping-order-z9-topology.json.gz",
+      "originalFixtureSha256": "e3149afb5348c22823b2855f63d585b4dabff8c53c4ca007a46faed32c1a8401"
+    },
+    {
+      "stem": "washington-coalescing",
+      "inputSha256": "71e3982ecf78d77a0a8df0037149a4396c016fc6fba3112c7ffe98494d12991b",
+      "binaryUnionCallsVerified": 5517,
+      "nativeRootSequence": 5516,
+      "discardedNonPolygonVertices": 0,
+      "expectedSha256": "f2dea9cce78833eb382c5bba7ad318fa300f766deb5a1db9f73fc35a312171ca",
+      "expectedVertices": 37576,
+      "expectedArea": 1762.576171875,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "f2dea9cce78833eb382c5bba7ad318fa300f766deb5a1db9f73fc35a312171ca"
+        },
+        {
+          "stage": "fixed",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "f2dea9cce78833eb382c5bba7ad318fa300f766deb5a1db9f73fc35a312171ca"
+        },
+        {
+          "stage": "snapped",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "f2dea9cce78833eb382c5bba7ad318fa300f766deb5a1db9f73fc35a312171ca"
+        },
+        {
+          "stage": "encoded-decoded",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "f2dea9cce78833eb382c5bba7ad318fa300f766deb5a1db9f73fc35a312171ca"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "f2dea9cce78833eb382c5bba7ad318fa300f766deb5a1db9f73fc35a312171ca"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches normalized native WKB. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "washington-coalescing-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "d7687d7fdcf5000065ca2875fa171077927a2ecc839a478bb74245f40530501b",
+      "originalFixture": "washington-coalescing-topology.commands.gz",
+      "originalFixtureSha256": "1af271b981757dc6356d1a23c52fc61a57bb6bdb08213a30f2d3230524520aeb"
+    },
+    {
+      "stem": "ocean-8-143-69",
+      "inputSha256": "f6d20647697c2cdebc4b7b9d52fb6c6206cc5c1363d0fa16e21943226d75346a",
+      "binaryUnionCallsVerified": 161,
+      "nativeRootSequence": 160,
+      "discardedNonPolygonVertices": 2,
+      "expectedSha256": "7b59cdf2260317c51a357ec62c93e1ba89fe5f2fe5a2b6dad8ffb95a7a148e79",
+      "expectedVertices": 54161,
+      "expectedArea": 32876.71875,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "7b59cdf2260317c51a357ec62c93e1ba89fe5f2fe5a2b6dad8ffb95a7a148e79"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "7b59cdf2260317c51a357ec62c93e1ba89fe5f2fe5a2b6dad8ffb95a7a148e79"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches normalized native WKB. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "ocean-8-143-69-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "af044a1f6e4c59b488c91c08924125f2c97207f8ce5fb95792de6e081942cfb9",
+      "originalFixture": "ocean-8-143-69-topology.json.gz",
+      "originalFixtureSha256": "b8ce4d1d129946fa2ef8afa0a49cde4df79bce2f1b64f7e6783c32b9b2b97d7e",
+      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-all-residual-capture-v1\\corrected\\captures\\8-143-69-pre.json.gz",
+      "originalCaptureSha256": "12a9a8f6b44aca4a7fccb0fd9100f1c1352aead416f90929222acad98e2f1774",
+      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
+      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+    },
+    {
+      "stem": "ocean-9-285-147",
+      "inputSha256": "c753298adff6b74d210cb9e3d893849409899d4f48743f747847a78f25a393b8",
+      "binaryUnionCallsVerified": 81,
+      "nativeRootSequence": 80,
+      "discardedNonPolygonVertices": 4,
+      "expectedSha256": "74755e67b00bb1af18b916d3af5de26ff5284710e0e0d8a7c39ae6bc3d344b3a",
+      "expectedVertices": 59892,
+      "expectedArea": 61541.482421875,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "74755e67b00bb1af18b916d3af5de26ff5284710e0e0d8a7c39ae6bc3d344b3a"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "74755e67b00bb1af18b916d3af5de26ff5284710e0e0d8a7c39ae6bc3d344b3a"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches normalized native WKB. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "ocean-9-285-147-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "0b41539675354318813ea980b253ee443cc6545e6aa86dac68b01a4b8bc4a0c6",
+      "originalFixture": "ocean-9-285-147-topology.json.gz",
+      "originalFixtureSha256": "9e85a0c0ba7febddff67a190a783acda02398cc168d9b8824f194eaa96b7e232",
+      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-all-residual-capture-v1\\corrected\\captures\\9-285-147-pre.json.gz",
+      "originalCaptureSha256": "c1e179a6d123ec77c8d09ead90701de9a0324406674234499eb51764a28afac3",
+      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
+      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+    },
+    {
+      "stem": "ocean-11-1092-520",
+      "inputSha256": "f14888ecd2f2127a549b65e5cbff98e4d4be9be0fbd286491f6958007d51f8f8",
+      "binaryUnionCallsVerified": 3,
+      "nativeRootSequence": 2,
+      "discardedNonPolygonVertices": 0,
+      "expectedSha256": "ad17ec2e674ed7f0b2d741cbc2b54e447ebe3d9784d5a901feec2d393f5b2d16",
+      "expectedVertices": 13400,
+      "expectedArea": 62416.1328125,
+      "geosVersion": "3.14.1-CAPI-1.20.5",
+      "geosLibrarySha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "geosCoreSha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "stages": [
+        {
+          "stage": "union",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "ad17ec2e674ed7f0b2d741cbc2b54e447ebe3d9784d5a901feec2d393f5b2d16"
+        },
+        {
+          "stage": "actual",
+          "normalizedWkbEqual": true,
+          "normalizedSha256": "ad17ec2e674ed7f0b2d741cbc2b54e447ebe3d9784d5a901feec2d393f5b2d16"
+        }
+      ],
+      "scope": "Expected WKB computed independently by native GEOSUnionPrec_r on captured root operands, followed by the original CascadedPolygonUnion polygon-only extraction. Every prior JTS tree operation independently matches normalized native WKB. Whole-collection GEOS uses a different recipe and is a separate control.",
+      "fixture": "ocean-11-1092-520-fixed-tree-expected.wkb.gz",
+      "fixtureGzipSha256": "37aaefcd936d813da8fad502275a84416e9af45bf012ed9cd7224f1364952f48",
+      "originalFixture": "ocean-11-1092-520-topology.json.gz",
+      "originalFixtureSha256": "768200abe7b8e649c4b9ea59ddb691374ffe55172dc11dd49645b5c4ea037672",
+      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-all-residual-capture-v1\\corrected\\captures\\11-1092-520-pre.json.gz",
+      "originalCaptureSha256": "1c06a2b5c9971743d64f05d7a009a247a1cc2e209de15b7c7ae0f0176ab86a20",
+      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
+      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+    }
+  ],
+  "additionalOceanRootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+}
