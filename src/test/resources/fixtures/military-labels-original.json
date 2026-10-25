@@ -1,0 +1,135 @@
+{
+  "formatVersion": 1,
+  "sourceRevision": "4f2621186acfec33b63ddf636f665623c0fef2dd",
+  "source": "Original native military label FGB plus unmodified original native tiles; not candidate-derived expectations.",
+  "attribution": "U.S. Department of Defense DISDI installations; see config/source-credits.json",
+  "sourceFgbSha256": "cf72100652dea6de262489cb5eeca6af3c7b4996e9463eecb0821051d630da33",
+  "points": [
+    {
+      "fid": 493,
+      "name": "Volk ANGB",
+      "area": 74574560.0,
+      "point4326": [
+        -90.05391317488841,
+        44.23473328150004
+      ],
+      "world32": [
+        1073098615,
+        1557833932
+      ],
+      "tile13": [
+        2046,
+        2971
+      ],
+      "localToExtraJimTile": [
+        185797.93310546875,
+        33365.099609375
+      ],
+      "preparedSourceFid": 606
+    },
+    {
+      "fid": 494,
+      "name": "Hardwood Range",
+      "area": 57265044.0,
+      "point4326": [
+        -90.05391317459531,
+        44.23473328150004
+      ],
+      "world32": [
+        1073098615,
+        1557833932
+      ],
+      "tile13": [
+        2046,
+        2971
+      ],
+      "localToExtraJimTile": [
+        185797.93310546875,
+        33365.099609375
+      ],
+      "preparedSourceFid": 607
+    },
+    {
+      "fid": 600,
+      "name": "Jim Creek",
+      "area": 43894796.0,
+      "point4326": [
+        -121.92280252254224,
+        48.19595968300007
+      ],
+      "world32": [
+        692887955,
+        1489491966
+      ],
+      "tile13": [
+        1321,
+        2840
+      ],
+      "localToExtraJimTile": [
+        148.19677734375,
+        -5.0009765625
+      ],
+      "preparedSourceFid": 719
+    },
+    {
+      "fid": 712,
+      "name": "NG Volkstone",
+      "area": 3427530.25,
+      "point4326": [
+        -79.67219627489388,
+        39.453320552000065
+      ],
+      "world32": [
+        1196957322,
+        1634465377
+      ],
+      "tile13": [
+        2283,
+        3117
+      ],
+      "localToExtraJimTile": [
+        246275.8173828125,
+        70782.79736328125
+      ],
+      "preparedSourceFid": 858
+    },
+    {
+      "fid": 825,
+      "name": "US Naval Base Guantanamo Bay",
+      "area": 116500000.0,
+      "point4326": [
+        -75.16,
+        19.9175
+      ],
+      "preparedSourceFid": 9223372036854775807,
+      "virtualSource": "Original appended UNION ALL exception"
+    }
+  ],
+  "tiles": [
+    {
+      "xyz": [
+        13,
+        1321,
+        2841
+      ],
+      "originalUncompressedTileBase64": "GmN4AgohdXNfbWlsaXRhcnlfaW5zdGFsbGF0aW9uc19wb2x5Z29uKICAARI4GAMiNAmAhQL/BGoAkmH1AwlItR/RAQLdfKgBIL0hgz/jAUOgXq8Bnn6xP4UBlwMX/wQnANH6AQ8="
+    },
+    {
+      "xyz": [
+        13,
+        2046,
+        2971
+      ],
+      "originalUncompressedTileBase64": "GogBeAIKH3VzX21pbGl0YXJ5X2luc3RhbGxhdGlvbnNfbGFiZWwogIABGgRhcmVhGghzaXRlbmFtZSILCglWb2xrIEFOR0IiEAoOSGFyZHdvb2QgUmFuZ2UiBSCUl6cbIgUg4NXHIxIQGAESBAADAQAiBgn4xQGMVRIQGAESBAACAQEiBgn4xQGMVRpOeAIKIXVzX21pbGl0YXJ5X2luc3RhbGxhdGlvbnNfcG9seWdvbiiAgAESIxgDIh8JgIUC/wQ6ANLPAf8ECNVKYOdgF8FUFv8EAgC50AEP"
+    },
+    {
+      "xyz": [
+        13,
+        2283,
+        3117
+      ],
+      "originalUncompressedTileBase64": "GtMCeAIKIXVzX21pbGl0YXJ5X2luc3RhbGxhdGlvbnNfcG9seWdvbiiAgAESpwIYAyKiAgm8MaB46gHeGaYxpAIupgItoAHLASgWkQKgA/cBwgKeD8giqQ7FAeMJog4F/RXfH9QF7gHsAr8LqALBGJIFtwLuA/0DqAaBAaQCAIkwen2GBLEDmg6tDEYt+AHFAqYFrwekA58ErgSdBcAGswe2BqMEDwnmPc9Y6gKCFuIE4gGQBNwCbcoBggIYWI4Inwb2BuYE9QGgA9EJtgmHBKYC6Qm6ArMJ3gOvD4oFvRLECO0BswSfCqYF2QawCL8EngiHA+AEtwe6B58DqgeBDIYK6QGKAtkFiAbnBGFloAOJBOIHywe6CYMFkATzAcgBiwP4AgDZP7wDiwS7A+sKAKEGFAETLQChD4AFwAOKBO4CqhLSA64NuwK4DNsL/hqDCZwX7QEPGpcBeAIKH3VzX21pbGl0YXJ5X2luc3RhbGxhdGlvbnNfbGFiZWwogIABGgRhcmVhGghzaXRlbmFtZSIOCgxORyBWb2xrc3RvbmUiHQobTkcgQ1RDIENhbXAgRGF3c29uLUtpbmd3b29kIgUVKTNRSiIFIOeN1gUSDxgBEgQAAgEAIgUJ6APmfhIQGAESBAADAQEiBgnuHOjFAQ=="
+    }
+  ],
+  "sourceOrderControl": "test-output/military-label-diagnostic-v1/source-order.json"
+}

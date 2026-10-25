@@ -9,6 +9,14 @@ if(!args.includes('--verification')||!args.includes('--output'))throw new Error(
 const output=generatedPath(option('--output'));
 if(!output.endsWith('.html')||fs.existsSync(output)||fs.existsSync(output+'.json'))throw new Error('Use fresh generated HTML/receipt paths');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+function displayOption(name,fallback) {
+  const value=args.includes(name)?option(name):fallback;
+  if(typeof value!=='string'||!value.length||value.length>6000)throw new Error('Invalid gallery display text');
+  return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+const displayTitle=displayOption('--title','RBT comparison');
+const displayScope=displayOption('--scope','Verified comparison images. Consult the accompanying verification receipt for source archives and coverage.');
+const referenceLabel=displayOption('--reference-label','Reference');
 function read(file) {
   file=fs.realpathSync(file);if(fs.statSync(file).size>8*1024*1024)throw new Error('Gallery metadata exceeds 8 MiB');
   const bytes=fs.readFileSync(file);return {file,sha256:digest(bytes),value:JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,''))};
@@ -37,16 +45,16 @@ try {
   await pool.drain();
   const model=JSON.stringify(rows).replaceAll('<','\\u003c');
   const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sweden RBT comparison</title><style>
+<title>${displayTitle}</title><style>
 body{font:15px system-ui,sans-serif;margin:20px;color:#17242c;background:#f4f5f2}h1{font-size:24px;margin:0 0 8px}p{max-width:1050px;line-height:1.5}
 .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}select,button{font:inherit;padding:7px;border:1px solid #8c999c;border-radius:5px;background:white}button{cursor:pointer}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1550px}.map{position:relative;min-width:0}.map img{display:block;width:100%}.caption{padding:6px 0;font-weight:600}
 .overlay{display:none;position:relative;max-width:768px}.overlay img{display:block;width:100%}.overlay .candidate{position:absolute;inset:0}.overlay .line{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid white;box-shadow:0 0 2px black}
 .slider{display:none;max-width:768px;width:100%;margin:12px 0}#metric{font-variant-numeric:tabular-nums}a{color:#175b78;margin-right:15px}table{border-collapse:collapse;margin-top:24px}th,td{padding:7px 12px;border-bottom:1px solid #ccd3d4;text-align:right}th:first-child,td:first-child{text-align:left}@media(max-width:850px){.maps{grid-template-columns:1fr}}
-</style><h1>Original RBT and Planetiler Sweden</h1><p>All 59 base layers; contours excluded on both sides. Original supplied styles and the same terrain raster are used. Every selected viewport is covered by each active source family. The percentage counts perceptually changed pixels (pixelmatch threshold 0.1, antialiasing excluded); it is a diagnostic, not a release acceptance score.</p>
+</style><h1>${displayTitle}</h1><p>${displayScope} The percentage counts perceptually changed pixels (pixelmatch threshold 0.1, antialiasing excluded); it is a diagnostic, not a release acceptance score.</p>
 <div class="controls"><label>Location / zoom <select id="place"></select></label><label>Style <select id="style"></select></label><button id="mode">Compare with slider</button><span id="metric"></span></div>
-<div class="maps" id="maps"><div class="map"><div class="caption">Original RBT</div><img id="reference" alt="Original RBT render"></div><div class="map"><div class="caption">Planetiler candidate</div><img id="candidate" alt="Planetiler render"></div></div>
-<div class="overlay" id="overlay"><img id="under" alt="Original RBT"><img class="candidate" id="over" alt="Candidate"><div class="line" id="line"></div></div><input class="slider" id="slider" type="range" min="0" max="100" value="50" aria-label="Comparison split position">
+<div class="maps" id="maps"><div class="map"><div class="caption">${referenceLabel}</div><img id="reference" alt="${referenceLabel} render"></div><div class="map"><div class="caption">Planetiler candidate</div><img id="candidate" alt="Planetiler render"></div></div>
+<div class="overlay" id="overlay"><img id="under" alt="${referenceLabel}"><img class="candidate" id="over" alt="Candidate"><div class="line" id="line"></div></div><input class="slider" id="slider" type="range" min="0" max="100" value="50" aria-label="Comparison split position">
 <p><a id="refLink">Original PNG</a><a id="candidateLink">Candidate PNG</a><a id="diffLink">Difference PNG</a><a id="overlayLink">Blended PNG</a></p><div id="table"></div>
 <script type="application/json" id="data">${model}</script><script>
 const rows=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id),places=[...new Set(rows.map(r=>r.case+'|'+r.zoom))],styles=[...new Set(rows.map(r=>r.style))];

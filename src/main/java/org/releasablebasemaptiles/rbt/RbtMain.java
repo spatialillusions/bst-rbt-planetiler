@@ -41,6 +41,9 @@ public final class RbtMain {
     String pointGrid=args.getString("point_grid","Point renderer grid: planetiler or experimental tippecanoe","planetiler");
     if(!Set.of("planetiler","tippecanoe").contains(pointGrid))throw new IllegalArgumentException("Unknown point grid mode");
     System.setProperty("rbt.point_grid",pointGrid);
+    String militaryLabels=args.getString("military_labels","Military label fidelity: planetiler or opt-in tippecanoe","planetiler");
+    if(!Set.of("planetiler","tippecanoe").contains(militaryLabels)||militaryLabels.equals("tippecanoe")&&!pointGrid.equals("tippecanoe"))throw new IllegalArgumentException("Original military labels require --point-grid=tippecanoe");
+    System.setProperty("rbt.military_labels",militaryLabels);
     String pointPlacement=args.getString("point_placement","Polygon label placement: planetiler or experimental imposm node-lattice recovery","planetiler");
     if(!Set.of("planetiler","imposm").contains(pointPlacement))throw new IllegalArgumentException("Unknown point placement mode");
     if(pointPlacement.equals("imposm")&&!nodeCoordinates.equals("imposm"))throw new IllegalArgumentException("Imposm point placement requires --node-coordinates=imposm");
@@ -208,6 +211,7 @@ public final class RbtMain {
     manifest.put("pointPlacement",pointPlacement);
     manifest.put("tinyPolygonReduction",tinyPolygons);
     manifest.put("militaryCleaner",militaryCleaner);
+    manifest.put("militaryLabels",militaryLabels);
     if(militaryCleaner.equals("wagyu")) {
       manifest.put("wagyuKernelLock",new ObjectMapper().readTree(Path.of("config/wagyu-kernel.json").toFile()));
       manifest.put("wagyuKernelLockSha256",sha256(Path.of("config/wagyu-kernel.json")));

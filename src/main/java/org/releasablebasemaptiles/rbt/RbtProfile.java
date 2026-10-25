@@ -400,6 +400,8 @@ public final class RbtProfile implements Profile {
       };
       encoded.put(field.getKey(), typed);
     }
+    boolean nativeMilitaryLabels=org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.enabled(id);
+    if(nativeMilitaryLabels&&encoded.containsKey("area"))encoded.put("area",org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.area(attrs.get("area")));
     for (int start = Math.max(layer.minzoom(),minimumOutputZoom); start <= Math.min(layer.maxzoom(),maximumOutputZoom); start++) {
       if (!layer.visible(encoded, start)) continue;
       int end = start;
@@ -427,6 +429,9 @@ public final class RbtProfile implements Profile {
         // layer's actual RBT maximum explicitly rather than relying on that default.
         .setPixelToleranceOverrides(z -> preserveMaximumDetail && z==Math.min(layer.maxzoom(),13)?0:SIMPLIFICATION_PIXELS);
       encoded.forEach(feature::setAttr);
+      // Original unindexed FGB keeps the source's natural increasing FID order.
+      // The sourceless Guantanamo UNION ALL exception follows all installations.
+      if(nativeMilitaryLabels)org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.metadata(feature.getGeometry(),"disdi".equals(source.getSource())?source.id():Long.MAX_VALUE).forEach(feature::setAttr);
       start = end;
     }
   }
@@ -434,12 +439,17 @@ public final class RbtProfile implements Profile {
   public static String classifyWater(String value) { return org.releasablebasemaptiles.rbt.layers.WaterRules.classify(value); }
 
   @Override public Map<String,List<com.onthegomap.planetiler.VectorTile.Feature>> postProcessTileFeatures(com.onthegomap.planetiler.geo.TileCoord tile,Map<String,List<com.onthegomap.planetiler.VectorTile.Feature>> layers) {
-    if(!pointOrder.equals("tippecanoe") && !lineOrder.equals("tippecanoe"))return layers;
+    if(!pointOrder.equals("tippecanoe") && !lineOrder.equals("tippecanoe") && !org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.enabled("us_military_installations_label"))return layers;
     try {
       var result=new java.util.TreeMap<>(layers);
       for(var entry:layers.entrySet()) {
         String geometry=contract.layer(entry.getKey()).geometry();
-        if(geometry.equals("point") && pointOrder.equals("tippecanoe"))result.put(entry.getKey(),org.releasablebasemaptiles.rbt.geometry.PointOrder.sort(entry.getValue(),tile));
+        if(geometry.equals("point")) {
+          if(org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.enabled(entry.getKey()))result.put(entry.getKey(),pointOrder.equals("tippecanoe")?
+            org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.sortAndFilter(entry.getValue(),tile):
+            org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.filter(entry.getValue(),tile));
+          else if(pointOrder.equals("tippecanoe"))result.put(entry.getKey(),org.releasablebasemaptiles.rbt.geometry.PointOrder.sort(entry.getValue(),tile));
+        }
         if(geometry.equals("linestring") && lineOrder.equals("tippecanoe"))result.put(entry.getKey(),org.releasablebasemaptiles.rbt.geometry.LineOrder.sort(entry.getValue()));
       }
       return result;

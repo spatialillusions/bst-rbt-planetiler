@@ -1,5 +1,7 @@
 # Original military polygon cleanup: implementation and verification
 
+**Later complete-family result:** [Military label/family qualification](military-labels-and-family-qualification.md) now closes WK-06: all **18,906 polygons + 4,484 labels** match the original with exact carriers/sequence, and all 35 military-only five-style PNG pairs are byte-identical. Both build suites pass 261 tests. Earlier label residuals below describe the preserved polygon-only checkpoint; source/controller and broader US/scale adoption remain open.
+
 25 October 2026. The opt-in original Wagyu backend closes the tested military polygon geometry gap: **all 18,906 original polygon instances match**, with no previously matching instances lost from the old baseline, raw pilot or parent-clipped JTS pilot. Complete QA passes **18,919 tiles / 23,391 instances / zero errors**. Labels, raw FileGDB ingestion, managed-controller adoption, broader US visual/context tests and Europe/planet admission remain open. This continues [the clipping/build handover](military-clipping-and-build-handover.md), MC-05; it does not adopt the pilot as the default.
 
 ## Why cleanup needed an original kernel
@@ -62,7 +64,7 @@ The complete **131 Python tests** and **50 Node tests** also pass, with zero ski
 - [x] **WK-03:** Add opt-in shared-pool backend, integer WKB transport, identity/budget/failure checks and actual concurrent lifecycle tests.
 - [x] **WK-04:** Correct singleton/coalesced cleanup condition; both isolated and standard Maven suites pass 254 tests. Retain failed v34 test setup/exception controls and intermediate v21's complete losses.
 - [x] **WK-05:** Run complete family QA and native/baseline/raw/JTS comparisons. All 18,906 polygons match; all old matches and both disabled/JTS archive payloads are preserved.
-- [ ] **WK-06:** Resolve label parity independently: original has 4,484 labels, candidate 4,485; original area carriers are 2,118 integer + 2,366 float, candidate uses double. Exact original numeric values/positions are retained; raw-buffer eligibility and coincident-feature sequence still need original controls. Keep strict and numeric-value comparisons separate.
+- [x] **WK-06:** [Complete original label qualification](military-labels-and-family-qualification.md) restores the 2,118 integer/2,366 float carriers, removes the extra raw-buffer occurrence and reproduces original coincident source order. All 4,484 strict original labels and sequences now match; complete family/data/style controls pass.
 - [ ] **WK-07:** Qualify raw FileGDB/GDAL-compatible source preparation and explicit controller/signature/capability support before adopting this backend in managed builds. Never bypass a frozen profile/source/helper check.
 - [ ] **WK-08:** Complete broader identical-input US/style/context and largest-task/memory gates from [US verification](us-regression-and-large-area-verification.md), then [country-to-planet validation](country-to-planet-validation.md). Sweden has no qualifying US military inputs; its earlier success does not establish these gates.
 

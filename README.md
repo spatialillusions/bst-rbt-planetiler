@@ -20,7 +20,7 @@ Run `scripts/Test-Repository.ps1` after provisioning the pinned portable toolcha
 
 SDK renderer changes also have a [qualified isolated overlay and standard Maven build recipe](development-docs/military-clipping-and-build-handover.md). Maven uses explicit source roots, a bounded test heap and optional `rbt.build.directory` for fresh output outside `target`; original artifacts remain available for comparisons.
 
-The opt-in [original Wagyu cleanup backend](development-docs/military-wagyu-operations.md) now matches all 18,906 original military polygons in the complete prepared-source control. It shares the bounded native worker pool. Label, raw-source and broader US/scale acceptance remain open.
+The opt-in [complete military-family qualification](development-docs/military-labels-and-family-qualification.md) now matches all 18,906 original polygons and 4,484 labels, including numeric carriers and feature order. All 35 military-only image pairs are byte-identical across the five supplied styles. It shares the bounded native worker pool; raw-source/controller adoption and broader US/scale acceptance remain open.
 
 Java is shared with `bst-rbt-vectorvector`: Eclipse Temurin **25.0.4.1+1** is installed
 account-wide at `%LOCALAPPDATA%\Programs\Eclipse Adoptium\jdk-25.0.4.1+1`.

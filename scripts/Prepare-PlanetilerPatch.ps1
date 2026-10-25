@@ -29,6 +29,13 @@ foreach ($file in $manifest.files) {
     if ($file.path -notlike '*.java') { continue }
     $text = [IO.File]::ReadAllText($source).Replace("`r`n", "`n")
     if ($file.path -like '*/VectorTile.java') {
+        $text = Replace-ExactlyOnce $text '          case Long longValue -> tileValue.setSintValue(longValue);' @'
+          case Long longValue -> {
+            if (org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.enabled(layerName) && longValue >= 0)
+              tileValue.setIntValue(longValue);
+            else tileValue.setSintValue(longValue);
+          }
+'@
         $text = Replace-ExactlyOnce $text '  private static Geometry decodeCommands(GeometryType geomType, int[] commands, double SCALE) throws GeometryException {' @'
   private static Geometry decodeCommands(GeometryType geomType, int[] commands, double SCALE) throws GeometryException {
     return decodeCommands(geomType, commands, SCALE, false);
