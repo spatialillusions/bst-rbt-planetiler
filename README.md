@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+[C: versus D: storage measurements](development-docs/c-vs-d-storage-performance.md) favor C: for a future temporary node store: about 174k versus 88k IOPS in repeated queued 4-KiB reads. D: shows large variability and a low short write result. All follow-up checks and full source hashes pass; no production paths change. Per-volume scratch admission, actual Java lookup replay and the cache-aware memory policy remain gates before a new large build.
+
 [Untagged OSM point processing](development-docs/untagged-osm-node-dispatch.md) now avoids unused tag copying and layer dispatch while retaining all way-coordinate nodes. Isolated and standard Maven builds each pass 281 tests and three actual archive comparisons with identical complete bytes. Representative regional performance/adoption remain pending.
 
 [Measured filter optimization](development-docs/europe-cpu-profile-and-filter-optimization.md) preserves all 1,186,905 baseline predicate results and actual synthetic archive bytes, with 279 isolated Java tests passing. It targets a CPU hotspot found before the Europe baseline was stopped. Broader adoption and whole-build timing remain separate checks.

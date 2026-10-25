@@ -1,5 +1,7 @@
 # Planetiler RBT implementation handover
 
+**Storage experiment complete:** [C: versus D: measurements and handover](c-vs-d-storage-performance.md) record 18 successful follow-up cases, full unchanged node hashes and 138 frozen evidence snapshots. C: is faster in these tests; D: varies sharply. Keep geodata/publication on D: and qualify opt-in C: scratch, per-volume reservation and actual Java lookup replay before production adoption. The mapped-cache resource-policy gate remains open.
+
 **Point-processing progress:** [ND-01 through ND-07](untagged-osm-node-dispatch.md) adds an OSM-point fast path with 281 passing tests and complete byte conservation in three actual archive pairs in both isolated and standard Maven builds. Referenced untagged PBF vertices remain available for geometry. Real-region adoption remains open. Stock sparsearray v2 records a separate explicit-GC phase, then stops at the existing physical-availability guard; the [versioned cache-aware policy plan](windows-mapped-cache-resource-policy.md) is the next admission gate.
 
 **Latest measured result:** [Both stock trials are now terminal](stock-planetiler-large-build-investigation.md). Sparsearray uses exactly 47.27 GB rather than array's 113.65 GB and reaches roughly 50M ways with late rates of 42k-47k/s. The 8-GiB physical-availability guard ends it while private commitment remains far below its cap. All source pins are intact, partial files/diagnostics retained and no full Europe archive accepted. Earlier live-run observations below are historical.
