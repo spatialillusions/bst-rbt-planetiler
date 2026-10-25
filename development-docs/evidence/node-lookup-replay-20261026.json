@@ -1,0 +1,3972 @@
+{
+  "kind": "actual-sdk-node-getter-and-real-road-reference-replay-v1",
+  "status": "pass",
+  "createdUtc": "2026-10-25T23:17:23.600082+00:00",
+  "previousGoalTurnClassification": "progress: qualified approved cache-aware launcher committed",
+  "sourceRuntimePinsVerified": [
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\qualify.py",
+      "bytes": 4999,
+      "sha256": "3e7ad8972013dd9eddeec13ddcff650381f9d3514b52584e4ba0c5faf01d1f4f"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_index_v1.py",
+      "bytes": 5002,
+      "sha256": "9e3a512f8ee5f1c35eec5fc032f488d1175752fa1e19acaa40fa07eb59bb3a35"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayFixturesV1.java",
+      "bytes": 3962,
+      "sha256": "d55df5418b1a9a74595161eb307f0416863ab8cf37e04c5bb2132e2c3c3f1664"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayRunV1.java",
+      "bytes": 1803,
+      "sha256": "eee564d997f2efd2b614f05867fdafcd614033f6f88366defef24b22d657a70f"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\ReadonlyNodeReplayV1.java",
+      "bytes": 7956,
+      "sha256": "ed33e3495f2aa11f9b7916cb126af038fc2b52e7617197a621f05dd67ae4466d"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\sdk-class-pins.json",
+      "bytes": 1052,
+      "sha256": "b9b33a6bda2a053221f6705940db3bf8d2af3ecaacfb4b9fb23e9f256fdc4a67"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+      "bytes": 92580884,
+      "sha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
+    },
+    {
+      "path": "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+      "bytes": 50304,
+      "sha256": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-node-replay-index-v1.py",
+      "bytes": 5196,
+      "sha256": "2ecfb115a89a82418af15fa585359a5d962b53af452996c87c8129a50963acc7"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mapped_residency_v1.py",
+      "bytes": 17506,
+      "sha256": "dcb165707a18a955fedb56af6f7fb141cf5d5b0f78ee2d9f234956cf01946fe0"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-store-conservation-v1\\request.json",
+      "bytes": 6088,
+      "sha256": "5c341ecab530540bf2493d20b05a1310b2e22339621bceb1e569f3125bac15c4"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-store-conservation-v1\\result.json",
+      "bytes": 5146,
+      "sha256": "b69d636c65c5346f06046de6b860ca8256d274d709b64b849206aa9d44f40d83"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-qualification-v1\\result.json",
+      "bytes": 36173,
+      "sha256": "c0879cc464be9cff3344efb911ef19129362a25212f166248d24ee4f6937dfbd"
+    },
+    {
+      "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-actual-v3\\run.py",
+      "bytes": 8981,
+      "sha256": "193d5561ddba0eb8de3411328877263ba015bc6ce5683904d8a4bfe7b862cbc4"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_oracle_v1.py",
+      "bytes": 3032,
+      "sha256": "b40b238c24a6454827839b7e62daec11c2314f97f89a10e30e8d3357b3c66a6a"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayBenchV1.java",
+      "bytes": 4489,
+      "sha256": "296ca0c08b7d43aa7544df76ec9632a29e471aeb6550e31a54bd5bfc46e45ee9"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-road-trace-v1\\result.json",
+      "bytes": 1431,
+      "sha256": "7e9ce1e10fe190b5739955a603f89fadd82c4844d3bcfdb14f9cf931058e8220"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-full-index-v1\\manifest.json",
+      "bytes": 14180,
+      "sha256": "eff62a38381ba133180069289b13f00435d753327d97d6a0bffe699bd86226fd"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py",
+      "bytes": 6222,
+      "sha256": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py",
+      "bytes": 2378,
+      "sha256": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py",
+      "bytes": 4060,
+      "sha256": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py",
+      "bytes": 2204,
+      "sha256": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "bytes": 93184,
+      "sha256": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-building-shards.py",
+      "bytes": 15926,
+      "sha256": "3020e8b3f28844cf0bd84b0bdf198d31b903d66896c067c5b19c252bc17daf23"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py",
+      "bytes": 11374,
+      "sha256": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Run-Rbt.ps1",
+      "bytes": 2821,
+      "sha256": "2380a94bcf33021b4d6aae208e71cd1520b5d3922bc9edde20698ee0740409e5"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Measure-Rbt.ps1",
+      "bytes": 6298,
+      "sha256": "f575c968cf4b915bae723ae986c757373cbc1d3a8707cec7559419a1c438fde1"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Use-Toolchain.ps1",
+      "bytes": 1435,
+      "sha256": "bf4ba5d995d88d947aecbb1bb58bea81719c0d989e7d074300b62508a300bad8"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-global-places.py",
+      "bytes": 9348,
+      "sha256": "3bad12c5320805aaa46c6bbd0dcd26476d1efd5336c4914d57a1abe986eb41b1"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-base-osm.py",
+      "bytes": 11266,
+      "sha256": "a397b466c4a212c829a7e738474621130d3e8931c18cbfa3d0221a542f2b200e"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json",
+      "bytes": 71442,
+      "sha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json",
+      "bytes": 1333,
+      "sha256": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json",
+      "bytes": 1882,
+      "sha256": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock",
+      "bytes": 13168,
+      "sha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\auxiliary-sources.json",
+      "bytes": 436483,
+      "sha256": "97d3ccb56ee0efc9ae3a9e3f1db0c7e212922f389c9557ba6c2160c98309bbde"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\work\\frozen-profile.jar",
+      "bytes": 352600,
+      "sha256": "de890d0a1863816a3d999c6f08b4e440efc1fb8aa40bd9bef452ad6b86163715"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\building-shards\\global-buildings\\plan.json",
+      "bytes": 421011,
+      "sha256": "2d66c275b6c602d37594147adf5785d0487553e8920c0fba9e0093e3fc3a841c"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py",
+      "bytes": 838,
+      "sha256": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\Resolve-SharedJava.ps1",
+      "bytes": 770,
+      "sha256": "5baa6bb5f8872ee9e703cf14c79003d1ad55aea670daa1be9de2ca9d0df400a7"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\prepared\\overture-inputs\\global\\manifest.json",
+      "bytes": 294840,
+      "sha256": "a7467ce4e861286debb33d8e6688da069c03b8f7bacfece6bb7692ecd61af176"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\native-geodesic-windows.json",
+      "bytes": 593,
+      "sha256": "2ad1df4535eb135940b2a567b6b3b68bb25ced58fa9488e27d2489ca9f1fa3cb"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\proj_9.dll",
+      "bytes": 3730944,
+      "sha256": "10e11fa329a8ac47ef3c71d35e7988f994abc532a608ac608d43d992bd2394d4"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\include\\geodesic.h",
+      "bytes": 40145,
+      "sha256": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_node_replay_index_v1.py",
+      "bytes": 5033,
+      "sha256": "cfd05473404c4aba11e236b376871c777d606c2b55219c2df61c1699b20eba35"
+    },
+    {
+      "path": "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_node_replay_oracle_v1.py",
+      "bytes": 3304,
+      "sha256": "7f00b5a8fa4579d196af2e937f86cc2e000b78ad2a98248ebf6f89fb688b014e"
+    }
+  ],
+  "legacyGlobalBuildingPinsVerified": 21,
+  "originalSdkFixtureQualification": {
+    "status": "pass",
+    "pins": {
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\qualify.py": "3e7ad8972013dd9eddeec13ddcff650381f9d3514b52584e4ba0c5faf01d1f4f",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_index_v1.py": "9e3a512f8ee5f1c35eec5fc032f488d1175752fa1e19acaa40fa07eb59bb3a35",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayFixturesV1.java": "d55df5418b1a9a74595161eb307f0416863ab8cf37e04c5bb2132e2c3c3f1664",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayRunV1.java": "eee564d997f2efd2b614f05867fdafcd614033f6f88366defef24b22d657a70f",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\ReadonlyNodeReplayV1.java": "ed33e3495f2aa11f9b7916cb126af038fc2b52e7617197a621f05dd67ae4466d",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\sdk-class-pins.json": "b9b33a6bda2a053221f6705940db3bf8d2af3ecaacfb4b9fb23e9f256fdc4a67",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b"
+    },
+    "indexes": [
+      {
+        "fixture": "low",
+        "originalSdkIndexFilesIdentical": [
+          {
+            "name": "sorted",
+            "bytes": 40,
+            "sha256": "d8c91fbf933b3ffa997db93f7fe8adb96e4dd178c5d0408dd931ca94c5489205"
+          },
+          {
+            "name": "sparse",
+            "bytes": 40,
+            "sha256": "a0c82abdd1ef203abe33d1d2362682eb68cd605b29471fd6695cb6aaee16d55d"
+          },
+          {
+            "name": "pads",
+            "bytes": 5,
+            "sha256": "957b88b12730e646e0f33d3618b77dfa579e8231e3c59c7104be7165611c8027"
+          }
+        ],
+        "parts": [
+          {
+            "bucket": 0,
+            "groupStart": 0,
+            "groups": 5,
+            "nodeStart": 0,
+            "nodes": 9,
+            "sparseStart": 0,
+            "sparseEnd": 514,
+            "occupiedGroups": 4,
+            "minimumNodeId": 1,
+            "maximumNodeId": 1024,
+            "keyStreamSha256": "eb444dbd5dc5337556c321110afb481dec5379b8c80af7c50c0ef565f590714d",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\0\\sorted.bin",
+                "bytes": 40,
+                "sha256": "d8c91fbf933b3ffa997db93f7fe8adb96e4dd178c5d0408dd931ca94c5489205"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\0\\sparse.bin",
+                "bytes": 40,
+                "sha256": "a0c82abdd1ef203abe33d1d2362682eb68cd605b29471fd6695cb6aaee16d55d"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\0\\pads.bin",
+                "bytes": 5,
+                "sha256": "957b88b12730e646e0f33d3618b77dfa579e8231e3c59c7104be7165611c8027"
+              }
+            }
+          },
+          {
+            "bucket": 1,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\1\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\1\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\1\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 2,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\2\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\2\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\2\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 3,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\3\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\3\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\3\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 4,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\4\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\4\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\4\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 5,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\5\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\5\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\5\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 6,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\6\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\6\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\6\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 7,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\7\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\7\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\7\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 8,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\8\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\8\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\8\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 9,
+            "groupStart": 5,
+            "groups": 0,
+            "nodeStart": 9,
+            "nodes": 0,
+            "sparseStart": 514,
+            "sparseEnd": 514,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\9\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\9\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\parts\\9\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "fixture": "high",
+        "originalSdkIndexFilesIdentical": [
+          {
+            "name": "sorted",
+            "bytes": 134217744,
+            "sha256": "0faa016d906b8eb3dfcd65193b48c099909479384fd0ef6c2bf5d6cd985e4c26"
+          },
+          {
+            "name": "sparse",
+            "bytes": 134217744,
+            "sha256": "6016c63edbbb85229b2c691e5fb3bb5b4d06003283b4788307024f08438d26f5"
+          },
+          {
+            "name": "pads",
+            "bytes": 16777218,
+            "sha256": "2de1ca10c031dd0c2a28be6fc300719f52ed1fdbf8bad8923e7796198fa67bde"
+          }
+        ],
+        "parts": [
+          {
+            "bucket": 0,
+            "groupStart": 0,
+            "groups": 8388608,
+            "nodeStart": 0,
+            "nodes": 4,
+            "sparseStart": 0,
+            "sparseEnd": 257,
+            "occupiedGroups": 3,
+            "minimumNodeId": 1,
+            "maximumNodeId": 2147483647,
+            "keyStreamSha256": "4ea657b5195a57a044ac819f854ba1b48b7916392128bfb52526a60677faf35c",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\0\\sorted.bin",
+                "bytes": 67108864,
+                "sha256": "2be8d7df125e3736774097251e2875f2ee1239d853b059b945e5b82399edb792"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\0\\sparse.bin",
+                "bytes": 67108864,
+                "sha256": "09051a47286d744bb7d1da1adabb3455f9f98600af5369d909075bbd07897ed7"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\0\\pads.bin",
+                "bytes": 8388608,
+                "sha256": "344947ff241faec0296cb7ac8a6400613b1718311b0a12100ff235581a14f980"
+              }
+            }
+          },
+          {
+            "bucket": 1,
+            "groupStart": 8388608,
+            "groups": 2,
+            "nodeStart": 4,
+            "nodes": 3,
+            "sparseStart": 257,
+            "sparseEnd": 260,
+            "occupiedGroups": 2,
+            "minimumNodeId": 2147483648,
+            "maximumNodeId": 2147483906,
+            "keyStreamSha256": "1aa0f204c1a3a8693cb4e87a9808efa9670315b237318fa4d245867a9c6f4b0f",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\1\\sorted.bin",
+                "bytes": 16,
+                "sha256": "eb1cb365d4a1f1caafcfd6c6d0bb118264561e1a016ae6201c18a44885d29cf7"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\1\\sparse.bin",
+                "bytes": 16,
+                "sha256": "314c6ec7ca2f5318924eef0d961e7bffa487bcaa2979898a82f69b5b2bbfd647"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\1\\pads.bin",
+                "bytes": 2,
+                "sha256": "fcf0a6c700dd13e274b6fba8deea8dd9b26e4eedde3495717cac8408c9c5177f"
+              }
+            }
+          },
+          {
+            "bucket": 2,
+            "groupStart": 8388610,
+            "groups": 8388608,
+            "nodeStart": 7,
+            "nodes": 1,
+            "sparseStart": 260,
+            "sparseEnd": 261,
+            "occupiedGroups": 1,
+            "minimumNodeId": 4294967554,
+            "maximumNodeId": 4294967554,
+            "keyStreamSha256": "6b0271f8cc97121c9e25e8c731f47c941b487c583f5fe15498a4c6f1994af299",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\2\\sorted.bin",
+                "bytes": 67108864,
+                "sha256": "ae9ab2935b6f610730a8d9e66c3bd37ed1d18b2bab1a2c494c9b85afb1194319"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\2\\sparse.bin",
+                "bytes": 67108864,
+                "sha256": "b3fb6cf2b70bb087d8553067ae1965e9c42c774b19103d9e9068b177f0cdf5af"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\2\\pads.bin",
+                "bytes": 8388608,
+                "sha256": "854edd4e82fb2fcf0dbaa5c21f28cd6f1e14b6bd2d91cfa53a875b9f9c9bffe2"
+              }
+            }
+          },
+          {
+            "bucket": 3,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\3\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\3\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\3\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 4,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\4\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\4\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\4\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 5,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\5\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\5\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\5\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 6,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\6\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\6\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\6\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 7,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\7\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\7\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\7\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 8,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\8\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\8\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\8\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          },
+          {
+            "bucket": 9,
+            "groupStart": 16777218,
+            "groups": 0,
+            "nodeStart": 8,
+            "nodes": 0,
+            "sparseStart": 261,
+            "sparseEnd": 261,
+            "occupiedGroups": 0,
+            "minimumNodeId": null,
+            "maximumNodeId": null,
+            "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "sorted": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\9\\sorted.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "sparse": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\9\\sparse.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "pads": {
+                "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\parts\\9\\pads.bin",
+                "bytes": 0,
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "replay": {
+      "status": "pass",
+      "cases": [
+        {
+          "fixture": "low",
+          "store": "sortedtable",
+          "missing": 1094,
+          "checked": 1103
+        },
+        {
+          "fixture": "low",
+          "store": "sparsearray",
+          "missing": 1094,
+          "checked": 1103
+        },
+        {
+          "fixture": "low",
+          "store": "array",
+          "missing": 1094,
+          "checked": 1103
+        },
+        {
+          "fixture": "high",
+          "store": "sortedtable",
+          "missing": 13,
+          "checked": 21
+        },
+        {
+          "fixture": "high",
+          "store": "sparsearray",
+          "missing": 13,
+          "checked": 21
+        }
+      ]
+    },
+    "originalInputPins": {
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\fixtures.json": "4139aca58145fcfe6b4186ab785adec54cb3964a36dbe39815df6a396a54f88f",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sparse.bin": "b18df7d9c973ef5a105afe6eea79ef577e1600bc5cd29e0172ddc4aaaa6fd93e",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-array.bin": "d4eac4e49e0f3c7a563abec2d53551eead3e37a5559a3302453db5e5e63e74d3",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sparse.bin": "b826a259a75e822d17756bae6560fe6b8fb8b6c2489f1f8943d22ee2b025f268",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\expected-indexes\\pads.bin": "2de1ca10c031dd0c2a28be6fc300719f52ed1fdbf8bad8923e7796198fa67bde",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\expected-indexes\\sorted.bin": "0faa016d906b8eb3dfcd65193b48c099909479384fd0ef6c2bf5d6cd985e4c26",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\expected-indexes\\sparse.bin": "6016c63edbbb85229b2c691e5fb3bb5b4d06003283b4788307024f08438d26f5",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-0": "4ea657b5195a57a044ac819f854ba1b48b7916392128bfb52526a60677faf35c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-1": "1aa0f204c1a3a8693cb4e87a9808efa9670315b237318fa4d245867a9c6f4b0f",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-2": "6b0271f8cc97121c9e25e8c731f47c941b487c583f5fe15498a4c6f1994af299",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-5": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-6": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-7": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-8": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\keys-9": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\high\\source-sorted\\values": "9511ad22db72c676c56da38ea58c9e5973d5ccaac7fc93df56b54d26f94dd4a8",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\expected-indexes\\pads.bin": "957b88b12730e646e0f33d3618b77dfa579e8231e3c59c7104be7165611c8027",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\expected-indexes\\sorted.bin": "d8c91fbf933b3ffa997db93f7fe8adb96e4dd178c5d0408dd931ca94c5489205",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\expected-indexes\\sparse.bin": "a0c82abdd1ef203abe33d1d2362682eb68cd605b29471fd6695cb6aaee16d55d",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-0": "eb444dbd5dc5337556c321110afb481dec5379b8c80af7c50c0ef565f590714d",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-5": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-6": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-7": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-8": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\keys-9": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-qualification-v1\\fixtures\\low\\source-sorted\\values": "9f3204a26992029be75a71ddfb2bb24358346b9742ae2197a9eaf04e2213fea1"
+    },
+    "sourcePinsUnchanged": true
+  },
+  "fullIndexReconstruction": {
+    "status": "pass",
+    "startedUtc": "2026-10-25T22:16:18.276482+00:00",
+    "pins": {
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-node-replay-index-v1.py": "2ecfb115a89a82418af15fa585359a5d962b53af452996c87c8129a50963acc7",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_index_v1.py": "9e3a512f8ee5f1c35eec5fc032f488d1175752fa1e19acaa40fa07eb59bb3a35",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mapped_residency_v1.py": "dcb165707a18a955fedb56af6f7fb141cf5d5b0f78ee2d9f234956cf01946fe0",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-store-conservation-v1\\request.json": "5c341ecab530540bf2493d20b05a1310b2e22339621bceb1e569f3125bac15c4",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-store-conservation-v1\\result.json": "b69d636c65c5346f06046de6b860ca8256d274d709b64b849206aa9d44f40d83",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-qualification-v1\\result.json": "c0879cc464be9cff3344efb911ef19129362a25212f166248d24ee4f6937dfbd"
+    },
+    "workers": 4,
+    "sourceSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+    "scope": "Dense SDK index metadata from same-source conserved node IDs; no coordinate conversion or tile acceptance",
+    "nodes": 4064170411,
+    "groups": 55478140,
+    "maximumNodeId": 14202403651,
+    "parts": [
+      {
+        "bucket": 0,
+        "groupStart": 0,
+        "groups": 8388608,
+        "nodeStart": 0,
+        "nodes": 762840106,
+        "sparseStart": 0,
+        "sparseEnd": 1419711101,
+        "occupiedGroups": 6815989,
+        "minimumNodeId": 1,
+        "maximumNodeId": 2147483646,
+        "keyStreamSha256": "9759757f80deb50aa31ceb3a3e1a0a717eb61d07ff156d18ef59fcb4242875c4",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-0\\sorted.bin",
+            "bytes": 67108864,
+            "sha256": "8869a7a6e708fd37f36e6243c5f44e941aadfe62ce7b454d9845bd0a68e50d34"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-0\\sparse.bin",
+            "bytes": 67108864,
+            "sha256": "a90d754d13c5d0f618246158c825a3531d5ac5b7ecfc4697497f601f82b1a6d3"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-0\\pads.bin",
+            "bytes": 8388608,
+            "sha256": "90ae94fe23719e874947f61aff1facf8df56a46c1f0a5096339ce105ac6bbb87"
+          }
+        }
+      },
+      {
+        "bucket": 1,
+        "groupStart": 8388608,
+        "groups": 8388608,
+        "nodeStart": 762840106,
+        "nodes": 879246675,
+        "sparseStart": 1419711101,
+        "sparseEnd": 2663485339,
+        "occupiedGroups": 6615125,
+        "minimumNodeId": 2147483648,
+        "maximumNodeId": 4294967294,
+        "keyStreamSha256": "d50da86ef8a7ffebdb858fc95420f9f77483015ed065ee22f01cc99e5c0a50c7",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-1\\sorted.bin",
+            "bytes": 67108864,
+            "sha256": "afaef129abea65891a92c5e496ae0bd35f0dd718d344a6c843b3b4724aa0addb"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-1\\sparse.bin",
+            "bytes": 67108864,
+            "sha256": "1ac4a1f5f01b3db6fe7369b42bf6a7a28047a24fafe6579d1e919c28a0f2b36b"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-1\\pads.bin",
+            "bytes": 8388608,
+            "sha256": "466a5820bad29d3286163e5d5bf177f31e53815e30e0fd370a45a7691b66f30b"
+          }
+        }
+      },
+      {
+        "bucket": 2,
+        "groupStart": 16777216,
+        "groups": 8388608,
+        "nodeStart": 1642086781,
+        "nodes": 576750698,
+        "sparseStart": 2663485339,
+        "sparseEnd": 3485878482,
+        "occupiedGroups": 5509912,
+        "minimumNodeId": 4294967296,
+        "maximumNodeId": 6442450943,
+        "keyStreamSha256": "21ee6c14ab0739794a0a9274ee8aacddd3156e80faa6e89fd977b518c41202df",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-2\\sorted.bin",
+            "bytes": 67108864,
+            "sha256": "58b54027596f8e03ab0e802e9ab0e2fa4199d4a2a6c80a6aaededc8d94fe909b"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-2\\sparse.bin",
+            "bytes": 67108864,
+            "sha256": "5525419256bc8e23ae6da9e31adb7c5737b814e8272a6ddb5dc03b5ea1d8e01e"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-2\\pads.bin",
+            "bytes": 8388608,
+            "sha256": "2d9d4bb17c917affe4b18ad5aafdf3ecc52455b7a7366c2aacaf800eaf7ca724"
+          }
+        }
+      },
+      {
+        "bucket": 3,
+        "groupStart": 25165824,
+        "groups": 8388608,
+        "nodeStart": 2218837479,
+        "nodes": 524363696,
+        "sparseStart": 3485878482,
+        "sparseEnd": 4198240643,
+        "occupiedGroups": 4821763,
+        "minimumNodeId": 6442450944,
+        "maximumNodeId": 8589934591,
+        "keyStreamSha256": "5eb77c7bb988e8f5525af0aa069af8961ddc4e9b89e14c7e31ce19104061b219",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-3\\sorted.bin",
+            "bytes": 67108864,
+            "sha256": "bed718d437f17fb6f2807546f3a76384db85646474741b4e70a2e6bf379f9ec9"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-3\\sparse.bin",
+            "bytes": 67108864,
+            "sha256": "f8ca255e86a7a2eb3d82a93a21164aa36c28b834421287c4546c9fbacc407f23"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-3\\pads.bin",
+            "bytes": 8388608,
+            "sha256": "68ec906c8151231d3ed2a7eeb1dab2964e0f65f56466fd3da1889288822fed8e"
+          }
+        }
+      },
+      {
+        "bucket": 4,
+        "groupStart": 33554432,
+        "groups": 8388607,
+        "nodeStart": 2743201175,
+        "nodes": 486957687,
+        "sparseStart": 4198240643,
+        "sparseEnd": 4839117055,
+        "occupiedGroups": 4237053,
+        "minimumNodeId": 8589934592,
+        "maximumNodeId": 10737417904,
+        "keyStreamSha256": "79c24c945f9991ef77734a7ab8bfab3b337db018ad82cc4309ccd675e4f53634",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-4\\sorted.bin",
+            "bytes": 67108856,
+            "sha256": "69a3de1eb7bd63368b9f87aa8346360958eb8265f2c08458f7d9181665e62f96"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-4\\sparse.bin",
+            "bytes": 67108856,
+            "sha256": "bfaf4189a0ad2078f674291d13caccac71ffb5c7bc11527d986aa8dd4550abd7"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-4\\pads.bin",
+            "bytes": 8388607,
+            "sha256": "e9010148feece695ceafdb21dbe1b77e79c4fb6303057c99182511607536dcfd"
+          }
+        }
+      },
+      {
+        "bucket": 5,
+        "groupStart": 41943039,
+        "groups": 8388608,
+        "nodeStart": 3230158862,
+        "nodes": 531133198,
+        "sparseStart": 4839117055,
+        "sparseEnd": 5517558633,
+        "occupiedGroups": 4245512,
+        "minimumNodeId": 10737419377,
+        "maximumNodeId": 12884901511,
+        "keyStreamSha256": "1d4160575ba2abf1d27a6cb63b9e5c6f99635f3d24f33efca259e5a402718adf",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-5\\sorted.bin",
+            "bytes": 67108864,
+            "sha256": "1778a9c0123621cf3cd3c9c551fce2aa961a8d4b8e96702474ee63361d355491"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-5\\sparse.bin",
+            "bytes": 67108864,
+            "sha256": "663ef6630b769d1ebbbb98404204e4f44dccd52fa4e1376bdda915b1157f64c3"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-5\\pads.bin",
+            "bytes": 8388608,
+            "sha256": "1ca2b6ab02eb4a5e1a0fbe3d438e9739e0a1e3161cbe30ec68274412bf857ce8"
+          }
+        }
+      },
+      {
+        "bucket": 6,
+        "groupStart": 50331647,
+        "groups": 5146493,
+        "nodeStart": 3761292060,
+        "nodes": 302878351,
+        "sparseStart": 5517558633,
+        "sparseEnd": 5908175718,
+        "occupiedGroups": 2541146,
+        "minimumNodeId": 12884902618,
+        "maximumNodeId": 14202403651,
+        "keyStreamSha256": "5aaa9cb78d28d3a62e68e21e437b4d4f6757d2fb947db4d3e215248af38851dc",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-6\\sorted.bin",
+            "bytes": 41171944,
+            "sha256": "6cae0ff8cbe07fe713cbdbe7eec8649dc6ca0a462650127845ef90a21c993b65"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-6\\sparse.bin",
+            "bytes": 41171944,
+            "sha256": "b2b5f6ad717f11f2846cd045e4f3df47f4c28381827caa9519e31b6119f780b4"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-6\\pads.bin",
+            "bytes": 5146493,
+            "sha256": "986c540c4611e3477f40a5dfc789365848cf773a2f46d1e4182de6d1a1d01b17"
+          }
+        }
+      },
+      {
+        "bucket": 7,
+        "groupStart": 55478140,
+        "groups": 0,
+        "nodeStart": 4064170411,
+        "nodes": 0,
+        "sparseStart": 5908175718,
+        "sparseEnd": 5908175718,
+        "occupiedGroups": 0,
+        "minimumNodeId": null,
+        "maximumNodeId": null,
+        "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-7\\sorted.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-7\\sparse.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-7\\pads.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "bucket": 8,
+        "groupStart": 55478140,
+        "groups": 0,
+        "nodeStart": 4064170411,
+        "nodes": 0,
+        "sparseStart": 5908175718,
+        "sparseEnd": 5908175718,
+        "occupiedGroups": 0,
+        "minimumNodeId": null,
+        "maximumNodeId": null,
+        "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-8\\sorted.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-8\\sparse.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-8\\pads.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      {
+        "bucket": 9,
+        "groupStart": 55478140,
+        "groups": 0,
+        "nodeStart": 4064170411,
+        "nodes": 0,
+        "sparseStart": 5908175718,
+        "sparseEnd": 5908175718,
+        "occupiedGroups": 0,
+        "minimumNodeId": null,
+        "maximumNodeId": null,
+        "keyStreamSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {
+          "sorted": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-9\\sorted.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sparse": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-9\\sparse.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "pads": {
+            "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\part-9\\pads.bin",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      }
+    ],
+    "files": {
+      "sorted": {
+        "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\sorted.bin",
+        "sha256": "0ca085b4226700eb6e1133b4f4e4505b0a5e4ef4c710f6f0cc2bbd0d7e68e9f8",
+        "bytes": 443825120
+      },
+      "sparse": {
+        "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\sparse.bin",
+        "sha256": "441ff889a1d00db566d939b4ad20fee8211e7a3f54f50931c1e26bcf9e652d53",
+        "bytes": 443825120
+      },
+      "pads": {
+        "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\pads.bin",
+        "sha256": "20f02f41e60d905b75f4595fd7ba85de912f60ffb22284862f7fa78311074f13",
+        "bytes": 55478140
+      }
+    },
+    "elapsedSeconds": 65.28100000000268,
+    "completedUtc": "2026-10-25T22:17:23.551774+00:00"
+  },
+  "roadTrace": {
+    "status": "pass",
+    "startedUtc": "2026-10-25T22:18:26.087992+00:00",
+    "source": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\europe-processing-v1.osm.pbf",
+    "sourceSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+    "filter": "highway tag present; first 100000 in source order; all refs unchanged",
+    "osmiumPoolThreads": 8,
+    "sourceBytes": 42914506040,
+    "extractSeconds": 60.34300000000803,
+    "ways": 100000,
+    "references": 1021903,
+    "waysScanned": 134907,
+    "firstWayId": 37,
+    "lastWayId": 4258343,
+    "minimumNodeId": 136,
+    "maximumNodeId": 14202378967,
+    "highwayKinds": {
+      "residential": 43428,
+      "footway": 5418,
+      "service": 5342,
+      "primary": 5873,
+      "tertiary": 8607,
+      "secondary": 5796,
+      "unclassified": 8250,
+      "living_street": 940,
+      "bridleway": 492,
+      "cycleway": 1359,
+      "trunk": 4165,
+      "track": 2061,
+      "path": 1847,
+      "motorway_link": 1789,
+      "steps": 307,
+      "motorway": 1854,
+      "pedestrian": 730,
+      "trunk_link": 1112,
+      "primary_link": 365,
+      "tertiary_link": 90,
+      "construction": 49,
+      "raceway": 7,
+      "busway": 5,
+      "secondary_link": 112,
+      "disused": 1,
+      "road": 1
+    },
+    "traceSha256": "648e3c2cc1b9918d2a43a04ef3508c6e324a8506aaf047bbf6e9d5fbd988c753",
+    "traceBytes": 9375224,
+    "totalSeconds": 91.40600000000268,
+    "sourcePinsUnchanged": true,
+    "completedUtc": "2026-10-25T22:19:57.503524+00:00"
+  },
+  "actualReplay": {
+    "status": "pass",
+    "startedUtc": "2026-10-25T22:35:14.410595+00:00",
+    "cases": [
+      {
+        "name": "D-sparse-1",
+        "result": {
+          "status": "pass",
+          "store": "sparsearray",
+          "oracle": "stock",
+          "source": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\stock-planetiler-europe-v2\\tmp\\node.db",
+          "threads": 1,
+          "setupSeconds": 0.5531558,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 0,
+              "seconds": 50.83786,
+              "waysPerSecond": 1967.0379516368314,
+              "referencesPerSecond": 20101.219838915327,
+              "processCpuSeconds": 5.734375
+            },
+            {
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 1,
+              "seconds": 0.1096219,
+              "waysPerSecond": 912226.4802927152,
+              "referencesPerSecond": 9322069.768905666,
+              "processCpuSeconds": 0.125
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4323189799424,
+            "DiskReadsPerSec": 36893651,
+            "DiskWriteBytesPerSec": 874757373440,
+            "DiskWritesPerSec": 4133153,
+            "Timestamp_PerfTime": 1187066131181,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1078526734848,
+            "DiskReadsPerSec": 21473759,
+            "DiskWriteBytesPerSec": 315615855104,
+            "DiskWritesPerSec": 1835590,
+            "Timestamp_PerfTime": 1187066131181,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5401716534272,
+            "DiskReadsPerSec": 58367410,
+            "DiskWriteBytesPerSec": 1190373228544,
+            "DiskWritesPerSec": 5968743,
+            "Timestamp_PerfTime": 1187066131181,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4334073167360,
+            "DiskReadsPerSec": 37055011,
+            "DiskWriteBytesPerSec": 874757590528,
+            "DiskWritesPerSec": 4133173,
+            "Timestamp_PerfTime": 1187595770131,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1078547375104,
+            "DiskReadsPerSec": 21474894,
+            "DiskWriteBytesPerSec": 315622326784,
+            "DiskWritesPerSec": 1836214,
+            "Timestamp_PerfTime": 1187595770131,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5412620542464,
+            "DiskReadsPerSec": 58529905,
+            "DiskWriteBytesPerSec": 1190379917312,
+            "DiskWritesPerSec": 5969387,
+            "Timestamp_PerfTime": 1187595770131,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "C-sparse-1",
+        "result": {
+          "status": "pass",
+          "store": "sparsearray",
+          "oracle": "stock",
+          "source": "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat",
+          "threads": 1,
+          "setupSeconds": 0.5418703,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "referencesPerSecond": 46646.36021468893,
+              "waysPerSecond": 4564.6563533612225,
+              "seconds": 21.9074542,
+              "pass": 0,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "16859209192079899048",
+              "processCpuSeconds": 3.625
+            },
+            {
+              "referencesPerSecond": 9534224.77155807,
+              "waysPerSecond": 932987.2572600403,
+              "seconds": 0.1071826,
+              "pass": 1,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "16859209192079899048",
+              "processCpuSeconds": 0.15625
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4334073167360,
+            "DiskReadsPerSec": 37055011,
+            "DiskWriteBytesPerSec": 874757856768,
+            "DiskWritesPerSec": 4133175,
+            "Timestamp_PerfTime": 1187598495848,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1078547375104,
+            "DiskReadsPerSec": 21474894,
+            "DiskWriteBytesPerSec": 315622330880,
+            "DiskWritesPerSec": 1836215,
+            "Timestamp_PerfTime": 1187598495848,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5412620542464,
+            "DiskReadsPerSec": 58529905,
+            "DiskWriteBytesPerSec": 1190380187648,
+            "DiskWritesPerSec": 5969390,
+            "Timestamp_PerfTime": 1187598495848,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4334572470784,
+            "DiskReadsPerSec": 37055382,
+            "DiskWriteBytesPerSec": 874758299136,
+            "DiskWritesPerSec": 4133206,
+            "Timestamp_PerfTime": 1187839332625,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1088931755008,
+            "DiskReadsPerSec": 21635912,
+            "DiskWriteBytesPerSec": 315624825344,
+            "DiskWritesPerSec": 1836503,
+            "Timestamp_PerfTime": 1187839332625,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5423504225792,
+            "DiskReadsPerSec": 58691294,
+            "DiskWriteBytesPerSec": 1190383124480,
+            "DiskWritesPerSec": 5969709,
+            "Timestamp_PerfTime": 1187839332625,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "C-sparse-20",
+        "result": {
+          "status": "pass",
+          "store": "sparsearray",
+          "oracle": "stock",
+          "source": "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat",
+          "threads": 20,
+          "setupSeconds": 0.5250047,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "seconds": 2.6492065,
+              "waysPerSecond": 37747.15183584217,
+              "referencesPerSecond": 385739.27702502615,
+              "processCpuSeconds": 2.140625,
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 0
+            },
+            {
+              "seconds": 0.0694114,
+              "waysPerSecond": 1440685.5358053576,
+              "referencesPerSecond": 14722408.710961023,
+              "processCpuSeconds": 1.203125,
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 1
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4334572470784,
+            "DiskReadsPerSec": 37055382,
+            "DiskWriteBytesPerSec": 874758303232,
+            "DiskWritesPerSec": 4133207,
+            "Timestamp_PerfTime": 1187842081924,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1088931763200,
+            "DiskReadsPerSec": 21635913,
+            "DiskWriteBytesPerSec": 315624833536,
+            "DiskWritesPerSec": 1836505,
+            "Timestamp_PerfTime": 1187842081924,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5423504233984,
+            "DiskReadsPerSec": 58691295,
+            "DiskWriteBytesPerSec": 1190383136768,
+            "DiskWritesPerSec": 5969712,
+            "Timestamp_PerfTime": 1187842081924,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4335071774208,
+            "DiskReadsPerSec": 37055779,
+            "DiskWriteBytesPerSec": 874758446592,
+            "DiskWritesPerSec": 4133216,
+            "Timestamp_PerfTime": 1187889979485,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1099325576192,
+            "DiskReadsPerSec": 21797051,
+            "DiskWriteBytesPerSec": 315625783808,
+            "DiskWritesPerSec": 1836547,
+            "Timestamp_PerfTime": 1187889979485,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5434397350400,
+            "DiskReadsPerSec": 58852830,
+            "DiskWriteBytesPerSec": 1190384230400,
+            "DiskWritesPerSec": 5969763,
+            "Timestamp_PerfTime": 1187889979485,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "D-sparse-20",
+        "result": {
+          "status": "pass",
+          "store": "sparsearray",
+          "oracle": "stock",
+          "source": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\stock-planetiler-europe-v2\\tmp\\node.db",
+          "threads": 20,
+          "setupSeconds": 0.5206665,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 0,
+              "seconds": 97.7800441,
+              "waysPerSecond": 1022.7035682018065,
+              "referencesPerSecond": 10451.038444561307,
+              "processCpuSeconds": 8.015625
+            },
+            {
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 1,
+              "seconds": 0.0704135,
+              "waysPerSecond": 1420182.209377463,
+              "referencesPerSecond": 14512884.603094576,
+              "processCpuSeconds": 1.171875
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4335071774208,
+            "DiskReadsPerSec": 37055779,
+            "DiskWriteBytesPerSec": 874758454784,
+            "DiskWritesPerSec": 4133218,
+            "Timestamp_PerfTime": 1187892697035,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1099325592576,
+            "DiskReadsPerSec": 21797052,
+            "DiskWriteBytesPerSec": 315625820672,
+            "DiskWritesPerSec": 1836550,
+            "Timestamp_PerfTime": 1187892697035,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5434397366784,
+            "DiskReadsPerSec": 58852831,
+            "DiskWriteBytesPerSec": 1190384275456,
+            "DiskWritesPerSec": 5969768,
+            "Timestamp_PerfTime": 1187892697035,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4345965558272,
+            "DiskReadsPerSec": 37217260,
+            "DiskWriteBytesPerSec": 874758643200,
+            "DiskWritesPerSec": 4133233,
+            "Timestamp_PerfTime": 1188892750520,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1099328315392,
+            "DiskReadsPerSec": 21797176,
+            "DiskWriteBytesPerSec": 315633443328,
+            "DiskWritesPerSec": 1837278,
+            "Timestamp_PerfTime": 1188892750520,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5445293873664,
+            "DiskReadsPerSec": 59014436,
+            "DiskWriteBytesPerSec": 1190392086528,
+            "DiskWritesPerSec": 5970511,
+            "Timestamp_PerfTime": 1188892750520,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "D-sparse-8",
+        "result": {
+          "status": "pass",
+          "store": "sparsearray",
+          "oracle": "stock",
+          "source": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\stock-planetiler-europe-v2\\tmp\\node.db",
+          "threads": 8,
+          "setupSeconds": 1.8859699,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "waysPerSecond": 5893.489799515441,
+              "seconds": 16.9678753,
+              "pass": 0,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "16859209192079899048",
+              "processCpuSeconds": 3.015625,
+              "referencesPerSecond": 60225.74906594228
+            },
+            {
+              "waysPerSecond": 1360964.5427907668,
+              "seconds": 0.0734773,
+              "pass": 1,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "16859209192079899048",
+              "processCpuSeconds": 0.5625,
+              "referencesPerSecond": 13907737.49171513
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4345965558272,
+            "DiskReadsPerSec": 37217260,
+            "DiskWriteBytesPerSec": 874758647296,
+            "DiskWritesPerSec": 4133234,
+            "Timestamp_PerfTime": 1188895440050,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1099328315392,
+            "DiskReadsPerSec": 21797176,
+            "DiskWriteBytesPerSec": 315633443328,
+            "DiskWritesPerSec": 1837278,
+            "Timestamp_PerfTime": 1188895440050,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5445293873664,
+            "DiskReadsPerSec": 59014436,
+            "DiskWriteBytesPerSec": 1190392090624,
+            "DiskWritesPerSec": 5970512,
+            "Timestamp_PerfTime": 1188895440050,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4356846312960,
+            "DiskReadsPerSec": 37378537,
+            "DiskWriteBytesPerSec": 874759011840,
+            "DiskWritesPerSec": 4133256,
+            "Timestamp_PerfTime": 1189098696228,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1099328491520,
+            "DiskReadsPerSec": 21797199,
+            "DiskWriteBytesPerSec": 315634352640,
+            "DiskWritesPerSec": 1837356,
+            "Timestamp_PerfTime": 1189098696228,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5456174804480,
+            "DiskReadsPerSec": 59175736,
+            "DiskWriteBytesPerSec": 1190393364480,
+            "DiskWritesPerSec": 5970612,
+            "Timestamp_PerfTime": 1189098696228,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "C-sparse-8",
+        "result": {
+          "status": "pass",
+          "store": "sparsearray",
+          "oracle": "stock",
+          "source": "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat",
+          "threads": 8,
+          "setupSeconds": 0.5441551,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "pass": 0,
+              "seconds": 3.8706417,
+              "waysPerSecond": 25835.50939370079,
+              "referencesPerSecond": 264013.84555951017,
+              "processCpuSeconds": 2.328125,
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0
+            },
+            {
+              "pass": 1,
+              "seconds": 0.054441,
+              "waysPerSecond": 1836850.9028122185,
+              "referencesPerSecond": 18770834.481365148,
+              "processCpuSeconds": 0.34375,
+              "checksumUnsigned": "16859209192079899048",
+              "checked": 1021903,
+              "missing": 0
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4356846312960,
+            "DiskReadsPerSec": 37378537,
+            "DiskWriteBytesPerSec": 874759020032,
+            "DiskWritesPerSec": 4133258,
+            "Timestamp_PerfTime": 1189101424387,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1099328491520,
+            "DiskReadsPerSec": 21797199,
+            "DiskWriteBytesPerSec": 315634352640,
+            "DiskWritesPerSec": 1837356,
+            "Timestamp_PerfTime": 1189101424387,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5456174804480,
+            "DiskReadsPerSec": 59175736,
+            "DiskWriteBytesPerSec": 1190393372672,
+            "DiskWritesPerSec": 5970614,
+            "Timestamp_PerfTime": 1189101424387,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4357345616384,
+            "DiskReadsPerSec": 37378911,
+            "DiskWriteBytesPerSec": 874759159296,
+            "DiskWritesPerSec": 4133267,
+            "Timestamp_PerfTime": 1189161865606,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109709053952,
+            "DiskReadsPerSec": 21958137,
+            "DiskWriteBytesPerSec": 315634676224,
+            "DiskWritesPerSec": 1837395,
+            "Timestamp_PerfTime": 1189161865606,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5467054670336,
+            "DiskReadsPerSec": 59337048,
+            "DiskWriteBytesPerSec": 1190393835520,
+            "DiskWritesPerSec": 5970662,
+            "Timestamp_PerfTime": 1189161865606,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "D-array-20",
+        "result": {
+          "status": "pass",
+          "store": "array",
+          "oracle": "stock",
+          "source": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\stock-planetiler-europe-v1\\tmp\\node.db",
+          "threads": 20,
+          "setupSeconds": 0.2905159,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "pass": 0,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "16859209192079899048",
+              "processCpuSeconds": 6.078125,
+              "referencesPerSecond": 51510.4301787267,
+              "waysPerSecond": 5040.637925392792,
+              "seconds": 19.8387588
+            },
+            {
+              "pass": 1,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "16859209192079899048",
+              "processCpuSeconds": 0.640625,
+              "referencesPerSecond": 23828470.029706802,
+              "waysPerSecond": 2331774.153682571,
+              "seconds": 0.0428858
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4357345616384,
+            "DiskReadsPerSec": 37378911,
+            "DiskWriteBytesPerSec": 874759183872,
+            "DiskWritesPerSec": 4133270,
+            "Timestamp_PerfTime": 1189164606415,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109709053952,
+            "DiskReadsPerSec": 21958137,
+            "DiskWriteBytesPerSec": 315634872832,
+            "DiskWritesPerSec": 1837402,
+            "Timestamp_PerfTime": 1189164606415,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5467054670336,
+            "DiskReadsPerSec": 59337048,
+            "DiskWriteBytesPerSec": 1190394056704,
+            "DiskWritesPerSec": 5970672,
+            "Timestamp_PerfTime": 1189164606415,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4368895808000,
+            "DiskReadsPerSec": 37557125,
+            "DiskWriteBytesPerSec": 874759429632,
+            "DiskWritesPerSec": 4133292,
+            "Timestamp_PerfTime": 1189382987496,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109709688320,
+            "DiskReadsPerSec": 21958171,
+            "DiskWriteBytesPerSec": 315635675648,
+            "DiskWritesPerSec": 1837469,
+            "Timestamp_PerfTime": 1189382987496,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5478605496320,
+            "DiskReadsPerSec": 59515296,
+            "DiskWriteBytesPerSec": 1190395105280,
+            "DiskWritesPerSec": 5970761,
+            "Timestamp_PerfTime": 1189382987496,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "D-sorted-1",
+        "result": {
+          "status": "pass",
+          "store": "sortedtable",
+          "oracle": "rbt",
+          "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db",
+          "threads": 1,
+          "setupSeconds": 0.4964023,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "waysPerSecond": 852.2353945202008,
+              "referencesPerSecond": 8709.019063663767,
+              "processCpuSeconds": 9.515625,
+              "checksumUnsigned": "7507374260858966710",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 0,
+              "seconds": 117.3384732
+            },
+            {
+              "waysPerSecond": 408477.87663396256,
+              "referencesPerSecond": 4174247.6756587625,
+              "processCpuSeconds": 0.234375,
+              "checksumUnsigned": "7507374260858966710",
+              "checked": 1021903,
+              "missing": 0,
+              "pass": 1,
+              "seconds": 0.2448113
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4368895808000,
+            "DiskReadsPerSec": 37557125,
+            "DiskWriteBytesPerSec": 874759437824,
+            "DiskWritesPerSec": 4133294,
+            "Timestamp_PerfTime": 1189385624141,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109709688320,
+            "DiskReadsPerSec": 21958171,
+            "DiskWriteBytesPerSec": 315635675648,
+            "DiskWritesPerSec": 1837469,
+            "Timestamp_PerfTime": 1189385624141,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5478605496320,
+            "DiskReadsPerSec": 59515296,
+            "DiskWriteBytesPerSec": 1190395113472,
+            "DiskWritesPerSec": 5970763,
+            "Timestamp_PerfTime": 1189385624141,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4385683755520,
+            "DiskReadsPerSec": 37837791,
+            "DiskWriteBytesPerSec": 874759736832,
+            "DiskWritesPerSec": 4133318,
+            "Timestamp_PerfTime": 1190589317083,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109711244800,
+            "DiskReadsPerSec": 21958230,
+            "DiskWriteBytesPerSec": 315641950720,
+            "DiskWritesPerSec": 1837853,
+            "Timestamp_PerfTime": 1190589317083,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5495395000320,
+            "DiskReadsPerSec": 59796021,
+            "DiskWriteBytesPerSec": 1190401687552,
+            "DiskWritesPerSec": 5971171,
+            "Timestamp_PerfTime": 1190589317083,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      },
+      {
+        "name": "D-sorted-20",
+        "result": {
+          "status": "pass",
+          "store": "sortedtable",
+          "oracle": "rbt",
+          "source": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db",
+          "threads": 20,
+          "setupSeconds": 0.5122562,
+          "ways": 100000,
+          "references": 1021903,
+          "passes": [
+            {
+              "referencesPerSecond": 8000.1335381908475,
+              "waysPerSecond": 782.8662346808696,
+              "seconds": 127.7357428,
+              "pass": 0,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "7507374260858966710",
+              "processCpuSeconds": 12.8125
+            },
+            {
+              "referencesPerSecond": 23136361.26940571,
+              "waysPerSecond": 2264046.711811758,
+              "seconds": 0.0441687,
+              "pass": 1,
+              "missing": 0,
+              "checked": 1021903,
+              "checksumUnsigned": "7507374260858966710",
+              "processCpuSeconds": 0.671875
+            }
+          ],
+          "cacheState": "uncontrolled first traversal; immediate second traversal; no cache purge",
+          "scope": "Actual SDK get and per-reference equality check; not geometry or whole-build timing"
+        },
+        "rawDevicesBefore": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4385683755520,
+            "DiskReadsPerSec": 37837791,
+            "DiskWriteBytesPerSec": 874759740928,
+            "DiskWritesPerSec": 4133319,
+            "Timestamp_PerfTime": 1190591981544,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109711244800,
+            "DiskReadsPerSec": 21958230,
+            "DiskWriteBytesPerSec": 315641950720,
+            "DiskWritesPerSec": 1837853,
+            "Timestamp_PerfTime": 1190591981544,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5495395000320,
+            "DiskReadsPerSec": 59796021,
+            "DiskWriteBytesPerSec": 1190401691648,
+            "DiskWritesPerSec": 5971172,
+            "Timestamp_PerfTime": 1190591981544,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "rawDevicesAfter": [
+          {
+            "Name": "0 D:",
+            "DiskReadBytesPerSec": 4402480513536,
+            "DiskReadsPerSec": 38118771,
+            "DiskWriteBytesPerSec": 874760343040,
+            "DiskWritesPerSec": 4133354,
+            "Timestamp_PerfTime": 1191895671895,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPerSec": 1109712252416,
+            "DiskReadsPerSec": 21958265,
+            "DiskWriteBytesPerSec": 315650064896,
+            "DiskWritesPerSec": 1838377,
+            "Timestamp_PerfTime": 1191895671895,
+            "Frequency_PerfTime": 10000000
+          },
+          {
+            "Name": "_Total",
+            "DiskReadBytesPerSec": 5512192765952,
+            "DiskReadsPerSec": 60077036,
+            "DiskWriteBytesPerSec": 1190410407936,
+            "DiskWritesPerSec": 5971731,
+            "Timestamp_PerfTime": 1191895671895,
+            "Frequency_PerfTime": 10000000
+          }
+        ],
+        "deviceCounterWindow": "Setup plus both traversals and observer overhead; not getter-only physical I/O attribution"
+      }
+    ],
+    "scope": "First 100k source-ordered highway ways, every ref checked; two coordinate-codec oracles; no ABT/tile/full-build acceptance",
+    "pins": {
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-actual-v3\\run.py": "193d5561ddba0eb8de3411328877263ba015bc6ce5683904d8a4bfe7b862cbc4",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_oracle_v1.py": "b40b238c24a6454827839b7e62daec11c2314f97f89a10e30e8d3357b3c66a6a",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayBenchV1.java": "296ca0c08b7d43aa7544df76ec9632a29e471aeb6550e31a54bd5bfc46e45ee9",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayFixturesV1.java": "d55df5418b1a9a74595161eb307f0416863ab8cf37e04c5bb2132e2c3c3f1664",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\NodeReplayRunV1.java": "eee564d997f2efd2b614f05867fdafcd614033f6f88366defef24b22d657a70f",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\java\\com\\onthegomap\\planetiler\\collection\\ReadonlyNodeReplayV1.java": "ed33e3495f2aa11f9b7916cb126af038fc2b52e7617197a621f05dd67ae4466d",
+      "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\sdk-class-pins.json": "b9b33a6bda2a053221f6705940db3bf8d2af3ecaacfb4b9fb23e9f256fdc4a67",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-road-trace-v1\\result.json": "7e9ce1e10fe190b5739955a603f89fadd82c4844d3bcfdb14f9cf931058e8220",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-full-index-v1\\manifest.json": "eff62a38381ba133180069289b13f00435d753327d97d6a0bffe699bd86226fd",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-store-conservation-v1\\result.json": "b69d636c65c5346f06046de6b860ca8256d274d709b64b849206aa9d44f40d83"
+    },
+    "minimumAvailablePhysicalBytes": 52439580672,
+    "oracle": {
+      "status": "pass",
+      "ways": 100000,
+      "references": 1021903,
+      "missingReferences": 0,
+      "traceSha256": "648e3c2cc1b9918d2a43a04ef3508c6e324a8506aaf047bbf6e9d5fbd988c753",
+      "sourceSha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+      "maximumNodeId": 14202378967,
+      "maximumSortedValueOrdinal": 4064162292,
+      "stockExpectedSha256": "e648a46c89f382e95d23e30ccf3b9782f0259a3dfdbe20a0f949df85e0fd2db8",
+      "rbtExpectedSha256": "d0b2ed2ea7b7f2879c699cccaf6fcbbded7e84ebf3b9a613aaca5921471120fc",
+      "scope": "Independent NumPy array offsets and bucket binary search; stock world encoding and RBT Imposm compared only to their own exact raw oracle"
+    },
+    "oracleReuse": {
+      "parent": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-actual-v2\\trace",
+      "parentOverallStatus": "failed at compilation; completed oracle validated separately",
+      "allPayloadHashesVerified": true,
+      "references": 1021903
+    },
+    "kernelBeforeHashAudit": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 4294967296,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 1477677056,
+      "peakProcessMemoryUsedBytes": 1451057152
+    },
+    "fullPostReadInputHashes": {
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\stock-planetiler-europe-v1\\tmp\\node.db": {
+        "bytes": 113648861184,
+        "sha256": "cc3780a566c04c37945048ee945e78f1bf760a78dadf6d304c02502fecbb832d"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\stock-planetiler-europe-v2\\tmp\\node.db": {
+        "bytes": 47265405744,
+        "sha256": "4d026618a0298fec6bc45a6467a97b45fd9ce153f1f0f0de72a25f34c4069ea9"
+      },
+      "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat": {
+        "bytes": 47265405744,
+        "sha256": "4d026618a0298fec6bc45a6467a97b45fd9ce153f1f0f0de72a25f34c4069ea9"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-0": {
+        "bytes": 3051360424,
+        "sha256": "9759757f80deb50aa31ceb3a3e1a0a717eb61d07ff156d18ef59fcb4242875c4"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-1": {
+        "bytes": 3516986700,
+        "sha256": "d50da86ef8a7ffebdb858fc95420f9f77483015ed065ee22f01cc99e5c0a50c7"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-2": {
+        "bytes": 2307002792,
+        "sha256": "21ee6c14ab0739794a0a9274ee8aacddd3156e80faa6e89fd977b518c41202df"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-3": {
+        "bytes": 2097454784,
+        "sha256": "5eb77c7bb988e8f5525af0aa069af8961ddc4e9b89e14c7e31ce19104061b219"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-4": {
+        "bytes": 1947830748,
+        "sha256": "79c24c945f9991ef77734a7ab8bfab3b337db018ad82cc4309ccd675e4f53634"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-5": {
+        "bytes": 2124532792,
+        "sha256": "1d4160575ba2abf1d27a6cb63b9e5c6f99635f3d24f33efca259e5a402718adf"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-6": {
+        "bytes": 1211513404,
+        "sha256": "5aaa9cb78d28d3a62e68e21e437b4d4f6757d2fb947db4d3e215248af38851dc"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-7": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-8": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\keys-9": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\performance\\core_bff0bb91c92d\\planetiler\\node.db\\values": {
+        "bytes": 32513363288,
+        "sha256": "c0aad0a5fa6f9d55809addb6749127c4acbd458777fb986ad31f2b5d470427c0"
+      },
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-road-trace-v1\\ways.bin": {
+        "bytes": 9375224,
+        "sha256": "648e3c2cc1b9918d2a43a04ef3508c6e324a8506aaf047bbf6e9d5fbd988c753"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\sorted.bin": {
+        "bytes": 443825120,
+        "sha256": "0ca085b4226700eb6e1133b4f4e4505b0a5e4ef4c710f6f0cc2bbd0d7e68e9f8"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\sparse.bin": {
+        "bytes": 443825120,
+        "sha256": "441ff889a1d00db566d939b4ad20fee8211e7a3f54f50931c1e26bcf9e652d53"
+      },
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-full-index-v1\\pads.bin": {
+        "bytes": 55478140,
+        "sha256": "20f02f41e60d905b75f4595fd7ba85de912f60ffb22284862f7fa78311074f13"
+      }
+    },
+    "sourcePinsUnchanged": true,
+    "totalSeconds": 750.6560000000027,
+    "kernel": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 4294967296,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 1477677056,
+      "peakProcessMemoryUsedBytes": 1451057152
+    },
+    "completedUtc": "2026-10-25T22:47:45.059268+00:00"
+  },
+  "negativeControls": {
+    "status": "pass",
+    "cases": [
+      {
+        "case": "wrong-sdk-pin",
+        "command": [
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+          "-Xmx2g",
+          "--enable-native-access=ALL-UNNAMED",
+          "--sun-misc-unsafe-memory-access=allow",
+          "-cp",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-actual-v3\\classes;D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+          "com.onthegomap.planetiler.collection.NodeReplayBenchV1",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-sdk-pin\\pins.json",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-sdk-pin\\trace",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-full-index-v1",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat",
+          "sparsearray",
+          "stock",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-sdk-pin\\scratch",
+          "8",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-sdk-pin\\result.json"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "Unqualified SDK class",
+        "status": "rejected"
+      },
+      {
+        "case": "truncated-trace",
+        "command": [
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+          "-Xmx2g",
+          "--enable-native-access=ALL-UNNAMED",
+          "--sun-misc-unsafe-memory-access=allow",
+          "-cp",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-actual-v3\\classes;D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+          "com.onthegomap.planetiler.collection.NodeReplayBenchV1",
+          "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\sdk-class-pins.json",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\truncated-trace\\trace",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-full-index-v1",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat",
+          "sparsearray",
+          "stock",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\truncated-trace\\scratch",
+          "8",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\truncated-trace\\result.json"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "EOFException",
+        "status": "rejected"
+      },
+      {
+        "case": "wrong-coordinate-oracle",
+        "command": [
+          "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+          "-Xmx2g",
+          "--enable-native-access=ALL-UNNAMED",
+          "--sun-misc-unsafe-memory-access=allow",
+          "-cp",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-actual-v3\\classes;D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+          "com.onthegomap.planetiler.collection.NodeReplayBenchV1",
+          "D:\\GitHub\\bst-rbt-planetiler\\diagnostics\\node-replay-v1\\sdk-class-pins.json",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-coordinate-oracle\\trace",
+          "D:\\GitHub\\bst-rbt-planetiler\\test-output\\node-replay-full-index-v1",
+          "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\disk-benchmark-20261025-v1\\node-index.readonly.dat",
+          "sparsearray",
+          "stock",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-coordinate-oracle\\scratch",
+          "8",
+          "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-negative-v1\\wrong-coordinate-oracle\\result.json"
+        ],
+        "exitCode": 1,
+        "expectedFailure": "Coordinate mismatch at reference 0",
+        "status": "rejected"
+      }
+    ],
+    "fullPostNegativeSourceSha256": "4d026618a0298fec6bc45a6467a97b45fd9ce153f1f0f0de72a25f34c4069ea9"
+  },
+  "wideIndexAndPerformanceSummary": {
+    "status": "pass",
+    "scope": "Read-only aggregation of already completed replay; index statistics are not another lookup timing",
+    "wideIndexCoverage": {
+      "references": 1021903,
+      "nodeIdsAboveUnsigned32Bit": 297954,
+      "sparsePositionsAboveUnsigned32Bit": 155626,
+      "maximumSparsePosition": 5908166848,
+      "minimumSparsePosition": 135
+    },
+    "timings": [
+      {
+        "case": "D-sparse-1",
+        "threads": 1,
+        "setupSeconds": 0.5531558,
+        "firstSeconds": 50.83786,
+        "repeatSeconds": 0.1096219,
+        "firstCpuSeconds": 5.734375,
+        "repeatCpuSeconds": 0.125,
+        "sampledPeakWorkingSetBytes": 1590870016,
+        "sampledPeakPrivateCommitBytes": 1320144896,
+        "processPageFaultDelta": 421708,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 10883367936,
+            "readOperations": 161360,
+            "seconds": 52.963895
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 20640256,
+            "readOperations": 1135,
+            "seconds": 52.963895
+          }
+        ]
+      },
+      {
+        "case": "C-sparse-1",
+        "threads": 1,
+        "setupSeconds": 0.5418703,
+        "firstSeconds": 21.9074542,
+        "repeatSeconds": 0.1071826,
+        "firstCpuSeconds": 3.625,
+        "repeatCpuSeconds": 0.15625,
+        "sampledPeakWorkingSetBytes": 1596370944,
+        "sampledPeakPrivateCommitBytes": 1322848256,
+        "processPageFaultDelta": 419851,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 499303424,
+            "readOperations": 371,
+            "seconds": 24.0836777
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 10384379904,
+            "readOperations": 161018,
+            "seconds": 24.0836777
+          }
+        ]
+      },
+      {
+        "case": "C-sparse-20",
+        "threads": 20,
+        "setupSeconds": 0.5250047,
+        "firstSeconds": 2.6492065,
+        "repeatSeconds": 0.0694114,
+        "firstCpuSeconds": 2.140625,
+        "repeatCpuSeconds": 1.203125,
+        "sampledPeakWorkingSetBytes": 1581563904,
+        "sampledPeakPrivateCommitBytes": 1324503040,
+        "processPageFaultDelta": 419633,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 499303424,
+            "readOperations": 397,
+            "seconds": 4.7897561
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 10393812992,
+            "readOperations": 161138,
+            "seconds": 4.7897561
+          }
+        ]
+      },
+      {
+        "case": "D-sparse-20",
+        "threads": 20,
+        "setupSeconds": 0.5206665,
+        "firstSeconds": 97.7800441,
+        "repeatSeconds": 0.0704135,
+        "firstCpuSeconds": 8.015625,
+        "repeatCpuSeconds": 1.171875,
+        "sampledPeakWorkingSetBytes": 1593565184,
+        "sampledPeakPrivateCommitBytes": 1323106304,
+        "processPageFaultDelta": 419964,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 10893784064,
+            "readOperations": 161481,
+            "seconds": 100.0053485
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 2722816,
+            "readOperations": 124,
+            "seconds": 100.0053485
+          }
+        ]
+      },
+      {
+        "case": "D-sparse-8",
+        "threads": 8,
+        "setupSeconds": 1.8859699,
+        "firstSeconds": 16.9678753,
+        "repeatSeconds": 0.0734773,
+        "firstCpuSeconds": 3.015625,
+        "repeatCpuSeconds": 0.5625,
+        "sampledPeakWorkingSetBytes": 1589964800,
+        "sampledPeakPrivateCommitBytes": 1322995712,
+        "processPageFaultDelta": 420220,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 10880754688,
+            "readOperations": 161277,
+            "seconds": 20.3256178
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 176128,
+            "readOperations": 23,
+            "seconds": 20.3256178
+          }
+        ]
+      },
+      {
+        "case": "C-sparse-8",
+        "threads": 8,
+        "setupSeconds": 0.5441551,
+        "firstSeconds": 3.8706417,
+        "repeatSeconds": 0.054441,
+        "firstCpuSeconds": 2.328125,
+        "repeatCpuSeconds": 0.34375,
+        "sampledPeakWorkingSetBytes": 1593319424,
+        "sampledPeakPrivateCommitBytes": 1323126784,
+        "processPageFaultDelta": 419150,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 499303424,
+            "readOperations": 374,
+            "seconds": 6.0441219
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 10380562432,
+            "readOperations": 160938,
+            "seconds": 6.0441219
+          }
+        ]
+      },
+      {
+        "case": "D-array-20",
+        "threads": 20,
+        "setupSeconds": 0.2905159,
+        "firstSeconds": 19.8387588,
+        "repeatSeconds": 0.0428858,
+        "firstCpuSeconds": 6.078125,
+        "repeatCpuSeconds": 0.640625,
+        "sampledPeakWorkingSetBytes": 1136967680,
+        "sampledPeakPrivateCommitBytes": 1448992768,
+        "processPageFaultDelta": 327474,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 11550191616,
+            "readOperations": 178214,
+            "seconds": 21.8381081
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 634368,
+            "readOperations": 34,
+            "seconds": 21.8381081
+          }
+        ]
+      },
+      {
+        "case": "D-sorted-1",
+        "threads": 1,
+        "setupSeconds": 0.4964023,
+        "firstSeconds": 117.3384732,
+        "repeatSeconds": 0.2448113,
+        "firstCpuSeconds": 9.515625,
+        "repeatCpuSeconds": 0.234375,
+        "sampledPeakWorkingSetBytes": 2305851392,
+        "sampledPeakPrivateCommitBytes": 1323241472,
+        "processPageFaultDelta": 592090,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 16787947520,
+            "readOperations": 280666,
+            "seconds": 120.3692942
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 1556480,
+            "readOperations": 59,
+            "seconds": 120.3692942
+          }
+        ]
+      },
+      {
+        "case": "D-sorted-20",
+        "threads": 20,
+        "setupSeconds": 0.5122562,
+        "firstSeconds": 127.7357428,
+        "repeatSeconds": 0.0441687,
+        "firstCpuSeconds": 12.8125,
+        "repeatCpuSeconds": 0.671875,
+        "sampledPeakWorkingSetBytes": 2298986496,
+        "sampledPeakPrivateCommitBytes": 1324990464,
+        "processPageFaultDelta": 591900,
+        "rawDeviceWindow": [
+          {
+            "name": "0 D:",
+            "readBytes": 16796758016,
+            "readOperations": 280980,
+            "seconds": 130.3690351
+          },
+          {
+            "name": "1 C:",
+            "readBytes": 1007616,
+            "readOperations": 35,
+            "seconds": 130.3690351
+          }
+        ]
+      }
+    ],
+    "verifiedLookupResults": 18394254
+  },
+  "windowsRegression": {
+    "exitCode": 0,
+    "command": [
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "-X",
+      "utf8",
+      "scripts/run-windows-large-job.py",
+      "--memory-mib",
+      "8192",
+      "--seconds",
+      "900",
+      "--receipt",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\node-replay-python-v1\\resource.json",
+      "--",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "test/tooling",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "seconds": 123.28100000000268,
+    "tests": 310,
+    "status": "pass"
+  },
+  "linuxHelperTests": {
+    "status": "pass",
+    "exitCode": 0,
+    "tests": 14,
+    "command": [
+      "C:/Windows/system32/wsl.exe",
+      "-e",
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "/mnt/d/GitHub/bst-rbt-planetiler/test/tooling",
+      "-p",
+      "test_node_replay_*.py",
+      "-v"
+    ],
+    "numpyVersion": "2.3.5"
+  },
+  "resources": {
+    "node-replay-qualification-v1-control": {
+      "status": "complete",
+      "startedUtc": "2026-10-25T22:14:55.692085+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "test-output/node-replay-qualification-v1/qualify.py"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54832734208,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 53344133120,
+      "hostSamples": 12,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 32212254720,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 4294967296,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11472896,
+        "peakProcessMemoryUsedBytes": 11472896
+      },
+      "childPid": 15012,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 4294967296,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 1609592832,
+        "peakProcessMemoryUsedBytes": 1571610624
+      },
+      "completedUtc": "2026-10-25T22:15:00.706138+00:00",
+      "elapsedSeconds": 5.0,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54443499520,
+        "loadPercent": 20
+      }
+    },
+    "node-replay-full-index-v1-control": {
+      "status": "complete",
+      "startedUtc": "2026-10-25T22:16:18.062939+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "scripts/prepare-node-replay-index-v1.py",
+        "--output-directory",
+        "test-output/node-replay-full-index-v1",
+        "--workers",
+        "4"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54897131520,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 53750927360,
+      "hostSamples": 133,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 32212254720,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 4294967296,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11227136,
+        "peakProcessMemoryUsedBytes": 11227136
+      },
+      "childPid": 26064,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 4294967296,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 237240320,
+        "peakProcessMemoryUsedBytes": 224759808
+      },
+      "completedUtc": "2026-10-25T22:17:23.654972+00:00",
+      "elapsedSeconds": 65.59399999999732,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 53750927360,
+        "loadPercent": 21
+      }
+    },
+    "node-replay-road-trace-v1-control": {
+      "status": "complete",
+      "startedUtc": "2026-10-25T22:18:25.989419+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "test-output/node-replay-road-trace-v1/extract.py"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54754312192,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 54753230848,
+      "hostSamples": 185,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 30064771072,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 2147483648,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11063296,
+        "peakProcessMemoryUsedBytes": 11063296
+      },
+      "childPid": 24088,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 2147483648,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 141746176,
+        "peakProcessMemoryUsedBytes": 129396736
+      },
+      "completedUtc": "2026-10-25T22:19:57.584433+00:00",
+      "elapsedSeconds": 91.59399999999732,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54981476352,
+        "loadPercent": 19
+      }
+    },
+    "node-replay-actual-v3-control": {
+      "status": "complete",
+      "startedUtc": "2026-10-25T22:35:14.244436+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "test-output/node-replay-actual-v3/run.py"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54931632128,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 52316839936,
+      "hostSamples": 1502,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 36507222016,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 8589934592,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 10985472,
+        "peakProcessMemoryUsedBytes": 10985472
+      },
+      "childPid": 26304,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 8589934592,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 1489772544,
+        "peakProcessMemoryUsedBytes": 1451057152
+      },
+      "completedUtc": "2026-10-25T22:47:45.194220+00:00",
+      "elapsedSeconds": 750.9530000000086,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 52435001344,
+        "loadPercent": 23
+      }
+    },
+    "node-replay-negative-v1-control": {
+      "status": "complete",
+      "startedUtc": "2026-10-25T22:52:57.486963+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "test-output/node-replay-negative-v1/probe.py"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54873702400,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 50752331776,
+      "hostSamples": 71,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 32212254720,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 4294967296,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11137024,
+        "peakProcessMemoryUsedBytes": 11137024
+      },
+      "childPid": 26784,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 4294967296,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 1362366464,
+        "peakProcessMemoryUsedBytes": 1328185344
+      },
+      "completedUtc": "2026-10-25T22:53:32.027282+00:00",
+      "elapsedSeconds": 34.54700000000594,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 52850827264,
+        "loadPercent": 22
+      }
+    },
+    "node-replay-python-v1": {
+      "status": "complete",
+      "startedUtc": "2026-10-25T22:47:21.987030+00:00",
+      "command": [
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "test/tooling",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54739386368,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 52326264832,
+      "hostSamples": 248,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 36507222016,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 8589934592,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11014144,
+        "peakProcessMemoryUsedBytes": 11014144
+      },
+      "childPid": 21384,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 8589934592,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 418983936,
+        "peakProcessMemoryUsedBytes": 157171712
+      },
+      "completedUtc": "2026-10-25T22:49:25.158048+00:00",
+      "elapsedSeconds": 123.17200000000594,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54954987520,
+        "loadPercent": 19
+      }
+    }
+  },
+  "currentParentJvmOptionPresence": {
+    "JAVA_TOOL_OPTIONS": false,
+    "JDK_JAVA_OPTIONS": false,
+    "_JAVA_OPTIONS": false,
+    "CLASSPATH": false
+  },
+  "snapshotRoot": "test-output/node-replay-evidence-v1",
+  "files": [
+    {
+      "source": "development-docs/node-lookup-replay-handover.md",
+      "snapshot": "snapshots/development-docs/node-lookup-replay-handover.md",
+      "bytes": 13967,
+      "sha256": "ac944b4578d0c7a18057f8527636f680c34bce8d1a0879ed7835c2acc19019a9"
+    },
+    {
+      "source": "test-output/global-building-publication-v1/published.build.json",
+      "snapshot": "snapshots/test-output/global-building-publication-v1/published.build.json",
+      "bytes": 16245,
+      "sha256": "655107a80d1c9d43bf8071b0b6653ff4f1f54a0b56cc9f768a28d24b4631b2f9"
+    },
+    {
+      "source": "diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/NodeReplayBenchV1.java",
+      "snapshot": "snapshots/diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/NodeReplayBenchV1.java",
+      "bytes": 4489,
+      "sha256": "296ca0c08b7d43aa7544df76ec9632a29e471aeb6550e31a54bd5bfc46e45ee9"
+    },
+    {
+      "source": "diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/NodeReplayFixturesV1.java",
+      "snapshot": "snapshots/diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/NodeReplayFixturesV1.java",
+      "bytes": 3962,
+      "sha256": "d55df5418b1a9a74595161eb307f0416863ab8cf37e04c5bb2132e2c3c3f1664"
+    },
+    {
+      "source": "diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/NodeReplayRunV1.java",
+      "snapshot": "snapshots/diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/NodeReplayRunV1.java",
+      "bytes": 1803,
+      "sha256": "eee564d997f2efd2b614f05867fdafcd614033f6f88366defef24b22d657a70f"
+    },
+    {
+      "source": "diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.java",
+      "snapshot": "snapshots/diagnostics/node-replay-v1/java/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.java",
+      "bytes": 7956,
+      "sha256": "ed33e3495f2aa11f9b7916cb126af038fc2b52e7617197a621f05dd67ae4466d"
+    },
+    {
+      "source": "diagnostics/node-replay-v1/sdk-class-pins.json",
+      "snapshot": "snapshots/diagnostics/node-replay-v1/sdk-class-pins.json",
+      "bytes": 1052,
+      "sha256": "b9b33a6bda2a053221f6705940db3bf8d2af3ecaacfb4b9fb23e9f256fdc4a67"
+    },
+    {
+      "source": "scripts/lib/node_replay_index_v1.py",
+      "snapshot": "snapshots/scripts/lib/node_replay_index_v1.py",
+      "bytes": 5002,
+      "sha256": "9e3a512f8ee5f1c35eec5fc032f488d1175752fa1e19acaa40fa07eb59bb3a35"
+    },
+    {
+      "source": "scripts/lib/node_replay_oracle_v1.py",
+      "snapshot": "snapshots/scripts/lib/node_replay_oracle_v1.py",
+      "bytes": 3032,
+      "sha256": "b40b238c24a6454827839b7e62daec11c2314f97f89a10e30e8d3357b3c66a6a"
+    },
+    {
+      "source": "scripts/prepare-node-replay-index-v1.py",
+      "snapshot": "snapshots/scripts/prepare-node-replay-index-v1.py",
+      "bytes": 5196,
+      "sha256": "2ecfb115a89a82418af15fa585359a5d962b53af452996c87c8129a50963acc7"
+    },
+    {
+      "source": "test/tooling/test_node_replay_index_v1.py",
+      "snapshot": "snapshots/test/tooling/test_node_replay_index_v1.py",
+      "bytes": 5033,
+      "sha256": "cfd05473404c4aba11e236b376871c777d606c2b55219c2df61c1699b20eba35"
+    },
+    {
+      "source": "test/tooling/test_node_replay_oracle_v1.py",
+      "snapshot": "snapshots/test/tooling/test_node_replay_oracle_v1.py",
+      "bytes": 3304,
+      "sha256": "7f00b5a8fa4579d196af2e937f86cc2e000b78ad2a98248ebf6f89fb688b014e"
+    },
+    {
+      "source": "test-output/node-replay-sdk-inspect-v1/hppc-api.log",
+      "snapshot": "snapshots/test-output/node-replay-sdk-inspect-v1/hppc-api.log",
+      "bytes": 6108,
+      "sha256": "b0571f3c2dbaf06a7e624780fb353afe968cff6b93340a8b68289855a9fe7258"
+    },
+    {
+      "source": "test-output/node-replay-index-unit-v1/unittest.log",
+      "snapshot": "snapshots/test-output/node-replay-index-unit-v1/unittest.log",
+      "bytes": 3714,
+      "sha256": "2efd926cdc766ba39c262eed03fd59c68023618d292f9006b86983d6ea057c6e"
+    },
+    {
+      "source": "test-output/node-replay-java-compile-v1/javac.log",
+      "snapshot": "snapshots/test-output/node-replay-java-compile-v1/javac.log",
+      "bytes": 1286,
+      "sha256": "00a95911c787b7ec4893df1befd2cededf4c88a452e17f04f81cb15e4fb48213"
+    },
+    {
+      "source": "test-output/node-replay-java-compile-v1/classes/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.class",
+      "snapshot": "snapshots/test-output/node-replay-java-compile-v1/classes/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.class",
+      "bytes": 12486,
+      "sha256": "744df087fe486cd0dbbf44f40aa4f16166bf043396fffbc2f37f3a922816b18d"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/compile.log",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/create.log",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/create.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/qualify.py",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/qualify.py",
+      "bytes": 4999,
+      "sha256": "3e7ad8972013dd9eddeec13ddcff650381f9d3514b52584e4ba0c5faf01d1f4f"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/replay.json",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/replay.json",
+      "bytes": 565,
+      "sha256": "dad56c37b5ec4817aa44ad36283e9fb41817c307906003922e663d9b282c6605"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/replay.log",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/replay.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/result.json",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/result.json",
+      "bytes": 36173,
+      "sha256": "c0879cc464be9cff3344efb911ef19129362a25212f166248d24ee4f6937dfbd"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/fixtures/fixtures.json",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/fixtures/fixtures.json",
+      "bytes": 81343,
+      "sha256": "4139aca58145fcfe6b4186ab785adec54cb3964a36dbe39815df6a396a54f88f"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/classes/com/onthegomap/planetiler/collection/NodeReplayFixturesV1.class",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/classes/com/onthegomap/planetiler/collection/NodeReplayFixturesV1.class",
+      "bytes": 8345,
+      "sha256": "c52350158d08309b415a890ff083b8d004cbac10c5b0a7cc7527cfe4de994baa"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/classes/com/onthegomap/planetiler/collection/NodeReplayRunV1.class",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/classes/com/onthegomap/planetiler/collection/NodeReplayRunV1.class",
+      "bytes": 4509,
+      "sha256": "3eb114614c99b737c983dbd430a04bec2bd77ba53e8c104374cb8ae828c3e6a1"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1/classes/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.class",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1/classes/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.class",
+      "bytes": 12486,
+      "sha256": "744df087fe486cd0dbbf44f40aa4f16166bf043396fffbc2f37f3a922816b18d"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1-control/control.log",
+      "bytes": 200,
+      "sha256": "095838cc91de274ac0e218b6a86944d98a3576fb98a857daf036657509cede69"
+    },
+    {
+      "source": "test-output/node-replay-qualification-v1-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-qualification-v1-control/resource.json",
+      "bytes": 2129,
+      "sha256": "d5f068c8107d6534e9314b136627bc8d7b1c57492a048d3fb63ac832539c9482"
+    },
+    {
+      "source": "test-output/node-replay-full-index-v1/manifest.json",
+      "snapshot": "snapshots/test-output/node-replay-full-index-v1/manifest.json",
+      "bytes": 14180,
+      "sha256": "eff62a38381ba133180069289b13f00435d753327d97d6a0bffe699bd86226fd"
+    },
+    {
+      "source": "test-output/node-replay-full-index-v1-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-full-index-v1-control/control.log",
+      "bytes": 114,
+      "sha256": "2e9d2097d5731704e1894ee4dd37d526f708dc2ef1601fea314c4232be6bf342"
+    },
+    {
+      "source": "test-output/node-replay-full-index-v1-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-full-index-v1-control/resource.json",
+      "bytes": 2227,
+      "sha256": "651837dcf9eb9c0d65779073941a61adbc00de50b5fb4e3ada640f5e4a7985fb"
+    },
+    {
+      "source": "test-output/node-replay-road-trace-v1/extract.py",
+      "snapshot": "snapshots/test-output/node-replay-road-trace-v1/extract.py",
+      "bytes": 3407,
+      "sha256": "e28e724a6fdb77bc33a2ca5439467a9171a8dc070b7363d3cdeafbc2a4118f1e"
+    },
+    {
+      "source": "test-output/node-replay-road-trace-v1/result.json",
+      "snapshot": "snapshots/test-output/node-replay-road-trace-v1/result.json",
+      "bytes": 1431,
+      "sha256": "7e9ce1e10fe190b5739955a603f89fadd82c4844d3bcfdb14f9cf931058e8220"
+    },
+    {
+      "source": "test-output/node-replay-road-trace-v1-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-road-trace-v1-control/control.log",
+      "bytes": 162,
+      "sha256": "b11dadfd2426d2692bf2eb6466caaf2f284393f9b7322167dfe4d3240dced960"
+    },
+    {
+      "source": "test-output/node-replay-road-trace-v1-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-road-trace-v1-control/resource.json",
+      "bytes": 2139,
+      "sha256": "d44b458278494616aac069a2a508e9a422170ead0cc8f58b086eedaf7a0b95f1"
+    },
+    {
+      "source": "test-output/node-replay-actual-v1/result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v1/result.json",
+      "bytes": 2554,
+      "sha256": "7f30bc1e73db667730cdb8ca80e23093961b456e4eaca75cf3a274eea41ed17a"
+    },
+    {
+      "source": "test-output/node-replay-actual-v1/run.py",
+      "snapshot": "snapshots/test-output/node-replay-actual-v1/run.py",
+      "bytes": 10087,
+      "sha256": "35aef0061a18efc99cd382f03a9fef226dbc3c5dc735d5a51c0508aad8ccd7f7"
+    },
+    {
+      "source": "test-output/node-replay-actual-v1-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v1-control/control.log",
+      "bytes": 2422,
+      "sha256": "61a501c98ab251854b1afcb13b1061c34198ec022c82aa510000595aef03cc45"
+    },
+    {
+      "source": "test-output/node-replay-actual-v1-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v1-control/resource.json",
+      "bytes": 2132,
+      "sha256": "6808b37409ceca4805573614e0a6bc3eeeba4f14c17e4c75c4555253d44de63b"
+    },
+    {
+      "source": "test-output/node-replay-actual-v1-stop/outcome.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v1-stop/outcome.json",
+      "bytes": 279,
+      "sha256": "a69e3df505d28a289b72762f3099e34948ee8cca7031ca05f8744516dde673c4"
+    },
+    {
+      "source": "test-output/node-replay-actual-v1-stop/stop.py",
+      "snapshot": "snapshots/test-output/node-replay-actual-v1-stop/stop.py",
+      "bytes": 1232,
+      "sha256": "3948ae27c0f3442b4d42f06ca06663ea65b4121ffe8e987a92174f23c1033ab3"
+    },
+    {
+      "source": "test-output/node-replay-oracle-unit-v1/unittest.log",
+      "snapshot": "snapshots/test-output/node-replay-oracle-unit-v1/unittest.log",
+      "bytes": 2866,
+      "sha256": "0a63c06ff1932f88da2243d40eff4b1530fbf3d776726155c9f537705406dfb7"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2/compile.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2/compile.log",
+      "bytes": 5051,
+      "sha256": "8a7d31f6f9553cda46924a4f5f649c691c9208f7678ddff3125d8a8bb68abf3f"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2/compile.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2/compile.process.json",
+      "bytes": 2462,
+      "sha256": "d12ae29e9b98ea9f8a63ba8c2af4c1cd3694e4a1a9b25812d44d22e498ab0dfd"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2/result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2/result.json",
+      "bytes": 3993,
+      "sha256": "14fe5f36316d650626d0bed4dbb8757a52ec27d3caa8d377d875ad5235578e98"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2/run.py",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2/run.py",
+      "bytes": 10999,
+      "sha256": "9f5f57a9196c02e82b4978b17415562dcb9e24c0dcb17797aacdfb057ef40d46"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2/trace/oracle.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2/trace/oracle.json",
+      "bytes": 674,
+      "sha256": "2f44bbac773ff9d3f9cd22e321ccf7a277eef86314cce861e5a446d358bb102e"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2-control/control.log",
+      "bytes": 1708,
+      "sha256": "0f0b144f4299c1ac3309dfa6f05725fd98f6a71c6b7fff538755adf977d4514f"
+    },
+    {
+      "source": "test-output/node-replay-actual-v2-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v2-control/resource.json",
+      "bytes": 2127,
+      "sha256": "eb50ba4af27e6f4e723d63f21c24231f8d5304a2ca958c31561f1bce534b8cd1"
+    },
+    {
+      "source": "test-output/node-replay-bench-initial-v1/NodeReplayBenchV1.java",
+      "snapshot": "snapshots/test-output/node-replay-bench-initial-v1/NodeReplayBenchV1.java",
+      "bytes": 4314,
+      "sha256": "e25ce500a2bf6e25f31735220a486fb6f7e27212fe04496b5ecbc705f6d413e0"
+    },
+    {
+      "source": "test-output/node-replay-bench-initial-v1/pins.json",
+      "snapshot": "snapshots/test-output/node-replay-bench-initial-v1/pins.json",
+      "bytes": 175,
+      "sha256": "39489493a33a364c4c67e11445cfe041658c7be312f22f5bc8db89c724ae9911"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1-disk-after.json",
+      "bytes": 917,
+      "sha256": "1767bcd5edbd9ecc0a9ec7dc89a6084f08ba0d69341c22a5a23633a088bd9cca"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1-disk-before.json",
+      "bytes": 917,
+      "sha256": "1d104948c99c95b5bb24379af3b27b3f375a04f08060ce7da1f8fad16fa304bc"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1.process.json",
+      "bytes": 33001,
+      "sha256": "13bce8170efaa7980b6d031ef5b533c61b5a14d5a53bd0d0f356ee358d3695f1"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-1.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-1.result.json",
+      "bytes": 1058,
+      "sha256": "8e3c9badfc6f46a4b525553f227a4c3d9f038e1dd9cfd5fe9c9e15301577c289"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20-disk-after.json",
+      "bytes": 917,
+      "sha256": "3735279aa7965d636da0b9b119210db1a87ffcaf1b75c7d76db8a3ed7cdfc572"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20-disk-before.json",
+      "bytes": 917,
+      "sha256": "470ba3138be1cdfd551838cc8f649492938473c1957cb46f79d1dd1f519aa563"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20.process.json",
+      "bytes": 7224,
+      "sha256": "e98f79ab95d10ea6f1150e0b34227b6c7de6df636b1bdb044b8a1bbca172d299"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-20.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-20.result.json",
+      "bytes": 1067,
+      "sha256": "3e6f8a22cdaedd38d640985b54f1ac34a807d009115983b316e3c66605ad300c"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8-disk-after.json",
+      "bytes": 917,
+      "sha256": "02ebc36cf5777ab4b25f11e0cad2a2b059e2e94d89e22a7aceb3173ba6637c6c"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8-disk-before.json",
+      "bytes": 917,
+      "sha256": "37e7dbdd6452cfb622fb79064572808cc5e227a31ca94c82351099bc6ef008e8"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8.process.json",
+      "bytes": 8883,
+      "sha256": "c21ff2a5f40353c83a5b1127fa0a69f681c007eb3cea4459dd242d997570bd9f"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/C-sparse-8.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/C-sparse-8.result.json",
+      "bytes": 1064,
+      "sha256": "2100b4bea2061282d02132a1fc12030f460923a458e219fbf637b779e236debf"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/compile.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/compile.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/compile.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/compile.process.json",
+      "bytes": 2444,
+      "sha256": "61b08407ece0759a4be117c256c5f068cf5a339436796d9968c61af7e9a346f2"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20-disk-after.json",
+      "bytes": 917,
+      "sha256": "fd5cef65a1f07bb7d6d645c7b8d11a0a6b3fe6ffb25f0d1690def6bc63af7b8e"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20-disk-before.json",
+      "bytes": 917,
+      "sha256": "86a888e8953d32112bbfba1c0512f5a78f880c2dfd8b171a1b0972e09adab1c1"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20.process.json",
+      "bytes": 29911,
+      "sha256": "3fac169ae35b57970b0e82d3f47a83b0ec46a7a14b113c0461f9fa64ed4926bd"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-array-20.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-array-20.result.json",
+      "bytes": 1035,
+      "sha256": "44a6bd07b83ed9874284fe73ce832e40922106201c2dbb0a27cd58af5ef7cf8c"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1-disk-after.json",
+      "bytes": 917,
+      "sha256": "9a00d3cb58bc1393deb8a42790033686ee0d5e833edd863df5e34609b9329237"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1-disk-before.json",
+      "bytes": 917,
+      "sha256": "b96d5b706f6e276a1063a2e44a5ad4ed88f2ad517416f46c1a8f4576c1ea3550"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1.process.json",
+      "bytes": 161046,
+      "sha256": "74772d4c33edcd2f1f776b01d27c4288ae4bebf8b96df1c0599ccda78664b891"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-1.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-1.result.json",
+      "bytes": 1055,
+      "sha256": "b6a99fe728b64485f2f4fdc7791ef9bcb1249a74075fd62d3c38ac4ca7880712"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20-disk-after.json",
+      "bytes": 917,
+      "sha256": "ed17d29d68a695511045e12d3b0f01853ebc1d61bef6a40bcde000e9de21cbc7"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20-disk-before.json",
+      "bytes": 917,
+      "sha256": "609acf3f6395a934255f4350ff33dc07e6476de8213deafed7d7e9d9f05061a4"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20.process.json",
+      "bytes": 174187,
+      "sha256": "10e39de528da36042c3d47d9fa899587512de4136b37d1e9a0cc127a3d77fdb9"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sorted-20.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sorted-20.result.json",
+      "bytes": 1056,
+      "sha256": "b64bf9bb1fd97a145f2874d58b743a527b5424e75bb65e3fb1033dca854eadae"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1-disk-after.json",
+      "bytes": 917,
+      "sha256": "488aa6d81a43943cb9e1be3412ccf6236eac8c07356340c63c2a92a6eed0f508"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1-disk-before.json",
+      "bytes": 917,
+      "sha256": "bd33bdd187cde84de84017663df16b32cfa577592e7dbad7838cc6ed40807633"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1.process.json",
+      "bytes": 71457,
+      "sha256": "de0073ebe7c7c9d1fb4f4471d39e5f4c2c9a8188f85f05f45e57fb886cac77c7"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-1.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-1.result.json",
+      "bytes": 1035,
+      "sha256": "3b6ea1bc816645e6020d6599ff3babf8d58ff016c39996e31b934ac9a2e8b53c"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20-disk-after.json",
+      "bytes": 917,
+      "sha256": "cdea07ad93ddc6d650c8180886d2457363e278f2d34d6ef93c7e82b860d022b4"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20-disk-before.json",
+      "bytes": 917,
+      "sha256": "a08067168b0584be32258ed447cd6230df6af2f1dddf2808e1df76b09219e5c0"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20.process.json",
+      "bytes": 134159,
+      "sha256": "5b071fa47330395f7a56a72ebdfab247c58c5dcd5f99588516dbf3eae3449b0f"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-20.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-20.result.json",
+      "bytes": 1044,
+      "sha256": "936b3f55d0cf3022a609748827e2d1c46046abfb65ff63770a191daa094e7fec"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8-disk-after.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8-disk-after.json",
+      "bytes": 917,
+      "sha256": "89d1c56158b94d0b0280f0b0f3434aebe0fd2c1847ed8b1fc1e79fc592c428a4"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8-disk-after.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8-disk-after.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8-disk-before.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8-disk-before.json",
+      "bytes": 917,
+      "sha256": "56a90b3025639014a6dfafb87d84db1b9ac4cadbd2f82575c24a9f762b827ef3"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8-disk-before.stderr.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8-disk-before.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8.process.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8.process.json",
+      "bytes": 27937,
+      "sha256": "d6498fb68a369d63bf4715c319ea49ea21cbd33758e314c48fb26cbdb989a1d8"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/D-sparse-8.result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/D-sparse-8.result.json",
+      "bytes": 1039,
+      "sha256": "f39c2f899a740fcc4ce8f0345a48928cf6b0711eadc017e2c06da5f20bd52658"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/result.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/result.json",
+      "bytes": 38189,
+      "sha256": "61c742ed2de3c91f4659a05505f95c7490d7634d3e43088a76ce373a9b57235e"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/run.py",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/run.py",
+      "bytes": 8981,
+      "sha256": "193d5561ddba0eb8de3411328877263ba015bc6ce5683904d8a4bfe7b862cbc4"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/trace/oracle.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/trace/oracle.json",
+      "bytes": 674,
+      "sha256": "2f44bbac773ff9d3f9cd22e321ccf7a277eef86314cce861e5a446d358bb102e"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/NodeReplayBenchV1.class",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/NodeReplayBenchV1.class",
+      "bytes": 7498,
+      "sha256": "6f95388dbe5f8b24b51b73d790a7311fefffb8931248a75bddc6fad2b6202394"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/NodeReplayFixturesV1.class",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/NodeReplayFixturesV1.class",
+      "bytes": 8345,
+      "sha256": "c52350158d08309b415a890ff083b8d004cbac10c5b0a7cc7527cfe4de994baa"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/NodeReplayRunV1.class",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/NodeReplayRunV1.class",
+      "bytes": 4509,
+      "sha256": "3eb114614c99b737c983dbd430a04bec2bd77ba53e8c104374cb8ae828c3e6a1"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.class",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/classes/com/onthegomap/planetiler/collection/ReadonlyNodeReplayV1.class",
+      "bytes": 12486,
+      "sha256": "744df087fe486cd0dbbf44f40aa4f16166bf043396fffbc2f37f3a922816b18d"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3-control/control.log",
+      "bytes": 968,
+      "sha256": "96666d06b758ca21716c2bb839b352ca66be0ce2f41a19f598ed597365c173d6"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3-control/resource.json",
+      "bytes": 2134,
+      "sha256": "1350548ec85bb99b8df31002c74b7c669d29d6f77e3ca14b8aa9baed12dd2578"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/driver.log",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/driver.log",
+      "bytes": 110,
+      "sha256": "f88ad1d0d4a5ecb50b556b03a42c1ea86091296fa42ea4fbdfcbea7a6139f6d3"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/linux.log",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/linux.log",
+      "bytes": 2429,
+      "sha256": "41a881306954841bf8a07402c6cf73208c852f88fac8ebda861a9cb86d0874b1"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/linux.result.json",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/linux.result.json",
+      "bytes": 315,
+      "sha256": "8675c83491d3d8617168d1eda598d214f12ddeb29a727d7db673684ddaf0f7bb"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/python.log",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/python.log",
+      "bytes": 55770,
+      "sha256": "adbbfb6aeb16b425e4ec25cdfa8cea6c0d376cda2498a868ed06a73bf4375be2"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/resource.json",
+      "bytes": 2227,
+      "sha256": "f7907269f01eccac0544d2f6e84d47050a0dd83cce671226292f87a9557dc3b2"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/result.json",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/result.json",
+      "bytes": 610,
+      "sha256": "a5f7d3c07e58ac5a6da37561900581c3f4136ef11d772240611a477c3c6c2fe0"
+    },
+    {
+      "source": "test-output/node-replay-python-v1/run.py",
+      "snapshot": "snapshots/test-output/node-replay-python-v1/run.py",
+      "bytes": 1178,
+      "sha256": "fd418bfe03730a2cd7d46cc7567a5e33a8406d4bfad3ce7f20874cc0eff24e49"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/probe.py",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/probe.py",
+      "bytes": 3177,
+      "sha256": "aac38f3019b2f7005fee010f188f9414988a1f28dab5099361a5ba2b2cb36f75"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/result.json",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/result.json",
+      "bytes": 4160,
+      "sha256": "0f2dde8ccb49bd0c4d8490a8ea9b9a3c27cc6b0eb69b0611d2f68aa0186b19b3"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/truncated-trace/java.log",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/truncated-trace/java.log",
+      "bytes": 290,
+      "sha256": "a5589e17cefc92fd209eaa61b5272931a74279189b1b3f82dec6c9cf8ce85817"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/wrong-coordinate-oracle/java.log",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/wrong-coordinate-oracle/java.log",
+      "bytes": 883,
+      "sha256": "e9997d84eac8773f9af9b6c9e2dd84be2c3b9ea02eee33da40d1c901a0769b48"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/wrong-sdk-pin/java.log",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/wrong-sdk-pin/java.log",
+      "bytes": 296,
+      "sha256": "4b00234e232304e30442d9aa8f00c5b28c155ae21c936d17ebef0017263d5e14"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/wrong-sdk-pin/pins.json",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/wrong-sdk-pin/pins.json",
+      "bytes": 1001,
+      "sha256": "755c63a8dc056795b893ad40af861316c4bbc2aaecb548fc9357010e48c703b9"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/truncated-trace/trace/oracle.json",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/truncated-trace/trace/oracle.json",
+      "bytes": 674,
+      "sha256": "2f44bbac773ff9d3f9cd22e321ccf7a277eef86314cce861e5a446d358bb102e"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/wrong-coordinate-oracle/trace/oracle.json",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/wrong-coordinate-oracle/trace/oracle.json",
+      "bytes": 674,
+      "sha256": "2f44bbac773ff9d3f9cd22e321ccf7a277eef86314cce861e5a446d358bb102e"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1/wrong-sdk-pin/trace/oracle.json",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1/wrong-sdk-pin/trace/oracle.json",
+      "bytes": 674,
+      "sha256": "2f44bbac773ff9d3f9cd22e321ccf7a277eef86314cce861e5a446d358bb102e"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1-control/control.log",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1-control/control.log",
+      "bytes": 188,
+      "sha256": "a33f89162741b1af9a12f036bb1f8d16877d6378578766274260bc8252c2baca"
+    },
+    {
+      "source": "test-output/node-replay-negative-v1-control/resource.json",
+      "snapshot": "snapshots/test-output/node-replay-negative-v1-control/resource.json",
+      "bytes": 2136,
+      "sha256": "59a476d359d09278b26c9ab2b6b0da3f2a506c8c97e30b05c73000e065d3a692"
+    },
+    {
+      "source": "test-output/node-replay-summary-v1/result.json",
+      "snapshot": "snapshots/test-output/node-replay-summary-v1/result.json",
+      "bytes": 6707,
+      "sha256": "d3aace1db6e45217e5813602ab15fbc7ae8e4f53e6578942d985aeeedaae35b2"
+    },
+    {
+      "source": "test-output/node-replay-summary-v1/summarize.py",
+      "snapshot": "snapshots/test-output/node-replay-summary-v1/summarize.py",
+      "bytes": 2761,
+      "sha256": "b5ab78c806c994a294d2a3ecaac540ce72e75daa86c9b13b777fd4f16feea8cc"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/trace/ways.bin",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/trace/ways.bin",
+      "bytes": 9375224,
+      "sha256": "648e3c2cc1b9918d2a43a04ef3508c6e324a8506aaf047bbf6e9d5fbd988c753"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/trace/stock.expected.bin",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/trace/stock.expected.bin",
+      "bytes": 8175224,
+      "sha256": "e648a46c89f382e95d23e30ccf3b9782f0259a3dfdbe20a0f949df85e0fd2db8"
+    },
+    {
+      "source": "test-output/node-replay-actual-v3/trace/rbt.expected.bin",
+      "snapshot": "snapshots/test-output/node-replay-actual-v3/trace/rbt.expected.bin",
+      "bytes": 8175224,
+      "sha256": "d0b2ed2ea7b7f2879c699cccaf6fcbbded7e84ebf3b9a613aaca5921471120fc"
+    },
+    {
+      "source": "test-output/node-replay-evidence-v1/freeze.py",
+      "snapshot": "snapshots/test-output/node-replay-evidence-v1/freeze.py",
+      "bytes": 8414,
+      "sha256": "e8a4d6e98e9c6c5deb9f5d2f2af1345058daa28bc1e593c0013ec92a489a66c8"
+    }
+  ],
+  "preservedFailures": [
+    "V1 single-thread oracle and whole-key-bucket NumPy dtype promotion; allocation fails before planned stop ownership check, no stop issued.",
+    "V2 complete bounded oracle succeeds, later Java report Map.of arity compilation fails; completed oracle hashes/lengths verified before fresh V3 reuse."
+  ],
+  "remaining": [
+    "Hot-region/early-stop observation and larger/distributed/late-way trace coverage.",
+    "Signed C temp_nodes/per-volume/managed context options plus JVM memory-return qualification.",
+    "Fresh complete Europe/59-family/native/style and planet capacity/output acceptance; Linux native/offline acceptance."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "sdkSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+  "classes": {
+    "SparseArrayLongLongMap": "91873bd466cab37063462aab5fdeb41877c8f260f4ede46962f2773014bcf9d0",
+    "SortedTableLongLongMap": "65642d979237a2939af0f0b32181dac3bbb7fb0ec81f2ea54b7884a1151a94e6",
+    "ArrayLongLongMapMmap": "162b32fe5e2cec299a83a92f81ddaabad2236807e9b936630b86c792e8cbc13c",
+    "AppendStore": "db2cb826d2fb8a0fba4398671d6af2ab630fe8802d946272958247a6f6e5f6bd",
+    "AppendStore$SmallLongs": "ea9dc6e83d4621c01ab57f3a7b4b0dc5ec4126b24ce16be9a05dd004624c19a6",
+    "AppendStoreMmap": "1dcb4e69219c5a04a8eb5b00d78f6a9d8bd593838f20091b2720ae15eac0b21c",
+    "AppendStoreMmap$Longs": "93df94a2959340a920a669c45894c1929fea4bd081fe1dda528ab84fbe90d0ab",
+    "AppendStoreMmap$Ints": "8f68843306548878335852bc668e972743728278c10a15a34e045f583d455cae",
+    "AppendStoreRam": "433f31f89bea960360844bf71ff7b55a78d08e853ff8c2eacd41180da1d2b4d6",
+    "AppendStoreRam$Longs": "0ab944faf347778b8dd7196293a9e3c0027618ed55541e3e9369b2a2e2a5c671"
+  }
+}
