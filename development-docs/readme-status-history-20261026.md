@@ -53,4 +53,3 @@ The [complete Sweden development archive and visual gallery](sweden-basemap-visu
 Country-scale work follows [Sweden, Europe, then planet](country-to-planet-validation.md). See the [current checkpoint](current-checkpoint.md) for validated outputs and remaining acceptance gates.
 
 [Higher-thread controls](europe-admission-and-thread-budgets.md) preserve the entire archive in actual 8/16/20-thread core trials. The approximately 40-GiB Europe input now passes node/member/order/count verification, independent publication consumption and cache reuse after same-planet dependency recovery. Europe geometry generation requires separate admission.
-
