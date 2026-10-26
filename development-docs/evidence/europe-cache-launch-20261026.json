@@ -1,0 +1,1722 @@
+{
+  "kind": "fresh-combined-europe-core-launch-v1",
+  "status": "running-capacity-experiment",
+  "observedUtc": "2026-10-26T01:10:20.616365+00:00",
+  "baselineCommit": "c933bc750c9887c2351f2ee54bdbdac3ea56a8b2",
+  "sourceSha256Expected": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+  "observedJavaPid": 4048,
+  "observedJavaCreationFileTime": 134374502432758815,
+  "driver": {
+    "status": "running",
+    "kind": "combined-europe-core-capacity-v1",
+    "startedUtc": "2026-10-26T01:02:45.373189+00:00",
+    "command": [
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "-X",
+      "utf8",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-cache-v2.py",
+      "--input",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\europe-processing-v1.osm.pbf",
+      "--expected-parent-sha256",
+      "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed",
+      "--profile",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v53-mmap-registry\\profile.jar",
+      "--dam-context",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-dam-context-v4\\dam.sqlite",
+      "--output",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\europe-core-cache-v1.mbtiles",
+      "--work-directory",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1",
+      "--node-scratch",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1",
+      "--node-map",
+      "sparsearray",
+      "--jvm-policy",
+      "g1-return-v1",
+      "--heap",
+      "20g",
+      "--memory-mib",
+      "32768",
+      "--threads",
+      "auto",
+      "--join-threads",
+      "auto",
+      "--finish-render-threads",
+      "auto",
+      "--water-union-threads",
+      "auto",
+      "--geometry-native-workers",
+      "auto",
+      "--qa-threads",
+      "auto",
+      "--jts-graph-keys",
+      "uniform",
+      "--maximum-seconds",
+      "43200",
+      "--maximum-output-gib",
+      "64",
+      "--maximum-scratch-gib",
+      "128",
+      "--node-maximum-gib",
+      "64",
+      "--reserve-free-gib",
+      "64",
+      "--additional-reserved-gib",
+      "80",
+      "--node-reserve-free-gib",
+      "64"
+    ],
+    "pins": {
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1-control\\run.py": "ce46737e7f4fd8c47002ebd24e96560e41fa830439460b80644df0d80e9ab42d",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-cache-v2.py": "dab548b35d5461711668a192d91f53d47926461efb0b2a12a2e7ae451aaa7b97",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-rbt-cache-launch-v4.py": "33d317046cb12a0d5c5b1ec3b56a525275872377b9c46a39385ead1947d0b533",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v4.py": "ea1006517ed7c4a9395c133fc8502625e3643124304de98014395f533c6a00b2",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family_v2.py": "f33106846be71627cd05e09a9af401b2a88e8d447d80658fbd3c87ede656d2be",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\jvm_policy_v1.py": "7e85d01687eab7b135781b2f831b2b3f0a4df16e7acce6788c7cc99ddd6d005f",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v53-mmap-registry\\profile.jar": "6f5f6a6472b896c6025455ea910ebd255d4400ab4a61eb490aa706f9d792efc6",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-dam-context-v4\\dam.sqlite": "353d4a10ec087409656d299e2b00be9ee2d923de1ae010880d1500e1536f6a04",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\europe-processing-v1.osm.pbf.source.json": "8cd63f19b3b79cdf5430b4055445ece7203ba0b3f0320e1509ef695b236cf0da"
+    },
+    "sourceSha256Expected": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+    "gitHead": "c933bc750c9887c2351f2ee54bdbdac3ea56a8b2",
+    "driverPid": 27024,
+    "hostAtStart": {
+      "source": "win32-global-commit-v1",
+      "sampleStartedMonotonicNs": 127550234000000,
+      "sampleCompletedMonotonicNs": 127550234000000,
+      "physicalBytes": 68260876288,
+      "availablePhysicalBytes": 54845952000,
+      "globalStatusAvailablePhysicalBytes": 54845952000,
+      "performanceAvailablePhysicalBytes": 54845952000,
+      "systemCommitTotalBytes": 15487922176,
+      "systemCommitLimitBytes": 72555843584,
+      "physicalMinusSystemCommitBytes": 52772954112,
+      "systemCommitLimitHeadroomBytes": 57067921408,
+      "pageSizeBytes": 4096,
+      "rawPerformancePages": {
+        "CommitTotal": 3781231,
+        "CommitLimit": 17713829,
+        "CommitPeak": 8703349,
+        "PhysicalTotal": 16665253,
+        "PhysicalAvailable": 13390125,
+        "SystemCache": 12652560,
+        "KernelTotal": 372009,
+        "KernelPaged": 175368,
+        "KernelNonpaged": 196641
+      },
+      "apiStructureBytes": {
+        "MEMORYSTATUSEX": 64,
+        "PERFORMANCE_INFORMATION": 104
+      },
+      "limitations": [
+        "Sequential host snapshots, not an atomic reservation.",
+        "SystemCache is not verified owned clean file residency.",
+        "MEMORYSTATUSEX pagefile fields are not used for system commitment.",
+        "No process working-set or file-residency evidence is collected here."
+      ]
+    },
+    "admission": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 34359738368,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 15945728,
+      "peakProcessMemoryUsedBytes": 12435456
+    },
+    "temporarySystemAwakeRequest": true,
+    "scope": "Capacity experiment; complete core/all-family/ABT/global acceptance unproven",
+    "childPid": 26268,
+    "childCreationFileTime": 134374501653947430
+  },
+  "actualInitialResourceSnapshot": {
+    "status": "running",
+    "startedUtc": "2026-10-26T01:03:23.733808+00:00",
+    "jobIdentity": "637e3dd8e8484feb9bb2f1ad969ae2d4",
+    "tier": "rbt-cache-aware-launch-v4",
+    "request": {
+      "schema": "rbt-cache-launch-v4",
+      "profile": {
+        "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\frozen-profile.jar",
+        "sha256": "6f5f6a6472b896c6025455ea910ebd255d4400ab4a61eb490aa706f9d792efc6"
+      },
+      "sourceMode": "osm-path",
+      "input": {
+        "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf",
+        "sha256": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6"
+      },
+      "workRoot": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\generation",
+      "options": {
+        "tag-compatibility": "reference-2026-09",
+        "node-coordinates": "imposm",
+        "multipolygon-segments": "planetiler",
+        "polygon-repair-order": "planetiler",
+        "polygon-grid": "planetiler",
+        "point-grid": "planetiler",
+        "point-placement": "planetiler",
+        "tiny-polygon-reduction": "military",
+        "landcover-simplifier": "jts",
+        "landcover-union": "jts",
+        "point-order": "tippecanoe",
+        "line-order": "tippecanoe",
+        "jts-graph-keys": "uniform",
+        "military-grid": "tippecanoe",
+        "military-labels": "tippecanoe",
+        "military-cleaner": "wagyu",
+        "join-threads": "8",
+        "finish-render-threads": "8",
+        "water-union-threads": "8",
+        "geometry-native-workers": "2",
+        "geometry-job-memory-mib": "32768",
+        "layers": "adm0_label,adm0_line,adm1_label,adm1_line,adm2_label,adm2_line,airport_label,airport_polygon,builtup_polygon,culvert_point,dam_label,dam_line,dam_polygon,energy_label,energy_polygon,ferry_line,glacier_polygon,grain_point,grain_polygon,heliport_point,hydrographic_label,inland_water_intermittent_polygon,lock_label,lock_line,ocean_polygon,park_polygon,physical_labels,pier_line,pier_polygon,pipeline_line,place_labels,poi_point,port_label,port_polygon,power_station_label,power_station_polygon,powerline_line,pumping_station_label,pumping_station_polygon,radar_label,rail_line,road_line,road_polygon,runway_line,stadium_label,stadium_polygon,transportation_station_label,transportation_station_polygon,us_military_installations_label,us_military_installations_polygon,utility_point,water_line,water_polygon,yard_label",
+        "bounds": "-34,28.5,50,83",
+        "minzoom": "0",
+        "maxzoom": "13",
+        "threads": "16",
+        "region": "country-core",
+        "max-join-records": "100000000",
+        "max-dam-dependency-records": "5000000"
+      },
+      "sources": {
+        "dam-context": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-dam-context-v4\\dam.sqlite",
+          "sha256": "353d4a10ec087409656d299e2b00be9ee2d923de1ae010880d1500e1536f6a04"
+        },
+        "disdi-path": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg",
+          "sha256": "7cad44cd776e39b5868a861ee3b0d459aecb2ddc2f757d06029712c15f64f242"
+        },
+        "disdi-manifest": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.source.json",
+          "sha256": "8e8506608565aa70dca3aa8c536263da3db69253953b29e8bb9687a3013af6c0"
+        },
+        "nga-places-path": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.tsv",
+          "sha256": "717ec16b62e2b3a6311c81d3699c66f3140582445dbc6cfc26f413e702e54884"
+        },
+        "nga-places-manifest": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.source.json",
+          "sha256": "c9d6508a02ca200c7ae5de5c3567ede4b3f44ff6619f46fa325efdade5d81807"
+        },
+        "nga-places-index": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\indexes\\nga-places-global.sqlite",
+          "sha256": "da138c04cd2af42c240c72ad0a9d523928160274e4f19f2173a2a89bf1e62a66"
+        },
+        "hydrographic-path": {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\hydrographic-label\\labels.parquet",
+          "sha256": "92c8073ed26dd8514203a50058084d7f00790009364b7b48967bbd0c314a67bb"
+        }
+      },
+      "additionalPins": [
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-cache-v2.py",
+          "sha256": "dab548b35d5461711668a192d91f53d47926461efb0b2a12a2e7ae451aaa7b97"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-parallel.py",
+          "sha256": "6e979773a4d70b24a20a5f48d88eec986866fe9866e101c36b06ddf73a2b2848"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-rbt-cache-launch-v4.py",
+          "sha256": "33d317046cb12a0d5c5b1ec3b56a525275872377b9c46a39385ead1947d0b533"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py",
+          "sha256": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+          "sha256": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+        },
+        {
+          "path": "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+          "sha256": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b"
+        },
+        {
+          "path": "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\release",
+          "sha256": "86e5e51658bb2b9cf064b3957d81ac39abdb346b2cac19867c1625dd19d440d9"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\frozen-profile.jar",
+          "sha256": "6f5f6a6472b896c6025455ea910ebd255d4400ab4a61eb490aa706f9d792efc6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+          "sha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\hardware-plan.json",
+          "sha256": "556cd58fcfc6565e1bc61ad2c1f79c2ad7b85a29fbf752f7fb7d0c38fd9a95a0"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\preflight.json",
+          "sha256": "9d2fd2df72961bda15e12457776d9c72fd7fd11bfebca628c1f9ea827aee3dee"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf.source.json",
+          "sha256": "8cd63f19b3b79cdf5430b4055445ece7203ba0b3f0320e1509ef695b236cf0da"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-dam-context-v4\\dam.sqlite",
+          "sha256": "353d4a10ec087409656d299e2b00be9ee2d923de1ae010880d1500e1536f6a04"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-dam-context-v4\\dam.sqlite.source.json",
+          "sha256": "bbdf1c341e35700a827e06f5bd6d7b3c89cd7462921afd26fecb65efd679b8be"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_java_migration.py",
+          "sha256": "91f81f8312103bf6a3758f539949782b00c5f1b7b51bf68dbc2ae7498cc65733"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_owner_export.py",
+          "sha256": "de2531ab2271bfdaab9ef7536163f19b0a343dcf0c9fdd533736cd0453646d94"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_relocation.py",
+          "sha256": "eefa88660847aee420aed6398187b24645029801f40e01f0712b761e0ea67ebf"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py",
+          "sha256": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family.py",
+          "sha256": "66d23098d0cd8a7e9ef5f1a9509f3f13975c3d4e4aae33930fffb771678ca6d1"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family_v2.py",
+          "sha256": "f33106846be71627cd05e09a9af401b2a88e8d447d80658fbd3c87ede656d2be"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_completion.py",
+          "sha256": "c86c27367a5226009c87d9e1c8466c16c365264e161fc5a6b02b039036e912ad"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_osm.py",
+          "sha256": "dc5435a2d91e67b03f4f2e7d6a769d8982f770e52a56d9e5f93429fe0faccf48"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\family_proofs.py",
+          "sha256": "b975c9316dcd5cb4b7f288c9c4fc8de60882ba8c872dd2969e1fb648ccc3f791"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\family_proofs_v2.py",
+          "sha256": "18c576d1bdb7202ad0bdd400caf5d315c480ff13ccad5d50ce8a44047c4d8171"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\generated_files.py",
+          "sha256": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\geodesy.py",
+          "sha256": "3e92ee4b103bdc77262167b705070cf34461096483110deb6c353da4befe4909"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\graph_keys.py",
+          "sha256": "697e0bc6498b3526fb2a2d18154b6bfdd0c59f8afce51feb0377265b229999fa"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\guarded_file_copy_v1.py",
+          "sha256": "3d484f3e62d8153f96091dcc7ce1d3be9fa6eda09bf2989d3e385d3c22a3f855"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\hardware_policy.py",
+          "sha256": "24852034d40d058eb171ca9bd02a131ef193fab670affa6062ff613f6431941b"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py",
+          "sha256": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain_portable.py",
+          "sha256": "2a76deef923a8dc60713d4dce62397e20702ab47bd7790d718b065235bdfa0f5"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\jvm_policy_v1.py",
+          "sha256": "7e85d01687eab7b135781b2f831b2b3f0a4df16e7acce6788c7cc99ddd6d005f"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\member_gap_inventory.py",
+          "sha256": "79d553df305b2b49d84f82f841c58b31dbfaaf9578ccaed6defb3475bb30fef4"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\military_core.py",
+          "sha256": "d7ea01aab0c6c198bb876e3da99ab48e3ce999699ffd15f95314c7b3aabe39a6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\mmap_registry_v1.py",
+          "sha256": "0e3014538e8172915576538650823f069032c4ce15e1e59b5d7ac29e5857facf"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\native_memory.py",
+          "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_index_v1.py",
+          "sha256": "9e3a512f8ee5f1c35eec5fc032f488d1175752fa1e19acaa40fa07eb59bb3a35"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_oracle_v1.py",
+          "sha256": "b40b238c24a6454827839b7e62daec11c2314f97f89a10e30e8d3357b3c66a6a"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\oracle_resources.py",
+          "sha256": "cedcaf957fb1288523baa92fc8c0131cb3f2ad6591153c6538000f22a2c09609"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_stac.py",
+          "sha256": "3eee95eecec11b1eafafdbe186a49e58e350d45890ca078f4efd18d7874caddf"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_updates.py",
+          "sha256": "cf05bd65b9f059d9c713ab6084367020d76c6979fe73d4016dbf4907a24e06d0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py",
+          "sha256": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v1.py",
+          "sha256": "1d03c6fecf517567f50e72fe1c279ab73e9f8e0839acd01f88bcf5515a76f655"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v2.py",
+          "sha256": "34b7c552f4e010807912c7b5a4b737eb59284f843ba98ee9a436ac966b0ff9d6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v3.py",
+          "sha256": "a2b5e45f0685434177fddf18179863fd7f231643961f9dbe1d053efe4a2b1c21"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v4.py",
+          "sha256": "ea1006517ed7c4a9395c133fc8502625e3643124304de98014395f533c6a00b2"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\storage_paths.py",
+          "sha256": "6894675d8dd8f284a1bc8078235062c490a80da72ba9432d0b120bd91b7bfc45"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\wagyu_kernel.py",
+          "sha256": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_cache_policy_v1.py",
+          "sha256": "b5e2dafe796b1222b7f606ffc55185b467d20a8d0802ebc9ee4292e88d0e6f31"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_clean_file_lease_v1.py",
+          "sha256": "f5c89c7e7ad1bec0cc04082113031519dd476c68a390eeb039d3ad4cad012470"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py",
+          "sha256": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py",
+          "sha256": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mapped_residency_v1.py",
+          "sha256": "dcb165707a18a955fedb56af6f7fb141cf5d5b0f78ee2d9f234956cf01946fe0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mapped_residency_v2.py",
+          "sha256": "dbe1b65ffa4da216e4f713bf1e1d38588e0a39465cacf3c7a2f340eaa950bb5d"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mmap_cache_manager_v1.py",
+          "sha256": "3b6e89b1d78b845f0e3bf1631b8198772858ac5afb7f6c43bafa7ff41196206d"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mmap_cache_manager_v2.py",
+          "sha256": "e099fadb430929a3e21bcfc1995d59efcc72dff3263fe810585c65f04550593a"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-europe-dam-partial-rings-fixtures.json",
+          "sha256": "ba3fd7bd3582c502d1ade0cc2bbeaaeb827cc867d009cc9facb221b605e67d87"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-export-tools.json",
+          "sha256": "fa80272df31650e2ae8017bac41b4f16343f7541fd1b6e9a31961484d8072229"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-hydrographic-oracle.json",
+          "sha256": "551484c4779e8dbc0113bef08a3452d071fb9baa10e183b9906e4ece2cc9099f"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-assembly-fixtures.json",
+          "sha256": "8fe3f0cdb061c85c450eead5a415962e7531c7c232c57f1efcbb5dc4fba11c3f"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-edge-fixtures.json",
+          "sha256": "a1e2bd6c2c525df50fad28629275c9e59eaa99728d66a2af07252bb8cea6fbde"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-neighborhood-fixtures.json",
+          "sha256": "429102693005e18b8cb5b936b94619ab1551713a954e513ec182fd07e5e024a0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-point-fixtures.json",
+          "sha256": "85348062141febc06526bf9317adc2d5d9288858c14650d946fc2414a346ff11"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-real-fixtures.json",
+          "sha256": "fbd9f6810a8f577a4f6b69c6b6c7f8a5a1908b3e8a8f61229581402982e793a1"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-regional-fixtures.json",
+          "sha256": "0b06e8930f9b6f8267f1e7879eae025ba4cdda4625f33df573e3de331a3a8ade"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-military-oracle.json",
+          "sha256": "7a18d54758a4e080ca9c631ccce35a273813612f752f60cde53c72ec24493f6f"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-oracle-fixtures.json",
+          "sha256": "1d2445b7e42454cff467ff03cab49f82eeb080440d7517ccf5cda417f8797681"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-washington-parks-fixtures.json",
+          "sha256": "9aadc3aba7d0a9dfc2da9ea3d630a9967f12169c946ca58e2e8ec7afe1e6698c"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-washington-partial-rings-fixtures.json",
+          "sha256": "a1570ac5c62b1462d2cdae68764e030a5feaba377e954c09c4f5f85991a62c5d"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\auxiliary-sources.json",
+          "sha256": "97d3ccb56ee0efc9ae3a9e3f1db0c7e212922f389c9557ba6c2160c98309bbde"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\building-paint-order-style-lock.json",
+          "sha256": "2a485261eaa7650be1cf7e832b6ee757be5b11ceb1671c28874ee70b2d6961ce"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\comparison-cases.json",
+          "sha256": "814588c6b8131d8f3f2e5293f60ac897908579cfd24f9c5a6ec2b00c8d9bac44"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\dam-target-filters.json",
+          "sha256": "0b117e4712f70a29adcb278170d53406b441acb8638f8a0633e8330e715bb074"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\disdi-source-preparation.json",
+          "sha256": "14be4af586cb7e5d4d936c037fd9f4ed87519b483bdc130f654b9dfedde391d3"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\europe-building-owners.json",
+          "sha256": "3db338422901dede661aba9cc5518a98ddacd6f5cda69eba28397f79ed44d5a9"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\europe-validation.json",
+          "sha256": "06a656442538f593bdb5887e90bd52527cc2dae8d6db50267c22d6609a33cbc9"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\frozen-upstream-documents.json",
+          "sha256": "7c59a004ab88b38021ad170a5d5586df4aa513ab2059126dd05ab2619c263d11"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.json",
+          "sha256": "0aad3bc249a2ccd01c22a82d6964963b82bbdbccd52a37a7449b498d76cca008"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\independent-osm-families.json",
+          "sha256": "1e6ca77b287694d82c3cd11eca75bbc770fd2e53428243d482ba0d73eb68505e"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\landcover-native-comparison-cases.json",
+          "sha256": "25cfa1c646b5e2da02fc7613e1e4ea2f77c0f5ed4da67a920321cd1ff1b582c0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json",
+          "sha256": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\native-geodesic-windows.json",
+          "sha256": "2ad1df4535eb135940b2a567b6b3b68bb25ced58fa9488e27d2489ca9f1fa3cb"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\nga-rest-sources.json",
+          "sha256": "1b7213a98c2afbd501aed7d8720fc5d6e8625a83d9aeefcec1cfb5c7dfbcb456"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-area-rules.json",
+          "sha256": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-base-filters.json",
+          "sha256": "8d5685ef0f54a0ae0e5fc7f882dc06626e7856a7bb6cc5ccc5648fc0ca49117b"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-extracts.json",
+          "sha256": "752f39255a799a32d82c43b7d215dcb6c5bac8ed2bba34b94b4b4796f575ea2f"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-global-place-filters.json",
+          "sha256": "07b3a447679b8abcc9975e98da6c8175b68f4c2f2a86d4ad7a940f7ddf7b7cab"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-relation-member-rules.json",
+          "sha256": "ff31acae03c3ad16e50648a54802d814bc4adf07e8f6bd9fab6b781368c1bc77"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\runway-surfaces.json",
+          "sha256": "d0ca3a25b92dfb4af82e810196530a6606c1b7393ca779a30756e73f9f43e490"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json",
+          "sha256": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\source-geometry-exceptions.json",
+          "sha256": "f56f7a68dd59e73d909ce5c3b642039e5448778e629bd3c2447b0619c788bef9"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\sweden-building-owners.json",
+          "sha256": "d37ba6dbca506d41870a168470d0b57af7bba89fda96ee01d6541725c4a8c648"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\sweden-validation.json",
+          "sha256": "2c85f07c4dcac1f211f9fda131e406125c64946e0b7ef8e4059e9443bfaa68b6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\terrain-comparison-cases.json",
+          "sha256": "fec81513f8923024eb00d5901b8e9025516257c25f9e07d8f2708ea714e338d8"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\terrain-overlay-contract.json",
+          "sha256": "20544c9ab69ac389eaeb29f288a2c098b17cc405f25c84d1f5c8ade67fb83ae7"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\tiny-polygon-oracle.json",
+          "sha256": "df04337855c843307d52d237f4735519ee0c9bfe75860e7f6aad174a7e270d54"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json",
+          "sha256": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\us-validation-areas.json",
+          "sha256": "810a412425272901867d8856f37f9c6fae73e4a4823159439dcf45858b4b28f6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\wagyu-kernel.json",
+          "sha256": "c6d11e80b11dd4a072359afef1886377cc8310e18eadd0007c4f7ed40cbb83ff"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\imposm_base.yml",
+          "sha256": "e27ee7fe3596c356b41b4cd9045ed0a6bde6aa4506371367fe1f355129a86ff5"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aerialway_linestring.yml",
+          "sha256": "04928409ad00323889aa3514116e1012e09337dae36332318e71182ef3584ac8"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_linestring.yml",
+          "sha256": "0545cafa8a9eecc909004d41c4f13a06603471f349e62e847edc1adf81c94b98"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_point.yml",
+          "sha256": "a17011e1aa59239bd56a89b54b491f24afa127e1e5f2bd58ef34c9513b1223be"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_polygon.yml",
+          "sha256": "37f04a312677389d256a7042c3a670c88b90c52f0e2dc81ba5dc0e6280411e30"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_linestring.yml",
+          "sha256": "8de7ffa2b9a0a0466e93a6a5119faf704f9a622019736bb91650d1a42daf27fd"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_point.yml",
+          "sha256": "a630157e475812942277d9c18016acfe98029f09e49b1085b2bf3973c795efd6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_polygon.yml",
+          "sha256": "6af8a33ec17dc0479bede3c6726591dee96ad93cf245667424963a2204eca498"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_relation.yml",
+          "sha256": "70be35d6b606fe1aef2b2083a79bb48f527bfc124a6d38a37f4b598978ff70f7"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\builtup_area.yml",
+          "sha256": "8b90a17a2bf304795a878fbc06033c60ef41ff3537e0e368289106e5d3cbc0d9"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\city_point.yml",
+          "sha256": "6e8edbe1a1dd776a7ec9552b47799b845a9fadcecfd232f55309b8f7642da508"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\country_point.yml",
+          "sha256": "334b56df292c343f5496570709ed4e4ee76f961a49e7780d7843762a5b34c3da"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_linestring.yml",
+          "sha256": "e8b6edbd9339f4593a49c7b8d82f995514ece0a8be72a05f8da01bfcd9692c64"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_point.yml",
+          "sha256": "278a5cf959cd8b68279862facccc260f152905498c0e01b38910ac21f4d7c187"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_polygon.yml",
+          "sha256": "4b5c6028e26f3257a3fd1d16fef8417ce4fe80f5e8246d2ca2c87d03cf1af992"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_relation.yml",
+          "sha256": "6387c2be7d36cafaff489c26d1abce21143dadf49fea2e330c6264522a7b1d6e"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_point.yml",
+          "sha256": "aa0eaadc23c39b1a4d45c085ed7516154960f3a1dbf60e295c467acbeaad72e8"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_polygon.yml",
+          "sha256": "6a22ff2eee10e421255d598c6297d6990a4e546c0461485366de2816f142cc8c"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landcover_polygon.yml",
+          "sha256": "e4a75932b37f07b587ca82c207eb6e8682b08a89bdccda8f16953c01a4a3ecdb"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landuse_polygon.yml",
+          "sha256": "368d3bdb53b7b8ad9b16f038cb5fdfc40adb98ddfae4b83556419e266781a410"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_linestring.yml",
+          "sha256": "dcf7fe256cf4b37cb90e2368ebb8bbb4c63cea3e38d233a381741d336f70b63c"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_point.yml",
+          "sha256": "06553ed6426a79799ad72ed8d44fd0e9508604ea2ad0fc3cca8a0b314fc21f17"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\park_polygon.yml",
+          "sha256": "f8bd58332724100921c323b88624e030922d8184c4a6659473c4ebef1ab9bf98"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_linestring.yml",
+          "sha256": "b60c88d27a8952e2cfd1066528e26a3910a0972faf47fcdbaf1a2af70bb22b75"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_polygon.yml",
+          "sha256": "fb9b4d1a6fc804f45ef6167c0d075c8815a2890154740cfb057a3a23fb75cc6c"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_point.yml",
+          "sha256": "08fd87e9b99bcb25b7a638a5684b3dbc419fa845563d873ac2e7adcee3ec4778"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_polygon.yml",
+          "sha256": "9c55e8b4fd2a48861de442565b301fca75568a600498eaf88c0f950755e46183"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\railway_linestring.yml",
+          "sha256": "ef24a7e8642b09f9a513ffad12ce3511c22c3bb1b4764f0d01f09c5050232dbe"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\shipway_linestring.yml",
+          "sha256": "1a9de60163cb296a98526a3d20a9922f822c39183dedc315e4a2631b2701dff0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\state_point.yml",
+          "sha256": "d868891f1227fcc9c82bec2f1337157b3143a3f09fd418a93bbdd5a74519ed61"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_point.yml",
+          "sha256": "ef32e3966f15db79dc77740b0de28ff013d6dfdaaf1c1d5cc1714fe9d848113a"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_polygon.yml",
+          "sha256": "fdc110c6562fbcff59bc3077135adfd485890fdacd965ca7eabf5206fb2d5375"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_linestring.yml",
+          "sha256": "d121561da15409e4395ed8d35d08536239b096ae1c45656c32f8098518f3705b"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_point.yml",
+          "sha256": "30394878f07490d41937851262a6815be4179824921ce8b25b5558b173c30070"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_polygon.yml",
+          "sha256": "c736b30947ae2adf091c522d87638e22d26a9bda43e34c57e026166052720900"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_linestring.yml",
+          "sha256": "8bdd5b8e9393f2e402bfe0d2818a557c736c8877b9deecf0dc24a9c0e3ff31e7"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_relation.yml",
+          "sha256": "0dcb3433fc40b5fda2ce93ccc1408ff1b9e56b9d9e9ada9f40cd30f61aeca193"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_point.yml",
+          "sha256": "fce9e1e826076057effedb1c8ed5c785a8e8b1aac8a1cf205d43f25e5db0b816"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_polygon.yml",
+          "sha256": "7422e81c9cca4d2f20b40b6725d50c0c00e3d59dc21a8750e5d1d12e119bebb7"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\natural_earth_10m\\selected.source.json",
+          "sha256": "860371501fc4f5e974135d7b8d5cf1d96b86a3b32ebc18cbc19c89d84a1aef36"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\natural_earth_10m\\selected.gpkg",
+          "sha256": "a8409abce9d8a3c56b8c4276ea3bfd5df7424c7140d180f62fac98662623a1f9"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.source.json",
+          "sha256": "8e8506608565aa70dca3aa8c536263da3db69253953b29e8bb9687a3013af6c0"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg",
+          "sha256": "7cad44cd776e39b5868a861ee3b0d459aecb2ddc2f757d06029712c15f64f242"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\ne_physical_centerlines\\selected.source.json",
+          "sha256": "3605cf85fca1f55f263d589eade836d6112aba78bf93a787694baeefdc9f0b0b"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\ne_physical_centerlines\\selected.gpkg",
+          "sha256": "a33f92886e1d1de0603b114c19b4b1e5fde296fd898e041b0be6046268bf3695"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\admin.source.json",
+          "sha256": "bedd6e3345e906ae3d48b8b9a81221ec16871cff3259dfb527c4476748da9628"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm0_line.parquet",
+          "sha256": "e973a501715ebd92b33f557f90bddac10567556d2a97d10ae82ea92f9e2d84b5"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm0_label.parquet",
+          "sha256": "99426ad7061a69a1a5036cce25808e2f068a7830a855c4657702afd55b58abbb"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm1_line.parquet",
+          "sha256": "3e7afc1dd03b3099ef2ac1f08a0c727abffa7184abcd14a8d795dac94115161c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm1_label.parquet",
+          "sha256": "170809cc5976840274abed46567ba4810aae6c46856d38378289d9f20fd76498"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm2_line.parquet",
+          "sha256": "5abf721ad640a5bb632035d1afa562bf3be2b9e3bddc051855e1aeff3831f361"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm2_label.parquet",
+          "sha256": "6677cebd3b9cf472e614b006c56622bdcba08e5b3e20231cc0efab6ce67346a9"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\hydrographic-label\\labels.source.json",
+          "sha256": "5cee3fcc0a29bff40db4f980c90c2000f5cba0fe6a712613d6b266eeb00a6f8c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\hydrographic-label\\labels.parquet",
+          "sha256": "92c8073ed26dd8514203a50058084d7f00790009364b7b48967bbd0c314a67bb"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.source.json",
+          "sha256": "c9d6508a02ca200c7ae5de5c3567ede4b3f44ff6619f46fa325efdade5d81807"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.tsv",
+          "sha256": "717ec16b62e2b3a6311c81d3699c66f3140582445dbc6cfc26f413e702e54884"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\indexes\\nga-places-global.sqlite.source.json",
+          "sha256": "8cb1887bfffbdff417d1767f05b66241c848aabb56bd9abfaf63adecfb498e76"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\indexes\\nga-places-global.sqlite",
+          "sha256": "da138c04cd2af42c240c72ad0a9d523928160274e4f19f2173a2a89bf1e62a66"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\prepared.json",
+          "sha256": "b928d03fab2686041b2a8a09b01214847496f9be74cf31b9c2ce2f421c58e96c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\README.txt",
+          "sha256": "fe9537a216c4de726c382bb43f5b28a9adfed01eb645864260304c34725a8e5c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.cpg",
+          "sha256": "146d6789ffe033a5297c1ad046e6a62ee35319b86b021444f05b6ea2aa8a1f4a"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.dbf",
+          "sha256": "6f1322d6babd5fb9d243604fdc7e1809bd422f1e3e8986d4e5b759ac834b89ea"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.prj",
+          "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.shp",
+          "sha256": "b4edee82c992552263bfde1647fe33deccf09acee8ec74dcb53129c978e4c0ce"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.shx",
+          "sha256": "6d23c5fae73ae38c3711f62d2f11be9fd84e0d58a06cce4a61cd5c6c3e254a17"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\prepared.json",
+          "sha256": "b2ec8594274d7c3cf237c0caaa235de0ed8a42a25a34ed3823a256542a79124a"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\README",
+          "sha256": "084d2698d42bdf9f130a7d5832644f7cd6f34135ed9d5b188ecdc97685f2f989"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.cpg",
+          "sha256": "146d6789ffe033a5297c1ad046e6a62ee35319b86b021444f05b6ea2aa8a1f4a"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.dbf",
+          "sha256": "ca9b5fc02fe674e6752c8c4b0e628544aac6a3c6c4d377c504f0001ba809c84c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.prj",
+          "sha256": "f2e7fb14d55bdd8d6a3bc2c272a48729d8f9d0ad72936e20eae6a9a81c2fccd0"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.shp",
+          "sha256": "f6637455225df169d010d7212fd4ed6ff80c83a69bc770caa6306d6a9aa93d5c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.shx",
+          "sha256": "8fa335ead57ebd05a9652a4600db9877118206b7399e6add8dfa010f1004ab47"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\ourairports_airports\\prepared.json",
+          "sha256": "51615439d4016c54c2ac6cda92b64986b3db87c279839b55baa19903a1a6d583"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\ourairports_airports\\airports.csv",
+          "sha256": "0499dbd88de2fc735ac5c09f59796ccc3af544e17ffda807f793c0c6fe6c3d75"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\ourairports_runways\\prepared.json",
+          "sha256": "e4bc4f3054f359a86f3745cca0303ef45a4fe35c9f7315569514a8512dc23ae6"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\ourairports_runways\\runways.csv",
+          "sha256": "eff294dc5c055e7bb48ef43cb3b564399f2741bbfbba0c18c085aea7b9ab988b"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\hydrographic\\records.source.json",
+          "sha256": "3b2fd4b5d44523d6a832c5972b6c93780ef71024961fe1afc1912da25e746711"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\hydrographic\\records.tsv",
+          "sha256": "8ef2c81ddd836435706297182b13631075391549cbdf9118af889676107a79a3"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\administrative_regions\\records.source.json",
+          "sha256": "b9f3bded3acc16b925b984cd6e026eb7caea0ac8d358581c659958ec5c29e92c"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\administrative_regions\\records.tsv",
+          "sha256": "9eb12ff35086d3af708d94c055fe2cc29b69b703e4cd586f83bd7b2abcece865"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\disdi\\prepared.json",
+          "sha256": "31304b383d1ef67781d9ec9aef3f12da0ef099251b6399be7ec5debcb42a3904"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-wagyu-worker.py",
+          "sha256": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\geometry-kernel-wagyu-worker.py",
+          "sha256": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-worker.py",
+          "sha256": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\geometry-kernel-worker.py",
+          "sha256": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\scripts\\landcover-union-worker.py",
+          "sha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\landcover-union-worker.py",
+          "sha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\lib\\native_memory.py",
+          "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\lib\\wagyu_kernel.py",
+          "sha256": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\config\\wagyu-kernel.json",
+          "sha256": "c6d11e80b11dd4a072359afef1886377cc8310e18eadd0007c4f7ed40cbb83ff"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock",
+          "sha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\config\\geo-environment-win-64.lock",
+          "sha256": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\wagyu-kernel-v1\\wagyu.dll",
+          "sha256": "b3ea04abcadd6722aa5ba8929640300ddd78c061ffab48aae031d7f22f4f6558"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\wagyu-kernel-v1\\wagyu.dll",
+          "sha256": "b3ea04abcadd6722aa5ba8929640300ddd78c061ffab48aae031d7f22f4f6558"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\python.exe",
+          "sha256": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python312.dll",
+          "sha256": "bd05e1c279e0d95478625c1e891aedd2bf4fa483304365b77ac48a1f0687ce69"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\python312.dll",
+          "sha256": "bd05e1c279e0d95478625c1e891aedd2bf4fa483304365b77ac48a1f0687ce69"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\geos.dll",
+          "sha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\Library\\bin\\geos.dll",
+          "sha256": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0"
+        },
+        {
+          "path": "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\geos_c.dll",
+          "sha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\Library\\bin\\geos_c.dll",
+          "sha256": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\base-fileinfo-1cecb819a61244f09c70885cbd8b694a.memory.json",
+          "sha256": "db30cc0ceb08a0812207fc8d111eccec7f5e41698870ba045702806d310b8429"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge-inputs-19424c457a0542a4b36b9e16a3557c62.memory.json",
+          "sha256": "27457ac9e29aca57f01a42288bd000f298f5c62c1d419bb4d8c855bcf89a8ab9"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge-inputs-3d283eeafb7248049eb7c98c77bb2e17.json",
+          "sha256": "103e6b58e948f7c648e31edf00c9a5f1ab805d46c04eaa2030f46dac5fb264a3"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\base-fileinfo-1cecb819a61244f09c70885cbd8b694a.stdout.log",
+          "sha256": "8edfbff07334e1ca7e7d895cc96d06c5a4c1d43de98a5a48350f740986017fc9"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge-435295c31b46441abfa901968123da48.memory.json",
+          "sha256": "48dc5e612a42d3f689bd43abfa112f487b2dff73fb8ddfe0ed0c77df8bf7c7aa"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\node-references-9a47186cb1a34e6e81bf1f6ec8e8afa2.memory.json",
+          "sha256": "2e8e9fc164ffe820b6326aa08a0166e108de64ff45196811852f2ef970b8fd95"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\context-e0dc04c0ee7840eb85e62653d046934d.memory.json",
+          "sha256": "7aa9542698b2da7686a88faba49e7bc1c36997f6b9e5c74e80f4ac944213a3e6"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\fileinfo-362557a9b92d4fdfb5243b674fd483e3.memory.json",
+          "sha256": "306ba964bbf3fe22a8124d973b01c9782ff856e73158aa9544d82db0d237ea32"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge.complete.json",
+          "sha256": "63c31c13805c00449dccdacad3653f573c670299b8335cd66501bb67b13b8515"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\fileinfo-362557a9b92d4fdfb5243b674fd483e3.stdout.log",
+          "sha256": "6be8064ea923120c890251d755febd2337befe4e171e9d00d3b54d1e76ad14be"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\diagnostic.json",
+          "sha256": "125edfcca98ddf94a5e498dd2e1ffe7b589f08676dff5d94e05f95c9b0b89d13"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\resource.json",
+          "sha256": "fa1cc3f871336e0c4256898112ad73e2cbc491506e79e731c64bee1488af09d9"
+        },
+        {
+          "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\request.json",
+          "sha256": "c47085053f49649d233f3c74b839e6e0b65d3ce72dc1c34cae359b6d18b3c688"
+        }
+      ],
+      "nodeMap": "sparsearray",
+      "jvmPolicy": "g1-return-v1",
+      "heapMiB": 20480,
+      "memoryMiB": 32768,
+      "seconds": 43200,
+      "minimumFreeBytes": 223338299392,
+      "maximumWorkBytes": 206158430208,
+      "nodeScratch": {
+        "root": "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1",
+        "minimumFreeBytes": 68719476736,
+        "maximumBytes": 68719476736
+      }
+    },
+    "policy": "windows-readonly-cache-candidate-v1",
+    "scope": "Resource supervision only; no RBT output acceptance",
+    "hostSamples": 4389,
+    "normalDecisions": 3771,
+    "cacheExceptionDecisions": 0,
+    "policyRejections": 0,
+    "maximumGuardSeconds": 2.4530000000086147,
+    "maximumSampledWorkBytes": 2777241721,
+    "reservedHostBytes": 17179869184,
+    "reservedOtherBytes": 10737418240,
+    "minimumHostAvailableBytes": 8589934592,
+    "absoluteHostAvailableBytes": 2147483648,
+    "maximumSampledRootBytes": {
+      "work": 2777241721,
+      "nodes": 33
+    },
+    "minimumActualAvailableBytes": 41165152256,
+    "admittedEnvelopeBytes": 62277025792,
+    "rootBindings": [
+      {
+        "role": "work",
+        "path": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\generation",
+        "maximumBytes": 206158430208,
+        "minimumFreeBytes": 223338299392,
+        "directory": {
+          "fileId": 844424930444842,
+          "serial": 3624891924,
+          "creationFileTime": 134374502037338084,
+          "attributes": 16
+        },
+        "volume": {
+          "volume": "\\\\?\\volume{da2f4770-ab2b-4251-9763-5808cc88d8b1}\\",
+          "mount": "D:\\",
+          "serial": 3624891924,
+          "filesystem": "NTFS"
+        }
+      },
+      {
+        "role": "nodes",
+        "path": "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1",
+        "maximumBytes": 68719476736,
+        "minimumFreeBytes": 68719476736,
+        "directory": {
+          "fileId": 39406496739812388,
+          "serial": 4068820875,
+          "creationFileTime": 134374502037435847,
+          "attributes": 16
+        },
+        "volume": {
+          "volume": "\\\\?\\volume{51ebd367-76c6-4aa7-b4de-a270ea4e05d8}\\",
+          "mount": "C:\\",
+          "serial": 4068820875,
+          "filesystem": "NTFS"
+        }
+      }
+    ],
+    "volumeAdmission": {
+      "\\\\?\\volume{da2f4770-ab2b-4251-9763-5808cc88d8b1}\\": {
+        "identity": {
+          "volume": "\\\\?\\volume{da2f4770-ab2b-4251-9763-5808cc88d8b1}\\",
+          "mount": "D:\\",
+          "serial": 3624891924,
+          "filesystem": "NTFS"
+        },
+        "maximumBytes": 206158430208,
+        "minimumFreeBytes": 223338299392,
+        "roots": [
+          "work"
+        ],
+        "availableAtAdmissionBytes": 1415709859840
+      },
+      "\\\\?\\volume{51ebd367-76c6-4aa7-b4de-a270ea4e05d8}\\": {
+        "identity": {
+          "volume": "\\\\?\\volume{51ebd367-76c6-4aa7-b4de-a270ea4e05d8}\\",
+          "mount": "C:\\",
+          "serial": 4068820875,
+          "filesystem": "NTFS"
+        },
+        "maximumBytes": 68719476736,
+        "minimumFreeBytes": 68719476736,
+        "roots": [
+          "nodes"
+        ],
+        "availableAtAdmissionBytes": 668157394944
+      }
+    },
+    "launchPins": {
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\frozen-profile.jar": "6f5f6a6472b896c6025455ea910ebd255d4400ab4a61eb490aa706f9d792efc6",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf": "bdfbb169f702d498d17fe600973b78969119b1bdb25574f7d216c5eb7e40e0a6",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-dam-context-v4\\dam.sqlite": "353d4a10ec087409656d299e2b00be9ee2d923de1ae010880d1500e1536f6a04",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg": "7cad44cd776e39b5868a861ee3b0d459aecb2ddc2f757d06029712c15f64f242",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.source.json": "8e8506608565aa70dca3aa8c536263da3db69253953b29e8bb9687a3013af6c0",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.tsv": "717ec16b62e2b3a6311c81d3699c66f3140582445dbc6cfc26f413e702e54884",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.source.json": "c9d6508a02ca200c7ae5de5c3567ede4b3f44ff6619f46fa325efdade5d81807",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\indexes\\nga-places-global.sqlite": "da138c04cd2af42c240c72ad0a9d523928160274e4f19f2173a2a89bf1e62a66",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\hydrographic-label\\labels.parquet": "92c8073ed26dd8514203a50058084d7f00790009364b7b48967bbd0c314a67bb",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-cache-v2.py": "dab548b35d5461711668a192d91f53d47926461efb0b2a12a2e7ae451aaa7b97",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-parallel.py": "6e979773a4d70b24a20a5f48d88eec986866fe9866e101c36b06ddf73a2b2848",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-rbt-cache-launch-v4.py": "33d317046cb12a0d5c5b1ec3b56a525275872377b9c46a39385ead1947d0b533",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe": "5808527e3dfc4eb285c7664ba356bc267055ef906e83ed4660d9f7976da7349b",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\release": "86e5e51658bb2b9cf064b3957d81ac39abdb346b2cac19867c1625dd19d440d9",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\hardware-plan.json": "556cd58fcfc6565e1bc61ad2c1f79c2ad7b85a29fbf752f7fb7d0c38fd9a95a0",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\preflight.json": "9d2fd2df72961bda15e12457776d9c72fd7fd11bfebca628c1f9ea827aee3dee",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf.source.json": "8cd63f19b3b79cdf5430b4055445ece7203ba0b3f0320e1509ef695b236cf0da",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-dam-context-v4\\dam.sqlite.source.json": "bbdf1c341e35700a827e06f5bd6d7b3c89cd7462921afd26fecb65efd679b8be",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_java_migration.py": "91f81f8312103bf6a3758f539949782b00c5f1b7b51bf68dbc2ae7498cc65733",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_owner_export.py": "de2531ab2271bfdaab9ef7536163f19b0a343dcf0c9fdd533736cd0453646d94",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_relocation.py": "eefa88660847aee420aed6398187b24645029801f40e01f0712b761e0ea67ebf",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\building_shards.py": "6bb0bf1eeebda68a8623631f13a9ce8853f6b9af90bf3a99e115ba93a26c3637",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family.py": "66d23098d0cd8a7e9ef5f1a9509f3f13975c3d4e4aae33930fffb771678ca6d1",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\core_family_v2.py": "f33106846be71627cd05e09a9af401b2a88e8d447d80658fbd3c87ede656d2be",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_completion.py": "c86c27367a5226009c87d9e1c8466c16c365264e161fc5a6b02b039036e912ad",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\country_osm.py": "dc5435a2d91e67b03f4f2e7d6a769d8982f770e52a56d9e5f93429fe0faccf48",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\family_proofs.py": "b975c9316dcd5cb4b7f288c9c4fc8de60882ba8c872dd2969e1fb648ccc3f791",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\family_proofs_v2.py": "18c576d1bdb7202ad0bdd400caf5d315c480ff13ccad5d50ce8a44047c4d8171",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\generated_files.py": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\geodesy.py": "3e92ee4b103bdc77262167b705070cf34461096483110deb6c353da4befe4909",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\graph_keys.py": "697e0bc6498b3526fb2a2d18154b6bfdd0c59f8afce51feb0377265b229999fa",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\guarded_file_copy_v1.py": "3d484f3e62d8153f96091dcc7ce1d3be9fa6eda09bf2989d3e385d3c22a3f855",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\hardware_policy.py": "24852034d40d058eb171ca9bd02a131ef193fab670affa6062ff613f6431941b",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain.py": "0b3a73395fb77a66f7a27551d8a0b4d72289a0b1ec0dbffdcb92b39526485056",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\java_toolchain_portable.py": "2a76deef923a8dc60713d4dce62397e20702ab47bd7790d718b065235bdfa0f5",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\jvm_policy_v1.py": "7e85d01687eab7b135781b2f831b2b3f0a4df16e7acce6788c7cc99ddd6d005f",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\member_gap_inventory.py": "79d553df305b2b49d84f82f841c58b31dbfaaf9578ccaed6defb3475bb30fef4",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\military_core.py": "d7ea01aab0c6c198bb876e3da99ab48e3ce999699ffd15f95314c7b3aabe39a6",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\mmap_registry_v1.py": "0e3014538e8172915576538650823f069032c4ce15e1e59b5d7ac29e5857facf",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\native_memory.py": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_index_v1.py": "9e3a512f8ee5f1c35eec5fc032f488d1175752fa1e19acaa40fa07eb59bb3a35",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\node_replay_oracle_v1.py": "b40b238c24a6454827839b7e62daec11c2314f97f89a10e30e8d3357b3c66a6a",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\oracle_resources.py": "cedcaf957fb1288523baa92fc8c0131cb3f2ad6591153c6538000f22a2c09609",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_stac.py": "3eee95eecec11b1eafafdbe186a49e58e350d45890ca078f4efd18d7874caddf",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\overture_updates.py": "cf05bd65b9f059d9c713ab6084367020d76c6979fe73d4016dbf4907a24e06d0",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v1.py": "1d03c6fecf517567f50e72fe1c279ab73e9f8e0839acd01f88bcf5515a76f655",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v2.py": "34b7c552f4e010807912c7b5a4b737eb59284f843ba98ee9a436ac966b0ff9d6",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v3.py": "a2b5e45f0685434177fddf18179863fd7f231643961f9dbe1d053efe4a2b1c21",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\rbt_cache_launch_v4.py": "ea1006517ed7c4a9395c133fc8502625e3643124304de98014395f533c6a00b2",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\storage_paths.py": "6894675d8dd8f284a1bc8078235062c490a80da72ba9432d0b120bd91b7bfc45",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\wagyu_kernel.py": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_cache_policy_v1.py": "b5e2dafe796b1222b7f606ffc55185b467d20a8d0802ebc9ee4292e88d0e6f31",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_clean_file_lease_v1.py": "f5c89c7e7ad1bec0cc04082113031519dd476c68a390eeb039d3ad4cad012470",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mapped_residency_v1.py": "dcb165707a18a955fedb56af6f7fb141cf5d5b0f78ee2d9f234956cf01946fe0",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mapped_residency_v2.py": "dbe1b65ffa4da216e4f713bf1e1d38588e0a39465cacf3c7a2f340eaa950bb5d",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mmap_cache_manager_v1.py": "3b6e89b1d78b845f0e3bf1631b8198772858ac5afb7f6c43bafa7ff41196206d",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_mmap_cache_manager_v2.py": "e099fadb430929a3e21bcfc1995d59efcc72dff3263fe810585c65f04550593a",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-europe-dam-partial-rings-fixtures.json": "ba3fd7bd3582c502d1ade0cc2bbeaaeb827cc867d009cc9facb221b605e67d87",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-export-tools.json": "fa80272df31650e2ae8017bac41b4f16343f7541fd1b6e9a31961484d8072229",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-hydrographic-oracle.json": "551484c4779e8dbc0113bef08a3452d071fb9baa10e183b9906e4ece2cc9099f",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-assembly-fixtures.json": "8fe3f0cdb061c85c450eead5a415962e7531c7c232c57f1efcbb5dc4fba11c3f",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-edge-fixtures.json": "a1e2bd6c2c525df50fad28629275c9e59eaa99728d66a2af07252bb8cea6fbde",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-neighborhood-fixtures.json": "429102693005e18b8cb5b936b94619ab1551713a954e513ec182fd07e5e024a0",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-point-fixtures.json": "85348062141febc06526bf9317adc2d5d9288858c14650d946fc2414a346ff11",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-real-fixtures.json": "fbd9f6810a8f577a4f6b69c6b6c7f8a5a1908b3e8a8f61229581402982e793a1",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-landcover-regional-fixtures.json": "0b06e8930f9b6f8267f1e7879eae025ba4cdda4625f33df573e3de331a3a8ade",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-military-oracle.json": "7a18d54758a4e080ca9c631ccce35a273813612f752f60cde53c72ec24493f6f",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-oracle-fixtures.json": "1d2445b7e42454cff467ff03cab49f82eeb080440d7517ccf5cda417f8797681",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-washington-parks-fixtures.json": "9aadc3aba7d0a9dfc2da9ea3d630a9967f12169c946ca58e2e8ec7afe1e6698c",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\abt-washington-partial-rings-fixtures.json": "a1570ac5c62b1462d2cdae68764e030a5feaba377e954c09c4f5f85991a62c5d",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\auxiliary-sources.json": "97d3ccb56ee0efc9ae3a9e3f1db0c7e212922f389c9557ba6c2160c98309bbde",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\building-paint-order-style-lock.json": "2a485261eaa7650be1cf7e832b6ee757be5b11ceb1671c28874ee70b2d6961ce",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\comparison-cases.json": "814588c6b8131d8f3f2e5293f60ac897908579cfd24f9c5a6ec2b00c8d9bac44",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\dam-target-filters.json": "0b117e4712f70a29adcb278170d53406b441acb8638f8a0633e8330e715bb074",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\disdi-source-preparation.json": "14be4af586cb7e5d4d936c037fd9f4ed87519b483bdc130f654b9dfedde391d3",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\europe-building-owners.json": "3db338422901dede661aba9cc5518a98ddacd6f5cda69eba28397f79ed44d5a9",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\europe-validation.json": "06a656442538f593bdb5887e90bd52527cc2dae8d6db50267c22d6609a33cbc9",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\frozen-upstream-documents.json": "7c59a004ab88b38021ad170a5d5586df4aa513ab2059126dd05ab2619c263d11",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.json": "0aad3bc249a2ccd01c22a82d6964963b82bbdbccd52a37a7449b498d76cca008",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\independent-osm-families.json": "1e6ca77b287694d82c3cd11eca75bbc770fd2e53428243d482ba0d73eb68505e",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\landcover-native-comparison-cases.json": "25cfa1c646b5e2da02fc7613e1e4ea2f77c0f5ed4da67a920321cd1ff1b582c0",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\layer-contract.json": "9fda47d9320b65417ac641b94f45318c47e7b948d41651e065930968c4b6caad",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\native-geodesic-windows.json": "2ad1df4535eb135940b2a567b6b3b68bb25ced58fa9488e27d2489ca9f1fa3cb",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\nga-rest-sources.json": "1b7213a98c2afbd501aed7d8720fc5d6e8625a83d9aeefcec1cfb5c7dfbcb456",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-area-rules.json": "9532eb2103a6b08d2ab7b7b46d63bcc91b0ad70cc269861da512c4ec9be89ff5",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-base-filters.json": "8d5685ef0f54a0ae0e5fc7f882dc06626e7856a7bb6cc5ccc5648fc0ca49117b",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-extracts.json": "752f39255a799a32d82c43b7d215dcb6c5bac8ed2bba34b94b4b4796f575ea2f",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-global-place-filters.json": "07b3a447679b8abcc9975e98da6c8175b68f4c2f2a86d4ad7a940f7ddf7b7cab",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\osm-relation-member-rules.json": "ff31acae03c3ad16e50648a54802d814bc4adf07e8f6bd9fab6b781368c1bc77",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\runway-surfaces.json": "d0ca3a25b92dfb4af82e810196530a6606c1b7393ca779a30756e73f9f43e490",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\source-credits.json": "0e966ac2116576eb286fcf4cfffe1951b9f2b33aa95e192446adebb930cb2bfd",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\source-geometry-exceptions.json": "f56f7a68dd59e73d909ce5c3b642039e5448778e629bd3c2447b0619c788bef9",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\sweden-building-owners.json": "d37ba6dbca506d41870a168470d0b57af7bba89fda96ee01d6541725c4a8c648",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\sweden-validation.json": "2c85f07c4dcac1f211f9fda131e406125c64946e0b7ef8e4059e9443bfaa68b6",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\terrain-comparison-cases.json": "fec81513f8923024eb00d5901b8e9025516257c25f9e07d8f2708ea714e338d8",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\terrain-overlay-contract.json": "20544c9ab69ac389eaeb29f288a2c098b17cc405f25c84d1f5c8ade67fb83ae7",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\tiny-polygon-oracle.json": "df04337855c843307d52d237f4735519ee0c9bfe75860e7f6aad174a7e270d54",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\toolchain-lock.json": "5f17db67176079a9b6a9a51f4c70830f98cc4baa1405115dfec9e2fa6bda601b",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\us-validation-areas.json": "810a412425272901867d8856f37f9c6fae73e4a4823159439dcf45858b4b28f6",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\wagyu-kernel.json": "c6d11e80b11dd4a072359afef1886377cc8310e18eadd0007c4f7ed40cbb83ff",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\imposm_base.yml": "e27ee7fe3596c356b41b4cd9045ed0a6bde6aa4506371367fe1f355129a86ff5",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aerialway_linestring.yml": "04928409ad00323889aa3514116e1012e09337dae36332318e71182ef3584ac8",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_linestring.yml": "0545cafa8a9eecc909004d41c4f13a06603471f349e62e847edc1adf81c94b98",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_point.yml": "a17011e1aa59239bd56a89b54b491f24afa127e1e5f2bd58ef34c9513b1223be",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\aeroway_polygon.yml": "37f04a312677389d256a7042c3a670c88b90c52f0e2dc81ba5dc0e6280411e30",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_linestring.yml": "8de7ffa2b9a0a0466e93a6a5119faf704f9a622019736bb91650d1a42daf27fd",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\barrier_point.yml": "a630157e475812942277d9c18016acfe98029f09e49b1085b2bf3973c795efd6",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_polygon.yml": "6af8a33ec17dc0479bede3c6726591dee96ad93cf245667424963a2204eca498",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\building_relation.yml": "70be35d6b606fe1aef2b2083a79bb48f527bfc124a6d38a37f4b598978ff70f7",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\builtup_area.yml": "8b90a17a2bf304795a878fbc06033c60ef41ff3537e0e368289106e5d3cbc0d9",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\city_point.yml": "6e8edbe1a1dd776a7ec9552b47799b845a9fadcecfd232f55309b8f7642da508",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\country_point.yml": "334b56df292c343f5496570709ed4e4ee76f961a49e7780d7843762a5b34c3da",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_linestring.yml": "e8b6edbd9339f4593a49c7b8d82f995514ece0a8be72a05f8da01bfcd9692c64",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_point.yml": "278a5cf959cd8b68279862facccc260f152905498c0e01b38910ac21f4d7c187",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_polygon.yml": "4b5c6028e26f3257a3fd1d16fef8417ce4fe80f5e8246d2ca2c87d03cf1af992",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\highway_relation.yml": "6387c2be7d36cafaff489c26d1abce21143dadf49fea2e330c6264522a7b1d6e",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_point.yml": "aa0eaadc23c39b1a4d45c085ed7516154960f3a1dbf60e295c467acbeaad72e8",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\island_polygon.yml": "6a22ff2eee10e421255d598c6297d6990a4e546c0461485366de2816f142cc8c",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landcover_polygon.yml": "e4a75932b37f07b587ca82c207eb6e8682b08a89bdccda8f16953c01a4a3ecdb",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\landuse_polygon.yml": "368d3bdb53b7b8ad9b16f038cb5fdfc40adb98ddfae4b83556419e266781a410",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_linestring.yml": "dcf7fe256cf4b37cb90e2368ebb8bbb4c63cea3e38d233a381741d336f70b63c",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\mountain_point.yml": "06553ed6426a79799ad72ed8d44fd0e9508604ea2ad0fc3cca8a0b314fc21f17",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\park_polygon.yml": "f8bd58332724100921c323b88624e030922d8184c4a6659473c4ebef1ab9bf98",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_linestring.yml": "b60c88d27a8952e2cfd1066528e26a3910a0972faf47fcdbaf1a2af70bb22b75",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\pier_polygon.yml": "fb9b4d1a6fc804f45ef6167c0d075c8815a2890154740cfb057a3a23fb75cc6c",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_point.yml": "08fd87e9b99bcb25b7a638a5684b3dbc419fa845563d873ac2e7adcee3ec4778",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\poi_polygon.yml": "9c55e8b4fd2a48861de442565b301fca75568a600498eaf88c0f950755e46183",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\railway_linestring.yml": "ef24a7e8642b09f9a513ffad12ce3511c22c3bb1b4764f0d01f09c5050232dbe",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\shipway_linestring.yml": "1a9de60163cb296a98526a3d20a9922f822c39183dedc315e4a2631b2701dff0",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\state_point.yml": "d868891f1227fcc9c82bec2f1337157b3143a3f09fd418a93bbdd5a74519ed61",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_point.yml": "ef32e3966f15db79dc77740b0de28ff013d6dfdaaf1c1d5cc1714fe9d848113a",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\transportation_polygon.yml": "fdc110c6562fbcff59bc3077135adfd485890fdacd965ca7eabf5206fb2d5375",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_linestring.yml": "d121561da15409e4395ed8d35d08536239b096ae1c45656c32f8098518f3705b",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_point.yml": "30394878f07490d41937851262a6815be4179824921ce8b25b5558b173c30070",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\utility_polygon.yml": "c736b30947ae2adf091c522d87638e22d26a9bda43e34c57e026166052720900",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_linestring.yml": "8bdd5b8e9393f2e402bfe0d2818a557c736c8877b9deecf0dc24a9c0e3ff31e7",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\waterway_relation.yml": "0dcb3433fc40b5fda2ce93ccc1408ff1b9e56b9d9e9ada9f40cd30f61aeca193",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_point.yml": "fce9e1e826076057effedb1c8ed5c785a8e8b1aac8a1cf205d43f25e5db0b816",
+      "D:\\GitHub\\bst-rbt-planetiler\\vendor\\rbt-schema\\import\\osm\\water_polygon.yml": "7422e81c9cca4d2f20b40b6725d50c0c00e3d59dc21a8750e5d1d12e119bebb7",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\natural_earth_10m\\selected.source.json": "860371501fc4f5e974135d7b8d5cf1d96b86a3b32ebc18cbc19c89d84a1aef36",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\natural_earth_10m\\selected.gpkg": "a8409abce9d8a3c56b8c4276ea3bfd5df7424c7140d180f62fac98662623a1f9",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\ne_physical_centerlines\\selected.source.json": "3605cf85fca1f55f263d589eade836d6112aba78bf93a787694baeefdc9f0b0b",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\ne_physical_centerlines\\selected.gpkg": "a33f92886e1d1de0603b114c19b4b1e5fde296fd898e041b0be6046268bf3695",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\admin.source.json": "bedd6e3345e906ae3d48b8b9a81221ec16871cff3259dfb527c4476748da9628",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm0_line.parquet": "e973a501715ebd92b33f557f90bddac10567556d2a97d10ae82ea92f9e2d84b5",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm0_label.parquet": "99426ad7061a69a1a5036cce25808e2f068a7830a855c4657702afd55b58abbb",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm1_line.parquet": "3e7afc1dd03b3099ef2ac1f08a0c727abffa7184abcd14a8d795dac94115161c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm1_label.parquet": "170809cc5976840274abed46567ba4810aae6c46856d38378289d9f20fd76498",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm2_line.parquet": "5abf721ad640a5bb632035d1afa562bf3be2b9e3bddc051855e1aeff3831f361",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\admin\\adm2_label.parquet": "6677cebd3b9cf472e614b006c56622bdcba08e5b3e20231cc0efab6ce67346a9",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\hydrographic-label\\labels.source.json": "5cee3fcc0a29bff40db4f980c90c2000f5cba0fe6a712613d6b266eeb00a6f8c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\indexes\\nga-places-global.sqlite.source.json": "8cb1887bfffbdff417d1767f05b66241c848aabb56bd9abfaf63adecfb498e76",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\prepared.json": "b928d03fab2686041b2a8a09b01214847496f9be74cf31b9c2ce2f421c58e96c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\README.txt": "fe9537a216c4de726c382bb43f5b28a9adfed01eb645864260304c34725a8e5c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.cpg": "146d6789ffe033a5297c1ad046e6a62ee35319b86b021444f05b6ea2aa8a1f4a",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.dbf": "6f1322d6babd5fb9d243604fdc7e1809bd422f1e3e8986d4e5b759ac834b89ea",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.prj": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.shp": "b4edee82c992552263bfde1647fe33deccf09acee8ec74dcb53129c978e4c0ce",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_ocean\\water-polygons-split-4326\\water_polygons.shx": "6d23c5fae73ae38c3711f62d2f11be9fd84e0d58a06cce4a61cd5c6c3e254a17",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\prepared.json": "b2ec8594274d7c3cf237c0caaa235de0ed8a42a25a34ed3823a256542a79124a",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\README": "084d2698d42bdf9f130a7d5832644f7cd6f34135ed9d5b188ecdc97685f2f989",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.cpg": "146d6789ffe033a5297c1ad046e6a62ee35319b86b021444f05b6ea2aa8a1f4a",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.dbf": "ca9b5fc02fe674e6752c8c4b0e628544aac6a3c6c4d377c504f0001ba809c84c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.prj": "f2e7fb14d55bdd8d6a3bc2c272a48729d8f9d0ad72936e20eae6a9a81c2fccd0",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.shp": "f6637455225df169d010d7212fd4ed6ff80c83a69bc770caa6306d6a9aa93d5c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\osm_icesheet\\antarctica-icesheet-polygons-3857\\icesheet_polygons.shx": "8fa335ead57ebd05a9652a4600db9877118206b7399e6add8dfa010f1004ab47",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\ourairports_airports\\prepared.json": "51615439d4016c54c2ac6cda92b64986b3db87c279839b55baa19903a1a6d583",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\ourairports_airports\\airports.csv": "0499dbd88de2fc735ac5c09f59796ccc3af544e17ffda807f793c0c6fe6c3d75",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\ourairports_runways\\prepared.json": "e4bc4f3054f359a86f3745cca0303ef45a4fe35c9f7315569514a8512dc23ae6",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\ourairports_runways\\runways.csv": "eff294dc5c055e7bb48ef43cb3b564399f2741bbfbba0c18c085aea7b9ab988b",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\hydrographic\\records.source.json": "3b2fd4b5d44523d6a832c5972b6c93780ef71024961fe1afc1912da25e746711",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\hydrographic\\records.tsv": "8ef2c81ddd836435706297182b13631075391549cbdf9118af889676107a79a3",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\administrative_regions\\records.source.json": "b9f3bded3acc16b925b984cd6e026eb7caea0ac8d358581c659958ec5c29e92c",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\administrative_regions\\records.tsv": "9eb12ff35086d3af708d94c055fe2cc29b69b703e4cd586f83bd7b2abcece865",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\auxiliary\\disdi\\prepared.json": "31304b383d1ef67781d9ec9aef3f12da0ef099251b6399be7ec5debcb42a3904",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-wagyu-worker.py": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\geometry-kernel-wagyu-worker.py": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\geometry-kernel-worker.py": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\geometry-kernel-worker.py": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\landcover-union-worker.py": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\landcover-union-worker.py": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\lib\\native_memory.py": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\scripts\\lib\\wagyu_kernel.py": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\config\\wagyu-kernel.json": "c6d11e80b11dd4a072359afef1886377cc8310e18eadd0007c4f7ed40cbb83ff",
+      "D:\\GitHub\\bst-rbt-planetiler\\config\\geo-environment-win-64.lock": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\config\\geo-environment-win-64.lock": "48a746d193918cef278a2c563bfe578f2f75088a440410f415398fded738f926",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\wagyu-kernel-v1\\wagyu.dll": "b3ea04abcadd6722aa5ba8929640300ddd78c061ffab48aae031d7f22f4f6558",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\wagyu-kernel-v1\\wagyu.dll": "b3ea04abcadd6722aa5ba8929640300ddd78c061ffab48aae031d7f22f4f6558",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python312.dll": "bd05e1c279e0d95478625c1e891aedd2bf4fa483304365b77ac48a1f0687ce69",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\python312.dll": "bd05e1c279e0d95478625c1e891aedd2bf4fa483304365b77ac48a1f0687ce69",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\geos.dll": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\Library\\bin\\geos.dll": "9dc51128558ede603694c8e6954666fb89b2ed62c1039f108242c90dd7ea53d0",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\Library\\bin\\geos_c.dll": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\military-runtime\\.tools\\geo\\Library\\bin\\geos_c.dll": "3538569aa82e98b9482e2f0f7cc88ef552ff30129e760e158d32ae8f8d6482bd",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\base-fileinfo-1cecb819a61244f09c70885cbd8b694a.memory.json": "db30cc0ceb08a0812207fc8d111eccec7f5e41698870ba045702806d310b8429",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge-inputs-19424c457a0542a4b36b9e16a3557c62.memory.json": "27457ac9e29aca57f01a42288bd000f298f5c62c1d419bb4d8c855bcf89a8ab9",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge-inputs-3d283eeafb7248049eb7c98c77bb2e17.json": "103e6b58e948f7c648e31edf00c9a5f1ab805d46c04eaa2030f46dac5fb264a3",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\base-fileinfo-1cecb819a61244f09c70885cbd8b694a.stdout.log": "8edfbff07334e1ca7e7d895cc96d06c5a4c1d43de98a5a48350f740986017fc9",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge-435295c31b46441abfa901968123da48.memory.json": "48dc5e612a42d3f689bd43abfa112f487b2dff73fb8ddfe0ed0c77df8bf7c7aa",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\node-references-9a47186cb1a34e6e81bf1f6ec8e8afa2.memory.json": "2e8e9fc164ffe820b6326aa08a0166e108de64ff45196811852f2ef970b8fd95",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\context-e0dc04c0ee7840eb85e62653d046934d.memory.json": "7aa9542698b2da7686a88faba49e7bc1c36997f6b9e5c74e80f4ac944213a3e6",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\fileinfo-362557a9b92d4fdfb5243b674fd483e3.memory.json": "306ba964bbf3fe22a8124d973b01c9782ff856e73158aa9544d82db0d237ea32",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\merge.complete.json": "63c31c13805c00449dccdacad3653f573c670299b8335cd66501bb67b13b8515",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\extraction\\europe-completed-v1\\fileinfo-362557a9b92d4fdfb5243b674fd483e3.stdout.log": "6be8064ea923120c890251d755febd2337befe4e171e9d00d3b54d1e76ad14be",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\diagnostic\\diagnostic.json": "125edfcca98ddf94a5e498dd2e1ffe7b589f08676dff5d94e05f95c9b0b89d13",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-member-batch-v1\\resource.json": "fa1cc3f871336e0c4256898112ad73e2cbc491506e79e731c64bee1488af09d9",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\request.json": "c47085053f49649d233f3c74b839e6e0b65d3ce72dc1c34cae359b6d18b3c688",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\launch.request.json": "d005975aea46371586c95a679eb863184b5c171c35b68d2b6a9235d7e19f000c"
+    },
+    "initialPinAudit": {
+      "files": 215,
+      "bytes": 47236200692,
+      "seconds": 35.98500000000058,
+      "workers": 4,
+      "stallDeadlineSeconds": 120
+    },
+    "kernelAtAdmission": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 34359738368,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 48427008,
+      "peakProcessMemoryUsedBytes": 48427008
+    },
+    "command": [
+      "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Eclipse Adoptium\\jdk-25.0.4.1+1\\bin\\java.exe",
+      "-XX:+UseG1GC",
+      "-XX:MinHeapFreeRatio=20",
+      "-XX:MaxHeapFreeRatio=40",
+      "-XX:G1PeriodicGCInterval=30000",
+      "-XX:+G1PeriodicGCInvokesConcurrent",
+      "-XX:G1PeriodicGCSystemLoadThreshold=0",
+      "-XX:+PrintFlagsFinal",
+      "-Xlog:gc=info",
+      "-Xmx20480m",
+      "--enable-native-access=ALL-UNNAMED",
+      "--sun-misc-unsafe-memory-access=allow",
+      "-XX:-CreateCoredumpOnCrash",
+      "-XX:ErrorFile=D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1\\generation\\hs_err_pid%p.log",
+      "-XX:ReplayDataFile=D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1\\generation\\replay_pid%p.log",
+      "-Drbt.profile.sha256=6f5f6a6472b896c6025455ea910ebd255d4400ab4a61eb490aa706f9d792efc6",
+      "-Drbt.profile.path=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\frozen-profile.jar",
+      "-cp",
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\frozen-profile.jar;D:\\GitHub\\bst-rbt-planetiler\\.tools\\planetiler\\planetiler-d88cf89.jar",
+      "org.releasablebasemaptiles.rbt.RbtMain",
+      "--osm-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\extracts\\europe-processing-v1.osm.pbf",
+      "--output=D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1\\generation\\output.mbtiles",
+      "--tmpdir=D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1\\generation\\planetiler",
+      "--nodemap-type=sparsearray",
+      "--nodemap-storage=mmap",
+      "--free-osm-after-read=false",
+      "--geometry-repair-directory=D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1\\generation\\native",
+      "--geometry-python=D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "--bounds=-34,28.5,50,83",
+      "--finish-render-threads=8",
+      "--geometry-job-memory-mib=32768",
+      "--geometry-native-workers=2",
+      "--join-threads=8",
+      "--jts-graph-keys=uniform",
+      "--landcover-simplifier=jts",
+      "--landcover-union=jts",
+      "--layers=adm0_label,adm0_line,adm1_label,adm1_line,adm2_label,adm2_line,airport_label,airport_polygon,builtup_polygon,culvert_point,dam_label,dam_line,dam_polygon,energy_label,energy_polygon,ferry_line,glacier_polygon,grain_point,grain_polygon,heliport_point,hydrographic_label,inland_water_intermittent_polygon,lock_label,lock_line,ocean_polygon,park_polygon,physical_labels,pier_line,pier_polygon,pipeline_line,place_labels,poi_point,port_label,port_polygon,power_station_label,power_station_polygon,powerline_line,pumping_station_label,pumping_station_polygon,radar_label,rail_line,road_line,road_polygon,runway_line,stadium_label,stadium_polygon,transportation_station_label,transportation_station_polygon,us_military_installations_label,us_military_installations_polygon,utility_point,water_line,water_polygon,yard_label",
+      "--line-order=tippecanoe",
+      "--max-dam-dependency-records=5000000",
+      "--max-join-records=100000000",
+      "--maxzoom=13",
+      "--military-cleaner=wagyu",
+      "--military-grid=tippecanoe",
+      "--military-labels=tippecanoe",
+      "--minzoom=0",
+      "--multipolygon-segments=planetiler",
+      "--node-coordinates=imposm",
+      "--point-grid=planetiler",
+      "--point-order=tippecanoe",
+      "--point-placement=planetiler",
+      "--polygon-grid=planetiler",
+      "--polygon-repair-order=planetiler",
+      "--region=country-core",
+      "--tag-compatibility=reference-2026-09",
+      "--threads=16",
+      "--tiny-polygon-reduction=military",
+      "--water-union-threads=8",
+      "--dam-context=D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-dam-context-v4\\dam.sqlite",
+      "--disdi-manifest=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.source.json",
+      "--disdi-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg",
+      "--hydrographic-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\adapters\\hydrographic-label\\labels.parquet",
+      "--nga-places-index=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\prepared\\indexes\\nga-places-global.sqlite",
+      "--nga-places-manifest=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.source.json",
+      "--nga-places-path=D:\\geodata\\projects\\bst-rbt-planetiler\\inputs\\auxiliary\\nga-rest\\global\\populated_places\\records.tsv",
+      "--temp-nodes=C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1\\node.db"
+    ],
+    "removedInheritedJavaOptionKeys": [],
+    "registryEnvironment": {
+      "RBT_MMAP_REGISTRY_V1_DIRECTORY": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\europe-cache-core-v1\\generation\\registry",
+      "RBT_MMAP_REGISTRY_V1_TOKEN": "637e3dd8e8484feb9bb2f1ad969ae2d4",
+      "RBT_MMAP_REGISTRY_V1_RELEASE_TIMEOUT_MS": "120000"
+    },
+    "admittedNodeFiles": [
+      "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1\\node.db"
+    ],
+    "childPid": 4048,
+    "childCreationFileTime": 134374502432758815,
+    "lastHostSample": {
+      "source": "win32-global-commit-v1",
+      "sampleStartedMonotonicNs": 127848343000000,
+      "sampleCompletedMonotonicNs": 127848343000000,
+      "physicalBytes": 68260876288,
+      "availablePhysicalBytes": 41171439616,
+      "globalStatusAvailablePhysicalBytes": 41171439616,
+      "performanceAvailablePhysicalBytes": 41171439616,
+      "systemCommitTotalBytes": 29294129152,
+      "systemCommitLimitBytes": 72555843584,
+      "physicalMinusSystemCommitBytes": 38966747136,
+      "systemCommitLimitHeadroomBytes": 43261714432,
+      "pageSizeBytes": 4096,
+      "rawPerformancePages": {
+        "CommitTotal": 7151887,
+        "CommitLimit": 17713829,
+        "CommitPeak": 8703349,
+        "PhysicalTotal": 16665253,
+        "PhysicalAvailable": 10051621,
+        "SystemCache": 1343307,
+        "KernelTotal": 352764,
+        "KernelPaged": 155908,
+        "KernelNonpaged": 196856
+      },
+      "apiStructureBytes": {
+        "MEMORYSTATUSEX": 64,
+        "PERFORMANCE_INFORMATION": 104
+      },
+      "limitations": [
+        "Sequential host snapshots, not an atomic reservation.",
+        "SystemCache is not verified owned clean file residency.",
+        "MEMORYSTATUSEX pagefile fields are not used for system commitment.",
+        "No process working-set or file-residency evidence is collected here."
+      ]
+    },
+    "lastDecision": {
+      "policy": "windows-readonly-cache-candidate-v1",
+      "allowed": true,
+      "mode": "normal",
+      "availablePhysicalBytes": 41171439616,
+      "physicalMinusSystemCommitBytes": 38966747136,
+      "systemCommitLimitHeadroomBytes": 43261714432,
+      "reason": "normal-availability"
+    },
+    "lastManagerPhase": "waiting-for-admitted-node-map"
+  },
+  "actualJvmStartupPolicy": {
+    "name": "g1-return-v1",
+    "arguments": [
+      "-XX:+UseG1GC",
+      "-XX:MinHeapFreeRatio=20",
+      "-XX:MaxHeapFreeRatio=40",
+      "-XX:G1PeriodicGCInterval=30000",
+      "-XX:+G1PeriodicGCInvokesConcurrent",
+      "-XX:G1PeriodicGCSystemLoadThreshold=0",
+      "-XX:+PrintFlagsFinal",
+      "-Xlog:gc=info"
+    ],
+    "effectiveFlags": {
+      "G1PeriodicGCInterval": "30000",
+      "G1PeriodicGCInvokesConcurrent": "true",
+      "G1PeriodicGCSystemLoadThreshold": "0.000000",
+      "MaxHeapFreeRatio": "40",
+      "MinHeapFreeRatio": "20",
+      "UseG1GC": "true"
+    },
+    "scope": "Actual startup configuration; memory return and output conservation need measured controls"
+  },
+  "preflightResource": {
+    "status": "complete",
+    "startedUtc": "2026-10-26T01:02:45.701061+00:00",
+    "command": [
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\build-country-core-cache-v2.py",
+      "--input",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\europe-processing-v1.osm.pbf",
+      "--expected-parent-sha256",
+      "bbfc6b4cadaf86e854fcae040e1db709f837f2f1e91c527139391edf661e60ed",
+      "--profile",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\parallel-stages-development-v53-mmap-registry\\profile.jar",
+      "--dam-context",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-dam-context-v4\\dam.sqlite",
+      "--output",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\candidates\\europe-core-cache-v1.mbtiles",
+      "--work-directory",
+      "D:\\GitHub\\bst-rbt-planetiler\\test-output\\europe-cache-core-v1",
+      "--node-scratch",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1",
+      "--node-map",
+      "sparsearray",
+      "--jvm-policy",
+      "g1-return-v1",
+      "--heap",
+      "20g",
+      "--memory-mib",
+      "32768",
+      "--threads",
+      "auto",
+      "--join-threads",
+      "auto",
+      "--finish-render-threads",
+      "auto",
+      "--water-union-threads",
+      "auto",
+      "--geometry-native-workers",
+      "auto",
+      "--qa-threads",
+      "auto",
+      "--jts-graph-keys",
+      "uniform",
+      "--maximum-seconds",
+      "43200",
+      "--maximum-output-gib",
+      "64",
+      "--maximum-scratch-gib",
+      "128",
+      "--node-maximum-gib",
+      "64",
+      "--reserve-free-gib",
+      "64",
+      "--additional-reserved-gib",
+      "80",
+      "--node-reserve-free-gib",
+      "64",
+      "--preflight-only"
+    ],
+    "tier": "expanded-aggregate-v1",
+    "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+    "hostAtStart": {
+      "physicalBytes": 68260876288,
+      "availablePhysicalBytes": 54799421440,
+      "loadPercent": 19
+    },
+    "reservedHostBytes": 17179869184,
+    "reservedOtherBytes": 10737418240,
+    "minimumHostFreeBytes": 8589934592,
+    "sampledMinimumAvailablePhysicalBytes": 54752145408,
+    "hostSamples": 74,
+    "heavySlotRequired": false,
+    "resourcePins": {
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+      "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+    },
+    "admittedEnvelopeBytes": 36507222016,
+    "admission": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 8589934592,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 11296768,
+      "peakProcessMemoryUsedBytes": 11296768
+    },
+    "childPid": 10004,
+    "exitCode": 0,
+    "kernel": {
+      "limitFlags": 8704,
+      "aggregateCommitLimitBytes": 8589934592,
+      "processCommitLimitBytes": 0,
+      "peakJobMemoryUsedBytes": 62586880,
+      "peakProcessMemoryUsedBytes": 50073600
+    },
+    "completedUtc": "2026-10-26T01:03:21.745744+00:00",
+    "elapsedSeconds": 36.046999999991385,
+    "hostAtEnd": {
+      "physicalBytes": 68260876288,
+      "availablePhysicalBytes": 54819315712,
+      "loadPercent": 19
+    }
+  },
+  "hardwarePlan": {
+    "detectedUtc": "2026-10-26T01:02:45.543003+00:00",
+    "hardware": {
+      "affinityCpuCount": 20,
+      "architecture": "amd64",
+      "availableMemoryBytes": 54831562752,
+      "cpuQuota": null,
+      "detector": "windows-native-memory-affinity-job",
+      "effectiveAvailableMemoryBytes": 34359738368,
+      "effectiveCpuCount": 20.0,
+      "effectiveMemoryBytes": 34359738368,
+      "logicalCpuCount": 20,
+      "memoryLimitBytes": 34359738368,
+      "physicalMemoryBytes": 68260876288,
+      "platform": "windows"
+    },
+    "kind": "hardware-worker-policy-v1",
+    "request": {
+      "heap": "20g",
+      "jobMemoryMiB": 32768,
+      "preset": "core",
+      "workers": {
+        "finish_render_threads": "auto",
+        "geometry_native_workers": "auto",
+        "join_threads": "auto",
+        "qa_threads": "auto",
+        "threads": "auto",
+        "water_union_threads": "auto"
+      }
+    },
+    "selected": {
+      "finish_render_threads": 8,
+      "geometry_native_workers": 2,
+      "hash_threads": 4,
+      "io_threads": 16,
+      "join_threads": 8,
+      "qa_threads": 8,
+      "threads": 16,
+      "water_union_threads": 8
+    }
+  },
+  "observedStage": "Global auxiliary sources before OSM; latest captured progress admin_adm2_line.",
+  "files": [
+    {
+      "path": "test-output\\europe-cache-core-v1-control\\run.py",
+      "bytes": 4592,
+      "sha256": "ce46737e7f4fd8c47002ebd24e96560e41fa830439460b80644df0d80e9ab42d"
+    },
+    {
+      "path": "test-output\\europe-cache-core-v1-control\\command.json",
+      "bytes": 1495,
+      "sha256": "b1b73a9ba98d4e4443d21bcb4628e594f0b117b0d51579ae8bcd1d4832d79022"
+    },
+    {
+      "path": "test-output\\europe-cache-core-v1\\request.json",
+      "bytes": 44668,
+      "sha256": "c47085053f49649d233f3c74b839e6e0b65d3ce72dc1c34cae359b6d18b3c688"
+    },
+    {
+      "path": "test-output\\europe-cache-core-v1\\launch.request.json",
+      "bytes": 47207,
+      "sha256": "d005975aea46371586c95a679eb863184b5c171c35b68d2b6a9235d7e19f000c"
+    },
+    {
+      "path": "test-output\\europe-cache-core-v1\\hardware-plan.json",
+      "bytes": 1117,
+      "sha256": "556cd58fcfc6565e1bc61ad2c1f79c2ad7b85a29fbf752f7fb7d0c38fd9a95a0"
+    },
+    {
+      "path": "test-output\\europe-cache-observation-v2\\observe.py",
+      "bytes": 1698,
+      "sha256": "20ed1f0a4ee720f43bef883007fb8ab9b8c756f87065211f94712e3fd56ea29e"
+    },
+    {
+      "path": "test-output\\europe-cache-observation-v2\\snapshot.json",
+      "bytes": 104557,
+      "sha256": "8d2d448d51aa64ed2a620a7b4d29db04815317a4f40548c317199f5a479ceb19"
+    }
+  ],
+  "acceptance": "Launch/liveness/actual arguments only. Neither core completion, archive QA, all families, original-ABT nor planet acceptance is claimed.",
+  "continuation": "Use native job telemetry and a fresh copy of the share-delete observation helper for status; never edit executed/pinned sources or restart from a stale receipt/timeout."
+}
