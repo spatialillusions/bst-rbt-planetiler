@@ -1,0 +1,625 @@
+{
+  "kind": "Windows-receipt-replacement-failure-and-publisher-component-controls-v1",
+  "status": "component-qualified-integration-pending",
+  "createdUtc": "2026-10-26T03:27:07.251534+00:00",
+  "qualificationCommit": "a03c02ff7a798474446ae89bcbb6e2382557d4ae",
+  "failedEurope": {
+    "work": "test-output/europe-cache-core-v2",
+    "elapsedSeconds": 320.68799999999464,
+    "driverPeakCommitBytes": 14424723456,
+    "publishedStatus": "running-stale-after-terminal-exit",
+    "temporaryStatus": "failed",
+    "lastPublishedDecision": {
+      "policy": "windows-readonly-cache-candidate-v1",
+      "allowed": true,
+      "mode": "normal",
+      "availablePhysicalBytes": 38335537152,
+      "physicalMinusSystemCommitBytes": 38390796288,
+      "systemCommitLimitHeadroomBytes": 42685763584,
+      "reason": "normal-availability"
+    },
+    "cacheManagerMetrics": {
+      "backgroundOperations": 0,
+      "discardedOperations": 0,
+      "preparedFiles": 0,
+      "releasedGenerations": 0,
+      "queryWorkers": 8,
+      "validationWorkers": 32
+    },
+    "cacheManagerClosed": true,
+    "remainingNestedJobProcesses": 0,
+    "cleanupErrors": [],
+    "candidatePublished": false
+  },
+  "nativeControls": {
+    "status": "pass",
+    "cases": [
+      {
+        "name": "raw-delete-sharing-reader",
+        "share": 7,
+        "replacedWhileOpen": false,
+        "winerror": 5,
+        "error": "PermissionError(13, 'Access is denied')",
+        "replacedAfterClose": true
+      },
+      {
+        "name": "raw-non-delete-sharing-reader",
+        "share": 3,
+        "replacedWhileOpen": false,
+        "winerror": 5,
+        "error": "PermissionError(13, 'Access is denied')",
+        "replacedAfterClose": true
+      },
+      {
+        "name": "transient-reader-recovers",
+        "result": {
+          "submitted": 1,
+          "published": 1,
+          "replaceRetries": 7,
+          "pending": false,
+          "active": false,
+          "closed": true
+        },
+        "guardPolls": 43,
+        "maximumPollSeconds": 0
+      },
+      {
+        "name": "persistent-reader-rejects",
+        "error": "TimeoutError('Owned JSON publication deadline exceeded')",
+        "temporaryRetained": true,
+        "oldTargetUnchanged": true
+      }
+    ],
+    "startedUtc": "2026-10-26T03:25:14.574692+00:00",
+    "pins": {
+      "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\atomic-json-publisher-native-v2\\qualify.py": "7865b3d723df8fc7f81ac463b1e1ac5c049dccf695e4fc6e2e6f67ecc8b62123",
+      "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\atomic_json_publisher_v1.py": "f375d30deabcc527db8923858afded4ea5de11337f50d529e3b0d0adad9a6835",
+      "D:\\GitHub\\bst-rbt-planetiler\\test\\tooling\\test_atomic_json_publisher_v1.py": "3927d34f8f262982b4ae6c47ecbbbf552d0717a681fdd5b9703be7c4e5206227"
+    },
+    "sourcePinsUnchanged": true,
+    "completedUtc": "2026-10-26T03:25:14.803874+00:00"
+  },
+  "resources": {
+    "atomic-json-publisher-native-v1": {
+      "status": "complete",
+      "startedUtc": "2026-10-26T03:20:06.496196+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "test-output/atomic-json-publisher-native-v1/qualify.py"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54901915648,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 54900424704,
+      "hostSamples": 3,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 28454158336,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 536870912,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11128832,
+        "peakProcessMemoryUsedBytes": 11128832
+      },
+      "childPid": 8240,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 536870912,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 23797760,
+        "peakProcessMemoryUsedBytes": 11403264
+      },
+      "completedUtc": "2026-10-26T03:20:07.004776+00:00",
+      "elapsedSeconds": 0.5160000000032596,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54947008512,
+        "loadPercent": 19
+      }
+    },
+    "atomic-json-publisher-native-v2": {
+      "status": "complete",
+      "startedUtc": "2026-10-26T03:25:14.494955+00:00",
+      "command": [
+        ".tools/geo/python.exe",
+        "-X",
+        "utf8",
+        "test-output/atomic-json-publisher-native-v2/qualify.py"
+      ],
+      "tier": "expanded-aggregate-v1",
+      "scope": "Private worker and inherited descendants; committed-memory cap plus sampled physical-memory guard, not a resident-memory cap",
+      "hostAtStart": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54933393408,
+        "loadPercent": 19
+      },
+      "reservedHostBytes": 17179869184,
+      "reservedOtherBytes": 10737418240,
+      "minimumHostFreeBytes": 8589934592,
+      "sampledMinimumAvailablePhysicalBytes": 54926954496,
+      "hostSamples": 3,
+      "heavySlotRequired": false,
+      "resourcePins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\run-windows-large-job.py": "e2a7782105d3671d003e6820fd81106d6b4f332d99c4009ba3b3984b0e9b1dbc",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_large_job.py": "cb41ab0b20dc20c3bf1328e9fa55f70fe839b47711269b1386306d673bdc95a7",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\windows_job.py": "ab36dcf8b34bb029bff896b785b5bc43f50a905e3c0af5d2b7a9eded926e3a3e",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\.tools\\geo\\python.exe": "d61cea27b15edd0b1dc2366f15d019113207e3446194933cd1bee7452c9c07b0"
+      },
+      "admittedEnvelopeBytes": 28454158336,
+      "admission": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 536870912,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 11034624,
+        "peakProcessMemoryUsedBytes": 11034624
+      },
+      "childPid": 27644,
+      "exitCode": 0,
+      "kernel": {
+        "limitFlags": 8704,
+        "aggregateCommitLimitBytes": 536870912,
+        "processCommitLimitBytes": 0,
+        "peakJobMemoryUsedBytes": 23916544,
+        "peakProcessMemoryUsedBytes": 11616256
+      },
+      "completedUtc": "2026-10-26T03:25:15.003905+00:00",
+      "elapsedSeconds": 0.5,
+      "hostAtEnd": {
+        "physicalBytes": 68260876288,
+        "availablePhysicalBytes": 54926954496,
+        "loadPercent": 19
+      }
+    }
+  },
+  "windowsUnitTests": 6,
+  "linuxUnitTests": 6,
+  "scope": "New helper is not integrated into the generator. Controlled open readers reproduce WinError 5 even with share 7; this establishes a collision mechanism, not the identity of the exact handle at production failure.",
+  "observerStatus": "observed-controller-exit",
+  "observerRows": 178,
+  "snapshotRoot": "test-output/receipt-failure-evidence-v1",
+  "files": [
+    {
+      "source": "scripts/lib/atomic_json_publisher_v1.py",
+      "snapshot": "snapshots/scripts/lib/atomic_json_publisher_v1.py",
+      "bytes": 5009,
+      "sha256": "f375d30deabcc527db8923858afded4ea5de11337f50d529e3b0d0adad9a6835"
+    },
+    {
+      "source": "test/tooling/test_atomic_json_publisher_v1.py",
+      "snapshot": "snapshots/test/tooling/test_atomic_json_publisher_v1.py",
+      "bytes": 4691,
+      "sha256": "3927d34f8f262982b4ae6c47ecbbbf552d0717a681fdd5b9703be7c4e5206227"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/final-unit.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/final-unit.log",
+      "bytes": 3210,
+      "sha256": "b538f833b78cfee1a556dc8e4512ea2c84946f0f94650e5932d68c9e8a83dfc9"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/initial-publisher.py",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/initial-publisher.py",
+      "bytes": 4975,
+      "sha256": "20430f783eb9261c803785d1dda186f23cc04b3fabcc3c068554fb3b01da626d"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/initial-unit.py",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/initial-unit.py",
+      "bytes": 4607,
+      "sha256": "ed3b37c78330fee0a9f6f315b94e38f3ec63cb15926f23b6e9a96070df24b51b"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/native.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/native.log",
+      "bytes": 1668,
+      "sha256": "214c725e72d2b3436315e94f429916d55bf9ed27fb1a61579e4bb60303f48d8c"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/native.stderr.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/native.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/persistent.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/persistent.json",
+      "bytes": 12,
+      "sha256": "dd5bd9926ee66fb517ac5a2617d13c198732f640705f5edc0438c9fe0b257d3e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/persistent.json.tmp",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/persistent.json.tmp",
+      "bytes": 18,
+      "sha256": "1fc4c6f771432eb325b22e0deea84bd6330e892ef68db4cbc47da253bdc2ffe4"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/qualify.py",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/qualify.py",
+      "bytes": 3666,
+      "sha256": "d4b8efbf32de3b94273e05976e7406fd3c3808f51ad2f49d7a0975657ae23b61"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/raw-delete-sharing-reader.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/raw-delete-sharing-reader.json",
+      "bytes": 12,
+      "sha256": "dd5bd9926ee66fb517ac5a2617d13c198732f640705f5edc0438c9fe0b257d3e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/raw-delete-sharing-reader.tmp",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/raw-delete-sharing-reader.tmp",
+      "bytes": 12,
+      "sha256": "dae0388955e212f5b5d1bf7dc703f0f1816a80b25620f537668239a1824d5c4e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/raw-non-delete-sharing-reader.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/raw-non-delete-sharing-reader.json",
+      "bytes": 12,
+      "sha256": "dd5bd9926ee66fb517ac5a2617d13c198732f640705f5edc0438c9fe0b257d3e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/raw-non-delete-sharing-reader.tmp",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/raw-non-delete-sharing-reader.tmp",
+      "bytes": 12,
+      "sha256": "dae0388955e212f5b5d1bf7dc703f0f1816a80b25620f537668239a1824d5c4e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/resource.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/resource.json",
+      "bytes": 2139,
+      "sha256": "0cc0fa4ca400caa1821d4ca107d299785322b0234c3bdce885c62ad0a5410868"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/result.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/result.json",
+      "bytes": 1529,
+      "sha256": "6583d5b59fa37ed6f75f99e0a9a25cafc5e3f03c985e035e3536fadf84a44f4c"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/transient.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/transient.json",
+      "bytes": 18,
+      "sha256": "1fc4c6f771432eb325b22e0deea84bd6330e892ef68db4cbc47da253bdc2ffe4"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v1/unit.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v1/unit.log",
+      "bytes": 3210,
+      "sha256": "1b9a2e726a116beef5901902a08e3264b71e293f49945c0de8f628c7ef0785b4"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/linux.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/linux.log",
+      "bytes": 3202,
+      "sha256": "d1c4ce0936477b49659bc40834f2e5459c2536d5562e42008bb2698b32fd9685"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/native.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/native.log",
+      "bytes": 1800,
+      "sha256": "3cd4d85b1d1074815005f778757220e3e978cfa3a0f10629df7cadfd145d0bd8"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/native.stderr.log",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/native.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/persistent.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/persistent.json",
+      "bytes": 12,
+      "sha256": "dd5bd9926ee66fb517ac5a2617d13c198732f640705f5edc0438c9fe0b257d3e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/persistent.json.tmp",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/persistent.json.tmp",
+      "bytes": 18,
+      "sha256": "1fc4c6f771432eb325b22e0deea84bd6330e892ef68db4cbc47da253bdc2ffe4"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/qualify.py",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/qualify.py",
+      "bytes": 3830,
+      "sha256": "7865b3d723df8fc7f81ac463b1e1ac5c049dccf695e4fc6e2e6f67ecc8b62123"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/raw-delete-sharing-reader.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/raw-delete-sharing-reader.json",
+      "bytes": 12,
+      "sha256": "dae0388955e212f5b5d1bf7dc703f0f1816a80b25620f537668239a1824d5c4e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/raw-non-delete-sharing-reader.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/raw-non-delete-sharing-reader.json",
+      "bytes": 12,
+      "sha256": "dae0388955e212f5b5d1bf7dc703f0f1816a80b25620f537668239a1824d5c4e"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/resource.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/resource.json",
+      "bytes": 2125,
+      "sha256": "e297e113463c9645125ff68a2fdeb862c5101927339fb008d16cc17b4cd46b38"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/result.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/result.json",
+      "bytes": 1597,
+      "sha256": "ff51e347fa2051fdec28fd5a20d8f95490fd3ca005fca462ccf8c38d81b59efb"
+    },
+    {
+      "source": "test-output/atomic-json-publisher-native-v2/transient.json",
+      "snapshot": "snapshots/test-output/atomic-json-publisher-native-v2/transient.json",
+      "bytes": 18,
+      "sha256": "1fc4c6f771432eb325b22e0deea84bd6330e892ef68db4cbc47da253bdc2ffe4"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/capacity.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/capacity.json",
+      "bytes": 73,
+      "sha256": "1a54ec94e2c160930badf270d9264a3465a3576351f201f641bb7d76d9793d9e"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generate.memory.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generate.memory.json",
+      "bytes": 268986,
+      "sha256": "d44ee410ae2b04545fd6cc25a6104d29289fbfc30e2bbba0aed18e66d74e50f0"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generate.memory.json.tmp",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generate.memory.json.tmp",
+      "bytes": 269684,
+      "sha256": "98e8f6f27f1bcfe2c3f814fd204b0d94c34a33c9be75048c462ffc8daae2014c"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generate.stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generate.stderr.log",
+      "bytes": 879,
+      "sha256": "67db12383263c305552e6ad5c47901881c6ffb43ea332bd4adc80d9abfb66f1d"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generate.stdout.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generate.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generation/java.stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generation/java.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generation/java.stdout.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generation/java.stdout.log",
+      "bytes": 107338,
+      "sha256": "72b24ace74b2face915f7ca938384d5d17a5e6de2c62f9db500991cd77cbf0f5"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/generation/registry/registry.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/generation/registry/registry.json",
+      "bytes": 218,
+      "sha256": "065c5a595025b04aca6c363ad07675fa75bf821730d5be882d8ba25417817660"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/hardware-plan.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/hardware-plan.json",
+      "bytes": 1117,
+      "sha256": "a8a4d00771837015894387647f137a5b4d43f25d818a3ced2cc3b427eb1b00c0"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/launch.request.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/launch.request.json",
+      "bytes": 141068,
+      "sha256": "7415cca59a57caf97ee8be1a1a158bf41728c07e48db6739c555c46aa723a4f5"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/manager-state.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/manager-state.json",
+      "bytes": 3057,
+      "sha256": "4b76707fb1d8dc7564059a2b5b38fa0ba67e9062bb9419add6704ca1e4ce3bd8"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/manager.memory.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/manager.memory.json",
+      "bytes": 237,
+      "sha256": "47c075e4c854131df035e0b0ac5ab0d5abf11646a0fed9a2ec12db7abb43f4f2"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/military-runtime/config/wagyu-kernel.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/military-runtime/config/wagyu-kernel.json",
+      "bytes": 592,
+      "sha256": "c6d11e80b11dd4a072359afef1886377cc8310e18eadd0007c4f7ed40cbb83ff"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/military-runtime/scripts/geometry-kernel-wagyu-worker.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/military-runtime/scripts/geometry-kernel-wagyu-worker.py",
+      "bytes": 3566,
+      "sha256": "42a17b48ce9c6fc2415b4a49eb79c839ff45df950e2dc0a0e3d75ce2cca5f890"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/military-runtime/scripts/geometry-kernel-worker.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/military-runtime/scripts/geometry-kernel-worker.py",
+      "bytes": 3999,
+      "sha256": "0931303e063434d2fdf5c4b657bdca179bd3031997502e3b05045388451f9ca6"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/military-runtime/scripts/landcover-union-worker.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/military-runtime/scripts/landcover-union-worker.py",
+      "bytes": 9356,
+      "sha256": "c46c8c62667db3231b21ad6d41c2bb850ab956132f2ad30545fdbe816ba5cd18"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/military-runtime/scripts/lib/native_memory.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/military-runtime/scripts/lib/native_memory.py",
+      "bytes": 2626,
+      "sha256": "a060ea257aa34ef05a6857c56942b730a87bbd42a94e3af87fd0e5d7571572d7"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/military-runtime/scripts/lib/wagyu_kernel.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/military-runtime/scripts/lib/wagyu_kernel.py",
+      "bytes": 6324,
+      "sha256": "0b76932ff13008b7c3a1ae7fb21c0a9136b6189ce7f98e7896206ee3f9b801c6"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/native-run.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/native-run.json",
+      "bytes": 652,
+      "sha256": "38dc81b003d467e2dd47af5e45a3b14044439cb7094dcab6fb20eb7cecdb515a"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/preflight.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/preflight.json",
+      "bytes": 29702,
+      "sha256": "86331f63e66968083fa169cb1c883d53f90fc9f6a4b0ce006ccf6c5f537b91e2"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/preflight.memory.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/preflight.memory.json",
+      "bytes": 3631,
+      "sha256": "56f19c5429cbe612b25f84c377a9dc3410b9eea5992ed9b692179e0b4d7d0cf7"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/preflight.stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/preflight.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/preflight.stdout.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/preflight.stdout.log",
+      "bytes": 60,
+      "sha256": "ac6793c37ee1fda71155f02219348f542c2f8707602ed3e2d83a07f97f6ec3e6"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/request.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/request.json",
+      "bytes": 122170,
+      "sha256": "a1fff1999ec998226754a5e66fade6825efc72822d30aaf4acde740d547437fb"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2/telemetry.jsonl",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2/telemetry.jsonl",
+      "bytes": 125785,
+      "sha256": "969c2bc136c67d975c3c027702ff96a76e405a33af2c19ceec74e0052dbdcdcf"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/command.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/command.json",
+      "bytes": 1495,
+      "sha256": "6ee5aa0beb248c9b0a66ccebf4896f4783a0ab0a2e4ae8616e79633ef87ddbde"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/driver.stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/driver.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/driver.stdout.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/driver.stdout.log",
+      "bytes": 234,
+      "sha256": "57a1f3cc672b508596caa49bbcaf05361232067717c343b72a24beb7031a303d"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/run.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/run.py",
+      "bytes": 4763,
+      "sha256": "bc8a05ad710f18d37c43220f87cee0771e5edf8804f2a7ec3d8ddefaaa824f0c"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/state.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/state.json",
+      "bytes": 5915,
+      "sha256": "f89fd1203685652b69027670e61d6e3dea8bebdfd7cf0ac05524fb123754644b"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/stderr.log",
+      "bytes": 1182,
+      "sha256": "880662e0a94ef5a21ed6ed6ecd6db0b68f9fe2f05ff1b34e4b8929cfa1845cb5"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-control/stdout.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-control/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-observer/observe.py",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-observer/observe.py",
+      "bytes": 4956,
+      "sha256": "e28b73ef17fa7d49cb8ae93e5c8cf46bbd8dab01328315f1dc5f9c80f38c98a4"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-observer/samples.jsonl",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-observer/samples.jsonl",
+      "bytes": 131219,
+      "sha256": "8410579cb1682616c501de03b221d8224b73e500322f9cf1529e7831b75ec0c8"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-observer/state.json",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-observer/state.json",
+      "bytes": 775,
+      "sha256": "eeac7c8e9c58639033b2ddd841cc4e955e644a7b01b6019a91d0a128a4c7cce6"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-observer/stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-observer/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-core-v2-observer/stdout.log",
+      "snapshot": "snapshots/test-output/europe-cache-core-v2-observer/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-observation-v3/observe.log",
+      "snapshot": "snapshots/test-output/europe-cache-observation-v3/observe.log",
+      "bytes": 3762,
+      "sha256": "61447640f8c5a8ce844d1aad1f60495b1c270dcef57f93bb176ca3b991644016"
+    },
+    {
+      "source": "test-output/europe-cache-observation-v3/observe.py",
+      "snapshot": "snapshots/test-output/europe-cache-observation-v3/observe.py",
+      "bytes": 2474,
+      "sha256": "867ae15d3ded6b42ebf64940975515e7527c010376fdcd7ce77aae93e803ee19"
+    },
+    {
+      "source": "test-output/europe-cache-observation-v3/observe.stderr.log",
+      "snapshot": "snapshots/test-output/europe-cache-observation-v3/observe.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "test-output/europe-cache-observation-v3/snapshot.json",
+      "snapshot": "snapshots/test-output/europe-cache-observation-v3/snapshot.json",
+      "bytes": 285998,
+      "sha256": "d706987a3e1fd88974f67086b493bfe680eda542d55cd872da1a7c1ab2a476a4"
+    }
+  ],
+  "next": [
+    "Adopt asynchronous publication in a fresh enforcer/controller version with original failure traceback and fatal writer-deadline cleanup.",
+    "Repeat actual CLI/native/region/cached-consumer tests and audit pins, then use a fresh Europe namespace.",
+    "Avoid direct reads of a live atomic receipt until publication is hardened; audit other active atomic JSON producers, including registry transitions."
+  ]
+}

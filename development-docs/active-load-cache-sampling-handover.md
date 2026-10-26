@@ -1,5 +1,7 @@
 # Residency sampling under an active Europe producer
 
+**Later capacity result:** the fresh `europe-cache-core-v2` attempt fails before node-map sampling on Windows progress-receipt replacement. [The separate publication handover](windows-receipt-publication-handover.md) supersedes earlier assumptions about safe live receipt reads and tracks the required publisher/launcher integration. The component/regional qualifications below still apply; AL-07 remains open.
+
 26 October 2026. Previous goal turn: progress through storage verification and correction of the terminal Europe checkpoint. The generator goal remains active; full Europe output, native ABT fidelity and global capacity are unproved.
 
 ## Failure being fixed
