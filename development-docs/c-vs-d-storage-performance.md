@@ -1,5 +1,7 @@
 # C: versus D: storage performance
 
+**26 October temporary-copy reclamation:** the successful C: benchmark read copy is removed after the completed SDK replay, as permitted below. A new full SHA/identity check verifies all **47,265,405,744 bytes** still match `4d026618...`; `test-output/benchmark-scratch-reclaim-v1/result.json` records the exact file and its preserved original D: source. Failed/partial stores and measurement/replay reports remain. See the [refresh cadence handover](cache-refresh-cadence-handover.md) for current build status; older live/no-worker observations below are historical.
+
 Owner: current implementation agent. Measurement date: 25 October 2026.
 
 ## Follow-through checked on 26 October 2026
