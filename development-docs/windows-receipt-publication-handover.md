@@ -1,5 +1,7 @@
 # Windows progress-receipt publication
 
+**Fresh Europe v3 now running:** [launch observation](evidence/europe-cache-launch-20261026-v3.json), qualified commit `597d951`, driver tool session 75768. Actual driver/controller/enforcer/Java process births and effective G1 flags pass live checks; generation has begun with fresh C: nodes and unchanged source/profile/context. RP-06 remains incomplete until whole output and QA pass. Use append-only logs/direct job telemetry; do not edit captured sources or reuse old partials.
+
 **Later integration result:** RP-03–05 now pass with enforcing launcher V7, controller V4, core proof V4/family consumer V5 and a bounded capacity driver. The final receipt must have a separately hashed, closed-writer publication proof. Eight complete archives, nine existing rejection controls, six new publication fault controls, a managed-controller failure and a real SDK registry-reader collision pass; complete Washington core/59-layer bytes are unchanged. Full Windows suite **653 tests** and **55 Linux helper tests** pass. See the qualification section below. All qualification workers are terminal; RP-06 is the next fresh Europe attempt. Earlier component-only observations remain historical.
 
 26 October 2026. The active-load sampler qualification in commit **`a03c02f`** remains valid for its documented scope. Its next Europe attempt exposes a separate Windows publication failure. No build is currently running and no complete Europe archive is published. The generator goal remains active.
