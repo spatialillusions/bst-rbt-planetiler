@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+**Planet prerequisite:** finish and verify the complete Europe basemap, resolve outstanding ABT fidelity issues, and close the [mandatory acceptance gate](development-docs/abt-parity-before-planet.md) before starting planet generation. The user authorizes proceeding to planet after that evidence-backed gate closes.
+
 **Europe v4 is running** from qualified source commit `9884cef`, using fresh C: nodes, heap20GiB and tree32GiB. [Launch/process-birth evidence](development-docs/evidence/europe-cache-launch-20261026-v4.json) records the observation; revalidate before assuming liveness. The full core/QA result remains pending.
 
 **Capacity qualification updated:** the last Europe attempt stops on stale cache evidence; no complete Europe archive is accepted. New selected-view sampling, bounded larger query batches and explicit start-based refresh pass five minutes of loaded native controls with a measured **1.688-second** worst evidence age under the unchanged two-second policy limit.

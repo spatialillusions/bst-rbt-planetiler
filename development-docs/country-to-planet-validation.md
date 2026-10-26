@@ -1,5 +1,7 @@
 # Sweden, Europe and planet validation stages
 
+**Mandatory planet gate, user instruction 26 October:** first complete Europe, then resolve every outstanding ABT/native/context/style issue and prove near-identical output for the qualified recipe. Only then start a planet build autonomously. [Acceptance gate and AP-01 through AP-14 register](abt-parity-before-planet.md) defines required evidence, all-layer coverage and the final decision report. Capacity success alone cannot authorize planet generation.
+
 **Current, 25 October:** [Sweden's complete development assembly](sweden-basemap-visual-qualification.md) now has all **59 base layers / 596,926 tiles**, complete archive QA/conservation and 70 five-style image comparisons. Production acceptance still needs remaining ledger/native/context/visual classifications. [Managed military adoption](military-managed-core-operations.md) is verified in a real US core and zero-work Swedish fixture. [Europe source-stage admission/thread/stress controls](europe-admission-and-thread-budgets.md) now qualify explicit sixteen-thread input preparation and its resource tier; source extraction is running. Full source/member publication and complete geometry-generation admission remain open. Earlier failed/running country observations are historical.
 
 Sweden, then Europe, then planet remain the stages. Continue the [focused regional fidelity regressions](regional-label-and-edge-fidelity.md) alongside capacity work. The final resource goal remains [complete faithful output on the existing 64 GiB machine](planet-hardware-goal.md); longer runtime is acceptable.
@@ -48,6 +50,8 @@ Purpose: expose substantially larger connected geometry groups, source volume, d
 Exit gate: verified complete Europe output, explained context differences, tested recovery and credible planet memory/disk headroom on this machine. Full original ABT Europe generation is not required to demonstrate our host capacity; any performance superiority claim still needs a clearly qualified or controlled baseline.
 
 ## Stage 3: planet
+
+- [ ] **WORLD-00:** Close the [ABT fidelity gate](abt-parity-before-planet.md) after complete Europe and publish the evidence-backed `abt-parity-acceptance.md` decision. Do not launch planet generation with unexplained converter/native/context/style issues, unclassified layers or missing required comparisons.
 
 - [ ] **WORLD-01:** Complete the US-specific US-03 through US-06 gates and retain the existing Tokyo/dense-built-up, antimeridian, polar, disputed-boundary and connected-water controls. European coverage does not exercise every global geometry/source case.
 - [ ] **WORLD-02:** Freeze the production source/profile/settings and complete the remaining global families, measured largest-group capacity checks and final assembly using fresh output/work paths.
