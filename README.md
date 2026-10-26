@@ -1,5 +1,7 @@
 # Planetiler RBT
 
+**Europe v4 is running** from qualified source commit `9884cef`, using fresh C: nodes, heap20GiB and tree32GiB. [Launch/process-birth evidence](development-docs/evidence/europe-cache-launch-20261026-v4.json) records the observation; revalidate before assuming liveness. The full core/QA result remains pending.
+
 **Capacity qualification updated:** the last Europe attempt stops on stale cache evidence; no complete Europe archive is accepted. New selected-view sampling, bounded larger query batches and explicit start-based refresh pass five minutes of loaded native controls with a measured **1.688-second** worst evidence age under the unchanged two-second policy limit.
 
 The new launcher/controller preserves the complete regional core and 59-layer archive byte-for-byte. **871 Windows tests / 174 Linux helper tests**, actual CLI controls, cached reuse, independent publication checks and all 21 original global-building pins pass. [Qualification and remaining phases](development-docs/cache-refresh-cadence-handover.md), [frozen evidence](development-docs/evidence/cache-cadence-qualification-20261026.json), [current checkpoint](development-docs/current-checkpoint.md), and [historical status](development-docs/readme-status-history-20261026.md). Europe/planet output and remaining ABT fidelity are unproved.

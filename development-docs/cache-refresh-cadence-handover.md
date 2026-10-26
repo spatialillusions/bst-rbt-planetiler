@@ -1,5 +1,7 @@
 # Cache refresh cadence and Europe retry v3
 
+**CR-06 is now active:** fresh Europe v4, tool session **78383**, source baseline **9884cef**. [Observed actual process births, Java arguments, G1 startup and static recipe](evidence/europe-cache-launch-20261026-v4.json) verify startup. No complete core is accepted; revalidate liveness and observe append-only logs. Do not edit captured sources/configs or run concurrent exporter/build tests.
+
 26 October 2026. Europe v3 is terminal and failed; no complete Europe core is accepted. The combination qualified for a fresh capacity attempt is **observer V6 / manager V8 / launcher V11 / controller V6 / core proof V6 / family consumer V7 / merger V6**. No Java/profile/SDK byte or memory threshold changes.
 
 ## Confirmed production failure and corrected diagnosis
