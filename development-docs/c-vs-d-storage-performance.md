@@ -2,6 +2,14 @@
 
 Owner: current implementation agent. Measurement date: 25 October 2026.
 
+## Follow-through checked on 26 October 2026
+
+Later follow-through: [active-load sampling and managed publication](active-load-cache-sampling-handover.md) now passes the new continuous/regional qualification without changing memory thresholds or any complete Washington archive bytes. The qualified recipe is ready for a fresh Europe attempt. Its stress-test freshness margin remains narrow; planet mapping-inventory/long-operation admission stays open.
+
+The subsequent [actual SDK getter replay](node-lookup-replay-handover.md) also favors C: for node scratch, while explicitly retaining uncontrolled first-traversal cache state and D: variability. [Separate C: node scratch](c-node-scratch-handover.md) and [managed core integration](managed-cache-core-handover.md) are implemented and regionally qualified. The latest Europe attempt uses fresh C: nodes with output/joins on D:; it fails after 1,620.265 seconds because residency evidence becomes stale, rather than completing a map. See `test-output/europe-cache-core-v1-control/state.json` and `test-output/europe-cache-core-v1/generate.memory.json`. No build worker is running at this recheck. Fixing observation under producer load is the next capacity gate; another synthetic disk suite would not resolve that failure.
+
+Current Windows inventory confirms the same two physical NVMe drives, both reporting Healthy. Free space is approximately **577 GiB on C:** and **1,311 GiB on D:**. These are current observations, not reservations for a planet build. Shared inputs and published maps remain under D:\geodata; C: is used for explicitly owned temporary node stores. The original checklist below records the state at the measurement handover; the linked later reports cover its completed scratch/replay/integration items.
+
 ## Decision and scope
 
 C: is a promising location for temporary Planetiler node stores and build scratch on this machine. Keep shared inputs, reference data and published maps under `D:\geodata`. The measurements below compare file I/O on this host; they do not establish a whole-build speedup or planet capacity.
