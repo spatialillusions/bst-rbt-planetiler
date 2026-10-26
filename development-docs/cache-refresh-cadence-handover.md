@@ -1,5 +1,14 @@
 # Cache refresh cadence and Europe retry v3
 
+**Europe v4 is terminal, 26 October 05:59 UTC.** [Failure evidence](evidence/europe-cache-failure-20261026-v4.json): driver **1,359.219s**, generation **1,319.985s**, stale evidence **2.172s** at the last host sample. Actual production sampling validates **41/45 views**, versus **13/45** in the five-minute fixture. Its latest completed observation spans **1.110s**, so full-sample handoff/refresh can again exceed the unchanged two-second age limit. The finite component result remains valid within its stated scope; it does not close CR-06. No complete core is accepted. Do not launch the same recipe again without a scattered-hot-view reproduction and a qualified remedy.
+
+The selected-view refactor's reported `scanPhaseNanoseconds` includes before-validation time; summing all phase fields double-counts that component. Original overall start/completion timestamps and policy age are unaffected. Future instrumentation must correct the phase accounting and preserve original observation times.
+
+Next qualification must spread slightly over eight GiB of resident pages across roughly 41-45 registered one-GiB mappings, rather than only a contiguous 24-GiB hot tail. Preserve all ownership/cleanliness/unique-page and before/after validation requirements. Consider incremental validated cohorts with a fresh, disjoint rolling lower bound if successive whole scans cannot fit the two-second window; neither retimestamp old evidence nor relax memory thresholds. This is a proposed next action, not an implemented or accepted fix.
+
+The user-requested [cleanup](artifact-retention-and-cleanup.md) removes expired benchmark/node copies and old non-resumable SDK spools while retaining logs, source/runtime pins, minimal reproducers and one necessary canonical store per encoding. The just-failed C: v4 node is fully hash-equal to v1 and is removed after its failure evidence is saved. Earlier blanket retention and live-v4 notes below are historical. No file deletion occurs until seven minutes after the v4 failure; read-only inventory overlaps the attempt and is recorded, without a causal claim.
+
+
 **CR-06 is now active:** fresh Europe v4, tool session **78383**, source baseline **9884cef**. [Observed actual process births, Java arguments, G1 startup and static recipe](evidence/europe-cache-launch-20261026-v4.json) verify startup. No complete core is accepted; revalidate liveness and observe append-only logs. Do not edit captured sources/configs or run concurrent exporter/build tests.
 
 26 October 2026. Europe v3 is terminal and failed; no complete Europe core is accepted. The combination qualified for a fresh capacity attempt is **observer V6 / manager V8 / launcher V11 / controller V6 / core proof V6 / family consumer V7 / merger V6**. No Java/profile/SDK byte or memory threshold changes.

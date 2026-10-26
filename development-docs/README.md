@@ -1,5 +1,8 @@
 # Planetiler RBT implementation handover
 
+**Current terminal state and storage:** Europe v4 stops on stale evidence while sampling 41/45 views; see [sampling follow-through](cache-refresh-cadence-handover.md). [Audited cleanup and retention](artifact-retention-and-cleanup.md) removes about 1,010 GiB of expired scratch, verifies critical pins and preserves required data/evidence. Future runs must clean up disposable artifacts as required by [AGENTS.md](../AGENTS.md).
+
+
 **Planet prerequisite:** finish and verify the complete Europe basemap, resolve outstanding ABT fidelity issues, and close the [mandatory acceptance gate](abt-parity-before-planet.md) before starting planet generation. The user authorizes proceeding to planet after that evidence-backed gate closes.
 
 **Latest capacity qualification:** [refresh/sampling handover](cache-refresh-cadence-handover.md), CR-01 through CR-05, passes five loaded native minutes, whole regional core/59-layer archive conservation, **871 Windows / 174 Linux helper tests** and 21 original global-building pins. [2,719 frozen snapshots and 686 source/runtime pins](evidence/cache-cadence-qualification-20261026.json) retain failed controls and the corrected distinction between a manager API default and the actual old launcher setting. CR-06/07 retain fresh Europe, other families, native/style/absence and planet/Linux/offline acceptance.

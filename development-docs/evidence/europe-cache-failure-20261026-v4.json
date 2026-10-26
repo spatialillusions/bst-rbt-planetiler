@@ -1,0 +1,143 @@
+{
+  "kind": "Europe-v4-terminal-cache-freshness-failure",
+  "status": "failed-no-core-accepted",
+  "recordedUtc": "2026-10-26T06:37:11.563536+00:00",
+  "generationCompletedUtc": "2026-10-26T05:58:59.594011+00:00",
+  "driverCompletedUtc": "2026-10-26T05:59:01.084444+00:00",
+  "generationSeconds": 1319.9850000000151,
+  "driverSeconds": 1359.2190000000119,
+  "error": "RuntimeError('RBT memory policy rejected: invalid-or-stale-evidence: Stale or future sample')",
+  "lastHostSample": {
+    "source": "win32-global-commit-v1",
+    "sampleStartedMonotonicNs": 145324437000000,
+    "sampleCompletedMonotonicNs": 145324437000000,
+    "physicalBytes": 68260876288,
+    "availablePhysicalBytes": 8585916416,
+    "globalStatusAvailablePhysicalBytes": 8585916416,
+    "performanceAvailablePhysicalBytes": 8585924608,
+    "systemCommitTotalBytes": 30520999936,
+    "systemCommitLimitBytes": 72555843584,
+    "physicalMinusSystemCommitBytes": 37739876352,
+    "systemCommitLimitHeadroomBytes": 42034843648,
+    "pageSizeBytes": 4096,
+    "rawPerformancePages": {
+      "CommitTotal": 7451416,
+      "CommitLimit": 17713829,
+      "CommitPeak": 8703349,
+      "PhysicalTotal": 16665253,
+      "PhysicalAvailable": 2096173,
+      "SystemCache": 2552967,
+      "KernelTotal": 397705,
+      "KernelPaged": 195412,
+      "KernelNonpaged": 202293
+    },
+    "apiStructureBytes": {
+      "MEMORYSTATUSEX": 64,
+      "PERFORMANCE_INFORMATION": 104
+    },
+    "limitations": [
+      "Sequential host snapshots, not an atomic reservation.",
+      "SystemCache is not verified owned clean file residency.",
+      "MEMORYSTATUSEX pagefile fields are not used for system commitment.",
+      "No process working-set or file-residency evidence is collected here."
+    ]
+  },
+  "lastDecision": {
+    "policy": "windows-readonly-cache-candidate-v1",
+    "allowed": false,
+    "mode": "reject",
+    "availablePhysicalBytes": 8585916416,
+    "physicalMinusSystemCommitBytes": 37739876352,
+    "systemCommitLimitHeadroomBytes": 42034843648,
+    "reason": "invalid-or-stale-evidence: Stale or future sample"
+  },
+  "lastCacheEvidence": {
+    "source": "owned-readonly-residency-v1",
+    "status": "complete-lower-bound",
+    "sampleStartedMonotonicNs": 145322265000000,
+    "sampleCompletedMonotonicNs": 145323375000000,
+    "ownedIdentityVerified": true,
+    "filesLockedReadonly": true,
+    "uniqueFilePagesVerified": true,
+    "jobIdentity": "eec915f534ff4de68bbf86de362ac35e",
+    "residentReadonlyBytesLowerBound": 8929951744,
+    "registryRevision": 2,
+    "registrySha256": "b42603a92133ee336b12629d69d917efaf199fb94115503b5ab2978778f698e6",
+    "observerSource": "owned-readonly-residency-observation-v6",
+    "stopReason": "target-reached",
+    "queriedPages": 2927632,
+    "pilotQueriedPages": 11280,
+    "countedQueriedPages": 2916352
+  },
+  "lastObservationMetrics": {
+    "sampleStartedMonotonicNs": 145322265000000,
+    "sampleCompletedMonotonicNs": 145323375000000,
+    "registeredViews": 45,
+    "validatedViews": 41,
+    "validationBeforeNanoseconds": 375000000,
+    "pilotPhaseNanoseconds": 16000000,
+    "scanPhaseNanoseconds": 719000000,
+    "validationAfterNanoseconds": 375000000,
+    "queriedPages": 2927632,
+    "countedQueriedPages": 2916352,
+    "stopReason": "target-reached"
+  },
+  "cacheManagerMetrics": {
+    "backgroundOperations": 129,
+    "discardedOperations": 0,
+    "preparedFiles": 1,
+    "releasedGenerations": 0,
+    "queryWorkers": 8,
+    "validationWorkers": 32,
+    "refreshSeconds": 0.25,
+    "refreshScheduling": "start-to-start-v1",
+    "observerSource": "owned-readonly-residency-observation-v6",
+    "selectedViewValidation": true,
+    "queryBatchPages": 65536
+  },
+  "cacheManagerClosed": false,
+  "remainingNestedJobProcesses": 0,
+  "driverKernel": {
+    "limitFlags": 8704,
+    "aggregateCommitLimitBytes": 34359738368,
+    "processCommitLimitBytes": 0,
+    "peakJobMemoryUsedBytes": 14759596032,
+    "peakProcessMemoryUsedBytes": 14655799296
+  },
+  "minimumEvidenceAgeAtHostSampleNs": 2172000000,
+  "nodeDisposition": {
+    "status": "identical-complete-node-stores",
+    "paths": [
+      "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v1\\node.db",
+      "C:\\Users\\BlackMoon\\AppData\\Local\\bst-rbt-planetiler\\europe-core-cache-20261026-v4\\node.db"
+    ],
+    "sha256": "88abdd63764a3799c2b1c2d5bd166e3240e2f278aefcf6e8447e108aa0f18359",
+    "bytesEach": 47265405744,
+    "metadata": [
+      {
+        "identity": "f285478b:007600000004e5de",
+        "bytes": 47265405744,
+        "writeFileTime": 134374516211675158,
+        "creationFileTime": 134374504698205478,
+        "attributes": 32
+      },
+      {
+        "identity": "f285478b:002e00000004e938",
+        "bytes": 47265405744,
+        "writeFileTime": 134374677219851028,
+        "creationFileTime": 134374669036862034,
+        "attributes": 32
+      }
+    ],
+    "seconds": 34.01500000001397,
+    "disposition": "Keep v1 canonical source; v4 producer is terminal and its failure/registry/logs remain on D. Node copy may now be pruned."
+  },
+  "cleanupEvidence": "development-docs/evidence/storage-cleanup-20261026.json",
+  "notes": [
+    "Failure precedes C deletion at 06:05 UTC; no cleanup deletion caused the earlier stop.",
+    "Read-only metadata inventory and lightweight park inspection overlapped the attempt. No isolated throughput claim or causal attribution to that overlap.",
+    "V6 scanPhaseNanoseconds includes before-validation time after the selected-view refactor; do not sum the reported phases without subtracting that duplicated component. Original overall timestamps and policy age are unchanged.",
+    "The five-minute native fixture validated 13/45 views; this production observation validates 41/45. Scattered-hot residency must be tested before another retry.",
+    "No completed Europe core/QA/final assembly or ABT fidelity acceptance."
+  ]
+}
