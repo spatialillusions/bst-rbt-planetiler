@@ -28,6 +28,7 @@ public final class SpatialStore implements AutoCloseable {
   }
   private final WKBWriter writer = new WKBWriter();
   private int pending;
+  private boolean indexed;
   public final Path path;
   public SpatialStore(Path path) throws Exception {
     this.path = path;
@@ -37,11 +38,7 @@ public final class SpatialStore implements AutoCloseable {
     try (var sql = connection.createStatement()) {
       sql.execute("PRAGMA journal_mode=OFF"); sql.execute("PRAGMA synchronous=OFF"); sql.execute("PRAGMA cache_size=-65536"); sql.execute("PRAGMA temp_store=FILE");
       sql.execute("CREATE TABLE features(fid INTEGER PRIMARY KEY, family TEXT NOT NULL, source_id INTEGER, attrs TEXT NOT NULL, geom BLOB NOT NULL, xmin REAL, xmax REAL, ymin REAL, ymax REAL)");
-      sql.execute("CREATE INDEX features_family ON features(family)");
       sql.execute("CREATE VIRTUAL TABLE bounds USING rtree(fid,xmin,xmax,ymin,ymax)");
-      sql.execute("CREATE TRIGGER features_bounds AFTER INSERT ON features BEGIN INSERT INTO bounds VALUES(new.fid,new.xmin,new.xmax,new.ymin,new.ymax); END");
-      sql.execute("CREATE TRIGGER features_bounds_update AFTER UPDATE OF xmin,xmax,ymin,ymax ON features BEGIN UPDATE bounds SET xmin=new.xmin,xmax=new.xmax,ymin=new.ymin,ymax=new.ymax WHERE fid=new.fid; END");
-      sql.execute("CREATE TRIGGER features_bounds_delete AFTER DELETE ON features BEGIN DELETE FROM bounds WHERE fid=old.fid; END");
     }
     connection.setAutoCommit(false);
     insert = connection.prepareStatement("INSERT INTO features(family,source_id,attrs,geom,xmin,xmax,ymin,ymax) VALUES(?,?,?,?,?,?,?,?)");
@@ -57,6 +54,19 @@ public final class SpatialStore implements AutoCloseable {
     } catch (Exception e) { throw new IllegalStateException("Cannot spool " + family + "/" + id, e); }
   }
   public synchronized void flush() throws SQLException { connection.commit(); pending = 0; }
+  /** Source ingestion is append-only; build indexes once after its workers have joined. */
+  private synchronized void index() throws SQLException {
+    if (indexed) return;
+    try (var sql = connection.createStatement()) {
+      sql.execute("CREATE INDEX features_family ON features(family)");
+      // Explicit fid order preserves the insertion order and SQLite's outward RTree rounding.
+      sql.execute("INSERT INTO bounds SELECT fid,xmin,xmax,ymin,ymax FROM features ORDER BY fid");
+      sql.execute("CREATE TRIGGER features_bounds AFTER INSERT ON features BEGIN INSERT INTO bounds VALUES(new.fid,new.xmin,new.xmax,new.ymin,new.ymax); END");
+      sql.execute("CREATE TRIGGER features_bounds_update AFTER UPDATE OF xmin,xmax,ymin,ymax ON features BEGIN UPDATE bounds SET xmin=new.xmin,xmax=new.xmax,ymin=new.ymin,ymax=new.ymax WHERE fid=new.fid; END");
+      sql.execute("CREATE TRIGGER features_bounds_delete AFTER DELETE ON features BEGIN DELETE FROM bounds WHERE fid=old.fid; END");
+    }
+    flush(); indexed = true;
+  }
   /** Finish-stage cascade update; keeps the spatial index synchronized with the stored geometry. */
   public synchronized void update(long fid, Map<String,Object> attrs, Geometry geometry) throws Exception {
     var box = geometry.getEnvelopeInternal();
@@ -80,6 +90,9 @@ public final class SpatialStore implements AutoCloseable {
     flush();
   }
   /** Only the source's finish hook may read, after its writer workers have joined. */
-  public Connection connection() throws SQLException { flush(); return connection; }
-  @Override public void close() throws Exception { flush(); insert.close(); updateAttributes.close(); connection.close(); }
+  public Connection connection() throws SQLException { index(); flush(); return connection; }
+  @Override public void close() throws Exception {
+    try { index(); flush(); }
+    finally { try { insert.close(); updateAttributes.close(); } finally { connection.close(); } }
+  }
 }

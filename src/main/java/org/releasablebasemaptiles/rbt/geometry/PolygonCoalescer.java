@@ -43,15 +43,21 @@ public final class PolygonCoalescer {
         encoded=merger.finish();
       }
       try {
+        if(encoded.isEmpty())continue;
         // Original tile.cpp repeats cleanup only when multiple features were
         // actually coalesced; a singleton already passed per-feature cleanup.
         if(group.size()>1&&NativeWagyu.enabled(group.getFirst().layer())) {
           try {
             var cleaned=NativeWagyu.clean(encoded.decodeSignedArea(),zoom,"military-coalesced-z"+zoom,maximumRepairVertices);
+            if(cleaned.isEmpty()) {
+              stats.dataError("coalesce_empty_after_native_cleanup");
+              continue;
+            }
             encoded=VectorTile.encodeGeometry(cleaned,scale);
           } catch(Exception failure) {throw new IllegalStateException("Original military coalescing failed",failure);}
         }
         var geometry=encoded.decode();
+        if(geometry.isEmpty())continue;
         if(!geometry.isValid()) {
           if(geometry.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget: "+geometry.getNumPoints());
           var precision=new org.locationtech.jts.geom.PrecisionModel(16<<scale);
@@ -76,13 +82,20 @@ public final class PolygonCoalescer {
           // SDK helper orients shells clockwise in Cartesian coordinates. Reverse
           // afterwards for the MVT Y-down winding, retaining the full z13 grid.
           united=com.onthegomap.planetiler.geo.GeoUtils.snapAndFixPolygon(united,precision,stats,"coalesce").reverse();
-          if(!united.isEmpty() && !(united instanceof org.locationtech.jts.geom.Polygonal))throw new IllegalStateException("Polygon coalescing repair changed dimension");
+          // A valid repair can collapse every component at the output grid.
+          // The SDK encoder rejects empty JTS geometries instead of emitting
+          // empty commands; omit only the successfully computed empty result.
+          if(united.isEmpty()) {
+            stats.dataError("coalesce_empty_after_repair");
+            continue;
+          }
+          if(!(united instanceof org.locationtech.jts.geom.Polygonal))throw new IllegalStateException("Polygon coalescing repair changed dimension");
           encoded=VectorTile.encodeGeometry(united,scale);
           if(!encoded.decode().isValid())throw new IllegalStateException("Polygon coalescing remains invalid after repair");
           stats.dataError("coalesce_union_repair");
         }
         if(!encoded.isEmpty())result.add(nativeOrder?group.getFirst().copyWithIdAndGeometry(0,encoded):group.getFirst().copyWithNewGeometry(encoded));
-      } catch(com.onthegomap.planetiler.geo.GeometryException | org.locationtech.jts.geom.TopologyException e){
+      } catch(com.onthegomap.planetiler.geo.GeometryException | org.locationtech.jts.geom.TopologyException | IllegalArgumentException e){
         String evidence="not captured";
         try { evidence=captureFailure(group,zoom); } catch(java.io.IOException capture){e.addSuppressed(capture);}
         throw new IllegalArgumentException("Cannot decode/repair coalesced polygons; reproducer="+evidence,e);

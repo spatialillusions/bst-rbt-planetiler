@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -28,20 +30,38 @@ public final class DamDependencyIndex implements AutoCloseable {
   private final Path path;
   private final String sha256;
   private final Map<String,String> identity;
-  private final ConcurrentLinkedQueue<Connection> connections = new ConcurrentLinkedQueue<>();
-  private final ThreadLocal<Connection> local;
-  private Connection openConnection() {
+  private static final String DEPENDENCY_QUERY = "SELECT 1 FROM bounds b CROSS JOIN boxes q ON q.id=b.id WHERE q.family=? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=? LIMIT 1";
+  private static final class Queries implements AutoCloseable {
+    final Connection connection;
+    final PreparedStatement dependency, target;
+    Queries(Connection connection) throws SQLException {
+      this.connection=connection;
+      dependency=connection.prepareStatement(DEPENDENCY_QUERY);
+      target=connection.prepareStatement("SELECT 1 FROM targets WHERE kind=? AND source_id=? LIMIT 1");
+    }
+    @Override public void close() throws SQLException {
+      try { try { dependency.close(); } finally { target.close(); } }
+      finally { connection.close(); }
+    }
+  }
+  private final ConcurrentLinkedQueue<Queries> connections = new ConcurrentLinkedQueue<>();
+  private final ThreadLocal<Queries> local;
+  private Queries openQueries() {
+    Connection connection=null;
     try {
-      var connection = DriverManager.getConnection("jdbc:sqlite:" + path.toUri() + "?mode=ro");
+      connection = DriverManager.getConnection("jdbc:sqlite:" + path.toUri() + "?mode=ro");
       try (var sql = connection.createStatement()) { sql.execute("PRAGMA query_only=ON"); sql.execute("PRAGMA cache_size=-2048"); }
-      connections.add(connection); return connection;
-    } catch (Exception e) { throw new IndexFailure("Cannot open read-only dam index",e); }
+      var queries=new Queries(connection); connections.add(queries); return queries;
+    } catch (Exception e) {
+      if(connection!=null)try { connection.close(); } catch(SQLException closing) { e.addSuppressed(closing); }
+      throw new IndexFailure("Cannot open read-only dam index",e);
+    }
   }
   private final LongAdder kept = new LongAdder(), skipped = new LongAdder(), targets = new LongAdder();
 
   private DamDependencyIndex(Path path, String sha256, Map<String,String> identity) {
     this.path=path; this.sha256=sha256; this.identity=Map.copyOf(identity);
-    local=ThreadLocal.withInitial(this::openConnection);
+    local=ThreadLocal.withInitial(this::openQueries);
   }
 
   public static DamDependencyIndex open(Path path, Map<String,String> expected) throws Exception {
@@ -52,10 +72,10 @@ public final class DamDependencyIndex implements AutoCloseable {
     if(!sha.equals(receipt.path("sha256").asText()))throw new IllegalArgumentException("Dam index content changed");
     var result=new DamDependencyIndex(path,sha,expected);
     try {
-      try(var sql=result.local.get().createStatement();var rows=sql.executeQuery("PRAGMA quick_check")) {
+      try(var sql=result.local.get().connection.createStatement();var rows=sql.executeQuery("PRAGMA quick_check")) {
         if(!rows.next() || !rows.getString(1).equals("ok"))throw new IllegalArgumentException("Dam index is corrupt");
       }
-      try(var sql=result.local.get().createStatement();var rows=sql.executeQuery("SELECT identity,status FROM state")) {
+      try(var sql=result.local.get().connection.createStatement();var rows=sql.executeQuery("SELECT identity,status FROM state")) {
         if(!rows.next() || !rows.getString(1).equals(canonical(expected)) || !rows.getString(2).equals("complete") || rows.next())throw new IllegalArgumentException("Dam index belongs to different input, code, coordinates or mappings");
       }
       return result;
@@ -64,7 +84,8 @@ public final class DamDependencyIndex implements AutoCloseable {
 
   /** Missing targets are fatal even if an incomplete preparer's receipt says complete. */
   public void verifyTarget(String kind, long id) {
-    try(var sql=local.get().prepareStatement("SELECT 1 FROM targets WHERE kind=? AND source_id=? LIMIT 1")) {
+    try {
+      var sql=local.get().target;
       sql.setString(1,kind);sql.setLong(2,id);
       try(var rows=sql.executeQuery()) { if(!rows.next())throw new IndexFailure("Dam target absent from prepared context: "+kind+"/"+id,null); }
       targets.increment();
@@ -75,7 +96,8 @@ public final class DamDependencyIndex implements AutoCloseable {
     if(!family.equals("road") && !family.equals("water"))throw new IllegalArgumentException("Unknown dam dependency family: "+family);
     if(geometry.isEmpty())return false;
     Envelope box=geometry.getEnvelopeInternal();validate(box);
-    try(var sql=local.get().prepareStatement("SELECT 1 FROM bounds b CROSS JOIN boxes q ON q.id=b.id WHERE q.family=? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=? LIMIT 1")) {
+    try {
+      var sql=local.get().dependency;
       sql.setString(1,family);sql.setDouble(2,box.getMaxX());sql.setDouble(3,box.getMinX());sql.setDouble(4,box.getMaxY());sql.setDouble(5,box.getMinY());
       boolean value;try(var rows=sql.executeQuery()){value=rows.next();}
       if(value)kept.increment();else skipped.increment();return value;
@@ -84,7 +106,14 @@ public final class DamDependencyIndex implements AutoCloseable {
 
   public Map<String,Object> diagnostics() { return Map.of("mode","prepared-target-envelopes-v1","path",path.toString(),"sha256",sha256,"verifiedTargets",targets.sum(),"retainedDependencies",kept.sum(),"skippedDependencies",skipped.sum(),"identity",identity); }
   public void verifyUnchanged() throws Exception { if(!sha256.equals(sha256(path)))throw new IllegalStateException("Dam dependency index changed during use"); }
-  @Override public void close() throws Exception { for(var connection:connections)connection.close(); connections.clear();local.remove(); }
+  @Override public void close() throws Exception {
+    SQLException failure=null;
+    for(var connection:connections)try { connection.close(); } catch(SQLException e) {
+      if(failure==null)failure=e; else failure.addSuppressed(e);
+    }
+    connections.clear();local.remove();
+    if(failure!=null)throw failure;
+  }
   /** An index failure must not be treated as an omittable individual OSM feature. */
   public static final class IndexFailure extends Error { IndexFailure(String message,Throwable cause){super(message,cause);} }
 

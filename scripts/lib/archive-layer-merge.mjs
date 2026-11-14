@@ -24,8 +24,8 @@ function accumulate(hashes,counts,row,layers) {
 const finish=hashes=>Object.fromEntries([...hashes].sort(([a],[b])=>a.localeCompare(b)).map(([name,hash])=>[name,hash.digest('hex')]));
 
 /** Internal wire stage. The Python runner verifies input provenance and budgets. */
-export function mergeArchives(plan) {
-  const output=generatedPath(plan.output),report=generatedPath(plan.report);
+export function mergeArchives(plan, {outputPath=generatedPath}={}) {
+  const output=outputPath(plan.output),report=outputPath(plan.report);
   if(!Array.isArray(plan.sources) || plan.sources.length<2 || plan.sources.length>64 || !Number.isSafeInteger(plan.maximumOutputBytes) || plan.maximumOutputBytes<4096)throw new Error('Invalid archive merge plan');
   if(fs.existsSync(output) || fs.existsSync(report))throw new Error('Merge stage requires fresh output and report');
   const owners=new Set();

@@ -38,7 +38,10 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   private final Stats stats;
   private final String rendererClassSha256;
   private final Path root;
-  private final OrderedWorkQueue<Path> work;
+  private final OrderedWorkQueue<RenderSpool> work;
+  private final AtomicLong memoryReserved=new AtomicLong();
+  private final long memoryBudget=memoryBudget();
+  private long memoryBatches,diskBatches;
   private final AtomicLong bytes=new AtomicLong(),peakBytes=new AtomicLong();
   private final Set<SourceFeature> inFlight=Collections.newSetFromMap(new IdentityHashMap<>());
   private final Set<SourceFeature> batchSources=Collections.newSetFromMap(new IdentityHashMap<>());
@@ -48,10 +51,16 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   private long vertices;
   private long replayNanos,replayedFeatures;
   private boolean complete;
+  private static long memoryBudget() {
+    long mib=Long.getLong("rbt.finish_render_memory_mib",64L);
+    if(mib<0||mib>256)throw new IllegalArgumentException("Finish render memory must be 0..256 MiB");
+    return mib*1024*1024;
+  }
 
   @SuppressWarnings("unchecked")
   public ParallelFinishRenderer(Consumer<FeatureCollector.Feature> serial,int threads,long vertexBudget,Path directory) throws Exception {
     this.serial=serial;
+    if(memoryBudget<0||memoryBudget>256L*1024*1024)throw new IllegalArgumentException("Finish render memory must be 0..256 MiB");
     if(threads==1 || !(serial instanceof FeatureRenderer)) {
       destination=null;config=null;stats=null;rendererClassSha256=null;root=null;work=null;return;
     }
@@ -89,9 +98,9 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
     work.submit(Math.max(1,vertices),()->render(features),file->{try{replay(file);}finally{inFlight.removeAll(sources);}});
     batch=new ArrayList<>();batchSources.clear();current=null;vertices=0;sourceFeatures=0;
   }
-  private Path render(List<FeatureCollector.Feature> features) throws Exception {
-    Path file=Files.createTempFile(root,"render-",".bin");
-    try(var raw=Files.newOutputStream(file);var quota=new FilterOutputStream(raw) {
+  private RenderSpool render(List<FeatureCollector.Feature> features) throws Exception {
+    var spool=new RenderSpool(root,memoryReserved,memoryBudget,2*1024*1024);
+    try(var raw=spool;var quota=new FilterOutputStream(raw) {
       @Override public void write(byte[] b,int offset,int length) throws IOException {
         long total=bytes.addAndGet(length);peakBytes.accumulateAndGet(total,Math::max);
         if(total>SPOOL_LIMIT){bytes.addAndGet(-length);throw new IOException("Finish-render spool exceeds 1-GiB shared budget");}
@@ -101,8 +110,8 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
     };var output=new DataOutputStream(new BufferedOutputStream(quota));
         var renderer=new FeatureRenderer(config,rendered->{try{write(output,rendered);}catch(IOException error){throw new UncheckedIOException(error);}},stats)) {
       for(var feature:features)renderer.accept(feature);output.writeInt(-1);
-    }
-    return file;
+    } catch(Exception | Error error) {try{spool.release();}catch(Exception cleanup){error.addSuppressed(cleanup);}throw error;}
+    return spool;
   }
   private static void text(DataOutputStream out,String text) throws IOException {byte[] value=text.getBytes(StandardCharsets.UTF_8);out.writeInt(value.length);out.write(value);}
   private static String text(DataInputStream in) throws IOException {int n=in.readInt();if(n<0||n>16*1024*1024)throw new IOException("Invalid spool string length");byte[] raw=in.readNBytes(n);if(raw.length!=n)throw new EOFException();return new String(raw,StandardCharsets.UTF_8);}
@@ -125,9 +134,10 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
       else throw new IOException("Unsupported rendered attribute type: "+v.getClass());
     }
   }
-  private void replay(Path file) throws Exception {
-    long length=Files.size(file),started=System.nanoTime();
-    try(var input=new DataInputStream(new BufferedInputStream(Files.newInputStream(file)))) {
+  private void replay(RenderSpool spool) throws Exception {
+    long length=spool.length(),started=System.nanoTime();
+    if(spool.onDisk())diskBatches++;else memoryBatches++;
+    try(var input=new DataInputStream(new BufferedInputStream(spool.input()))) {
       while(true) {
         int z=input.readInt();if(z==-1){if(input.read()!=-1)throw new IOException("Spool suffix");break;}
         int x=input.readInt(),y=input.readInt(),sort=input.readInt();
@@ -145,9 +155,14 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
         destination.accept(new RenderedFeature(TileCoord.ofXYZ(x,y,z),new VectorTile.Feature(layer,id,new VectorTile.VectorGeometry(commands,kind,scale),attrs,featureGroup),sort,group));
         replayedFeatures++;
       }
-    } finally {Files.delete(file);bytes.addAndGet(-length);replayNanos+=System.nanoTime()-started;}
+    } finally {spool.release();bytes.addAndGet(-length);replayNanos+=System.nanoTime()-started;}
   }
   public void drain() throws Exception {if(work!=null){flush();work.drain();}complete=true;}
-  public Map<String,Object> diagnostics() {return work==null?Map.of("mode","serial-or-collector-test"):Map.of("mode","parallel-pinned-sdk","rendererClassSha256",rendererClassSha256,"workers",work.diagnostics(),"peakSpoolBytes",peakBytes.get(),"maximumSpoolBytes",SPOOL_LIMIT,"targetBatchFeatures",128,"targetBatchVertices",65_536,"replayedFeatures",replayedFeatures,"orderedReplaySeconds",replayNanos/1e9);}
+  public Map<String,Object> diagnostics() {
+    if(work==null)return Map.of("mode","serial-or-collector-test");
+    var result=new LinkedHashMap<String,Object>();result.put("mode","parallel-pinned-sdk");result.put("rendererClassSha256",rendererClassSha256);result.put("workers",work.diagnostics());
+    result.put("peakSpoolBytes",peakBytes.get());result.put("maximumSpoolBytes",SPOOL_LIMIT);result.put("targetBatchFeatures",128);result.put("targetBatchVertices",65_536);result.put("replayedFeatures",replayedFeatures);result.put("orderedReplaySeconds",replayNanos/1e9);
+    result.put("memoryBudgetBytes",memoryBudget);result.put("memoryBatches",memoryBatches);result.put("diskBatches",diskBatches);result.put("reservedMemoryBytes",memoryReserved.get());return result;
+  }
   @Override public void close() throws Exception {if(work!=null){work.close();if(complete&&bytes.get()!=0)throw new IOException("Finish spool was not fully drained");}}
 }

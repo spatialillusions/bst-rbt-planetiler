@@ -12,7 +12,10 @@ import java.util.Set;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Location;
 import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.TopologyException;
+import org.locationtech.jts.algorithm.PointLocator;
 import org.locationtech.jts.index.strtree.STRtree;
 import org.releasablebasemaptiles.rbt.TabularReader;
 import org.releasablebasemaptiles.rbt.layers.AirportRules;
@@ -55,11 +58,21 @@ public final class AirportData {
   @SuppressWarnings("unchecked")
   public Set<Airport> matches(Geometry polygon, String icao, String iata, String name) {
     var matches = new java.util.LinkedHashSet<Airport>();
-    for (Airport airport : (List<Airport>) points.query(polygon.getEnvelopeInternal())) if (polygon.intersects(airport.point())) matches.add(airport);
+    for (Airport airport : (List<Airport>) points.query(polygon.getEnvelopeInternal())) if (intersectsPoint(polygon,airport.point())) matches.add(airport);
     if (icao != null) matches.addAll(this.icao.getOrDefault(icao,List.of()));
     if (iata != null) matches.addAll(this.iata.getOrDefault(iata,List.of()));
     if (name != null) matches.addAll(this.name.getOrDefault(name,List.of()));
     return matches;
+  }
+  /** A point-in-polygon predicate can be evaluated even when polygon topology is invalid.
+   * Keep the normal predicate for ordinary geometry and fall back only for a topology exception.
+   * Boundary points remain intersections, as in the original ST_Intersects query.
+   */
+  static boolean intersectsPoint(Geometry polygon, Point point) {
+    try { return polygon.intersects(point); }
+    catch (TopologyException error) {
+      return new PointLocator().locate(point.getCoordinate(), polygon) != Location.EXTERIOR;
+    }
   }
   public static Float optionalFloat(Object raw) {
     String value = raw == null ? "" : raw.toString(); if (value.isEmpty()) return null;

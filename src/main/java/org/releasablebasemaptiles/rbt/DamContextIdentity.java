@@ -25,6 +25,8 @@ public final class DamContextIdentity {
     Path sdk=Path.of(com.onthegomap.planetiler.Planetiler.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     if(!Files.isRegularFile(artifact) || !Files.isRegularFile(sdk))throw new IllegalArgumentException("Dam contexts require packaged profile/SDK artifacts");
     String reviews=Files.isRegularFile(SourceGeometryReviews.CONFIG)?DamDependencyIndex.sha256(SourceGeometryReviews.CONFIG):"missing";
-    return JtsGraphKeys.contextIdentity(Map.of("version","dam-target-envelopes-v1","sourceSha256",sourceSha256,"mappingSha256",mappingSha,"tagCompatibility",compatibility,"nodeCoordinates",coordinates,"profileSha256",DamDependencyIndex.sha256(artifact),"sdkSha256",DamDependencyIndex.sha256(sdk),"sourceReviewConfigSha256",reviews),graphKeys);
+    var identity=new TreeMap<>(Map.of("version","dam-target-envelopes-v1","sourceSha256",sourceSha256,"mappingSha256",mappingSha,"tagCompatibility",compatibility,"nodeCoordinates",coordinates,"profileSha256",DamDependencyIndex.sha256(artifact),"sdkSha256",DamDependencyIndex.sha256(sdk),"sourceReviewConfigSha256",reviews));
+    if(com.onthegomap.planetiler.reader.osm.RbtSourcePolygonRecovery.enabled())identity.put("sourceGeometryPolicy","complete-source-imposm-recovery-v1");
+    return JtsGraphKeys.contextIdentity(identity,graphKeys);
   }
 }

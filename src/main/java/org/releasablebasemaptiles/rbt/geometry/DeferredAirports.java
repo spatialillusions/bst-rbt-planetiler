@@ -36,13 +36,22 @@ public final class DeferredAirports {
   public void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, Set<String> enabled, RbtProfile profile) {
     Map<String,Object> row;
     if ((enabled.contains("airport_polygon") || enabled.contains("airport_label")) && (row = mappings.row("aeroway_polygon",source)) != null) {
-      var attrs = InfrastructureLayers.normal(row); put(attrs,"name",name(row)); attrs.put("area",(float) OsmMappings.projectedArea(source));
-      profile.emit("airport_polygon",source,features,attrs);
+      Geometry geographic; Geometry repairedWorld = null;
+      try {
+        geographic = GeoUtils.worldToLatLonCoords(source.polygon());
+        if ("aerodrome".equals(string(row,"subclass")) && source instanceof com.onthegomap.planetiler.reader.osm.OsmSourceFeature<?> osm &&
+            osm.originalElement().type() == com.onthegomap.planetiler.reader.osm.OsmElement.Type.RELATION && !geographic.isValid()) {
+          geographic = repairImportedRelation(geographic);
+          repairedWorld = GeoUtils.latLonToWorldCoords(geographic);
+        }
+      } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read airport boundary",e); }
+      var attrs = InfrastructureLayers.normal(row); put(attrs,"name",name(row));
+      attrs.put("area",(float) (repairedWorld == null ? OsmMappings.projectedArea(source) : repairedWorld.getArea() * OsmMappings.EARTH_CIRCUMFERENCE * OsmMappings.EARTH_CIRCUMFERENCE));
+      profile.emitGeometry("airport_polygon",source,features,attrs,repairedWorld);
       if (enabled.contains("airport_label") && "aerodrome".equals(string(row,"subclass"))) {
         var lookup = new LinkedHashMap<String,Object>(); lookup.put("area",attrs.get("area"));
         put(lookup,"name",nonempty(string(row,"name"))); put(lookup,"icao",nonempty(string(row,"icao"))); put(lookup,"iata",nonempty(string(row,"iata")));
-        try { store.add("aerodrome",OsmMappings.imposmId(source),lookup,GeoUtils.worldToLatLonCoords(source.polygon())); }
-        catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read aerodrome boundary",e); }
+        store.add("aerodrome",OsmMappings.imposmId(source),lookup,geographic);
       }
     }
     if ((enabled.contains("runway_line") || enabled.contains("airport_label")) && (row = mappings.row("aeroway_linestring",source)) != null) {
@@ -53,6 +62,14 @@ public final class DeferredAirports {
         catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read runway",e); }
       }
     }
+  }
+  /** Imposm repairs invalid multipolygon relations in geographic coordinates with GEOS buffer(0). */
+  public static Geometry repairImportedRelation(Geometry geometry) {
+    if (geometry.isValid()) return geometry;
+    Geometry repaired=geometry.buffer(0);
+    if (repaired.isEmpty() || !repaired.isValid() || !(repaired instanceof org.locationtech.jts.geom.Polygon || repaired instanceof org.locationtech.jts.geom.MultiPolygon))
+      throw new IllegalArgumentException("Airport relation repair did not produce a valid polygon");
+    return repaired;
   }
   public Map<String,Object> finish(RbtProfile profile, Set<String> enabled, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
     if (data == null || rules == null) throw new IllegalStateException("Airport/heliport labels require OurAirports sources");

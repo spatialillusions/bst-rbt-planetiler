@@ -50,12 +50,12 @@ public final class DeferredWater {
     var reader = new WKBReader(); var precision = new PrecisionModel(1_000_000);
     // Make the completed source/compact-ID tables visible to read-only workers.
     connection.commit();
-    var connectivity = ParallelWaterConnectivity.compute(store.path, waterRecords, components, unionThreads);
+    var connectivity = PerformanceTrace.measure("water-connectivity",()->ParallelWaterConnectivity.compute(store.path, waterRecords, components, unionThreads));
     long adjacencyPairs = (long) connectivity.get("adjacencyPairs");
     try (var sql = connection.createStatement()) {
       sql.execute("CREATE TABLE water_clusters(cluster INTEGER, fid INTEGER PRIMARY KEY)");
     }
-    var json = new ObjectMapper(); long members = 0;
+    var json = new ObjectMapper(); long members = 0;long sourceEmissionStart=System.nanoTime();PerformanceTrace.event("water-source-emission","start",0);
     try (var sql = connection.createStatement(); var rows = sql.executeQuery("SELECT f.fid,f.source_id,f.attrs,f.geom,d.cid FROM features f JOIN water_component_ids d USING(fid) ORDER BY f.fid");
          var clusterInsert = connection.prepareStatement("INSERT INTO water_clusters(cluster,fid) VALUES(?,?)")) {
       while (rows.next()) {
@@ -66,14 +66,18 @@ public final class DeferredWater {
         if (touching) { clusterInsert.setInt(1, components.root(id)); clusterInsert.setLong(2, rows.getLong(1)); clusterInsert.executeUpdate(); members++; }
       }
     }
+    PerformanceTrace.event("water-source-emission","complete",(System.nanoTime()-sourceEmissionStart)/1e9);
     connection.commit();
     try (var sql = connection.createStatement()) { sql.execute("CREATE INDEX water_clusters_root ON water_clusters(cluster)"); }
+    long unionStart=System.nanoTime();PerformanceTrace.event("water-unions","start",0);
     long clusters = 0, queuedVertices = 0, peakBufferedVertices = 0;
     int peakQueuedClusters = 0;
     record Pending(long root, int vertices, java.util.concurrent.ForkJoinTask<Geometry> result) {}
     var pending = new ArrayDeque<Pending>();
     Map<String,Object> unionDiagnostics;
-    try (var unions = new ParallelWaterUnion(unionThreads);
+    boolean wholeOversized = "geos-oversized".equals(System.getProperty("rbt.water_union", "jts"));
+    try (var nativeWater = wholeOversized ? new NativeWaterUnion(java.nio.file.Path.of(System.getProperty("rbt.geometry_repair_directory", "test-output/geometry-repairs")).resolve("water"), maximumClusterVertices) : null;
+         var unions = new ParallelWaterUnion(unionThreads);
          var sql = connection.createStatement(); var roots = sql.executeQuery("SELECT DISTINCT cluster FROM water_clusters ORDER BY cluster");
          var shapes = connection.prepareStatement("SELECT f.geom FROM water_clusters c JOIN features f USING(fid) WHERE c.cluster=? ORDER BY fid")) {
       boolean succeeded = false;
@@ -82,11 +86,31 @@ public final class DeferredWater {
         shapes.setInt(1, roots.getInt(1)); var parts = new ArrayList<Geometry>(); int vertices = 0;
         try (var rows = shapes.executeQuery()) {
           while (rows.next()) {
-            Geometry geometry = GeometryPrecisionReducer.reduce(reader.read(rows.getBytes(1)), precision);
+            Geometry geometry = reader.read(rows.getBytes(1));
+            if (!wholeOversized) geometry = GeometryPrecisionReducer.reduce(geometry, precision);
             vertices = Math.addExact(vertices, geometry.getNumPoints());
             if (vertices > maximumClusterVertices) throw new IllegalStateException("Water cluster exceeds configured vertex budget; partition before union: " + roots.getInt(1));
             parts.add(geometry);
           }
+        }
+        if (wholeOversized && vertices > NativeWaterUnion.THRESHOLD) {
+          peakBufferedVertices = Math.max(peakBufferedVertices, queuedVertices + vertices);
+          // Drain JTS work before the separately capped whole-component operation.
+          while (!pending.isEmpty()) {
+            var first = pending.removeFirst();
+            emitParts(first.result.get(), first.root, Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next);
+            queuedVertices -= first.vertices; clusters++;
+          }
+          peakBufferedVertices = Math.max(peakBufferedVertices, vertices);
+          emitParts(nativeWater.union(parts, roots.getLong(1)), roots.getLong(1), Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next);
+          clusters++; continue;
+        }
+        if (wholeOversized) {
+          var reduced = new ArrayList<Geometry>(parts.size());
+          for (var geometry : parts) reduced.add(GeometryPrecisionReducer.reduce(geometry, precision));
+          parts = reduced; vertices = 0;
+          for (var geometry : parts) vertices = Math.addExact(vertices, geometry.getNumPoints());
+          if (vertices > maximumClusterVertices) throw new IllegalStateException("Reduced water cluster exceeds vertex budget");
         }
         // At most one queued vertex budget plus one component being read.
         // Keep SQLite, collectors and downstream emission on this thread.
@@ -103,9 +127,12 @@ public final class DeferredWater {
         var first = pending.removeFirst();
         emitParts(first.result.get(), first.root, Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next); clusters++;
       }
-      unionDiagnostics = unions.diagnostics(); succeeded = true;
+      unionDiagnostics = new java.util.LinkedHashMap<>(unions.diagnostics());
+      if (nativeWater != null) unionDiagnostics.put("oversizedNative", nativeWater.diagnostics());
+      succeeded = true;
       } finally { if (!succeeded) unions.cancel(); }
     }
+    PerformanceTrace.event("water-unions","complete",(System.nanoTime()-unionStart)/1e9);
     return Map.of("adjacencyPairs", adjacencyPairs, "touchingMembers", members, "clusters", clusters, "componentRecords",waterRecords,"componentIndexBytes", components.bytes(), "database", store.path.toString(),
       "union", unionDiagnostics, "connectivity", connectivity, "peakQueuedClusters", peakQueuedClusters, "peakBufferedInputVertices", peakBufferedVertices);
   }

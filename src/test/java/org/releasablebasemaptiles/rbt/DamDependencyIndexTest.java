@@ -60,6 +60,22 @@ class DamDependencyIndexTest {
     assertThrows(IllegalArgumentException.class,()->DamDependencyIndex.open(path,identity));
     receipt(path);assertThrows(IllegalArgumentException.class,()->DamDependencyIndex.open(path,identity));
   }
+  @Test void reusedStatementsResetEveryBindingAndCloseFailedResultSets() throws Exception {
+    Path path=temporary.resolve("reuse.sqlite");
+    try(var builder=new DamDependencyIndex.Builder(path,identity,10,1024*1024)) {
+      builder.add(mappings.prepare(source(1,"POINT(18 59)",Map.of("waterway","dam"))),mappings);builder.complete();
+    }
+    receipt(path);
+    try(var index=DamDependencyIndex.open(path,identity)) {
+      var hit=wkt.read("POINT(18 59)");var miss=wkt.read("POINT(19 60)");
+      for(int i=0;i<100;i++) {
+        assertTrue(index.mightAffect("water",hit));assertFalse(index.mightAffect("water",miss));assertFalse(index.mightAffect("road",hit));
+        assertThrows(DamDependencyIndex.IndexFailure.class,()->index.verifyTarget("point",2));index.verifyTarget("point",1);
+      }
+      assertEquals(100L,index.diagnostics().get("retainedDependencies"));assertEquals(200L,index.diagnostics().get("skippedDependencies"));
+      index.verifyUnchanged();
+    }
+  }
   @Test void graphModesCannotReuseTheSamePackagedSourceContext() throws Exception {
     var legacy=JtsGraphKeys.contextIdentity(Map.of("version","dam-target-envelopes-v1","profileSha256","same-profile","sourceSha256","same-source"),"legacy");
     var uniform=JtsGraphKeys.contextIdentity(legacy,"uniform");

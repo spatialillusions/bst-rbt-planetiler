@@ -15,22 +15,49 @@ import java.util.stream.Collectors;
 public final class RbtMain {
   private RbtMain() {}
 
+  static int nativeVertexBudget(com.onthegomap.planetiler.config.Arguments args) {
+    return args.getInteger("geometry_native_max_vertices", "Maximum vertices per native geometry request",
+      args.getInteger("max_cluster_vertices", "Maximum union input vertices", 2_000_000));
+  }
+  /** Verify immutable source bytes once, retaining exact parent/type/id/message scopes. */
+  static Map<Long,String> sourceReviewsForInput(com.fasterxml.jackson.databind.JsonNode config,
+    Object provenanceSha, java.util.concurrent.Callable<String> actualSha) throws Exception {
+    var allowed = new LinkedHashMap<Long,String>();
+    String verifiedSha = null;
+    for (var exception : config.path("exceptions")) {
+      if (exception.path("inputSha256").asText().equals(provenanceSha) &&
+          "osm".equals(exception.path("source").asText()) && "relation".equals(exception.path("type").asText())) {
+        if (verifiedSha == null) verifiedSha = actualSha.call();
+        if (!exception.path("inputSha256").asText().equals(verifiedSha))
+          throw new IllegalArgumentException("Input changed since diagnosed source exception");
+        allowed.put(exception.path("id").asLong(), exception.path("errorContains").asText());
+      }
+    }
+    return allowed;
+  }
   public static void main(String[] argv) throws Exception {
     Instant started = Instant.now();
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
       .withDefault("tile_format", "mvt");
+    String sourceGeometryPolicy=args.getString("source_geometry_policy","Source polygon handling: strict or repair","strict");
+    if(!Set.of("strict","repair").contains(sourceGeometryPolicy))throw new IllegalArgumentException("Unknown source geometry policy");
+    int maximumUnusable=args.getInteger("maximum_unusable_source_polygons","Finite complete-source omission budget",10000);
+    int maximumPartial=args.getInteger("maximum_partial_source_polygons","Finite partial source polygon budget",10000);
+    long maximumSourceJournal=args.getLong("maximum_source_geometry_journal_bytes","Finite complete source-outcome journal budget",64L*1024*1024);
+    try(var sourceMode=SourcePolygonPolicy.bindMode(sourceGeometryPolicy,maximumPartial)) {
     String jtsGraphKeys = JtsGraphKeys.configure(args);
     int nativeWorkers=args.getInteger("geometry_native_workers","Process-wide native union/repair workers, each capped at 2 GiB",2);
     if(nativeWorkers<1||nativeWorkers>8)throw new IllegalArgumentException("Native geometry workers must be 1..8");
     System.setProperty("rbt.geometry_native_workers",Integer.toString(nativeWorkers));
     System.setProperty("rbt.geometry_mixed_helper_sha256",sha256(Path.of("scripts/geometry-kernel-worker.py")));
-    System.setProperty("rbt.geometry_native_vertices",Integer.toString(args.getInteger("max_cluster_vertices","Maximum union input vertices",2_000_000)));
+    System.setProperty("rbt.geometry_native_vertices",Integer.toString(nativeVertexBudget(args)));
     String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
     if (!java.util.List.of("imposm","planetiler").contains(nodeCoordinates)) throw new IllegalArgumentException("Unknown OSM coordinate mode: " + nodeCoordinates);
     System.setProperty("rbt.node_coordinates",nodeCoordinates);
+    try (var coordinateMode = com.onthegomap.planetiler.RbtNodeCoordinates.bind(nodeCoordinates)) {
     String multipolygonSegments = args.getString("multipolygon_segments","OSM segment joining pilot: planetiler, imposm-duplicates or imposm","planetiler");
-    if (!java.util.Set.of("planetiler","imposm-duplicates","imposm").contains(multipolygonSegments)) throw new IllegalArgumentException("Unknown multipolygon segment mode");
+    if (!java.util.Set.of("planetiler","imposm-duplicates","imposm","imposm-recovery").contains(multipolygonSegments)) throw new IllegalArgumentException("Unknown multipolygon segment mode");
     System.setProperty("rbt.multipolygon_segments",multipolygonSegments);
     String polygonRepairOrder=args.getString("polygon_repair_order","Polygon repair ordering: planetiler or experimental canonical","planetiler");
     if(!Set.of("planetiler","canonical").contains(polygonRepairOrder))throw new IllegalArgumentException("Unknown polygon repair order: "+polygonRepairOrder);
@@ -109,16 +136,10 @@ public final class RbtMain {
     profile.setPointOrder(args.getString("point_order","Point ordering: tippecanoe or planetiler","tippecanoe"));
     profile.setLineOrder(args.getString("line_order","Line ordering: tippecanoe or planetiler","tippecanoe"));
     Path sourceExceptionFile = Path.of("config/source-geometry-exceptions.json");
-    if (readOsm && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
+    if (sourceGeometryPolicy.equals("strict") && readOsm && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
       var provenance = new ObjectMapper().readValue(Path.of(input + ".source.json").toFile(), Map.class);
       var exceptionConfig = new ObjectMapper().readTree(sourceExceptionFile.toFile());
-      var allowed = new LinkedHashMap<Long,String>();
-      for (var exception : exceptionConfig.path("exceptions")) {
-        if (exception.path("inputSha256").asText().equals(provenance.get("sha256")) && "osm".equals(exception.path("source").asText()) && "relation".equals(exception.path("type").asText())) {
-          if (!exception.path("inputSha256").asText().equals(sha256(input))) throw new IllegalArgumentException("Input changed since diagnosed source exception");
-          allowed.put(exception.path("id").asLong(), exception.path("errorContains").asText());
-        }
-      }
+      var allowed = sourceReviewsForInput(exceptionConfig, provenance.get("sha256"), () -> sha256(input));
       profile.setSourceExceptions(allowed);
       com.onthegomap.planetiler.RbtMultipolygonAudit.configure(allowed);
     }
@@ -147,17 +168,21 @@ public final class RbtMain {
       System.setProperty("rbt.landcover_union_helper_sha256",sha256(Path.of("scripts/landcover-union-worker.py")));
       System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
     } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
+    String waterUnion=args.getString("water_union","Water union kernel: jts or whole GEOS for components above 2M raw vertices","jts");
+    if(!Set.of("jts","geos-oversized").contains(waterUnion))throw new IllegalArgumentException("Unknown water kernel");
+    System.setProperty("rbt.water_union",waterUnion);
     int waterUnionThreads=args.getInteger("water_union_threads","Bounded water connectivity and union workers; 1 selects the serial SDK union",Math.min(8,Runtime.getRuntime().availableProcessors()));
     int joinThreads=args.getInteger("join_threads","Bounded deferred geometry compute workers",Math.min(8,Runtime.getRuntime().availableProcessors()));
     if(joinThreads<1||joinThreads>64)throw new IllegalArgumentException("Join workers must be 1..64");
     int finishRenderThreads=args.getInteger("finish_render_threads","Parallel clipping/simplification after source joins",joinThreads);
     profile.setFinishRenderThreads(finishRenderThreads);
-    if(enabled.contains("landcover_polygon")&&(landcoverUnion.equals("geos")||landcoverSimplifier.equals("postgis"))||militaryCleaner.equals("wagyu")) {
+    if(enabled.contains("landcover_polygon")&&(landcoverUnion.equals("geos")||landcoverSimplifier.equals("postgis"))||militaryCleaner.equals("wagyu")||waterUnion.equals("geos-oversized")) {
       long allowance=args.getLong("geometry_job_memory_mib","Aggregate job planning limit; heap plus native workers and 2-GiB overhead must fit",32768)*1024*1024;
       long nativeAllowance=militaryCleaner.equals("wagyu")?nativeWorkers*2L*1024*1024*1024:0;
       // GEOS's serial reference may retain separate processes; reserve those
       // in addition when it is combined with a Wagyu pool in one build.
       nativeAllowance+=militaryCleaner.equals("wagyu")&&nativeWorkers>1?0:nativeGeometryReservation(nativeWorkers,landcoverUnion.equals("geos"),landcoverSimplifier.equals("postgis"));
+      nativeAllowance += waterUnion.equals("geos-oversized") ? 4L*1024*1024*1024 : 0;
       if(Runtime.getRuntime().maxMemory()+nativeAllowance+2L*1024*1024*1024>allowance)
         throw new IllegalArgumentException("Heap plus shared native-worker reservations exceed geometry job planning budget");
     }
@@ -179,15 +204,24 @@ public final class RbtMain {
     if (fixtureMode) planetiler.addGeoJsonSource("osm", input);
     else if(readOsm)planetiler.addOsmSource("osm", input);
     try {
+      if(readOsm&&sourceGeometryPolicy.equals("repair")) {
+        profile.setSourcePolygonPolicy(new SourcePolygonPolicy(output,maximumUnusable,maximumPartial,maximumSourceJournal));
+        Path sourceIdentity=Path.of(input+".source.json");
+        if(!Files.isRegularFile(sourceIdentity)&&Files.size(input)>256L*1024*1024)throw new IllegalArgumentException("Large repair-policy sources require the bound acquisition/preparation receipt");
+        String inputIdentity=Files.isRegularFile(sourceIdentity)?new ObjectMapper().readTree(sourceIdentity.toFile()).path("sha256").asText():sha256(input);
+        profile.sourcePolygonPolicy().bindProvenance(input,inputIdentity,System.getProperty("rbt.profile.sha256","in-process-test-classpath"));
+      }
       if(buildingArea.equals("proj"))profile.enableNativeBuildingArea();
-      planetiler.setOutput(output).run();RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();profile.verifyDamDependencyIndex();
+      planetiler.setOutput(output).run();
+      if(profile.sourcePolygonPolicy()!=null)profile.sourcePolygonPolicy().requireComplete();
+      RawBuildingInputs.verifyUnchanged(auxiliaryInputs);profile.verifyNativeBuildingArea();profile.verifyDamDependencyIndex();
       if(buildingSelection!=null)buildingSelection.verifyUnchanged();
     }
     finally { try{profile.closeLookups();}finally{org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.close();} }
     Map<String, Object> manifest = new LinkedHashMap<>();
     var partialSourceGeometry=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot();
-    boolean unreviewedPartial=partialSourceGeometry.stream().anyMatch(row->!Boolean.TRUE.equals(row.get("reviewed")));
-    var sdkGeometryLosses=SdkGeometryLosses.from(planetiler.stats().dataErrors());long sdkGeometryFailureCount=sdkGeometryLosses.values().stream().mapToLong(Long::longValue).sum();
+    boolean unreviewedPartial=partialSourceGeometry.stream().anyMatch(row->!Boolean.TRUE.equals(row.get("reviewed")) && (profile.sourcePolygonPolicy()==null||!profile.sourcePolygonPolicy().acceptsPartial(row)));
+    var sdkGeometryLosses=SdkGeometryLosses.from(planetiler.stats().dataErrors(),profile.sourcePolygonPolicy()==null?Map.of():profile.sourcePolygonPolicy().classifiedSdkLosses());long sdkGeometryFailureCount=sdkGeometryLosses.values().stream().mapToLong(Long::longValue).sum();
     String status=profile.processingFailures()!=0?"rejected-processing-failures":sdkGeometryFailureCount!=0?"rejected-sdk-geometry-failures":unreviewedPartial?"rejected-partial-source-review":"partial-development";
     manifest.put("status",status);manifest.put("sdkGeometryFailures",sdkGeometryLosses);manifest.put("sdkGeometryFailureCount",sdkGeometryFailureCount);manifest.put("startedUtc", started.toString()); manifest.put("completedUtc", Instant.now().toString());
     manifest.put("input", input.toAbsolutePath().toString()); manifest.put("inputBytes", Files.size(input));
@@ -226,6 +260,7 @@ public final class RbtMain {
     manifest.put("nativePolygonRepair",nativeRepair);
     manifest.put("landcoverCellPartition",landcoverCellPartition);
     manifest.put("landcoverUnion",landcoverUnion);
+    manifest.put("waterUnionKernel",waterUnion);
     manifest.put("joinThreads",joinThreads);manifest.put("finishRenderThreads",finishRenderThreads);manifest.put("geometryNativeWorkers",nativeWorkers);
     manifest.put("nativeGeometryPool",org.releasablebasemaptiles.rbt.geometry.NativeGeometryWorkers.diagnostics());
     manifest.put("nativePolygonRepairEvidence",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.records());
@@ -237,7 +272,11 @@ public final class RbtMain {
     manifest.put("processingFailures", profile.processingFailures()); manifest.put("failureExamples", profile.failureExamples());
     manifest.put("diagnosedSourceGeometryFailures", profile.diagnosedSourceFailures());
     manifest.put("partialSourceGeometryAudit",partialSourceGeometry);
-    manifest.put("partialSourceGeometryPolicy","Preserve upstream partial geometry; reject development publication until every partial ring has input-hash-scoped review. This is not parity acceptance.");
+    manifest.put("sourceGeometryPolicy",profile.sourcePolygonPolicy()==null?Map.of("policy",sourceGeometryPolicy,"osmAuditRequired",false):profile.sourcePolygonPolicy().report());
+    manifest.put("sourceGeometryPolicyMode",sourceGeometryPolicy);
+    manifest.put("partialSourceGeometryPolicy",sourceGeometryPolicy.equals("repair")?
+      "Preserve reference-qualified Imposm geometry with complete source-reference checks and a conserved typed outcome journal; no per-input relation-ID reviews. Reference and full archive qualification remain required.":
+      "Preserve upstream partial geometry; reject development publication until every partial ring has input-hash-scoped review. This is not parity acceptance.");
     manifest.put("deferredGeometry", profile.deferredDiagnostics());
     manifest.put("sourceExceptionConfigSha256", sha256(sourceExceptionFile));
     manifest.put("geometryDiagnostics", new java.util.TreeMap<>(planetiler.stats().dataErrors()));
@@ -262,6 +301,8 @@ public final class RbtMain {
     if (profile.processingFailures() != 0) throw new IllegalStateException("Candidate rejected: " + profile.processingFailures() + " feature processing failures; inspect build manifest");
     if(sdkGeometryFailureCount!=0)throw new IllegalStateException("Candidate rejected: "+sdkGeometryFailureCount+" SDK geometry catch-and-omit failures; inspect sdkGeometryFailures");
     if(unreviewedPartial)throw new IllegalStateException("Candidate rejected: unreviewed partial source rings; inspect partialSourceGeometryAudit in build manifest");
+    }
+    }
   }
   static long nativeGeometryReservation(int workers,boolean union,boolean sourceRepair) {
     if(workers<1||workers>8)throw new IllegalArgumentException("Native geometry workers must be 1..8");

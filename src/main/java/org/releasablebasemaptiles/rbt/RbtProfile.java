@@ -85,6 +85,9 @@ public final class RbtProfile implements Profile {
   private Map<String,Object> deferredDiagnostics = Map.of();
   private com.onthegomap.planetiler.stats.Stats stats;
   private Map<Long, String> sourceExceptions = Map.of();
+  private SourcePolygonPolicy sourcePolygonPolicy;
+  public void setSourcePolygonPolicy(SourcePolygonPolicy policy) {sourcePolygonPolicy=policy;}
+  public SourcePolygonPolicy sourcePolygonPolicy() {return sourcePolygonPolicy;}
   private final java.util.concurrent.ConcurrentLinkedQueue<Map<String,Object>> diagnosedSourceFailures = new java.util.concurrent.ConcurrentLinkedQueue<>();
   private final java.util.concurrent.atomic.LongAdder processingFailures = new java.util.concurrent.atomic.LongAdder();
   private final java.util.concurrent.ConcurrentLinkedQueue<Map<String, Object>> failureExamples = new java.util.concurrent.ConcurrentLinkedQueue<>();
@@ -130,6 +133,7 @@ public final class RbtProfile implements Profile {
   @Override public void processFeature(SourceFeature source, FeatureCollector features) {
     try { processFeatureInternal(source, features); }
     catch (RuntimeException e) {
+      if(sourcePolygonPolicy!=null && sourcePolygonPolicy.accepts(source,e))return;
       if ("osm".equals(source.getSource()) && matchesDiagnosedSourceFailure(source.id(), e, sourceExceptions)) {
         diagnosedSourceFailures.add(Map.of("source", "osm", "id", source.id(), "error", e.toString(), "diagnosis", sourceExceptions.get(source.id())));
         return;
@@ -152,7 +156,7 @@ public final class RbtProfile implements Profile {
     return false;
   }
   public void setPlaces(PlaceLayers places) { this.places = places; }
-  public void closeLookups() throws Exception { try {places.close();} finally {try {if(nativeBuildingArea!=null)nativeBuildingArea.close();} finally {if(damDependencyIndex!=null)damDependencyIndex.close();}} }
+  public void closeLookups() throws Exception { try {places.close();} finally {try {if(nativeBuildingArea!=null)nativeBuildingArea.close();} finally {try {if(damDependencyIndex!=null)damDependencyIndex.close();} finally {if(sourcePolygonPolicy!=null)sourcePolygonPolicy.close();}}} }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
     enableGeometryJoins(path,maxRecords,maxClusterVertices,false);
@@ -341,6 +345,10 @@ public final class RbtProfile implements Profile {
   }
 
   @Override public void finish(String sourceName, FeatureCollector.Factory collectors, java.util.function.Consumer<FeatureCollector.Feature> next) {
+    if(sourceName.equals("osm")&&sourcePolygonPolicy!=null) {
+      long unclassified=com.onthegomap.planetiler.RbtMultipolygonAudit.snapshot().stream().filter(row->!sourcePolygonPolicy.acceptsPartial(row)).count();
+      sourcePolygonPolicy.checkpoint(processingFailures(),stats==null?Map.of():SdkGeometryLosses.from(stats.dataErrors(),sourcePolygonPolicy.classifiedSdkLosses()),unclassified);
+    }
     if (sourceName.equals("natural_earth")) {
       for (var polygon : pendingUsa) usa.put(polygon, true);
       pendingUsa.clear();
@@ -359,15 +367,16 @@ public final class RbtProfile implements Profile {
       if(!renderDirectory.startsWith(java.nio.file.Path.of("test-output").toAbsolutePath().normalize()))renderDirectory=java.nio.file.Path.of("test-output/finish-render",java.util.UUID.randomUUID().toString());
       try(var rendering=new org.releasablebasemaptiles.rbt.geometry.ParallelFinishRenderer(next,finishRenderThreads,2L*maximumTileRepairVertices,renderDirectory)) {
         var diagnostics = new LinkedHashMap<String,Object>();
-        if (deferredWater != null) diagnostics.put("water", deferredWater.finish(this, collectors, rendering));
-        if (deferredCemeteries != null) diagnostics.put("cemeteries", deferredCemeteries.finish(this, collectors, rendering));
-        if (deferredPorts != null) diagnostics.put("ports", deferredPorts.finish(this, collectors, rendering));
-        if (deferredIslands != null) diagnostics.put("islands", deferredIslands.finish(this, collectors, rendering));
-        if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", deferredAirports.finish(this, enabled, collectors, rendering));
-        if (deferredDams != null) diagnostics.put("dams",deferredDams.finish(this,enabled,collectors,rendering));
-        if (deferredRivers != null) diagnostics.put("rivers",deferredRivers.finish(this,collectors,rendering));
-        if (deferredLandcover != null) diagnostics.put("landcover",deferredLandcover.finish(this,collectors,rendering));
-        rendering.drain();diagnostics.put("finishRendering",rendering.diagnostics());
+        deferredDiagnostics = diagnostics;
+        if (deferredWater != null) diagnostics.put("water", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("water",()->deferredWater.finish(this, collectors, rendering)));
+        if (deferredCemeteries != null) diagnostics.put("cemeteries", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("cemeteries",()->deferredCemeteries.finish(this, collectors, rendering)));
+        if (deferredPorts != null) diagnostics.put("ports", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("ports",()->deferredPorts.finish(this, collectors, rendering)));
+        if (deferredIslands != null) diagnostics.put("islands", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("islands",()->deferredIslands.finish(this, collectors, rendering)));
+        if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("airports",()->deferredAirports.finish(this, enabled, collectors, rendering)));
+        if (deferredDams != null) diagnostics.put("dams", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("dams",()->deferredDams.finish(this,enabled,collectors,rendering)));
+        if (deferredRivers != null) diagnostics.put("rivers", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("rivers",()->deferredRivers.finish(this,collectors,rendering)));
+        if (deferredLandcover != null) diagnostics.put("landcover", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("landcover",()->deferredLandcover.finish(this,collectors,rendering)));
+        org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("render-drain",()->{rendering.drain();return null;});diagnostics.put("finishRendering",rendering.diagnostics());
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
         diagnostics.put("database",geometryStore.path.toAbsolutePath().toString());
         deferredDiagnostics = diagnostics;

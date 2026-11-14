@@ -8,6 +8,30 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class NodeCoordinatesTest {
+  @Test void runBindingKeepsTheDecoderStableAndReleasesItOnFailure() throws Exception {
+    String previous=System.getProperty("rbt.node_coordinates");
+    try {
+      System.setProperty("rbt.node_coordinates","planetiler");
+      try(var mode=RbtNodeCoordinates.bind("imposm")) {
+        assertTrue(RbtNodeCoordinates.enabled());
+        System.setProperty("rbt.node_coordinates","planetiler");
+        assertTrue(RbtNodeCoordinates.enabled());
+        assertThrows(IllegalStateException.class,()->RbtNodeCoordinates.bind("planetiler"));
+        long encoded=RbtNodeCoordinates.encode(18.0686,59.3293);
+        assertEquals(RbtNodeCoordinates.worldX(encoded),GeoUtils.decodeWorldX(encoded),0);
+        assertEquals(RbtNodeCoordinates.worldY(encoded),GeoUtils.decodeWorldY(encoded),0);
+      }
+      assertFalse(RbtNodeCoordinates.enabled());
+      try(var mode=RbtNodeCoordinates.bind("planetiler")) {
+        System.setProperty("rbt.node_coordinates","imposm");
+        assertFalse(RbtNodeCoordinates.enabled());
+      }
+      assertTrue(RbtNodeCoordinates.enabled());
+      assertThrows(IllegalArgumentException.class,()->RbtNodeCoordinates.bind("invalid"));
+    } finally {
+      if(previous==null)System.clearProperty("rbt.node_coordinates");else System.setProperty("rbt.node_coordinates",previous);
+    }
+  }
   @TempDir Path temporary;
   @Test void geographicCodecUsesOneLongWithoutCollidingWithTheMissingNodeSentinel() {
     assertEquals(0x7fffffff7fffffffL,RbtNodeCoordinates.encode(0,0));

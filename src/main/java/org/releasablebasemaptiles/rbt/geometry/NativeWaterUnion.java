@@ -1,0 +1,133 @@
+package org.releasablebasemaptiles.rbt.geometry;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.*;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Polygonal;
+import org.locationtech.jts.io.WKBReader;
+import org.locationtech.jts.io.WKBWriter;
+import org.releasablebasemaptiles.rbt.GeneratedPaths;
+
+/** Whole-component original water kernel. One persistent, separately capped 4 GiB worker. */
+public final class NativeWaterUnion implements AutoCloseable {
+  public static final int THRESHOLD = 2_000_000;
+  private static final long MAX_BYTES = 256L * 1024 * 1024;
+  private final ObjectMapper json = new ObjectMapper();
+  private final ExecutorService io = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("water-geos-io").factory());
+  private final Map<Path,String> pins = new LinkedHashMap<>();
+  private final Path directory;
+  private final Process process;
+  private final BufferedReader input;
+  private final BufferedWriter output;
+  private final int maximumVertices;
+  private long calls;
+  private boolean failed, closed;
+
+  public NativeWaterUnion(Path root, int maximumVertices) throws Exception {
+    if(maximumVertices<1 || maximumVertices>10_000_000)throw new IllegalArgumentException("Water component budget must be 1..10000000");
+    this.maximumVertices=maximumVertices;
+    Path generated=GeneratedPaths.canonical(Path.of("test-output"));
+    root=GeneratedPaths.canonical(root);
+    if(!root.startsWith(generated)||root.equals(generated))throw new IOException("Water evidence needs a private generated root");
+    Files.createDirectories(root);
+    if(!root.toRealPath().startsWith(generated.toRealPath()))throw new IOException("Water evidence escapes generated root");
+    directory=Files.createDirectory(root.resolve(UUID.randomUUID().toString())).toRealPath();
+    for(String name:List.of("scripts/water-union-worker-v1.py","scripts/landcover-union-worker.py","scripts/lib/windows_job.py")) {
+      Path path=Path.of(name).toAbsolutePath();pins.put(path,NativePolygonRepair.sha(path));
+    }
+    String profile=System.getProperty("rbt.profile.sha256","");
+    if(!profile.matches("[0-9a-f]{64}"))throw new IOException("Water worker requires a frozen profile identity");
+    process=new ProcessBuilder(NativePolygonRepair.defaultPython(),Path.of("scripts/water-union-worker-v1.py").toAbsolutePath().toString(),
+      "--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile)
+      .redirectError(directory.resolve("stderr.log").toFile()).start();
+    input=process.inputReader(java.nio.charset.StandardCharsets.UTF_8);
+    output=process.outputWriter(java.nio.charset.StandardCharsets.UTF_8);
+    try {
+      var greeting=exchange(15);
+      if(!greeting.path("status").asText().equals("running")||greeting.path("pid").asLong()!=process.pid()
+          ||greeting.path("formatVersion").asInt()!=1||greeting.path("processMemoryLimitBytes").asLong()!=4L*1024*1024*1024
+          ||greeting.path("maximumComponentVertices").asInt()!=maximumVertices||greeting.path("maximumMemberVertices").asInt()!=THRESHOLD
+          ||greeting.path("maximumGeometryBytes").asLong()!=64L*1024*1024||greeting.path("maximumComponentBytes").asLong()!=MAX_BYTES
+          ||!profile.equals(greeting.path("profileArtifactSha256").asText()))throw new IOException("Water worker greeting differs from requested limits/identity");
+      for(var pin:pins.entrySet())if(!pin.getValue().equals(greeting.path("helperPins").path(pin.getKey().toString()).asText()))throw new IOException("Water helper identity differs");
+      verifyPins();
+    } catch(Exception error){abort();throw error;}
+  }
+
+  public Geometry union(List<Geometry> shapes,long cluster) throws Exception {
+    if(closed||failed)throw new IOException("Water worker unavailable: "+directory);
+    long vertices=0;
+    for(var shape:shapes) {
+      if(!(shape instanceof Polygonal)||shape.getNumPoints()>THRESHOLD)throw new IllegalArgumentException("Water member exceeds polygon/vertex contract");
+      vertices=Math.addExact(vertices,shape.getNumPoints());
+    }
+    if(shapes.isEmpty()||vertices>maximumVertices)throw new IllegalArgumentException("Water component exceeds vertex contract");
+    Path source=directory.resolve("component-%09d.bin".formatted(calls+1));
+    Path result=source.resolveSibling(source.getFileName().toString().replace(".bin",".wkb"));
+    try {
+      verifyPins();
+      try(var stream=new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(source,StandardOpenOption.CREATE_NEW),1024*1024))) {
+        stream.writeInt(0x52425731);stream.writeInt(shapes.size());long bytes=8;
+        var writer=new WKBWriter();
+        for(var shape:shapes) {
+          byte[] raw=writer.write(shape);bytes+=4L+raw.length;
+          if(raw.length>64*1024*1024||bytes>MAX_BYTES)throw new IOException("Water component exceeds byte contract");
+          stream.writeInt(raw.length);stream.write(raw);
+        }
+      }
+      String sha=NativePolygonRepair.sha(source);
+      output.write(json.writeValueAsString(Map.of("operation","union","input",source.getFileName().toString(),"inputBytes",Files.size(source),
+        "inputSha256",sha,"inputVertices",vertices,"inputGeometries",shapes.size())));output.newLine();output.flush();
+      var reply=exchange(1800);
+      if(!reply.path("status").asText().equals("complete")||!reply.path("valid").asBoolean()
+          ||!reply.path("inputSha256").asText().equals(sha)||reply.path("inputBytes").asLong()!=Files.size(source)
+          ||reply.path("inputVertices").asLong()!=vertices||reply.path("inputGeometries").asInt()!=shapes.size()
+          ||!reply.path("output").asText().equals(result.getFileName().toString())
+          ||Files.isSymbolicLink(result)||!result.toRealPath().getParent().equals(directory)
+          ||Files.size(result)>MAX_BYTES||reply.path("outputBytes").asLong()!=Files.size(result)
+          ||!reply.path("outputSha256").asText().equals(NativePolygonRepair.sha(result)))throw new IOException("Water response accounting/identity differs");
+      Geometry geometry=new WKBReader().read(Files.readAllBytes(result));
+      if((!geometry.isEmpty()&&!(geometry instanceof Polygonal))||geometry.getNumPoints()>maximumVertices
+          ||geometry.getNumPoints()!=reply.path("outputVertices").asInt())throw new IOException("Water result exceeds dimension/vertex contract");
+      // GEOS validity was checked inside the bounded worker. Repeating the monolithic
+      // JTS holes-in-shell check here can take many minutes on the same valid result.
+      var boundary=WaterGridBoundary.fingerprint(geometry);
+      try(var log=Files.newBufferedWriter(directory.resolve("verified-calls.jsonl"),StandardOpenOption.CREATE,StandardOpenOption.APPEND)) {
+        log.write(json.writeValueAsString(Map.of("cluster",cluster,"inputVertices",vertices,"inputGeometries",shapes.size(),"outputSha256",reply.path("outputSha256").asText(),"boundary",boundary)));log.newLine();
+      }
+      verifyPins();calls++;
+      try(var log=Files.newBufferedWriter(directory.resolve("cleanup.jsonl"),StandardOpenOption.CREATE,StandardOpenOption.APPEND)) {
+        for(Path path:List.of(source,result)) {
+          long bytes=Files.size(path);String hash=NativePolygonRepair.sha(path);Files.delete(path);
+          log.write(json.writeValueAsString(Map.of("cluster",cluster,"path",path.toString(),"bytes",bytes,"sha256",hash,"reason","verified water transfer consumed")));log.newLine();
+        }
+      }
+      return geometry;
+    }catch(Exception error){abort();throw new IOException("Whole-water union failed for cluster "+cluster+"; retained transfer: "+directory,error);}
+  }
+
+  private com.fasterxml.jackson.databind.JsonNode exchange(int seconds) throws Exception {
+    Future<String> future=io.submit(()->{
+      StringBuilder line=new StringBuilder();int ch;
+      while((ch=input.read())!=-1&&ch!='\n'){if(line.length()>=65536)throw new IOException("Oversized water control message");line.append((char)ch);}
+      if(ch==-1)throw new EOFException("Water worker terminated");return line.toString();
+    });
+    try{return json.readTree(future.get(seconds,TimeUnit.SECONDS));}
+    catch(Exception error){future.cancel(true);abort();throw error;}
+  }
+  private void verifyPins() throws IOException {for(var pin:pins.entrySet())if(!pin.getValue().equals(NativePolygonRepair.sha(pin.getKey())))throw new IOException("Water helper changed: "+pin.getKey());}
+  private void abort(){failed=true;process.destroyForcibly();try{process.waitFor(15,TimeUnit.SECONDS);}catch(InterruptedException error){Thread.currentThread().interrupt();}io.shutdownNow();}
+  public Map<String,Object> diagnostics(){return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),"processMemoryLimitBytes",4L*1024*1024*1024,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices);}
+  @Override public void close() throws Exception {
+    if(closed)return;closed=true;
+    try {
+      if(!failed){verifyPins();output.write("{\"operation\":\"close\"}\n");output.flush();
+        if(!process.waitFor(15,TimeUnit.SECONDS)||process.exitValue()!=0)throw new IOException("Water worker did not close successfully");
+        var receipt=json.readTree(directory.resolve("worker.json").toFile());
+        if(!receipt.path("status").asText().equals("complete")||receipt.path("calls").asLong()!=calls)throw new IOException("Water terminal receipt differs");verifyPins();}
+    }finally{if(process.isAlive())abort();io.shutdownNow();input.close();output.close();}
+  }
+}

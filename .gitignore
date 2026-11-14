@@ -5,3 +5,32 @@ target/
 node_modules/
 __pycache__/
 *.pyc
+
+# Private run scratch and retained diagnostic payloads are not source files.
+/.*-owned-*/
+
+# Generated geodata belongs outside Git, even if a tool writes it elsewhere.
+artifacts/
+*.osm.pbf
+*.mbtiles
+*.pmtiles
+*.mapbundle
+*.fgb
+*.gpkg
+*.parquet
+*.jfr
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.bin
+*.wkb
+*.pgcopy
+*.raw
+*.class
+
+# Deliberate minimal regression fixtures are reviewed by the staged-size guard.
+!test/fixtures/**
+!src/test/resources/**

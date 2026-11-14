@@ -32,6 +32,12 @@
     {
       "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/reader/osm/OsmReader.java",
       "sha256": "e9d9a6322f38993e1bd9268239cf8840cfb34b6d3469ed9d2c103bdad6cd8d35"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/reader/osm/PbfDecoder.java",
+      "sha256": "2ed3688f4413fb77c20dbaf330a2eb8231708a24b8f84d8fa1da342517ab7a6d",
+      "source": "Pinned SDK embedded public-domain source; original header retained",
+      "containerSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
     }
   ]
 }

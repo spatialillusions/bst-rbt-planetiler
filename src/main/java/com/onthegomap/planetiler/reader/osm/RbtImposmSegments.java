@@ -20,6 +20,7 @@ import org.locationtech.jts.geom.Geometry;
 /** Original endpoint tie choices and identity deduplication; default-off pilot. */
 public final class RbtImposmSegments {
   private RbtImposmSegments() {}
+  public static boolean recovery() { return "imposm-recovery".equals(System.getProperty("rbt.multipolygon_segments", "planetiler")); }
   public static boolean enabled() { return "imposm".equals(System.getProperty("rbt.multipolygon_segments", "planetiler")); }
   public static boolean preserveDuplicates() {
     return enabled() || "imposm-duplicates".equals(System.getProperty("rbt.multipolygon_segments", "planetiler"));
@@ -30,12 +31,25 @@ public final class RbtImposmSegments {
   /** Imposm normalizes each polygon in the import CRS before its optional buffer(0). */
   public static Geometry makeValid(Geometry world) throws GeometryException {
     Geometry geographic = GeoUtils.worldToLatLonCoords(world);
+    if(com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) {
+      // Original Imposm repairs its decoded geographic node coordinates. Undo
+      // only round-trip ULP drift before topology operations; near-collinear
+      // vertices otherwise produce different buffer(0) intersections.
+      geographic.apply(new org.locationtech.jts.geom.CoordinateSequenceFilter() {
+        public void filter(org.locationtech.jts.geom.CoordinateSequence coordinates,int i) {
+          coordinates.setOrdinate(i,0,com.onthegomap.planetiler.RbtNodeCoordinates.recoverDecodedCoordinate(coordinates.getX(i)));
+          coordinates.setOrdinate(i,1,com.onthegomap.planetiler.RbtNodeCoordinates.recoverDecodedCoordinate(coordinates.getY(i)));
+        }
+        public boolean isDone(){return false;}
+        public boolean isGeometryChanged(){return true;}
+      });
+    }
     // geom/geos/geos.go Polygon() calls GEOSNormalize before MakeValid().
     // Preserve multipart order: Imposm's MultiPolygon() does not normalize the collection.
     // Ring start matters to later VW simplification even when source shapes are topologically equal.
     geographic = org.releasablebasemaptiles.rbt.geometry.ImposmPolygonNormalization.normalize(geographic);
     Geometry repaired = geographic.isValid() ? geographic : geographic.buffer(0);
-    if (repaired.isEmpty() || !repaired.isValid()) throw new GeometryException("osm_imposm_make_valid", "Imposm segment pilot buffer(0) did not retain valid polygonal geometry");
+    if (!repaired.isValid()) throw new GeometryException("osm_imposm_make_valid", "Imposm segment pilot buffer(0) did not retain valid polygonal geometry");
     return GeoUtils.latLonToWorldCoords(repaired);
   }
 

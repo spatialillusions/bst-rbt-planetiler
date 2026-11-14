@@ -10,7 +10,28 @@ import com.onthegomap.planetiler.geo.GeoUtils;
 public final class RbtNodeCoordinates {
   private RbtNodeCoordinates() {}
   private static final double FACTOR = 11930464.7083;
-  public static boolean enabled() { return "imposm".equals(System.getProperty("rbt.node_coordinates","planetiler")); }
+  private static volatile Boolean runMode;
+  /** Bind the immutable decoder mode before starting a producer's worker threads. */
+  public static synchronized RunMode bind(String mode) {
+    if (!java.util.Set.of("imposm", "planetiler").contains(mode)) throw new IllegalArgumentException("Unknown coordinate mode: " + mode);
+    if (runMode != null) throw new IllegalStateException("A coordinate producer is already bound");
+    runMode = mode.equals("imposm");
+    return new RunMode();
+  }
+  public static final class RunMode implements AutoCloseable {
+    private boolean closed;
+    private RunMode() {}
+    @Override public void close() {
+      synchronized (RbtNodeCoordinates.class) {
+        if (!closed) { runMode = null; closed = true; }
+      }
+    }
+  }
+  public static boolean enabled() {
+    Boolean selected = runMode;
+    // Direct SDK/test users retain the historical property-based behavior outside a run.
+    return selected != null ? selected : "imposm".equals(System.getProperty("rbt.node_coordinates","planetiler"));
+  }
   public static long encode(double longitude, double latitude) {
     if (!Double.isFinite(longitude) || !Double.isFinite(latitude) || longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90) throw new IllegalArgumentException("Invalid OSM source coordinate");
     long horizontal = (long)((longitude+180)*FACTOR), vertical = (long)((latitude+180)*FACTOR);

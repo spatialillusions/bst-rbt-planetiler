@@ -27,6 +27,12 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private final Path directory;
   private final String helperSha, memoryHelperSha, originalHelperSha;
   private final int maximumVertices;
+  private final int requestTimeoutSeconds = configuredRequestTimeoutSeconds();
+  public static int configuredRequestTimeoutSeconds() {
+    int value=Integer.parseInt(System.getProperty("rbt.geometry_native_timeout_seconds","120"));
+    if(value<1 || value>900)throw new IllegalArgumentException("Native request timeout must be1..900seconds");
+    return value;
+  }
   private final String operation;
   private final boolean wagyu;
   private final Map<Path,String> wagyuPins=new LinkedHashMap<>();
@@ -137,7 +143,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
         record.put("nonGridCoordinateValues",nonGridValues); record.put("maximumGridDistanceMetres",maximumGridDistance);
         calls.write(json.writeValueAsString(record)); calls.newLine(); calls.flush();
         return geometry;
-      },120);
+      },requestTimeoutSeconds);
       completedCalls++; verifyHelpers(); return result;
     } catch (Exception error) {
       fail(error);
@@ -172,7 +178,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   }
   private void session(String status, Exception error) throws IOException {
     var state = new LinkedHashMap<String,Object>(); state.put("status",status); state.put("pid",process.pid()); state.put("directory",directory.toString());
-    state.put("helperSha256",helperSha); state.put("memoryHelperSha256",memoryHelperSha); state.put("completedCalls",completedCalls);
+    state.put("helperSha256",helperSha); state.put("memoryHelperSha256",memoryHelperSha); state.put("completedCalls",completedCalls);state.put("requestTimeoutSeconds",requestTimeoutSeconds);
     state.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));
     if(wagyu)state.put("wagyuRuntimePins",wagyuPins.entrySet().stream().collect(java.util.stream.Collectors.toMap(e->e.getKey().toString(),Map.Entry::getValue)));
     if (error!=null) state.put("error",error.toString());
@@ -194,7 +200,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   }
   public Map<String,Object> summary() throws IOException {
     return Map.of("directory",directory.toString(),"completedCalls",completedCalls,"helperSha256",helperSha,"memoryHelperSha256",memoryHelperSha,
-      "callsSha256",NativePolygonRepair.sha(directory.resolve("calls.jsonl")),"worker",json.readTree(directory.resolve("worker.json").toFile()),"pid",process.pid(),"processAlive",process.isAlive());
+      "callsSha256",NativePolygonRepair.sha(directory.resolve("calls.jsonl")),"worker",json.readTree(directory.resolve("worker.json").toFile()),"pid",process.pid(),"processAlive",process.isAlive(),"requestTimeoutSeconds",requestTimeoutSeconds);
   }
   @Override public synchronized void close() throws Exception {
     if (closed) return; closed = true;
