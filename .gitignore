@@ -34,3 +34,5 @@ artifacts/
 # Deliberate minimal regression fixtures are reviewed by the staged-size guard.
 !test/fixtures/**
 !src/test/resources/**
+
+/dist/
