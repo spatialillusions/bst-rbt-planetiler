@@ -22,7 +22,7 @@ public final class NativeGeodesicArea implements AutoCloseable {
   private final Arena libraryArena=Arena.ofShared();
   private final MemorySegment geodesic;
   private final MethodHandle polygonArea;
-  private final Path config=Path.of("config/native-geodesic-windows.json");
+  private final Path config=Path.of(System.getProperty("rbt.geodesic_config",System.getenv().getOrDefault("RBT_GEODESIC_CONFIG","dist/native/native-geodesic-windows.json")));
   private final Path library,header;
   private final String configSha,librarySha,headerSha;
   public NativeGeodesicArea() throws Exception {

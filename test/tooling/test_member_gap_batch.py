@@ -49,7 +49,7 @@ class MemberInventoryTest(unittest.TestCase):
 
     def test_supervisor_command_kind_io_and_inputs_are_bound(self):
         base=ROOT/'test-output/base';work=ROOT/'test-output/work';recipe=ROOT/'config/europe-validation.json'
-        command=list(map(str,[ROOT/'.tools/geo/python.exe',ROOT/'scripts/diagnose-country-members-batched.py','--base-work',base,'--config',recipe,'--work-directory',work]))
+        command=list(map(str,[Path(sys.executable),ROOT/'scripts/diagnose-country-members-batched.py','--base-work',base,'--config',recipe,'--work-directory',work]))
         receipt={'kind':'country-member-gap-batch-v2','execution':{'ioThreads':16,'requestedIoThreads':'auto','hardware':{'effectiveCpuCount':20},
                  'environment':{'OSMIUM_POOL_THREADS':'16','OSMIUM_USE_POOL_THREADS_FOR_PBF_PARSING':'true'}}}
         gap.verify_recovery_command(command,ROOT,base,recipe,work,receipt)

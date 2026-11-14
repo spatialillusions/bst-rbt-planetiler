@@ -147,7 +147,9 @@
         "features": 831,
         "orderedFeatureSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99"
       },
-      "fingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81"
+      "fingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81",
+      "normalizedFingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81",
+      "normalizedOrderedFeatureSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99"
     },
     {
       "layer": "MirtaLocations_A",
@@ -298,7 +300,9 @@
         "features": 825,
         "orderedFeatureSha256": "f305a503a1d09f7acd150221084ba3208dd456f0b0cbb698db91b5d9f67245be"
       },
-      "fingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb"
+      "fingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb",
+      "normalizedFingerprintSha256": "3f95a0853e0cbc4cc8606b29cede7a760baf4376f9bef9e8829a182a8f70811f",
+      "normalizedOrderedFeatureSha256": "3e36c04e4941ebf2943ff6d99fe094305574dbb7831ec8bf7add58a0c34e5976"
     }
   ]
 }

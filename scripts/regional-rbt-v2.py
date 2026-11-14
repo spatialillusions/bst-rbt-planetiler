@@ -17,7 +17,7 @@ import stat
 from urllib.parse import unquote, urlsplit
 import zipfile
 
-from lib.regional_rbt_recipe_v1 import create, layer_owners, FAMILIES, GIB, SELECTED
+from lib.regional_rbt_recipe_v1 import create, layer_owners, FAMILIES, GIB
 from lib.prepared_auxiliary_inputs_v1 import describe as describe_prepared, verify as verify_prepared
 from lib.regional_native_support_v1 import publish as publish_native_support
 from lib.rbt_scope_v1 import scope as recipe_scope,planet_bounds
@@ -56,6 +56,16 @@ def hashed(path):
     if stamp(path) != before:
         raise ValueError('Input changed during hashing: ' + str(path))
     return dict(before, sha256=digest)
+
+
+def verification_mode(state):
+    mode=state.get('verification_mode','deep')
+    if mode not in ('routine','deep'):raise ValueError('Unknown RBT verification mode')
+    return mode
+
+
+def archive_identity(path,state):
+    return hashed(path) if verification_mode(state)=='deep' else stamp(path)
 
 
 def verify_bound_file(expected):
@@ -161,7 +171,7 @@ def bounds(value):
     if (len(values) != 4 or not all(map(math.isfinite, values))
             or not -180 <= values[0] < values[2] <= 180
             or not -85.0511287798066 <= values[1] < values[3] <= 85.0511287798066
-            or values[2]-values[0] > 5 or values[3]-values[1] > 5):
+            or values[2]-values[0] > 31 or values[3]-values[1] > 21):
         raise ValueError('Explicit bounded regional scope required; no world/dateline fallback')
     return values
 
@@ -289,11 +299,11 @@ def binding(args):
         dam_source_geometry=verify_dam_source_geometry(dam_receipt,dam,config['profiles']['core']['sha256'])
         dam_bindings.extend([hashed(p['path']) for p in (dam_source_geometry['journal'],dam_source_geometry['summary'])])
     state = dict(schema='bst.rbt.'+scope+'-source-bindings/v1',
+        verification_mode=args.verification_mode,
         source=source_identity, full_parent_sha256=args.parent_sha256,
         scope='Full verified planet and complete global ranks; no geographic crop' if planet else 'Reference-complete buffered regional context; not global ranks', bounds=requested_bounds,
         overture_manifest=hashed(args.overture_manifest), catalog=catalog,
         contract=hashed('config/layer-contract.json'), credits=hashed('config/source-credits.json'),
-        source_policy=hashed('config/source-geometry-exceptions.json'),
         profiles=profiles, dependencies=actual, family_layers=recipe['family_layers'],
         prepared_inputs=prepared_bindings,
         namespace_binding=hashed(root.parent/'namespace-binding.json'),
@@ -332,12 +342,18 @@ def loaded_from(log, classname, expected):
         raise ValueError('Actual first-JAR class origin differs: ' + classname)
 
 
-def qa(path, archive, allowed):
+def qa(path, archive, allowed, mode='deep'):
     result = read(path)
     if (result.get('status') != 'pass' or type(result.get('errors')) is not int
             or result['errors'] != 0 or result.get('archiveBytes') != Path(archive).stat().st_size
             or not set(result.get('layers', {})) <= set(allowed)):
-        raise ValueError('Full archive QA failed or belongs to a different archive/layer set')
+        raise ValueError('Archive QA failed or belongs to a different archive/layer set')
+    if result.get('verificationMode','deep')!=mode:
+        raise ValueError('Archive QA verification mode differs')
+    coverage=result.get('coverage',{})
+    if mode=='routine' and (coverage.get('fullTileDecode') is not False or coverage.get('producerCompletion') is not True or
+                            type(result.get('sampledTiles')) is not int or not 0<=result['sampledTiles']<=28):
+        raise ValueError('Bounded routine archive coverage required')
     if any(Path(str(archive)+tail).exists() for tail in ('-wal', '-journal')):
         raise ValueError('Archive still has a live/recovery journal')
     return result
@@ -346,7 +362,7 @@ def qa(path, archive, allowed):
 def audit(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
     name = args.family; selected = state['profiles'][name]
-    if selected['path'] != args.profile or selected['sha256'] != args.profile_sha256 or args.profile_sha256 != SELECTED[name]:
+    if selected['path'] != args.profile or selected['sha256'] != args.profile_sha256:
         raise ValueError('Selected production profile differs from source binding')
     if hashed(args.profile)['sha256'] != args.profile_sha256:
         raise ValueError('Actual selected profile changed')
@@ -365,9 +381,11 @@ def audit(args):
     loaded_from(work/'class-load.log', 'org.releasablebasemaptiles.rbt.RbtMain', args.profile)
     loaded_from(work/'class-load.log', 'org.releasablebasemaptiles.rbt.RbtProfile', args.profile)
     loaded_from(work/'qa-class-load.log', 'org.releasablebasemaptiles.rbt.ValidateArchive', args.profile)
-    report = qa(work/'archive.validation.json', archive, state['family_layers'][name])
-    result = dict(status='family-source-and-full-archive-checks-pass', family=name,
-        archive=hashed(archive), build=hashed(str(archive)+'.build.json'),
+    mode=verification_mode(state)
+    report = qa(work/'archive.validation.json', archive, state['family_layers'][name],mode)
+    result = dict(status='family-source-and-'+('full-archive' if mode=='deep' else 'routine-archive')+'-checks-pass', family=name,
+        verification_mode=mode,verification_coverage=report.get('coverage',{'fullTileDecode':True}),
+        archive=archive_identity(archive,state), build=hashed(str(archive)+'.build.json'),
         qa=hashed(work/'archive.validation.json'), layers=state['family_layers'][name],
         tiles=report['tiles'], profile=selected,
         native_and_process_closure='Required separately from actual enclosing controller; receipt text alone is insufficient')
@@ -381,10 +399,11 @@ def merge_plan(args):
     sources = []
     for name in FAMILIES:
         result = read(root/name/'result.json')
-        if result['archive'] != hashed(root/name/'output.mbtiles'):
+        if result.get('verification_mode','deep')!=verification_mode(state) or result['archive'] != archive_identity(root/name/'output.mbtiles',state):
             raise ValueError('Family archive changed after its complete QA')
-        sources.append(dict(archive=str(root/name/'output.mbtiles'),
-            layers=state['family_layers'][name], expectedTiles=result['tiles']))
+        source=dict(archive=str(root/name/'output.mbtiles'),layers=state['family_layers'][name])
+        if verification_mode(state)=='deep':source['expectedTiles']=result['tiles']
+        sources.append(source)
     with sqlite3.connect('file:' + (root/'core/output.mbtiles').as_posix() + '?mode=ro', uri=True) as connection:
         metadata = dict(connection.execute('SELECT name,value FROM metadata'))
     metadata.update(name='Fresh '+leaf_scope(state)+' RBT candidate',
@@ -392,6 +411,7 @@ def merge_plan(args):
         **{'rbt:implemented_layers': ','.join(sorted(sum(state['family_layers'].values(), []))),
            'rbt:source_scope': state['scope']})
     plan = dict(schema='bst.rbt.owned-layer-merge/v1', ownedRoot=str(root),
+        verificationMode=verification_mode(state),
         output=str(root/'output.mbtiles'), report=str(root/'merge-report.json'),
         sources=sources, metadata=metadata,
         maximumOutputBytes=state['limits']['maximum_output_bytes'])
@@ -402,7 +422,7 @@ def merge_plan(args):
 def finish(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
     for row in [state['source'], state['overture_manifest'], state['catalog'],
-                state['contract'], state['credits'], state['source_policy'],
+                state['contract'], state['credits'],
                 state['namespace_binding'], *state['dependencies'],
                 *[{k: v for k, v in row.items() if k not in ('role', 'historical_digest_verified')}
                   for row in state['prepared_inputs']]]:
@@ -410,14 +430,19 @@ def finish(args):
     configuration = read(read(root.parent/'namespace-binding.json')['configuration']['path'])
     if describe_prepared(Path.cwd(), configuration) != read(root/'prepared-input-inventory.json'):
         raise ValueError('Prepared input/default/sidecar inventory changed during production')
+    mode=verification_mode(state)
     report = qa(root/'archive.validation.json', root/'output.mbtiles',
-                sum(state['family_layers'].values(), []))
+                sum(state['family_layers'].values(), []),mode)
     merged = read(root/'merge-report.json')
-    if merged.get('status') != 'pass' or merged['tiles'] != report['tiles']:
-        raise ValueError('Complete union/payload conservation report differs')
+    if (merged.get('status') != 'pass' or merged['tiles'] != report['tiles'] or
+        merged.get('verificationMode','deep')!=mode):
+        raise ValueError('Merge completion or selected verification accounting differs')
+    if mode=='routine' and (merged.get('sourceCount')!=len(FAMILIES) or merged.get('completedSources')!=len(FAMILIES)):
+        raise ValueError('All declared family streams must complete before publication')
     result = dict(status='fresh-'+leaf_scope(state)+'-rbt-candidate-complete',
+        verification_mode=mode,verification_coverage=report.get('coverage',{'fullTileDecode':True}),
         source=state['source'], full_parent_sha256=state['full_parent_sha256'],
-        family_layers=state['family_layers'], archive=hashed(root/'output.mbtiles'),
+        family_layers=state['family_layers'], archive=archive_identity(root/'output.mbtiles',state),
         qa=hashed(root/'archive.validation.json'), conservation=hashed(root/'merge-report.json'),
         tiles=report['tiles'], feature_instances=report.get('features'),
         process_native_resource_lifecycle_accepted=False, release_accepted=False,
@@ -443,11 +468,13 @@ def publish(args):
         while block := incoming.read(8*1024**2):
             digest.update(block); outgoing.write(block)
         outgoing.flush(); os.fsync(outgoing.fileno())
-    copied = hashed(output)
-    if stamp(source) != before or digest.hexdigest() != expected['sha256'] or copied['sha256'] != expected['sha256']:
+    mode=verification_mode(state)
+    copied = hashed(output) if mode=='deep' else dict(stamp(output),sha256=digest.hexdigest())
+    if stamp(source) != before or (mode=='deep' and (digest.hexdigest() != expected['sha256'] or copied['sha256'] != expected['sha256'])):
         raise ValueError('Whole source/copy/readback conservation failed; retain diagnosed variant')
     result = dict(status='published-fresh-'+leaf_scope(state)+'-rbt-candidate', archive=copied,
-        original_result=hashed(root/'result.json'), original_archive=expected,
+        verification_mode=mode,verification_coverage=dict(inlinePublicationSha256=True,publicationReadback=mode=='deep',**original.get('verification_coverage',{})),
+        original_result=hashed(root/'result.json'), original_archive=dict(expected,sha256=digest.hexdigest()),
         family_layers=original['family_layers'], tiles=original['tiles'],
         process_native_resource_lifecycle_accepted=False, release_accepted=False,
         temporary_duplicate_retention='Original physical generated archive retained until enclosing closure/payload/proof permits guarded duplicate retirement')
@@ -466,6 +493,7 @@ def main():
     for name in ('bind', 'audit', 'merge-plan', 'finish', 'publish'):
         item = sub.add_parser(name); item.add_argument('--root', type=Path, required=True)
         if name == 'bind':
+            item.add_argument('--verification-mode',choices=('routine','deep'),default='deep',help='Absent on frozen legacy commands, which retain deep checks')
             for key in ('configuration', 'parent-sha256',
                         'bounds', 'overture-manifest', 'node-root'):
                 item.add_argument('--'+key, required=True)

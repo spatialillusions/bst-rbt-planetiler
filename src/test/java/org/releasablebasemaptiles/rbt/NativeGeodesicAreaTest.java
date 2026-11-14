@@ -11,7 +11,7 @@ import org.releasablebasemaptiles.rbt.geometry.NativeGeodesicArea;
 
 class NativeGeodesicAreaTest {
   @Test void pinnedNativeCalculationMatchesEveryDuckdbNearHalfCaseAndIsConcurrent() throws Exception {
-    org.junit.jupiter.api.Assumptions.assumeTrue(System.getProperty("os.name").startsWith("Windows") && Files.isRegularFile(Path.of(".tools/geo/Library/bin/proj_9.dll")),"Optional native area requires the pinned Windows GIS environment");
+    org.junit.jupiter.api.Assumptions.assumeTrue(System.getProperty("os.name").startsWith("Windows") && Files.isRegularFile(Path.of(System.getProperty("rbt.geodesic_config","dist/native/native-geodesic-windows.json"))),"Optional native area requires the pinned Windows GIS environment");
     com.fasterxml.jackson.databind.JsonNode fixture;
     try(var stream=new java.util.zip.GZIPInputStream(Files.newInputStream(Path.of("src/test/resources/fixtures/overture-near-half-areas.json.gz")))) {fixture=new ObjectMapper().readTree(stream);}
     try(var calculator=new NativeGeodesicArea();var workers=Executors.newFixedThreadPool(6)) {

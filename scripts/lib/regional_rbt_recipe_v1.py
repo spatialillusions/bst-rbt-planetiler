@@ -11,19 +11,12 @@ GIB = 1024 ** 3
 FAMILIES = ('core', 'cemeteries', 'landcover', 'buildings')
 OWNERS = {
     'cemeteries': {'cemetery_polygon', 'cemetery_label'},
-    'landcover': {'landcover_polygon', 'landcover_label'},
+    'landcover': {'landcover_polygon', 'landcover_label', 'landcover_small_polygon'},
     'buildings': {'building_polygon'},
 }
 SDK_SHA = '356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e'
 OBSERVER_SHA = 'f43a1c2ab31f2f86438e7b4ffc07fe4da2368b696a75da03a1b6a07266b1bf68'
 RECEIPT_POLICY_SHA = 'c7e53429926e9905178624f11ee255e1156632717ca3c52a851abcea753b65a9'
-SELECTED = {
-    'core': '3d63bad9968df7dbeb8001009b32d450fca64dac2f364ced422b450c1905453d',
-    'cemeteries': '3d63bad9968df7dbeb8001009b32d450fca64dac2f364ced422b450c1905453d',
-    'landcover': '3d63bad9968df7dbeb8001009b32d450fca64dac2f364ced422b450c1905453d',
-    # Qualified legacy-59 regional GeoJSON source selection and raw-store registration.
-    'buildings': '11122a07a12f52c1673c1e3ec08da0488896334e7a471f012b9f595edf73993c',
-}
 TOKENS = {'regional_pbf', 'regional_pbf_sha256', 'planet_sha256',
           'region_bounds', 'overture_manifest', 'planetiler_context', 'run_dir'}
 
@@ -41,8 +34,8 @@ def pin(row):
 
 def layer_owners(contract):
     layers = [row['id'] for row in contract['layers']]
-    if len(layers) != 59 or len(set(layers)) != 59:
-        raise ValueError('Complete unique 59-layer contract required')
+    if len(layers) != 63 or len(set(layers)) != 63:
+        raise ValueError('Complete unique 63-layer contract required')
     excluded = set().union(*OWNERS.values())
     if not excluded <= set(layers):
         raise ValueError('Independent family layers absent from contract')
@@ -52,6 +45,8 @@ def layer_owners(contract):
 def create(configuration, contract):
     """Return a complete command graph; do not read/hash source payloads."""
     scope=recipe_scope(configuration);planet=scope=='planet'
+    mode=configuration.get('verification_mode','routine')
+    if mode not in ('routine','deep'):raise ValueError('Unknown RBT verification mode')
     run_id = configuration['run_id']
     if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,95}', run_id):
         raise ValueError('Portable fresh run ID required')
@@ -59,7 +54,8 @@ def create(configuration, contract):
     if tools['sdk']['sha256'] != SDK_SHA:
         raise ValueError('Selected SDK differs from qualified profile ABI')
     profiles = {name: pin(configuration['profiles'][name]) for name in FAMILIES}
-    if any(profiles[name]['sha256'] != SELECTED[name] for name in FAMILIES):
+    qualified=configuration.get('qualified_profiles', {})
+    if (set(qualified)!=set(FAMILIES) or any(profiles[name]['sha256'] != qualified[name] for name in FAMILIES)):
         raise ValueError('Family profile selection requires explicit new qualification')
     observer = pin(configuration['native_boundary_observer'])
     policy = pin(configuration['native_receipt_policy'])
@@ -70,8 +66,10 @@ def create(configuration, contract):
     preparation=pin(configuration['fresh_preparation']) if planet else None
     limits = configuration['limits']
     expected_limits = PLANET_LIMITS if planet else REGIONAL_LIMITS
-    if limits != expected_limits:
-        raise ValueError('Reconcile changed ceilings with complete pipeline resource plan')
+    if set(limits)!=set(expected_limits) or any(type(v) is not int or v<=0 for v in limits.values()):
+        raise ValueError('Complete finite explicit family ceilings required')
+    if configuration.get('abt_release')!='2.2.0' or contract.get('formatVersion')!=2:
+        raise ValueError('Explicit ABT2.2/schema2.1 family admission required')
     node_base = Path(configuration['node_root_base'])
     if not node_base.is_absolute() or str(node_base) == node_base.anchor:
         raise ValueError('Explicit owned node-scratch parent required')
@@ -90,41 +88,48 @@ def create(configuration, contract):
     root = str(generated_scope/'rbt').replace('\\', '/')
     observer_copy = root + '/landcover/native-support/native_receipt_publication_worker.py'
     node_root = str(node_base / run_id).replace('\\', '/')
-    script = str(repository / 'scripts/regional-rbt-v1.py')
+    script = str(repository / 'scripts/regional-rbt-v2.py')
     source_guard = [tools['python']['path'], '-X', 'utf8', '-B', script]
+    workers=configuration.get('worker_threads',20 if planet else 8)
+    if type(workers)is not int or not 1<=workers<=20:raise ValueError('Finite producer worker count required')
+    heap_mib=configuration.get('heap_mib',28672 if planet else 8192)
+    native_workers=configuration.get('geometry_native_workers',2)
+    if type(heap_mib)is not int or not 512<=heap_mib<limits['memory_mib']:
+        raise ValueError('Finite heap below aggregate memory ceiling required')
+    if type(native_workers)is not int or not 1<=native_workers<=8:
+        raise ValueError('Native geometry workers must be 1..8')
     common = [
         '--osm-path={planet_pbf}' if planet else '--osm-path={regional_pbf}',
         '--bounds='+WORLD_ARGUMENT if planet else '--bounds={region_bounds}', '--maxzoom=13',
-        '--threads=20' if planet else '--threads=8', '--join-threads=8' if planet else '--join-threads=4',
-        '--finish-render-threads=8' if planet else '--finish-render-threads=4',
-        '--geometry-native-workers=2', '--geometry-job-memory-mib='+str(limits['memory_mib']),
+        '--threads='+str(workers), '--join-threads='+str(min(workers,8 if planet else 4)),
+        '--finish-render-threads='+str(min(workers,8 if planet else 4)),
+        '--geometry-native-workers='+str(native_workers), '--geometry-job-memory-mib='+str(limits['memory_mib']),
         '--nodemap-type=sparsearray', '--nodemap-storage=mmap',
         '--free-osm-after-read=false', '--node-coordinates=imposm',
         '--jts-graph-keys=uniform', '--line-order=tippecanoe', '--point-order=tippecanoe',
         '--geometry-python=' + configuration['geometry_python'],
     ]
     native_options = {
-        'core': ['--minzoom=0', '--tag-compatibility=reference-2026-09',
+        'core': ['--minzoom=0', '--tag-compatibility=upstream',
                  '--multipolygon-segments=imposm-recovery', '--water-union=geos-oversized',
-                 '--water-union-threads=4', '--max-cluster-vertices=10000000',
+                 '--water-union-threads='+str(min(workers,4)), '--max-cluster-vertices=10000000',
                  '--geometry-native-max-vertices=2000000', '--max-join-records=500000000' if planet else '--max-join-records=100000000',
                  '--max-dam-dependency-records=20000000' if planet else '--max-dam-dependency-records=5000000', '--military-grid=tippecanoe',
                  '--military-labels=tippecanoe', '--military-cleaner=wagyu',
                  '--tiny-polygon-reduction=military'],
-        'cemeteries': ['--minzoom=9', '--tag-compatibility=reference-2026-09',
+        'cemeteries': ['--minzoom=9', '--tag-compatibility=upstream',
                        '--multipolygon-segments=planetiler', '--landcover-union=jts',
                        '--landcover-simplifier=jts', '--polygon-grid=planetiler',
                        '--point-grid=planetiler', '--tiny-polygon-reduction=off'],
-        'landcover': ['--minzoom=4', '--tag-compatibility=upstream',
+        'landcover': ['--minzoom=0', '--tag-compatibility=upstream',
                       '--multipolygon-segments=imposm', '--landcover-simplifier=postgis',
                       '--landcover-union=geos', '--polygon-grid=tippecanoe',
                       '--point-grid=tippecanoe', '--point-placement=imposm',
                       '--tiny-polygon-reduction=landcover', '--max-cluster-vertices=3000000'],
-        'buildings': ['--minzoom=13', '--buildings-mode=raw', '--building-area=proj',
-                      '--buildings-manifest={overture_manifest}'],
+        'buildings': ['--minzoom=11', '--buildings-mode=raw', '--building-area=proj',
+                      '--buildings-manifest={overture_manifest}',
+                      *([] if planet else ['--building-selection-file={run_dir}/overture-region-selection.json'])],
     }
-    if not planet:
-        native_options['buildings'].append('--building-selection-file={run_dir}/overture-region-selection.json')
     for family in ('core','cemeteries','landcover'):
         native_options[family].extend(['--source-geometry-policy=repair',
             '--maximum-unusable-source-polygons=10000','--maximum-partial-source-polygons=10000',
@@ -139,12 +144,13 @@ def create(configuration, contract):
         '--configuration', configuration['configuration_file'],
         '--planet-pbf' if planet else '--regional-pbf', '{planet_pbf}' if planet else '{regional_pbf}',
         '--planet-sha256' if planet else '--regional-sha256', '{planet_sha256}' if planet else '{regional_pbf_sha256}',
-        '--parent-sha256', '{planet_sha256}',*(['--bounds='+WORLD_ARGUMENT] if planet else ['--bounds','{region_bounds}']),
-        '--overture-manifest', '{overture_manifest}', '--node-root', node_root])
+        '--parent-sha256', '{planet_sha256}',*(['--bounds='+WORLD_ARGUMENT] if planet else ['--bounds={region_bounds}']),
+        '--overture-manifest', '{overture_manifest}', '--node-root', node_root,
+        '--verification-mode', mode])
     for family in FAMILIES:
         work = root + '/' + family
         profile = profiles[family]
-        jvm = [tools['java']['path'], '-Xmx28g' if planet else '-Xmx8g', '-XX:+UseG1GC',
+        jvm = [tools['java']['path'], '-Xmx'+str(heap_mib)+'m', '-XX:+UseG1GC',
                '-XX:-CreateCoredumpOnCrash', '-XX:ErrorFile=' + work + '/hs_err_pid%p.log',
                '-XX:ReplayDataFile=' + work + '/replay_pid%p.log',
                '-Djava.io.tmpdir=' + node_root + '/' + family + '/runtime',
@@ -157,6 +163,7 @@ def create(configuration, contract):
                '-Xlog:class+load=info:file=test-output/rbt/' + family + '/class-load.log',
                '-cp', profile['path'] + ';' + tools['sdk']['path'],
                'org.releasablebasemaptiles.rbt.RbtMain']
+        if 'worker_threads' in configuration:jvm.insert(1,'-XX:ActiveProcessorCount='+str(workers))
         if planet:jvm[1:1]=['-XX:MinHeapFreeRatio=20','-XX:MaxHeapFreeRatio=40','-XX:G1PeriodicGCInterval=30000',
             '-XX:+G1PeriodicGCInvokesConcurrent','-XX:G1PeriodicGCSystemLoadThreshold=0','-Xlog:gc=info']
         if family == 'landcover':
@@ -179,6 +186,8 @@ def create(configuration, contract):
             '--geometry-repair-directory=' + work + '/native',
             '--temp-nodes=' + node_root + '/' + family + '/node.db',
         ]
+        if family in ('core','landcover'):
+            args.append('--abt220-auxiliary-manifest='+configuration['auxiliary']['abt220-auxiliary-manifest'])
         if family == 'core':
             for key in ('disdi-path', 'disdi-manifest', 'nga-places-path',
                         'nga-places-manifest', 'nga-places-index', 'hydrographic-path',*(('dam-context',) if planet else ())):
@@ -194,17 +203,19 @@ def create(configuration, contract):
             '-Xlog:class+load=info:file=test-output/rbt/' + family + '/qa-class-load.log', '-cp',
             profile['path'] + ';' + tools['sdk']['path'],
             'org.releasablebasemaptiles.rbt.ValidateArchive', work + '/output.mbtiles',
-            work + '/archive.validation.json']+([] if planet else ['--threads', '4']))
+            work + '/archive.validation.json','--mode',mode,'--scope',scope,
+            '--layers',','.join(sorted(owners[family])),'--producer-build',work+'/output.mbtiles.build.json']+([] if planet else ['--threads', '4']))
         step('rbt-' + family + '-audit', source_guard + ['audit', '--root', root,
             '--family', family, '--profile', profile['path'], '--profile-sha256', profile['sha256']])
     step('rbt-prepare-merge', source_guard + ['merge-plan', '--root', root])
-    step('rbt-merge', [tools['node']['path'], str(repository/'scripts/merge-owned-layer-archives-v1.mjs'), root + '/merge-plan.json'])
+    step('rbt-merge', [tools['node']['path'], str(repository/'scripts/merge-owned-layer-archives-v2.mjs'), root + '/merge-plan.json'])
     core = profiles['core']
-    step('rbt-all59-qa', [tools['java']['path'], '-Xmx2g',
+    step('rbt-all63-qa', [tools['java']['path'], '-Xmx2g',
         '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow',
         '-cp', core['path'] + ';' + tools['sdk']['path'],
         'org.releasablebasemaptiles.rbt.ValidateArchive', root + '/output.mbtiles',
-        root + '/archive.validation.json']+([] if planet else ['--threads', '4']))
+        root + '/archive.validation.json','--mode',mode,'--scope',scope,
+        '--layers',','.join(sorted(set().union(*owners.values()))),'--merge-report',root+'/merge-report.json']+([] if planet else ['--threads', '4']))
     step('rbt-finish', source_guard + ['finish', '--root', root])
     step('rbt-publish', source_guard + ['publish', '--root', root,
         '--publication-root', '{run_dir}/rbt'])
@@ -216,7 +227,8 @@ def create(configuration, contract):
             raise ValueError('Contradictory dependency pins')
         unique[item['path']] = item
     return dict(schema_version=1, steps=steps, pins=list(unique.values()),
-        outputs=['{run_dir}/rbt/output.mbtiles', '{run_dir}/rbt/result.json'],
+        outputs=(['{run_dir}/rbt/output.mbtiles'] if mode=='deep' else [])+['{run_dir}/rbt/result.json'],
+        verification_mode=mode,
         scope=scope,source_scope='Full verified planet input and full global auxiliary/ranking context; no regional selection' if planet else 'Reference-complete buffered regional input; regional ranks are not global ranks',
         family_layers={name: sorted(value) for name, value in owners.items()},
         limits=limits, node_root=node_root, physical_generated_root=str(generated_scope),

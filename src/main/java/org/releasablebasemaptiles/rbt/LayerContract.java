@@ -26,7 +26,9 @@ public final class LayerContract {
       Layer layer = new Layer(row.get("id").toString(), row.get("geometry").toString(), ((Number) row.get("minzoom")).intValue(), ((Number) row.get("maxzoom")).intValue(), fields, row.get("zoomFilter"), row.getOrDefault("tileFlags", "").toString());
       if (layers.put(layer.id(), layer) != null) throw new IllegalArgumentException("Duplicate output layer " + layer.id());
     }
-    if (layers.size() != 59 || layers.containsKey("contours")) throw new IllegalArgumentException("Invalid RBT contract layer inventory");
+    int version = ((Number)root.getOrDefault("formatVersion", 1)).intValue();
+    int expected = version == 1 ? 59 : version == 2 ? 63 : -1;
+    if (layers.size() != expected || layers.containsKey("contours")) throw new IllegalArgumentException("Invalid RBT contract layer inventory");
   }
 
   public Layer layer(String id) {

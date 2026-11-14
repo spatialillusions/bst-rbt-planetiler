@@ -22,7 +22,7 @@ public final class PrepareDamContext {
   private PrepareDamContext() {}
   public static void main(String[] argv) throws Exception {
     var args=Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom",0).withDefault("maxzoom",0);
-    String sourceGeometryPolicy=args.getString("source_geometry_policy","Source polygon handling: strict or repair","strict");
+    String sourceGeometryPolicy=args.getString("source_geometry_policy","Source polygon handling: strict or repair","repair");
     if(!java.util.Set.of("strict","repair").contains(sourceGeometryPolicy))throw new IllegalArgumentException("Unknown source geometry policy");
     int maximumPartial=args.getInteger("maximum_partial_source_polygons","Finite partial source polygon budget",10000);
     try(var sourceMode=SourcePolygonPolicy.bindMode(sourceGeometryPolicy,maximumPartial)) {
@@ -45,7 +45,7 @@ public final class PrepareDamContext {
     var mappings=new OsmMappings(mappingPath,compatibility);
     long sourceBytes=Files.size(source),sourceTime=Files.getLastModifiedTime(source).toMillis();
     String sourceSha=DamDependencyIndex.sha256(source);
-    var sourceReviews=sourceGeometryPolicy.equals("strict")?SourceGeometryReviews.load(SourceGeometryReviews.CONFIG,sourceSha):Map.<Long,String>of();
+    var sourceReviews=Map.<Long,String>of();
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(sourceReviews);
     String targetSha=input.equals(source)?sourceSha:DamDependencyIndex.sha256(input);
     if(!input.equals(source))validateTargetReceipt(input,sourceSha,targetSha);

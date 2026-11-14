@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "europe-landcover-partial-recovery",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          7423686,
+          17888027,
+          20350558
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/europe-landcover-partials-20261029.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 5932,
+          "sha256": "dd4a30293270c899a16e933cef90d9015b5b4e0c8eb8bcf7ff3627cabe87efd1"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "All three newly observed partial-ring graphs from the full frozen-profile source audit; no review before original geometry comparison."
+    }
+  ]
+}

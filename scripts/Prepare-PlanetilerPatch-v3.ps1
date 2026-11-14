@@ -197,6 +197,7 @@ foreach ($file in $manifest.files) {
     if (com.onthegomap.planetiler.RbtNodeCoordinates.enabled()) return com.onthegomap.planetiler.RbtNodeCoordinates.worldY(encoded);
 '@
     } elseif ($file.path -like '*/OsmReader.java') {
+        $text = Replace-ExactlyOnce $text '      LOGGER.error("Error calling profile.finish", e);' '      throw new IllegalStateException("Fatal profile finalization failure for source " + name, e);'
         $text = Replace-ExactlyOnce $text '      Set<Long> added = new HashSet<>();' "      Set<Long> added = new HashSet<>();`n      boolean duplicateMembers = false;`n      List<LongArrayList> originalMemberRings = new ArrayList<>(relation.members().size());"
         $text = Replace-ExactlyOnce $text '        LongArrayList poly = multipolygonWayGeometries.get(member.ref());' "        LongArrayList poly = multipolygonWayGeometries.get(member.ref());`n        if (RbtSourcePolygonRecovery.enabled() && member.type() == OsmElement.Type.WAY && (poly == null || poly.isEmpty())) throw new IllegalArgumentException(`"Missing way member for source polygon recovery: `" + member.ref());`n        if (member.type() == OsmElement.Type.WAY && poly != null && !poly.isEmpty()) originalMemberRings.add(poly);"
         $text = Replace-ExactlyOnce $text '          if (!added.add(member.ref())) {' "          boolean duplicate = !added.add(member.ref());`n          duplicateMembers |= duplicate;`n          if (duplicate && !RbtImposmSegments.preserveDuplicates()) {"

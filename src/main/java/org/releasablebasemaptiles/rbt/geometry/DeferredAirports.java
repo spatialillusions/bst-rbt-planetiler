@@ -55,8 +55,8 @@ public final class DeferredAirports {
       }
     }
     if ((enabled.contains("runway_line") || enabled.contains("airport_label")) && (row = mappings.row("aeroway_linestring",source)) != null) {
-      var attrs = InfrastructureLayers.normal(row); attrs.put("length_m",(float) OsmMappings.projectedLength(source)); profile.emit("runway_line",source,features,attrs);
-      if (enabled.contains("airport_label") && "runway".equals(string(row,"subclass"))) {
+      var attrs = org.releasablebasemaptiles.rbt.layers.RunwayRules.line(row,source.tags()); if(attrs==null)return; attrs.put("length_m",(float) OsmMappings.projectedLength(source)); profile.emit("runway_line",source,features,attrs);
+      if (enabled.contains("airport_label") && "aeroway".equals(string(row,"class")) && "runway".equals(string(row,"subclass"))) {
         var lookup = new LinkedHashMap<String,Object>(); lookup.put("length_m",attrs.get("length_m")); put(lookup,"surface",nonempty(string(row,"surface")));
         try { store.add("airport_runway",OsmMappings.imposmId(source),lookup,GeoUtils.worldToLatLonCoords(source.line())); }
         catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("Cannot read runway",e); }

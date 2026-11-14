@@ -19,7 +19,11 @@ import org.releasablebasemaptiles.rbt.TabularReader;
 
 /** 026_places city/town/village ranking and polygon island labels. */
 public final class PlaceLayers implements AutoCloseable {
-  public record Nga(String ufi, String designation, Integer display, String nameType, int ordinal, double lon, double lat) {}
+  public record Nga(String ufi, String designation, Integer display, String nameType, int ordinal, double lon, double lat, String conventionalName) {
+    public Nga(String ufi, String designation, Integer display, String nameType, int ordinal, double lon, double lat) {
+      this(ufi,designation,display,nameType,ordinal,lon,lat,null);
+    }
+  }
   public record NaturalEarth(String name, String ascii, int rank, long population, double lon, double lat) {}
   private final Map<String, List<Nga>> variants = new HashMap<>();
   private final Map<String, Nga> preferred = new HashMap<>();
@@ -29,9 +33,8 @@ public final class PlaceLayers implements AutoCloseable {
   static final Set<String> NGA_COLUMNS = Set.of("ufi", "full_nm_nd", "lat_dd", "long_dd", "display", "desig_cd", "name_rank", "nt", "term_dt_f");
   static Nga parseNga(Map<String,Object> row, int ordinal) {
     String display = string(row,"display"), last = display.substring(display.lastIndexOf(',')+1);
-    return new Nga(string(row,"ufi"),string(row,"desig_cd"),last.isEmpty()?null:Integer.valueOf(last),string(row,"nt"),ordinal,Double.parseDouble(string(row,"long_dd")),Double.parseDouble(string(row,"lat_dd")));
+    return new Nga(string(row,"ufi"),string(row,"desig_cd"),last.isEmpty()?null:Integer.valueOf(last),string(row,"nt"),ordinal,Double.parseDouble(string(row,"long_dd")),Double.parseDouble(string(row,"lat_dd")), "C".equals(string(row,"nt")) ? nonempty(string(row,"full_nm_nd")) : null);
   }
-  private static final Set<Long> SECONDARY = Set.of(235857686L,266478791L,1046100133L,2872238032L,26576175L,313764484L,32675806L,26938845L,301351574L,50794342L,4415037938L);
   public static PlaceLayers load(Path nga, Path ne) throws Exception {
     return load(nga,ne,1_000_000);
   }
@@ -113,16 +116,19 @@ public final class PlaceLayers implements AutoCloseable {
   }
   public static Integer capital(long id, String english, String raw, boolean major) {
     if ("Taipei".equals(english)) return null;
-    if (major && id == 60715062L) return 2;
-    if (major && SECONDARY.contains(id)) return 3;
+    Integer override = CartographicPlacePolicy.capital(id, major);
+    if (override != null) return override;
     if ("yes".equals(raw)) return 2;
     if (raw != null && Set.of("2", "3", "5", "6").contains(raw)) return Integer.valueOf(raw);
     return "4".equals(raw) ? 3 : null;
   }
   public static int rank(String kind, String english, String rawCapital, Nga nga, NaturalEarth ne) {
+    return rank(kind, english, rawCapital, nga, ne, null);
+  }
+  public static int rank(String kind, String english, String rawCapital, Nga nga, NaturalEarth ne, Integer capital) {
     int r = ne == null ? -1 : ne.rank(); long population = ne == null ? -1 : ne.population();
     if ("Taipei".equals(english) || r >= 14 || nga != null && nga.designation().equals("PPLC") && r >= 13) return 1;
-    if (r == 13 || nga != null && nga.designation().equals("PPLC") || "yes".equals(rawCapital) || "Brussels".equalsIgnoreCase(english)) return 2;
+    if (r == 13 || nga != null && nga.designation().equals("PPLC") || "yes".equals(rawCapital) || Integer.valueOf(2).equals(capital) || "Brussels".equalsIgnoreCase(english)) return 2;
     if ("3".equals(rawCapital) && r >= 11) return 3;
     if (r == 12 && !"Irvine".equalsIgnoreCase(english)) { if (population >= 3000000) return 2; if (population >= 1500000) return 3; }
     if (r == 12) return 4;
@@ -134,18 +140,26 @@ public final class PlaceLayers implements AutoCloseable {
     if (nga != null && nga.display() != null && nga.display() >= 5) return kind.equals("city") ? 8 : 10;
     return kind.equals("city") ? 8 : kind.equals("town") ? 10 : 12;
   }
+  public static String conventionalName(String osmName, Nga nga) {
+    String conventional = nga == null ? null : nga.conventionalName();
+    return conventional != null && !fold(conventional).equals(fold(osmName)) ? conventional : osmName;
+  }
   public void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, DirectLayers.Emitter emit) {
     var row = mappings.row("city_point", source);
     if (row != null) {
       String kind = string(row, "place"); boolean major = Set.of("city", "town").contains(kind);
-      if (major && source.id() == 12350920517L) return;
+      if (CartographicPlacePolicy.suppress(source.id(), major)) return;
       if (major || Set.of("village", "hamlet", "suburb", "neighbourhood").contains(kind)) {
         var attrs = new LinkedHashMap<String,Object>(); put(attrs, "name", name(row)); attrs.put("class", kind);
         attrs.put("class_rank", switch (kind) { case "city" -> 1; case "town" -> 2; case "village" -> 3; case "suburb" -> 4; case "neighbourhood" -> 5; default -> 6; });
-        put(attrs, "capital", capital(source.id(), string(row, "name_en"), string(row, "capital"), major));
+        Integer capital = capital(source.id(), string(row, "name_en"), string(row, "capital"), major);
+        put(attrs, "capital", capital);
+        put(attrs, "capital_role", Integer.valueOf(2).equals(capital) ? "primary" : Integer.valueOf(1).equals(capital) ? "secondary" : null);
         try {
           var point = source.latLonGeometry().getCoordinate();
-          attrs.put("rank", major ? rank(kind, string(row, "name_en"), string(row, "capital"), matchNga(string(row, "name"), string(row, "name_en"), point.x, point.y), matchNe(string(row, "name"), string(row, "name_en"), point.x, point.y)) : 11);
+          Nga nga = major ? matchNga(string(row, "name"), string(row, "name_en"), point.x, point.y) : null;
+          put(attrs, "name", conventionalName(name(row), nga));
+          attrs.put("rank", major ? rank(kind, string(row, "name_en"), string(row, "capital"), nga, matchNe(string(row, "name"), string(row, "name_en"), point.x, point.y), capital) : 11);
         } catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException(e); }
         emit.emit("place_labels", source, features, attrs);
       }

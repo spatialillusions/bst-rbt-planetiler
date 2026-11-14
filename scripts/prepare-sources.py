@@ -75,7 +75,7 @@ def resolve_member(entry, load, extracted: Path, raw: Path) -> Path:
 
 
 def inspect_vector(path: Path, load, deep: bool):
-    from osgeo import gdal, ogr
+    from osgeo import gdal, ogr, osr
     gdal.UseExceptions()
     ogr.UseExceptions()
     dataset = ogr.Open(str(path), 0)
@@ -95,14 +95,26 @@ def inspect_vector(path: Path, load, deep: bool):
     if len({f["name"].casefold() for f in fields}) != len(fields):
         raise ValueError(f"Ambiguous case-folded field names: {path}")
     spatial = layer.GetSpatialRef()
+    bathymetry = re.fullmatch(r'ne_10m_bathymetry_[a-k]_(200|1000|2000|3000|4000|5000|6000|7000|8000|9000|10000)', (load.get('aux_layer_name') or ''))
+    if bathymetry:
+        for suffix in ('.shp','.shx','.dbf','.prj'):
+            if not path.with_suffix(suffix).is_file():raise ValueError('Incomplete bathymetry sidecars: '+str(path))
+        expected_crs=osr.SpatialReference();expected_crs.ImportFromEPSG(4326)
+        expected_crs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+        if spatial is None or not spatial.IsSame(expected_crs):raise ValueError('Bathymetry CRS must be EPSG:4326')
+        depth_field=next((f['name'] for f in fields if f['name'].casefold()=='depth'),None)
+        if depth_field is None:raise ValueError('Bathymetry depth field missing')
     checked_geometry = 0
     for feature in layer:
+        if bathymetry and feature.GetField(depth_field)!=int(bathymetry.group(1)):raise ValueError('Bathymetry band/depth mismatch')
         geometry = feature.GetGeometryRef()
         if geometry is not None and not geometry.IsEmpty():
+            if bathymetry and ogr.GT_Flatten(geometry.GetGeometryType()) not in (ogr.wkbPolygon,ogr.wkbMultiPolygon):raise ValueError('Bathymetry requires polygon geometry')
             geometry.ExportToWkb()
             checked_geometry += 1
-        if checked_geometry >= 10:
+        if checked_geometry >= 10 and not bathymetry:
             break
+    if bathymetry and checked_geometry!=layer.GetFeatureCount():raise ValueError('Bathymetry has null/empty/unreadable geometry')
     result = {"path": str(repository_relative(path)), "sourceLayer": selected[0], "logicalLayer": load.get("aux_layer_name") or entry_logical_name(load), "featureCount": layer.GetFeatureCount(), "fields": fields, "sampleGeometriesDecoded": checked_geometry, "crs": spatial.ExportToWkt() if spatial else None}
     dataset = None
     if deep and path.suffix.lower() == ".gpkg":

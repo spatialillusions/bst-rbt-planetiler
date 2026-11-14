@@ -1,0 +1,88 @@
+{
+  "kind": "installed-runtime-disdi-semantic-qualification/v1",
+  "sourceArchiveSha256": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+  "baseline": {
+    "path": "D:\\geodata\\Planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg",
+    "sha256": "7cad44cd776e39b5868a861ee3b0d459aecb2ddc2f757d06029712c15f64f242"
+  },
+  "candidateSha256": "267d85b7f8c2fb1585643f684f7221d67dddd0169b9a432d23f29b98f06d892b",
+  "python": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "layers": [
+    {
+      "layer": "MirtaLocations",
+      "features": 831,
+      "schemaEqual": true,
+      "attributeDifferences": 0,
+      "geometryByteDifferences": 0,
+      "normalizedGeometryDifferences": 0,
+      "maximumAreaDelta": 0.0,
+      "maximumRelativeAreaDelta": 0.0,
+      "referenceOrderedSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99",
+      "actualOrderedSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99",
+      "normalizedOrderedSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99"
+    },
+    {
+      "layer": "MirtaLocations_A",
+      "features": 825,
+      "schemaEqual": true,
+      "attributeDifferences": 0,
+      "geometryByteDifferences": 15,
+      "normalizedGeometryDifferences": 0,
+      "maximumAreaDelta": 1.8623991238087e-14,
+      "maximumRelativeAreaDelta": 5.453808396424371e-12,
+      "referenceOrderedSha256": "f305a503a1d09f7acd150221084ba3208dd456f0b0cbb698db91b5d9f67245be",
+      "actualOrderedSha256": "90a5199b06be1005803f5dfce7b2907f84c9e3b6eceadf3c5ecb001e5526a4a9",
+      "normalizedOrderedSha256": "3e36c04e4941ebf2943ff6d99fe094305574dbb7831ec8bf7add58a0c34e5976"
+    }
+  ],
+  "policy": "Compare all ordered FIDs, typed attributes/nulls, schema/CRS and GEOS-normalized WKB. Preserve emitted coordinates and geometry byte order.",
+  "configurationSha256": "066048dee61ab2ce91b35222792a03ea617487afcdfbae9914d6c5a85c5fd62c",
+  "status": "qualified-all-features-canonical-geometry-exact",
+  "normalCli": {
+    "status": "complete-raw-disdi-linear-source-preparation",
+    "elapsedSeconds": 3.289369500009343,
+    "completedUtc": "2026-11-14T11:23:02.229974+00:00",
+    "command": [
+      "python",
+      "-B",
+      "scripts/prepare-disdi-source.py",
+      "--output-directory",
+      "test-data/prepared/adapters/installed-runtime-disdi-pass-20261114T1124",
+      "--work-directory",
+      "test-output/qualification/installed-runtime-disdi-pass-20261114T1124",
+      "--threads",
+      "2",
+      "--maximum-seconds",
+      "180"
+    ],
+    "outputSha256": "b0de875fcdd277cc56777fa5653c055d3911d1f8754e8b95af07115fc95e9199",
+    "outputBytes": 12718080,
+    "verificationSha256": "8ac856221d6d0c2944a678cfed4225248a94902220fbe8fe0ea5162c7e6bf1be",
+    "layerReceipts": [
+      {
+        "layer": "MirtaLocations",
+        "features": 831,
+        "comparison": "exact-wkb",
+        "fingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81",
+        "actualFingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81",
+        "referenceFingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81"
+      },
+      {
+        "layer": "MirtaLocations_A",
+        "features": 825,
+        "comparison": "canonical-geometry",
+        "fingerprintSha256": "3f95a0853e0cbc4cc8606b29cede7a760baf4376f9bef9e8829a182a8f70811f",
+        "actualFingerprintSha256": "41ab37d8fd7f406d3caf6ec81b4dc83e1fc766d116144c69270727c5a5d9fdd8",
+        "referenceFingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb"
+      }
+    ],
+    "javaNormalEntrypoint": "Accepted by both rebuilt primary and ABT RbtSources.verifiedDisdi checks",
+    "tests": {
+      "disdiSource": 4,
+      "parallelVectorAdapters": 3,
+      "damTargets": 4,
+      "independentOsm": 3,
+      "independentFamily": 5
+    }
+  }
+}

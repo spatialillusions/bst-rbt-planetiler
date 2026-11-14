@@ -54,4 +54,8 @@ test('owned archive merge conserves empty coordinates, feature payloads and sour
     assert.deepEqual(Buffer.from(rows[3].tile_data),rowsA[3][3]);
   } finally {db.close();}
   sources.forEach((s,i)=>assert.deepEqual(fs.readFileSync(s.archive),before[i]));
+  const routine=mergeOwnedArchives({...plan,verificationMode:'routine',output:path.join(directory,'routine.mbtiles'),report:path.join(directory,'routine-report.json')});
+  assert.equal(routine.tiles,4);assert.equal(routine.completedSources,2);
+  assert.deepEqual(routine.layerCounts,result.layerCounts);
+  assert.equal(routine.coverage.fullStoredPayloadConservation,false);
 });

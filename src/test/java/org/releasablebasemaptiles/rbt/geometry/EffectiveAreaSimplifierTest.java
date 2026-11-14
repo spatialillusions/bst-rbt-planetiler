@@ -28,7 +28,7 @@ class EffectiveAreaSimplifierTest {
     }
     assertEquals(430,count);
   }
-  @Test void originalMakeValidResultsMatchThroughTheBoundedPersistentWorker() throws Exception {
+  @Test void originalMakeValidResultsPreserveGeometryThroughTheBoundedPersistentWorker() throws Exception {
     Assumptions.assumeTrue(Files.isRegularFile(Path.of(NativePolygonRepair.defaultPython())));
     LandcoverSourceRepair.reset();int calls=0;
     try {
@@ -36,7 +36,10 @@ class EffectiveAreaSimplifierTest {
         Geometry raw=geometry(row,"simplifiedEwkbHex3857"),expected=geometry(row,"madeValidEwkbHex3857");
         if(raw.isValid())continue;
         Geometry actual=LandcoverSourceRepair.makeValid(raw);
-        assertTrue(actual.norm().equalsExact(expected.norm(),1e-7),"Native MakeValid differs for "+row.path("id")+" z"+row.path("zoom"));
+        boolean exact=actual.norm().equalsExact(expected.norm(),1e-7);
+        // GEOS3.15 joins the collinear collapsed-line components emitted by older GEOS.
+        boolean identicalLineCoverage=actual instanceof Lineal && expected instanceof Lineal && actual.equalsTopo(expected);
+        assertTrue(exact || identicalLineCoverage,"Native MakeValid differs for "+row.path("id")+" z"+row.path("zoom"));
         assertEquals(raw.getSRID(),actual.getSRID());calls++;
       }
     } finally {LandcoverSourceRepair.close();}

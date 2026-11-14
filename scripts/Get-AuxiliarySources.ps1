@@ -51,7 +51,10 @@ function Complete-File($Entry, $Destination, $Headers) {
             $zipEntries = @($zip.Entries | ForEach-Object { [ordered]@{ name = $_.FullName; bytes = $_.Length } })
         } finally { $zip.Dispose() }
     }
-    $sha = (Get-FileHash -LiteralPath $Destination -Algorithm SHA256).Hash.ToLowerInvariant()
+    $hashAlgorithm = [Security.Cryptography.SHA256]::Create()
+    $hashStream = [IO.File]::OpenRead($Destination)
+    try { $sha = [BitConverter]::ToString($hashAlgorithm.ComputeHash($hashStream)).Replace('-', '').ToLowerInvariant() }
+    finally { $hashStream.Dispose(); $hashAlgorithm.Dispose() }
     return [ordered]@{
         id = $Entry.id
         status = 'complete'

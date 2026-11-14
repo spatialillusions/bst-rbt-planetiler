@@ -36,7 +36,7 @@ class DamTargetCompletenessTest(unittest.TestCase):
 class DamTargetNativeFilteringTest(unittest.TestCase):
     def test_water_key_multipolygon_holes_cache_and_capacity(self):
         import osmium
-        binary=ROOT/'.tools/geo/Library/bin/osmium.exe'
+        binary=Path(shutil.which('osmium')).with_suffix('.exe')
         with tempfile.TemporaryDirectory(prefix='dam-target-fixture-',dir=ROOT/'test-output') as temporary:
             root=Path(temporary);xml=root/'source.osm';source=root/'source.osm.pbf';output=root/'targets.osm.pbf';work=root/'work'
             coords=[(40,40),(41,40),(41,41),(40,41),(40.2,40.2),(40.4,40.2),(40.4,40.4),(40.2,40.4),(42,42),(42.1,42.1),(-20,-20),(-19,-19)]

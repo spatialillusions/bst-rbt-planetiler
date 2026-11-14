@@ -99,7 +99,9 @@ def main():
             raise ValueError('Recovered supplement bytes differ')
         resource = memory_proof(resource_path)
         verify_recovery_command(resource['command'],ROOT,base,args.config,diagnostic,recovery)
-        osmium = ROOT/'.tools/geo/Library/bin/osmium.exe'
+        osmium = shutil.which('osmium')
+        if not osmium:raise ValueError('Install Osmium and add its directory to PATH')
+        osmium = Path(osmium).with_suffix('.exe')
         # Native extraction receipt ties the rejected bytes to the same frozen
         # parent and geometric selection, rather than trusting an arbitrary PBF.
         original_receipt = base/'extract.memory.json'; native_config = base/'osmium-config.json'

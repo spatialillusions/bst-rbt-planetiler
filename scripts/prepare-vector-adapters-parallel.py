@@ -36,7 +36,7 @@ def write(path, value):
     Path(path).write_text(json.dumps(value, indent=2)+'\n', encoding='utf-8')
 
 
-def fingerprint(path, name):
+def fingerprint(path, name, *, normalize_geometry=False):
     """Streaming identity of FID/order, typed fields/nulls, CRS and exact WKB."""
     from osgeo import ogr
     ogr.UseExceptions()
@@ -61,6 +61,9 @@ def fingerprint(path, name):
             values.append([bool(feature.IsFieldSet(i)), bool(feature.IsFieldNull(i)), value])
         attributes = json.dumps([feature.GetFID(), values], ensure_ascii=True, separators=(',', ':'), allow_nan=False).encode()
         geometry = feature.GetGeometryRef()
+        if geometry is not None and normalize_geometry:
+            geometry = geometry.Normalize()
+            if geometry is None: raise ValueError('Cannot canonicalize adapter geometry')
         raw = geometry.ExportToIsoWkb(ogr.wkbNDR) if geometry is not None else b''
         digest.update(struct.pack('>QQ', len(attributes), len(raw))); digest.update(attributes); digest.update(raw)
         count += 1
@@ -111,8 +114,6 @@ def run_tasks(jobs, work, threads, guard, task_seconds=300):
         specification = work/(job['id']+'.job.json'); write(specification, job)
         started = time.monotonic(); command = [sys.executable, str(Path(__file__).resolve()), '--worker', str(specification)]
         environment = os.environ.copy()
-        environment['GDAL_DATA'] = str(ROOT/'.tools/geo/Library/share/gdal')
-        environment['PROJ_DATA'] = str(ROOT/'.tools/geo/Library/share/proj')
         with (work/(job['id']+'.log')).open('wb') as log:
             process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                        env=environment,

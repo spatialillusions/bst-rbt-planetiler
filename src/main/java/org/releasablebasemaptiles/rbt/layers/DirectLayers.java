@@ -19,6 +19,14 @@ public final class DirectLayers {
 
   public static void process(SourceFeature source, FeatureCollector features, OsmMappings mappings, Set<String> enabled, Emitter emitter) {
     Map<String, Object> row;
+    for (String geometry : new String[]{"point", "line"}) {
+      String layer = "barrier_" + geometry;
+      if (enabled.contains(layer) && (row = mappings.row("barrier_" + (geometry.equals("line") ? "linestring" : "point"), source)) != null) {
+        var attrs = new LinkedHashMap<String,Object>();
+        put(attrs, "subclass", row.get("subclass")); put(attrs, "name", name(row));
+        emitter.emit(layer, source, features, attrs);
+      }
+    }
     if ((enabled.contains("stadium_polygon") || enabled.contains("stadium_label")) && (row = mappings.row("builtup_area", source)) != null && Set.of("stadium", "sports_centre").contains(string(row, "subclass"))) {
       var attrs = InfrastructureLayers.normal(row); put(attrs, "name", name(row)); attrs.put("area", (float) OsmMappings.projectedArea(source));
       emitter.emit("stadium_polygon", source, features, attrs); emitter.emit("stadium_label", source, features, attrs);

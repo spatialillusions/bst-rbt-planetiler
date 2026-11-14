@@ -12,7 +12,7 @@ import org.releasablebasemaptiles.rbt.TabularReader;
 
 /** Bounded-page-cache equivalent of PlaceLayers' regional NGA name lookup. */
 public final class NgaPlaceIndex implements AutoCloseable {
-  public static final String VERSION = "1";
+  public static final String VERSION = "2-abt-2.2.0-bgn";
   private final Path path;
   private final ConcurrentLinkedQueue<Reader> readers = new ConcurrentLinkedQueue<>();
   private volatile boolean closed;
@@ -44,7 +44,7 @@ public final class NgaPlaceIndex implements AutoCloseable {
     Reader(Path path) throws Exception {
       connection=readOnly(path);
       variants=connection.prepareStatement("SELECT ufi,lon,lat,ordinal FROM variants WHERE name=? AND lon BETWEEN ? AND ? AND lat BETWEEN ? AND ?");
-      preferred=connection.prepareStatement("SELECT ufi,designation,display,nt,ordinal,lon,lat FROM preferred WHERE ufi=?");
+      preferred=connection.prepareStatement("SELECT ufi,designation,display,nt,ordinal,lon,lat,bgn_name FROM preferred WHERE ufi=?");
     }
     @Override public void close() throws Exception { connection.close(); }
   }
@@ -66,7 +66,7 @@ public final class NgaPlaceIndex implements AutoCloseable {
       try (var rows=reader.preferred.executeQuery()) {
         if (!rows.next()) return null;
         int display=rows.getInt(3);Integer nullableDisplay=rows.wasNull()?null:display;
-        return new PlaceLayers.Nga(rows.getString(1),rows.getString(2),nullableDisplay,rows.getString(4),rows.getInt(5),rows.getDouble(6),rows.getDouble(7));
+        return new PlaceLayers.Nga(rows.getString(1),rows.getString(2),nullableDisplay,rows.getString(4),rows.getInt(5),rows.getDouble(6),rows.getDouble(7),rows.getString(8));
       }
     } catch (Exception e) { throw new IllegalStateException("NGA place index lookup failed",e); }
   }
@@ -76,10 +76,10 @@ public final class NgaPlaceIndex implements AutoCloseable {
     try (var connection=DriverManager.getConnection("jdbc:sqlite:"+destination.toAbsolutePath());var sql=connection.createStatement()) {
       sql.execute("PRAGMA journal_mode=OFF");sql.execute("PRAGMA synchronous=OFF");sql.execute("PRAGMA temp_store=FILE");sql.execute("PRAGMA cache_size=-65536");
       sql.execute("CREATE TABLE variants(name TEXT NOT NULL,lon REAL NOT NULL,lat REAL NOT NULL,ordinal INTEGER NOT NULL,ufi TEXT NOT NULL)");
-      sql.execute("CREATE TABLE preferred(ufi TEXT PRIMARY KEY,designation TEXT NOT NULL,display INTEGER,nt TEXT NOT NULL,ordinal INTEGER NOT NULL,lon REAL NOT NULL,lat REAL NOT NULL,preference INTEGER NOT NULL) WITHOUT ROWID");
+      sql.execute("CREATE TABLE preferred(ufi TEXT PRIMARY KEY,designation TEXT NOT NULL,display INTEGER,nt TEXT NOT NULL,ordinal INTEGER NOT NULL,lon REAL NOT NULL,lat REAL NOT NULL,preference INTEGER NOT NULL,bgn_name TEXT) WITHOUT ROWID");
       sql.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL) WITHOUT ROWID");
       connection.setAutoCommit(false);
-      try (var variant=connection.prepareStatement("INSERT INTO variants VALUES(?,?,?,?,?)");var preferred=connection.prepareStatement("INSERT INTO preferred VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(ufi) DO UPDATE SET designation=excluded.designation,display=excluded.display,nt=excluded.nt,ordinal=excluded.ordinal,lon=excluded.lon,lat=excluded.lat,preference=excluded.preference WHERE excluded.preference<preferred.preference")) {
+      try (var variant=connection.prepareStatement("INSERT INTO variants VALUES(?,?,?,?,?)");var preferred=connection.prepareStatement("INSERT INTO preferred VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(ufi) DO UPDATE SET designation=excluded.designation,display=excluded.display,nt=excluded.nt,ordinal=excluded.ordinal,lon=excluded.lon,lat=excluded.lat,preference=excluded.preference,bgn_name=excluded.bgn_name WHERE excluded.preference<preferred.preference")) {
         int[] ordinal={0};
         long count=TabularReader.read(source,'\t',PlaceLayers.NGA_COLUMNS,row -> {
           if (ordinal[0]==Integer.MAX_VALUE) throw new IllegalArgumentException("NGA ordinal exceeds integer range");
@@ -90,7 +90,7 @@ public final class NgaPlaceIndex implements AutoCloseable {
               variant.setString(1,PlaceLayers.fold(string(row,"full_nm_nd")));variant.setDouble(2,entry.lon());variant.setDouble(3,entry.lat());variant.setInt(4,entry.ordinal());variant.setString(5,entry.ufi());variant.addBatch();
             }
             if ("1".equals(string(row,"name_rank")) && java.util.Set.of("C","N").contains(entry.nameType())) {
-              preferred.setString(1,entry.ufi());preferred.setString(2,entry.designation());preferred.setObject(3,entry.display());preferred.setString(4,entry.nameType());preferred.setInt(5,entry.ordinal());preferred.setDouble(6,entry.lon());preferred.setDouble(7,entry.lat());preferred.setInt(8,PlaceLayers.preference(entry));preferred.addBatch();
+              preferred.setString(1,entry.ufi());preferred.setString(2,entry.designation());preferred.setObject(3,entry.display());preferred.setString(4,entry.nameType());preferred.setInt(5,entry.ordinal());preferred.setDouble(6,entry.lon());preferred.setDouble(7,entry.lat());preferred.setInt(8,PlaceLayers.preference(entry));preferred.setString(9,entry.conventionalName());preferred.addBatch();
             }
             if (ordinal[0]%10000==0) { variant.executeBatch();preferred.executeBatch();connection.commit(); }
             if (ordinal[0]%250000==0) System.out.println("NGA index rows: "+ordinal[0]);

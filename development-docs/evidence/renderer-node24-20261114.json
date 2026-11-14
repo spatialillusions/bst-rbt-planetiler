@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "controls": 4,
+  "node": "v24.22.1",
+  "node_abi": "137",
+  "cases": [
+    {
+      "id": "identical-inputs",
+      "exit_code": 0,
+      "status": "rendered-for-cartographic-review",
+      "changed_pixels": [
+        0
+      ],
+      "error": null
+    },
+    {
+      "id": "changed-input",
+      "exit_code": 0,
+      "status": "rendered-for-cartographic-review",
+      "changed_pixels": [
+        455
+      ],
+      "error": null
+    },
+    {
+      "id": "read-budget",
+      "exit_code": 1,
+      "status": "failed",
+      "changed_pixels": [],
+      "error": "Error: Tile read budget exceeded"
+    },
+    {
+      "id": "missing-glyphs",
+      "exit_code": 1,
+      "status": "failed",
+      "changed_pixels": [],
+      "error": "Error: ENOENT: no such file or directory, scandir 'D:\\geodata\\Temp\\bst-rbt-planetiler\\node24-renderer-controls\\missing-fonts'"
+    }
+  ],
+  "renderer": {
+    "name": "MapLibre GL Native",
+    "version": "6.4.1",
+    "node": "v24.22.1",
+    "node_abi": "137",
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "addon_sha256": "10d8dac40b4792a64c06741b575931ac185819211698cb4bfb64c47343f93502"
+  },
+  "scope": "Actual synthetic MVT, real local glyph and sprite render readiness; full ABT2.2 regional comparison pending."
+}

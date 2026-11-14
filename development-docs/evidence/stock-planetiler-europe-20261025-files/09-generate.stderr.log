@@ -1,4 +1,0 @@
-WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-WARNING: sun.misc.Unsafe::invokeCleaner has been called by org.geotools.util.NIOUtilities (file:/D:/GitHub/bst-rbt-planetiler/.tools/planetiler/planetiler-d88cf89.jar)
-WARNING: Please consider reporting this to the maintainers of class org.geotools.util.NIOUtilities
-WARNING: sun.misc.Unsafe::invokeCleaner will be removed in a future release

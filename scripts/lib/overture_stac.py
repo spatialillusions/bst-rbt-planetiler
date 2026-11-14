@@ -29,7 +29,7 @@ def select_objects(root: Path, catalog, bounds):
     cache = root / "test-data/prepared/overture-stac" / release
     collection = cached_json(base_url, cache / "collection.json")
     links = [urljoin(base_url, link["href"]) for link in collection["links"] if link["rel"] == "item"]
-    entries = [entry for entry in catalog["entries"] if entry["format"] == "geoparquet"]
+    entries = [entry for entry in catalog["entries"] if entry["format"] == "geoparquet" and entry.get("product","buildings/building") == "buildings/building"]
     expected = {unquote(entry["url"]): entry for entry in entries}
     if len(links) != len(entries):
         raise ValueError("Pinned catalog/STAC object counts differ")

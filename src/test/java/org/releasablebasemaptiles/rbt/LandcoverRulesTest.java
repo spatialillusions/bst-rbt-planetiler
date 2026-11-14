@@ -18,6 +18,8 @@ class LandcoverRulesTest {
     assertNull(LandcoverLayers.attributes(Map.of("subclass", "tree"), 1e8));
     assertTrue(LandcoverLayers.eligibleAt("sand", 4)); assertFalse(LandcoverLayers.eligibleAt("bog", 5));
     assertTrue(LandcoverLayers.eligibleAt("bog", 6)); assertFalse(LandcoverLayers.eligibleAt("wood", 6));
-    assertTrue(LandcoverLayers.eligibleAt("wood", 7)); assertFalse(LandcoverLayers.eligibleAt("grass", 9));
+    assertTrue(LandcoverLayers.eligibleAt("wood", 7)); assertFalse(LandcoverLayers.eligibleAt("grass", 6)); assertTrue(LandcoverLayers.eligibleAt("grass", 7));
+    assertTrue(LandcoverLayers.eligibleAt("farmland", 7)); assertTrue(LandcoverLayers.eligibleAt("scrub", 7));
+    assertNotNull(LandcoverLayers.attributes(Map.of("subclass", "shingle"), 1e8));
   }
 }

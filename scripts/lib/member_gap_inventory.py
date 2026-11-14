@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 import math
 import re
+import sys
 
 MAX_RELATIONS=100
 MAX_MEMBERS=10000
@@ -105,7 +106,7 @@ def original_missing_ways(native,log,requested,found):
 def verify_recovery_command(command,root,base,config,diagnostic,recovery):
     """Bind successful supervisor proof to an explicitly supported diagnostic."""
     expected={'--base-work':Path(base).resolve(),'--config':Path(config).resolve(),'--work-directory':Path(diagnostic).resolve()}
-    if (len(command)!=8 or Path(command[0]).resolve()!=(root/'.tools/geo/python.exe').resolve()
+    if (len(command)!=8 or Path(command[0]).resolve()!=Path(sys.executable).resolve()
         or {command[index]:Path(command[index+1]).resolve() for index in range(2,8,2)}!=expected):
         raise ValueError('Recovery memory receipt belongs to a different command/input')
     script=Path(command[1]).resolve()

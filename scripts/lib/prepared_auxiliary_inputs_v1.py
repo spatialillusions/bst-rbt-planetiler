@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 DEFAULTS = {
+    'abt220_auxiliary': 'test-data/prepared/adapters/abt220/prepared.json',
     'natural_earth_10m': 'test-data/prepared/adapters/natural_earth_10m/selected.source.json',
     'disdi': 'test-data/prepared/adapters/disdi/selected.source.json',
     'ne_physical_centerlines': 'test-data/prepared/adapters/ne_physical_centerlines/selected.source.json',
@@ -38,7 +39,7 @@ def identity(path):
 def describe(context, configuration):
     context = Path(context)
     baseline = read(configuration['prepared_auxiliary_baseline']['path'])
-    if baseline.get('schema') != 'bst.rbt.prepared-auxiliary-baseline/v1':
+    if baseline.get('schema') != 'bst.rbt.prepared-auxiliary-baseline/v2':
         raise ValueError('Authoritative prepared baseline schema required')
     groups = baseline['groups']
     by_id = {row['id']: row for row in groups}

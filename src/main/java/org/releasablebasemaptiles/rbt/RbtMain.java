@@ -19,28 +19,12 @@ public final class RbtMain {
     return args.getInteger("geometry_native_max_vertices", "Maximum vertices per native geometry request",
       args.getInteger("max_cluster_vertices", "Maximum union input vertices", 2_000_000));
   }
-  /** Verify immutable source bytes once, retaining exact parent/type/id/message scopes. */
-  static Map<Long,String> sourceReviewsForInput(com.fasterxml.jackson.databind.JsonNode config,
-    Object provenanceSha, java.util.concurrent.Callable<String> actualSha) throws Exception {
-    var allowed = new LinkedHashMap<Long,String>();
-    String verifiedSha = null;
-    for (var exception : config.path("exceptions")) {
-      if (exception.path("inputSha256").asText().equals(provenanceSha) &&
-          "osm".equals(exception.path("source").asText()) && "relation".equals(exception.path("type").asText())) {
-        if (verifiedSha == null) verifiedSha = actualSha.call();
-        if (!exception.path("inputSha256").asText().equals(verifiedSha))
-          throw new IllegalArgumentException("Input changed since diagnosed source exception");
-        allowed.put(exception.path("id").asLong(), exception.path("errorContains").asText());
-      }
-    }
-    return allowed;
-  }
   public static void main(String[] argv) throws Exception {
     Instant started = Instant.now();
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     Arguments args = Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom", 0).withDefault("maxzoom", 13)
       .withDefault("tile_format", "mvt");
-    String sourceGeometryPolicy=args.getString("source_geometry_policy","Source polygon handling: strict or repair","strict");
+    String sourceGeometryPolicy=args.getString("source_geometry_policy","Source polygon handling: strict or repair","repair");
     if(!Set.of("strict","repair").contains(sourceGeometryPolicy))throw new IllegalArgumentException("Unknown source geometry policy");
     int maximumUnusable=args.getInteger("maximum_unusable_source_polygons","Finite complete-source omission budget",10000);
     int maximumPartial=args.getInteger("maximum_partial_source_polygons","Finite partial source polygon budget",10000);
@@ -135,14 +119,9 @@ public final class RbtMain {
     profile.setOutputZoomRange(args.getInteger("minzoom","Minimum output zoom",0),args.getInteger("maxzoom","Maximum output zoom",13));
     profile.setPointOrder(args.getString("point_order","Point ordering: tippecanoe or planetiler","tippecanoe"));
     profile.setLineOrder(args.getString("line_order","Line ordering: tippecanoe or planetiler","tippecanoe"));
-    Path sourceExceptionFile = Path.of("config/source-geometry-exceptions.json");
-    if (sourceGeometryPolicy.equals("strict") && readOsm && Files.isRegularFile(Path.of(input + ".source.json")) && Files.isRegularFile(sourceExceptionFile)) {
-      var provenance = new ObjectMapper().readValue(Path.of(input + ".source.json").toFile(), Map.class);
-      var exceptionConfig = new ObjectMapper().readTree(sourceExceptionFile.toFile());
-      var allowed = sourceReviewsForInput(exceptionConfig, provenance.get("sha256"), () -> sha256(input));
-      profile.setSourceExceptions(allowed);
-      com.onthegomap.planetiler.RbtMultipolygonAudit.configure(allowed);
-    }
+    // Production outcomes are classified by geometry, never by PBF hash or feature ID.
+    profile.setSourceExceptions(Map.of());
+    com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     if (!fixtureMode && enabled.contains("place_labels")) {
       var source = RbtSources.ngaSource("populated_places",args.getString("region","Prepared regional source name","stockholm"));
       args = args.withDefault("nga_places_path",source.data().toString()).withDefault("nga_places_manifest",source.manifest().toString());
@@ -276,9 +255,9 @@ public final class RbtMain {
     manifest.put("sourceGeometryPolicyMode",sourceGeometryPolicy);
     manifest.put("partialSourceGeometryPolicy",sourceGeometryPolicy.equals("repair")?
       "Preserve reference-qualified Imposm geometry with complete source-reference checks and a conserved typed outcome journal; no per-input relation-ID reviews. Reference and full archive qualification remain required.":
-      "Preserve upstream partial geometry; reject development publication until every partial ring has input-hash-scoped review. This is not parity acceptance.");
+      "Strict mode rejects unclassified partial geometry without input-hash or feature-ID waivers.");
     manifest.put("deferredGeometry", profile.deferredDiagnostics());
-    manifest.put("sourceExceptionConfigSha256", sha256(sourceExceptionFile));
+    manifest.put("sourceExceptionPolicy", "generic-geometry-no-id-review/v2");
     manifest.put("geometryDiagnostics", new java.util.TreeMap<>(planetiler.stats().dataErrors()));
     manifest.put("javaVersion", System.getProperty("java.version")); manifest.put("maximumHeapBytes", Runtime.getRuntime().maxMemory());
     manifest.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));

@@ -39,9 +39,9 @@ export function createContract(schemaRoot = path.join(root, 'vendor/rbt-schema')
     upstream: { prepare: 'scripts/overture/shard.sh', tile: 'scripts/overture/tile.sh' },
   });
   layers.sort((a, b) => a.id.localeCompare(b.id));
-  if (layers.length !== 59 || new Set(layers.map(l => l.id)).size !== 59) throw new Error('Expected 59 unique non-contour layers');
+  if (layers.length !== 63 || new Set(layers.map(l => l.id)).size !== 63) throw new Error('Expected 63 unique non-contour layers');
   return {
-    formatVersion: 1, upstreamCommit: provenance.commit, excludedLayers: ['contours'],
+    formatVersion: 2, schemaVersion: "2.1.0", abtVersion: "2.2.0", upstreamCommit: provenance.commit, excludedLayers: ['contours'],
     tileFormat: 'mvt', archive: 'mbtiles', projection: 'EPSG:3857', minzoom: 0, maxzoom: 13,
     precision: { observedReferenceExtent: Object.fromEntries(Array.from({ length: 14 }, (_, z) => [String(z), z === 13 ? 16384 : 4096])), sampleCount: 51 },
     layers,

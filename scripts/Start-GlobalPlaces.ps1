@@ -18,6 +18,6 @@ $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')
 $log = "$logs/global-places-$stamp.log"
 $errors = "$logs/global-places-$stamp.errors.log"
 $arguments = @("`"$PSScriptRoot/prepare-global-places.py`"")
-$process = Start-Process -FilePath "$rbtRepoRoot/.tools/geo/python.exe" -ArgumentList $arguments -WorkingDirectory $rbtRepoRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $errors
+$process = Start-Process -FilePath $env:RBT_PYTHON -ArgumentList $arguments -WorkingDirectory $rbtRepoRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $errors
 [ordered]@{ pid=$process.Id; startedUtc=[DateTime]::UtcNow.ToString('o'); log=$log; errors=$errors } | ConvertTo-Json | Set-Content -LiteralPath $record -Encoding UTF8
 Write-Output "Started global place/island preparation: PID $($process.Id)"

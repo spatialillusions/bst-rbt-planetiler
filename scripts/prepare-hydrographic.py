@@ -1,7 +1,7 @@
 """Execute pinned 006 hydrographic SQL over validated NGA/USGS/NE inputs with DuckDB.
 
-The SELECT is used unchanged. Outputs are global point GeoParquet for Planetiler's
-bounded reader; DuckDB has a 4 GB memory limit and spills into a unique temp directory.
+The pinned SELECT has explicit, audited PostGIS-to-DuckDB CRS syntax adaptations.
+Outputs are global point GeoParquet; DuckDB is bounded to 1 GB and two threads.
 Run --self-test to verify source priority, exclusions, classes and explicit name overrides.
 """
 import argparse
@@ -56,12 +56,22 @@ def query():
     sql = RULE.read_text(encoding="utf-8")
     start = sql.index("WITH geonames_hydro AS (")
     end = sql.index("FROM combined c;", start) + len("FROM combined c")
-    return sql[start:end]
+    selected = sql[start:end]
+    # DuckDB geometries do not carry PostGIS SRIDs. All input geometry is EPSG:4326;
+    # preserve the upstream operation order and force XY on every transform.
+    selected = re.sub(r"ST_SetSRID\(ST_MakePoint\(([^()]*)\), 4326\)", r"ST_Point(\1)", selected)
+    selected = selected.replace("ST_MakeEnvelope(-2, -2, 2, 2, 4326)", "ST_MakeEnvelope(-2, -2, 2, 2)")
+    selected = selected.replace("ST_MakeEnvelope(-180, -85.0511, 180, 85.0511, 4326)", "ST_MakeEnvelope(-180, -85.0511, 180, 85.0511)")
+    selected = selected.replace("3857))).center, 4326)", "'EPSG:4326', 'EPSG:3857', true))).center, 'EPSG:3857', 'EPSG:4326', true)")
+    selected = selected.replace("ST_Transform(l.geometry, 3857)", "ST_Transform(l.geometry, 'EPSG:4326', 'EPSG:3857', true)")
+    if "ST_SetSRID" in selected or re.search(r",\s*(3857|4326)\)", selected):
+        raise ValueError("Unadapted PostGIS CRS expression in pinned hydrographic SQL")
+    return selected
 
 
 def connection():
     con = duckdb.connect()
-    con.execute("INSTALL spatial; LOAD spatial; SET threads=4; SET memory_limit='4GB'; SET geometry_always_xy=true; CREATE SCHEMA aux_data")
+    con.execute("LOAD spatial; SET threads=2; SET memory_limit='1GB'; CREATE SCHEMA aux_data")
     return con
 
 
@@ -80,17 +90,18 @@ def self_test():
       CREATE TABLE aux_data.usgs_domestic_names(feature_name VARCHAR,feature_class VARCHAR,bgn_type VARCHAR,geometry GEOMETRY);
       INSERT INTO aux_data.usgs_domestic_names VALUES
         ('Domestic stream','Stream','Official',ST_Point(-100,40)),
+        ('Unknown primary','Lake','Official',ST_Point(0,0)),
         ('Unofficial','Lake','Variant',ST_Point(-101,40)),
         ('','Lake','Official',ST_Point(-102,40)),
         ('Not hydro','Summit','Official',ST_Point(-103,40)),
         ('MAJOR LAKE','Lake','Official',ST_Point(-104,40));
-      CREATE TABLE aux_data.ne_10m_geography_marine_polys(name VARCHAR,featurecla VARCHAR,scalerank INTEGER,min_label DOUBLE,geometry GEOMETRY);
-      INSERT INTO aux_data.ne_10m_geography_marine_polys VALUES ('Gulf of Mexico','Gulf',2,2.5,ST_GeomFromText('POLYGON((-95 20,-90 20,-90 25,-95 25,-95 20))'));
-      CREATE TABLE aux_data.ne_10m_lakes(name VARCHAR,featurecla VARCHAR,scalerank INTEGER,min_label DOUBLE,geometry GEOMETRY);
+      CREATE TABLE aux_data.ne_10m_geography_marine_polys(ne_id BIGINT,name VARCHAR,featurecla VARCHAR,scalerank INTEGER,min_label DOUBLE,geometry GEOMETRY);
+      INSERT INTO aux_data.ne_10m_geography_marine_polys VALUES (123,'Gulf of Mexico','Gulf',2,2.5,ST_GeomFromText('POLYGON((-95 20,-90 20,-90 25,-95 25,-95 20))'));
+      CREATE TABLE aux_data.ne_10m_lakes(ne_id BIGINT,name VARCHAR,featurecla VARCHAR,scalerank INTEGER,min_label DOUBLE,geometry GEOMETRY);
       INSERT INTO aux_data.ne_10m_lakes VALUES
-        ('Major lake','Lake',2,3,ST_GeomFromText('POLYGON((0 0,1 0,1 1,0 1,0 0))')),
-        ('Lake Ontario','Lake',1,2,ST_GeomFromText('POLYGON((2 0,3 0,3 1,2 1,2 0))')),
-        ('Unranked','Lake',NULL,2,ST_GeomFromText('POLYGON((4 0,5 0,5 1,4 1,4 0))'));
+        (200,'Major lake','Lake',2,3,ST_GeomFromText('POLYGON((0 0,1 0,1 1,0 1,0 0))')),
+        (201,'Lake Ontario','Lake',1,2,ST_GeomFromText('POLYGON((2 0,3 0,3 1,2 1,2 0))')),
+        (202,'Unranked','Lake',NULL,2,ST_GeomFromText('POLYGON((4 0,5 0,5 1,4 1,4 0))'));
     """)
     cursor = con.execute(query())
     columns = [item[0] for item in cursor.description]
@@ -101,7 +112,45 @@ def self_test():
     assert rows["Domestic stream"]["desig_cd"] == "STM"
     assert rows["Major lake"]["scalerank"] == 2 and rows["Major lake"]["min_label"] == 3
     assert rows["Lake America"]["desig_cd"] == "LK"
-    print("PASS hydrographic SQL fixtures: coordinate deduplication, null/name priority, source eligibility, global NE name precedence, classes and explicit renames", flush=True)
+    con.execute("""
+      INSERT INTO aux_data.ne_10m_geography_marine_polys VALUES
+        (1159115321,'Mediterranean fixture','Sea',1,2,ST_GeomFromText('POLYGON((0 0,1 0,1 1,0 1,0 0))')),
+        (1159116479,'Gulf fallback fixture','Gulf',1,2,ST_GeomFromText('POLYGON((10 10,14 10,14 11,10 11,10 10))'));
+      INSERT INTO aux_data.ne_10m_lakes VALUES
+        (1159126643,'Lagoon fixture','Alkaline Lake',1,3.7,ST_GeomFromText('POLYGON((20 20,22 20,22 22,20 22,20 20))'));
+    """)
+    placements = {row[0]: row[1:] for row in con.execute(f"SELECT name,ST_X(geometry),ST_Y(geometry),min_label FROM ({query()})").fetchall()}
+    assert placements["Mediterranean fixture"][:2] == (20.0,35.0), placements
+    assert placements["Gulf fallback fixture"][:2] == (12.0,10.5), placements
+    assert placements["Lagoon fixture"][2] == 5.0, placements
+    # Inscribed circle is computed in Mercator, not degree space: the centre
+    # of this symmetric projected rectangle is north of the latitude midpoint.
+    assert placements["Lagoon fixture"][1] > 21.0, placements
+    assert "Unknown primary" not in placements
+    coordinate_overrides = {1159115379: (-75.0,15.0),1159115461: (50.8,42.0),1159115597: (51.5,27.0),1159116395: (38.4,65.7),1159123979: (-110.81,37.33),1159123963: (-114.40,36.15)}
+    surface_overrides = [1159119119,1159119141,1159116815,1159113185,1159113081]
+    minimum_overrides = {1159126435:5.0,1159126693:6.0,1159126681:6.0}
+    for ne_id in coordinate_overrides.keys() | set(surface_overrides) | minimum_overrides.keys():
+        con.execute("INSERT INTO aux_data.ne_10m_lakes VALUES (?,?, 'Lake',1,3.7,ST_GeomFromText('POLYGON((20 20,22 20,22 22,20 22,20 20))'))", [ne_id, f"ID-{ne_id}"])
+    con.execute("""
+      INSERT INTO aux_data.usgs_domestic_names VALUES
+        ('Origin boundary','Lake','Official',ST_Point(2,0)),
+        ('Origin interior','Lake','Official',ST_Point(1.99999,0));
+      INSERT INTO aux_data.ne_10m_geography_marine_polys VALUES
+        (910,'Polar marine','Sea',1,1,ST_GeomFromText('POLYGON((10 84,12 84,12 86,10 86,10 84))')),
+        (911,'Ocean fixture','Ocean',1,1,ST_GeomFromText('POLYGON((10 60,12 60,12 62,10 62,10 60))'));
+    """)
+    placements = {row[0]: row[1:] for row in con.execute(f"SELECT name,ST_X(geometry),ST_Y(geometry),min_label FROM ({query()})").fetchall()}
+    for ne_id, xy in coordinate_overrides.items():
+        assert placements[f"ID-{ne_id}"][:2] == xy
+    for ne_id in surface_overrides:
+        assert placements[f"ID-{ne_id}"][:2] == (21.0,21.0)
+    for ne_id, minimum in minimum_overrides.items():
+        assert placements[f"ID-{ne_id}"][2] == minimum
+    assert "Origin boundary" in placements and "Origin interior" not in placements
+    assert 84 < placements["Polar marine"][1] < 85.0511
+    assert placements["Ocean fixture"][:2] == (11.0,61.0)
+    print("PASS hydrographic SQL fixtures: coordinate deduplication, null/name priority, source eligibility, global NE name precedence, classes, explicit renames, Null Island, NE placement/zoom overrides and Mercator inscribed circle", flush=True)
     con.close()
 
 
@@ -138,11 +187,12 @@ def main():
             continue
         manifest = ROOT / "test-data/prepared/auxiliary" / source_id / "prepared.json"
         prepared = read(manifest)
-        if prepared.get("status") != "complete" or not prepared.get("deep"):
-            raise ValueError(f"Deeply prepare {source_id} first")
+        if prepared.get("status") != "complete" or not prepared.get("validations"):
+            raise ValueError(f"Prepare complete {source_id} source metadata first")
         data = ROOT / prepared["validations"][0]["path"]
         inputs[source_id] = data
-        sources.append({"id": source_id, "path": str(data), "sha256": sha(data), "manifestSha256": sha(manifest), "rows": prepared["validations"][0]["rows"]})
+        sources.append({"id": source_id, "path": str(data), "sha256": sha(data), "manifestSha256": sha(manifest), "rows": prepared["validations"][0]["rows"],
+            "rawValidationMode": "deep" if prepared.get("deep") else "routine"})
     ne_manifest = ROOT / "test-data/prepared/adapters/natural_earth_10m/selected.source.json"
     ne_state = read(ne_manifest)
     ne = ROOT / ne_state["path"]

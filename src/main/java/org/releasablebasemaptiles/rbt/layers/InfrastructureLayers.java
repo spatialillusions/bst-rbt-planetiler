@@ -20,13 +20,13 @@ public final class InfrastructureLayers {
     return attrs;
   }
   public static Map<String, Object> powerline(Map<String, Object> row, Map<String, Object> tags) {
-    String type = string(row, "subclass");
-    if (!POWER.contains(type) && !Set.of(STATES).contains(type)) return null;
+    String type = LifecycleRules.subject(string(row, "class"), string(row, "subclass"), tags, "power", "line");
+    String state = LifecycleRules.type(string(row, "class"), string(row, "subclass"), tags, "power");
+    if (!POWER.contains(type) || LifecycleRules.future(state)) return null;
     if (row.get("cable_overhead_category") != null && Set.of("ferry", "mooring").contains(string(row, "cable_overhead_category")) || "ferry".equals(string(row, "cable_submarine_category"))) return null;
-    var attrs = normal(row); String state = Set.of(STATES).contains(type) ? type : null;
-    if (state == null) for (String candidate : STATES) if (trimmed(string(tags, candidate + ":power")) != null) { state = candidate; break; }
-    if (state == null) for (String candidate : new String[]{"disused", "abandoned", "demolished", "razed", "removed"}) if (trimmed(string(row, candidate)) != null) { state = candidate; break; }
-    attrs.put("lifecycle_type", state == null ? "intact" : state);
+    var attrs = normal(row);
+    attrs.put("subclass", type); attrs.put("lifecycle_type", state);
+    if (string(row, "class") != null && string(row, "class").endsWith(":power")) attrs.put("class", "power");
     if ("cable_submarine".equals(string(row, "seamark_type"))) attrs.put("location", "underwater");
     return attrs;
   }

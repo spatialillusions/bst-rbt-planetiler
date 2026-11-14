@@ -25,6 +25,16 @@ class RbtSourcesTest {
     }
     var changed=new LinkedHashMap<>(state);changed.put("rawMembers",51);json.writeValue(receipt.toFile(),changed);assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt));
     changed=new LinkedHashMap<>(state);changed.put("layers",List.of(Map.of("layer","MirtaLocations","features",831,"fingerprintSha256","0".repeat(64)),rows.get(1)));json.writeValue(receipt.toFile(),changed);assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt));
+    var normalized=new ArrayList<Map<String,Object>>();
+    for(var row:lock.path("layers"))normalized.add(new LinkedHashMap<>(Map.of("layer",row.path("layer").asText(),"features",row.path("features").asLong(),
+      "comparison","canonical-geometry","fingerprintSha256",row.path("normalizedFingerprintSha256").asText(),
+      "referenceFingerprintSha256",row.path("fingerprintSha256").asText(),"actualFingerprintSha256","a".repeat(64))));
+    var canonicalState=new LinkedHashMap<>(state);canonicalState.put("layers",normalized);json.writeValue(receipt.toFile(),canonicalState);
+    assertEquals(data,RbtSources.verifiedDisdi(data,receipt));
+    for(String key:List.of("fingerprintSha256","referenceFingerprintSha256","actualFingerprintSha256","comparison")) {
+      var original=normalized.get(0).put(key,"changed");json.writeValue(receipt.toFile(),canonicalState);
+      assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt),key);normalized.get(0).put(key,original);
+    }
     json.writeValue(receipt.toFile(),state);Files.writeString(data,"changed raw data");assertThrows(IllegalArgumentException.class,()->RbtSources.verifiedDisdi(data,receipt));
   }
   @TempDir Path directory;

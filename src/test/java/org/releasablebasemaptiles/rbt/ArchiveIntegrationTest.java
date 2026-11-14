@@ -28,7 +28,7 @@ class ArchiveIntegrationTest {
 
   @Test void unknownBadSourceGeometryRejectsTheBuildEvenWhenOtherFeaturesSucceed() throws Exception {
     Path output = temporary.resolve("bad-source.mbtiles");
-    assertThrows(IllegalStateException.class, () -> RbtMain.main(new String[]{"--osm-path=src/test/resources/fixtures/reserves-with-invalid-source.osm.pbf", "--output=" + output,
+    assertThrows(IllegalStateException.class, () -> RbtMain.main(new String[]{"--osm-path=src/test/resources/fixtures/reserves-with-invalid-source.osm.pbf", "--output=" + output, "--source-geometry-policy=strict",
       "--layers=park_polygon", "--threads=2", "--minzoom=9", "--tmpdir=" + temporary.resolve("bad-work"), "--bounds=17.4,58.7,18.9,59.8"}));
     var manifest = new com.fasterxml.jackson.databind.ObjectMapper().readTree(Path.of(output + ".build.json").toFile());
     assertEquals("rejected-processing-failures", manifest.path("status").asText());

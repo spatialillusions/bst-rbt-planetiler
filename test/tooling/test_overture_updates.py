@@ -123,11 +123,16 @@ class OvertureUpdatesTests(unittest.TestCase):
 
     def test_real_http_download_and_offline_repeat(self):
         plan=self.plan()
-        with self.server() as calls:result=updates.synchronize(plan,self.store,max_download_gib=.01)
+        with self.server() as calls,patch.object(updates,'parquet_hash',side_effect=AssertionError('Transfer SHA must be reused')):
+            result=updates.synchronize(plan,self.store,max_download_gib=.01)
         self.assertEqual([{'offset':0,'ifMatch':'"fixture"'}],calls)
         self.assertEqual(len(PAYLOAD),result['downloadedBytes'])
         with patch.object(updates,'urlopen',side_effect=AssertionError('offline network')):
             updates.synchronize(plan,self.store,offline=True)
+
+    def test_unknown_validation_mode_rejected_before_loading_plan(self):
+        with self.assertRaisesRegex(ValueError,'mode'):
+            updates.synchronize(self.root/'unused.json',self.store,validation_mode='typo')
 
     def test_interrupted_transfer_resumes_exact_range_and_etag(self):
         plan=self.plan()

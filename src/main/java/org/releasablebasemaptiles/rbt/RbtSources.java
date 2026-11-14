@@ -40,6 +40,27 @@ public final class RbtSources {
   }
   public static List<Map<String,Object>> register(Planetiler builder, Set<String> enabled, Arguments args,LayerContract contract) throws Exception {
     var inputs = new java.util.ArrayList<Map<String,Object>>();
+    if(enabled.stream().anyMatch(Set.of("landcover_small_polygon","bathymetry_polygon","builtup_polygon")::contains)) {
+      Path manifest=Path.of(args.getString("abt220_auxiliary_manifest","Verified fresh ABT2.2 prepared geometry receipt", "test-data/prepared/adapters/abt220/prepared.json"));
+      var prepared=new ObjectMapper().readTree(manifest.toFile());
+      if(!"bst.abt220.prepared/v1".equals(prepared.path("schema").asText()) || !"complete".equals(prepared.path("status").asText()) ||
+        !"9f1f2a3e90176be19f5b8acc398a1123bb140654".equals(prepared.path("upstream_commit").asText()))
+        throw new IllegalArgumentException("Fresh release-pinned ABT2.2 auxiliary receipt required");
+      var found=new java.util.HashSet<String>();
+      for(var item:prepared.path("outputs")) {
+        String id=item.path("layer").asText();
+        if(!Set.of("landcover_small_polygon","bathymetry_polygon","builtup_polygon").contains(id) || !found.add(id))
+          throw new IllegalArgumentException("Unexpected or duplicate ABT2.2 auxiliary layer");
+        if(!enabled.contains(id))continue;
+        Path data=Path.of(item.path("path").asText());
+        if(Files.size(data)!=item.path("bytes").asLong() || !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(data).equals(item.path("sha256").asText()))
+          throw new IllegalArgumentException("Prepared ABT2.2 geometry identity differs: "+id);
+        builder.addGeoPackageSource("abt220_"+id,data,null);
+        inputs.add(describe("abt220_"+id,data,manifest));
+      }
+      if(!found.equals(Set.of("landcover_small_polygon","bathymetry_polygon","builtup_polygon")))
+        throw new IllegalArgumentException("Complete ABT2.2 auxiliary layer inventory required");
+    }
     if (enabled.stream().anyMatch(Set.of("us_military_installations_polygon", "us_military_installations_label")::contains)) {
       String override=args.getString("disdi_path","Optional verified versioned DISDI adapter","");
       Path manifest=override.isEmpty()?Path.of("test-data/prepared/adapters/disdi/selected.source.json"):Path.of(args.getString("disdi_manifest","Versioned DISDI adapter receipt",null));
@@ -126,8 +147,21 @@ public final class RbtSources {
       if(!lock.path("rawArchiveSha256").asText().equals(state.path("sourceSha256").asText())||
         !lock.path("gdalVersion").asText().equals(state.path("gdalVersion").asText())||
         lock.path("expectedMembers").asInt()!=state.path("rawMembers").asInt()||!configSha.equals(state.path("configurationSha256").asText()))throw new IllegalArgumentException("Raw DISDI source/runtime/member identity differs");
-      var expected=new java.util.HashMap<String,String>();for(var row:lock.path("layers"))expected.put(row.path("layer").asText(),row.path("fingerprintSha256").asText());
-      for(var row:state.path("layers"))if(!java.util.Objects.equals(expected.get(row.path("layer").asText()),row.path("fingerprintSha256").asText()))throw new IllegalArgumentException("Raw DISDI ordered source fingerprint differs");
+      var expected=new java.util.HashMap<String,com.fasterxml.jackson.databind.JsonNode>();
+      for(var row:lock.path("layers"))expected.put(row.path("layer").asText(),row);
+      for(var row:state.path("layers")) {
+        var reference=expected.get(row.path("layer").asText());
+        String comparison=row.path("comparison").asText("exact-wkb");
+        if(reference==null)throw new IllegalArgumentException("Unknown raw DISDI layer fingerprint");
+        String fingerprint=reference.path("fingerprintSha256").asText();
+        if(comparison.equals("canonical-geometry")) {
+          if(!fingerprint.equals(row.path("referenceFingerprintSha256").asText()) ||
+            !row.path("actualFingerprintSha256").asText().matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Raw DISDI canonical comparison lacks its original ordered reference");
+          fingerprint=reference.path("normalizedFingerprintSha256").asText();
+          if(!fingerprint.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Raw DISDI canonical reference is absent");
+        } else if(!comparison.equals("exact-wkb"))throw new IllegalArgumentException("Unknown raw DISDI fingerprint comparison");
+        if(!fingerprint.equals(row.path("fingerprintSha256").asText()))throw new IllegalArgumentException("Raw DISDI ordered source fingerprint differs");
+      }
       var mapper=new ObjectMapper().configure(com.fasterxml.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS,true);
       @SuppressWarnings("unchecked") var signature=mapper.treeToValue(state.path("signature"),Map.class);
       String signatureSha=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(mapper.writeValueAsBytes(signature)));

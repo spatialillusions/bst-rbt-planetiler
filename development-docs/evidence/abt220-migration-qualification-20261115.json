@@ -1,0 +1,53 @@
+{
+  "schema": "bst.abt220.public-qualification-summary/v1",
+  "status": "qualified-bounded-comparison-with-documented-differences",
+  "upstream_release": "2.2.0",
+  "upstream_commit": "9f1f2a3e90176be19f5b8acc398a1123bb140654",
+  "completed_utc": "2026-11-14T23:11:32.429012+00:00",
+  "scope": {
+    "regions": [
+      "stockholm",
+      "washington"
+    ],
+    "matched_main_pairs": 30,
+    "selected_supplemental_pairs": 8,
+    "source_sql_scripts_per_region": 36,
+    "export_layers_per_region": 63,
+    "centre_tiles": 6,
+    "renderer_errors": 0,
+    "reference_schema_errors": 0,
+    "candidate_schema_errors": 0,
+    "targeted_positive_cases": [
+      "grain storage",
+      "Arlanda airport",
+      "Baltic200m bathymetry",
+      "Arlington military/cemetery"
+    ]
+  },
+  "reference_transport_correction": "Omit unset properties and synthetic top-level FIDs while preserving feature order, exact geometry and non-null typed fields.",
+  "documented_differences": [
+    {
+      "kind": "upstream-undefined-NGA-ties",
+      "details": "Three equal-priority NGA name pairs share identical coordinates. Upstream DISTINCT ON orders only by geometry and priority, leaving the winning name unspecified."
+    },
+    {
+      "kind": "subpixel-road-pairing-ambiguity",
+      "details": "16 Washingtonz8 geometry-only diagnostic pairs collapse distinct roads onto two-vertex paths no longer than0.375pixels. This diagnostic does not establish source identity. All paired road attributes agree atz11/z13."
+    },
+    {
+      "kind": "tile-representation-and-quantization",
+      "details": "Polygon coalescing, line segmentation, clipping and quarter-grid precision produce feature-count and subpixel raster differences. Matched visual review found no cartographic regression in the selected views."
+    }
+  ],
+  "global_processing": {
+    "status": "held-awaiting-explicit-user-approval",
+    "execution_authorized": false,
+    "scope": "All global RBT-derived input/building/family preparation and global controller execution"
+  },
+  "canonical_qualification": {
+    "path": "D:\\geodata\\Planetiler\\history\\abt220-comparison-20261114-v1\\qualified.json",
+    "bytes": 15261,
+    "sha256": "1af284b6b11a82f58cd5460f227301887c1ec69fc3e68b7f9e33757f59017a3e"
+  },
+  "canonical_publication": "D:\\geodata\\Planetiler\\history\\abt220-comparison-20261114-v1\\publication.json"
+}

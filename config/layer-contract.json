@@ -1,6 +1,8 @@
 {
-  "formatVersion": 1,
-  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748",
+  "formatVersion": 2,
+  "schemaVersion": "2.1.0",
+  "abtVersion": "2.2.0",
+  "upstreamCommit": "9f1f2a3e90176be19f5b8acc398a1123bb140654",
   "excludedLayers": [
     "contours"
   ],
@@ -236,7 +238,7 @@
     {
       "id": "airport_label",
       "geometry": "point",
-      "minzoom": 8,
+      "minzoom": 7,
       "maxzoom": 13,
       "attributes": [
         {
@@ -332,6 +334,78 @@
       }
     },
     {
+      "id": "barrier_line",
+      "geometry": "linestring",
+      "minzoom": 13,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": "OSM barrier=* value"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms",
+      "upstream": {
+        "export": "export/barrier_line.json",
+        "sql": "carto_sql/034_barrier.sql"
+      }
+    },
+    {
+      "id": "barrier_point",
+      "geometry": "point",
+      "minzoom": 13,
+      "maxzoom": 13,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": "OSM barrier=* value"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--drop-rate=1",
+      "upstream": {
+        "export": "export/barrier_point.json",
+        "sql": "carto_sql/034_barrier.sql"
+      }
+    },
+    {
+      "id": "bathymetry_polygon",
+      "geometry": "polygon",
+      "minzoom": 0,
+      "maxzoom": 8,
+      "attributes": [
+        {
+          "name": "depth",
+          "type": "int",
+          "description": "Top of the band in metres below sea level: 200, 1000, 2000, … 10000"
+        },
+        {
+          "name": "depth_max",
+          "type": "int",
+          "description": "Bottom of the band in metres below sea level; null for the deepest (10000 m) band"
+        }
+      ],
+      "zoomFilter": null,
+      "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound --no-feature-limit --no-tile-size-limit",
+      "upstream": {
+        "export": "export/bathymetry_polygon.json",
+        "sql": "carto_sql/035_bathymetry.sql"
+      }
+    },
+    {
       "id": "building_polygon",
       "geometry": "polygon",
       "minzoom": 11,
@@ -419,12 +493,12 @@
           [
             "<=",
             "$zoom",
-            8
+            6
           ],
           [
             "==",
             "class",
-            "ne"
+            "overture"
           ]
         ],
         [
@@ -432,7 +506,7 @@
           [
             ">=",
             "$zoom",
-            8
+            7
           ],
           [
             "==",
@@ -1050,10 +1124,56 @@
     {
       "id": "inland_water_intermittent_polygon",
       "geometry": "polygon",
-      "minzoom": 8,
+      "minzoom": 5,
       "maxzoom": 13,
       "attributes": [],
-      "zoomFilter": null,
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            5
+          ],
+          [
+            "==",
+            "z_level",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            6
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ]
+        ],
+        [
+          ">=",
+          "$zoom",
+          8
+        ]
+      ],
       "tileFlags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound",
       "upstream": {
         "export": "export/inland_water_intermittent_polygon.json",
@@ -1402,6 +1522,84 @@
       "upstream": {
         "export": "export/landcover_polygon.json",
         "sql": "carto_sql/009_land_cover.sql"
+      }
+    },
+    {
+      "id": "landcover_small_polygon",
+      "geometry": "polygon",
+      "minzoom": 0,
+      "maxzoom": 9,
+      "attributes": [
+        {
+          "name": "subclass",
+          "type": "string",
+          "description": "forest, grass, crop, barren, shrub or ice"
+        },
+        {
+          "name": "z_level",
+          "type": "int",
+          "description": "Zoom level this generalization is for (4-7); z0-z3 show level 4, z8-z9 level 7"
+        }
+      ],
+      "zoomFilter": [
+        "any",
+        [
+          "all",
+          [
+            "<=",
+            "$zoom",
+            4
+          ],
+          [
+            "==",
+            "z_level",
+            4
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            5
+          ],
+          [
+            "==",
+            "z_level",
+            5
+          ]
+        ],
+        [
+          "all",
+          [
+            "==",
+            "$zoom",
+            6
+          ],
+          [
+            "==",
+            "z_level",
+            6
+          ]
+        ],
+        [
+          "all",
+          [
+            ">=",
+            "$zoom",
+            7
+          ],
+          [
+            "==",
+            "z_level",
+            7
+          ]
+        ]
+      ],
+      "tileFlags": "--simplify-only-low-zooms --detect-shared-borders --no-tiny-polygon-reduction-at-maximum-zoom",
+      "upstream": {
+        "export": "export/landcover_small_polygon.json",
+        "sql": "carto_sql/009a_land_cover_small.sql"
       }
     },
     {
@@ -1759,7 +1957,12 @@
         {
           "name": "capital",
           "type": "int",
-          "description": ""
+          "description": "Capital level: 2=primary national capital, 1=secondary national capital (countries with several, e.g. South Africa), 3/5/6=state, provincial, or regional capital; absent if not a capital"
+        },
+        {
+          "name": "capital_role",
+          "type": "string",
+          "description": "primary (capital=2) or secondary (capital=1) for national capitals; absent otherwise"
         },
         {
           "name": "name",
@@ -2045,7 +2248,7 @@
     {
       "id": "powerline_line",
       "geometry": "linestring",
-      "minzoom": 9,
+      "minzoom": 8,
       "maxzoom": 13,
       "attributes": [
         {
@@ -2066,7 +2269,7 @@
         {
           "name": "lifecycle_type",
           "type": "string",
-          "description": "intact, construction, proposed, disused, abandoned, demolished, razed, or removed"
+          "description": "intact, construction, disused, abandoned, destroyed, demolished, razed, or removed"
         }
       ],
       "zoomFilter": null,
@@ -2181,7 +2384,7 @@
     {
       "id": "rail_line",
       "geometry": "linestring",
-      "minzoom": 8,
+      "minzoom": 7,
       "maxzoom": 13,
       "attributes": [
         {
@@ -2566,6 +2769,11 @@
           "name": "class",
           "type": "string",
           "description": ""
+        },
+        {
+          "name": "lifecycle_type",
+          "type": "string",
+          "description": "intact, construction, disused, abandoned, destroyed, demolished, razed, or removed"
         },
         {
           "name": "subclass",

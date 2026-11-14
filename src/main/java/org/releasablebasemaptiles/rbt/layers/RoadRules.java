@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 /** Per-row rules translated from 003_road.sql. Geographic USA lookup is supplied by the caller. */
 public final class RoadRules {
   private RoadRules() {}
-  private static final Set<String> ALLOWED = Set.of("demolished", "abandoned", "bridleway", "bus_guideway", "corridor", "cycleway", "footway", "living_street", "motorway", "motorway_link", "path", "pedestrian", "primary", "primary_link", "raceway", "residential", "road", "secondary", "secondary_link", "service", "steps", "tertiary", "tertiary_link", "track", "trunk", "trunk_link", "unclassified", "");
+  private static final Set<String> ALLOWED = Set.of("bridleway", "bus_guideway", "corridor", "cycleway", "footway", "living_street", "motorway", "motorway_link", "path", "pedestrian", "primary", "primary_link", "raceway", "residential", "road", "secondary", "secondary_link", "service", "steps", "tertiary", "tertiary_link", "track", "trunk", "trunk_link", "unclassified", "");
   private static final Set<String> LIFECYCLE = Set.of("construction", "proposed", "planned", "destroyed", "demolished", "razed", "removed", "disused", "abandoned");
   private static final Pattern PAVED = Pattern.compile("asphalt|asphal|asfalt|tarmac|concrete|cement|cobblestone|sett|paving_stone|brick|block|metal|steel|wood|boardwalk|chipseal|tiles|flagstone|bitum|interlock|paver|tartan|unhewn_cobblestone|pebblestone|\\bpaved\\b|tar.*road");
   private static final Pattern UNPAVED = Pattern.compile("unpaved|dirt|gravel|sand|earth|mud|grass|ground|clay|soil|compacted|fine_gravel|ice|snow|shell|rock|stone");
@@ -20,14 +20,14 @@ public final class RoadRules {
     if (bool(row, "is_area")) return null;
     String original = string(row, "subclass");
     if (original == null) return null;
-    original = original.toLowerCase(Locale.ROOT);
-    String subclass = switch (original) {
-      case "construction", "proposed", "planned" -> fallback(trimmed(string(row, original)), "road").toLowerCase(Locale.ROOT);
-      case "destroyed", "demolished", "razed", "removed" -> fallback(trimmed(string(tags, original + ":highway")), "road").toLowerCase(Locale.ROOT);
+    String lifecycle = LifecycleRules.type(string(row, "class"), original, tags, "highway");
+    if (LifecycleRules.future(lifecycle)) return null;
+    String subject = LifecycleRules.subject(string(row, "class"), original, tags, "highway", "road").toLowerCase(Locale.ROOT);
+    String subclass = switch (subject) {
       case "motoway" -> "motorway";
       case "minor" -> "tertiary";
       case "livingstreet" -> "living_street";
-      default -> original;
+      default -> subject;
     };
     if (!ALLOWED.contains(subclass)) return null;
     Map<String, Object> result = new LinkedHashMap<>();
@@ -40,10 +40,6 @@ public final class RoadRules {
       : nonempty(string(tags, "destroyed:tunnel")) != null ? "tunnel" : null;
     put(result, "brunnel", brunnel);
     put(result, "brunnel_name", fallback(trimmed(string(row, "bridge_name")), trimmed(string(row, "tunnel_name"))));
-    String lifecycle = LIFECYCLE.contains(original) ? original : "intact";
-    if (lifecycle.equals("intact")) for (String state : new String[]{"destroyed", "demolished", "razed", "removed"}) {
-      if (nonempty(string(tags, state + ":highway")) != null || nonempty(string(tags, state)) != null) { lifecycle = state; break; }
-    }
     result.put("lifecycle_type", lifecycle);
     String surface = trimmed(string(row, "surface"));
     result.put("surface", surface == null ? "paved_unknown" : PAVED.matcher(surface.toLowerCase(Locale.ROOT)).find() ? "paved" : UNPAVED.matcher(surface.toLowerCase(Locale.ROOT)).find() ? "unpaved" : "unknown");

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class ContractTest {
   @Test void includesAllNonContourLayersAndEffectiveRoadThresholds() throws Exception {
     var contract = new LayerContract(Path.of("config/layer-contract.json"));
-    assertEquals(59, contract.layers().size());
+    assertEquals(63, contract.layers().size());
     var road = contract.layer("road_line");
     assertFalse(road.visible(Map.of("subclass", "motorway"), 4));
     assertTrue(road.visible(Map.of("subclass", "motorway"), 6));

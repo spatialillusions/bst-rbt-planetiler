@@ -110,7 +110,7 @@ def main():
     catalog = load(catalog_file)
     if args.region == 'global':
         bounds = [-180, -90, 180, 90]
-        entries = sorted([e for e in catalog['entries'] if e['format'] == 'geoparquet'], key=lambda e: e['id'])
+        entries = sorted([e for e in catalog['entries'] if e['format'] == 'geoparquet' and e.get('product','buildings/building') == 'buildings/building'], key=lambda e: e['id'])
     else:
         area = next(a for a in load(ROOT / 'config/osm-extracts.json')['extracts'] if a['id'] == args.region)
         bounds = area['processingBounds']

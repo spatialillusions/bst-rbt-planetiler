@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
+  "engines": { "node": ">=24" },
   "scripts": {
     "test": "node --test test/tooling/*.test.mjs",
+    "renderer:qualify": "node scripts/qualify-renderer.mjs",
+    "renderer:compare": "node scripts/render-abt-comparison.mjs",
     "contract:check": "node scripts/generate-contract.mjs --check",
     "inspect:reference": "node scripts/inspect-mbtiles.mjs --mbtiles test-data/tileserver-gl/data/RBT.mbtiles --output test-output/reference-inspection/full-zoom-inspection.json"
   },

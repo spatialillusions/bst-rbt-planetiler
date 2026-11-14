@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "upstream": {
+    "abtRepository": "https://github.com/ReleasableBasemapTiles/abt",
+    "abtCommit": "7117cab284c90e975eacc3908c583587b3024748",
+    "imposmRepository": "https://github.com/omniscale/imposm3",
+    "imposmCommit": "3d25f252a2d7627e1a2600b281c46cc8ec183698"
+  },
+  "cases": [
+    {
+      "id": "europe-landcover-source-recovery",
+      "scope": "imposm-assembly",
+      "contextScope": "complete-relation-dependencies",
+      "compatibility": "upstream",
+      "comparison": {
+        "kind": "relation-geometry-and-diagnostics",
+        "relationIds": [
+          5725666,
+          19171255,
+          19171256,
+          19171261,
+          19352343,
+          19372517,
+          19553033,
+          20129721,
+          20177899,
+          21294355
+        ],
+        "expectedResult": "unresolved-original-oracle-required"
+      },
+      "inputs": [
+        {
+          "id": "osm",
+          "kind": "osm-pbf",
+          "source": "src/test/resources/fixtures/europe-landcover-recovery-20261029.osm.pbf",
+          "staged": "inputs/osm/fixture.osm.pbf",
+          "bytes": 4521,
+          "sha256": "7b61cfd8fbe71489a09e144732e546523d8532db2db48bd4be4180cb93978c7c"
+        }
+      ],
+      "auxiliaryInputs": [],
+      "expectedChecks": [
+        "complete-osm-member-graph",
+        "original-imposm-assembly",
+        "planetiler-assembly",
+        "compare-raw-geometry-and-diagnostics"
+      ],
+      "notes": "Exact Europe landcover input source failures; original normal import and cartographic SQL required before any review."
+    }
+  ]
+}

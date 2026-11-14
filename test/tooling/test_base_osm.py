@@ -33,7 +33,7 @@ class BaseOsmFiltering(unittest.TestCase):
             command=[sys.executable,str(ROOT/'scripts/prepare-base-osm.py'),'--input',str(source),'--output',str(output),'--work-directory',str(work),'--maximum-output-gib','.01','--maximum-context-gib','.01','--reserve-free-gib','0','--source-catalog',str(catalog)]
             def run(extra=[]):return subprocess.run(command+extra,cwd=ROOT,env=environment,capture_output=True,timeout=50,creationflags=subprocess.CREATE_NO_WINDOW)
             first=run();self.assertEqual(0,first.returncode,first.stdout.decode()+first.stderr.decode())
-            state=json.loads(Path(str(output)+'.source.json').read_text(encoding='utf-8'));self.assertEqual('complete',state['status']);self.assertEqual(59,len(state['sourceSelection']['completeLayers']))
+            state=json.loads(Path(str(output)+'.source.json').read_text(encoding='utf-8'));self.assertEqual('complete',state['status']);self.assertEqual(63,len(state['sourceSelection']['completeLayers']))
             self.assertEqual(19,state['fileInfo']['data']['count']['nodes']);self.assertEqual(6,state['fileInfo']['data']['count']['ways'])
             self.assertEqual(1,state['waterwayRelationReferences']['requiredWayMembers']);self.assertEqual(0,state['waterwayRelationReferences']['missingRequiredWayMembers'])
             class Inspect(osmium.SimpleHandler):

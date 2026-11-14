@@ -1,0 +1,96 @@
+"""Routine planning and archive identities through maintained producer entrypoints."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts'))
+from lib import regional_rbt_recipe_v1 as recipe
+from lib.rbt_scope_v1 import REGIONAL_LIMITS
+spec=importlib.util.spec_from_file_location('routine_leaf',ROOT/'scripts/regional-rbt-v2.py')
+leaf=importlib.util.module_from_spec(spec);spec.loader.exec_module(leaf)
+
+
+class RoutineArchiveTests(unittest.TestCase):
+    def test_bounded_heap_and_native_worker_options_reach_all_families(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.configuration(Path(directory))
+            config.update(heap_mib=4096, geometry_native_workers=1)
+            contract = json.loads((ROOT/'config/layer-contract.json').read_text())
+            result = recipe.create(config, contract)
+            generated = [step for step in result['steps'] if step['id'].endswith('-generate')]
+            self.assertEqual(len(generated), 4)
+            for step in generated:
+                self.assertIn('-Xmx4096m', step['argv'])
+                self.assertIn('--geometry-native-workers=1', step['argv'])
+            self.assertEqual(result['verification_mode'], 'routine')
+
+    def test_invalid_heap_and_native_worker_options_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            contract = json.loads((ROOT/'config/layer-contract.json').read_text())
+            cases = [('heap_mib', True), ('heap_mib', 0),
+                     ('heap_mib', REGIONAL_LIMITS['memory_mib']),
+                     ('geometry_native_workers', False), ('geometry_native_workers', 0),
+                     ('geometry_native_workers', 9)]
+            for key, value in cases:
+                with self.subTest(key=key, value=value):
+                    config = self.configuration(Path(directory))
+                    config[key] = value
+                    with self.assertRaises(ValueError):
+                        recipe.create(config, contract)
+
+    def configuration(self,root):
+        def pin(name,sha='a'*64):return dict(path=str(root/name),size=10,sha256=sha)
+        profiles={name:pin(name+'.jar') for name in recipe.FAMILIES}
+        return dict(schema='bst.rbt.regional-recipe-config/v1',abt_release='2.2.0',run_id='routine-fixture',
+            repository=str(ROOT),configuration_file=str(root/'config.json'),
+            node_root_base=str(root/'nodes'),generated_owner_directory=str(root/'generated'),generated_root_base=str(root/'generated'),
+            geometry_python=sys.executable,worker_threads=2,
+            tools={**{name:pin(name) for name in ('python','java','node')},'sdk':pin('sdk.jar',recipe.SDK_SHA)},
+            profiles=profiles,qualified_profiles={name:row['sha256'] for name,row in profiles.items()},
+            native_boundary_observer=pin('observer.py',recipe.OBSERVER_SHA),native_receipt_policy=pin('policy.py',recipe.RECEIPT_POLICY_SHA),
+            prepared_auxiliary_baseline=pin('baseline.json'),source_pins=[],limits=dict(REGIONAL_LIMITS),
+            auxiliary={key:str(root/key) for key in ('disdi-path','disdi-manifest','nga-places-path','nga-places-manifest','nga-places-index','hydrographic-path','abt220-auxiliary-manifest')})
+
+    def test_default_and_explicit_deep_plan_from_normal_cli(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);config=self.configuration(root)
+            for mode in ('routine','deep'):
+                if mode=='deep':config['verification_mode']=mode
+                source=root/'config.json';source.write_text(json.dumps(config))
+                output=root/(mode+'.json')
+                subprocess.run([sys.executable,'-B',str(ROOT/'scripts/regional-rbt-v2.py'),'plan','--configuration',str(source),'--output',str(output)],check=True,capture_output=True)
+                result=json.loads(output.read_text())
+                self.assertEqual(result['verification_mode'],mode)
+                self.assertEqual(len(result['steps']),19)
+                for step in result['steps']:
+                    if step['id'].endswith('-qa'):
+                        self.assertEqual(step['argv'][step['argv'].index('--mode')+1],mode)
+                    if step['id'].endswith('-generate'):
+                        self.assertIn('-XX:ActiveProcessorCount=2',step['argv'])
+                self.assertEqual(len(result['outputs']),1 if mode=='routine' else 2)
+
+    def test_invalid_mode_and_legacy_default(self):
+        self.assertEqual(leaf.verification_mode({}),'deep')
+        with tempfile.TemporaryDirectory() as directory:
+            config=self.configuration(Path(directory));config['verification_mode']='partial'
+            contract=json.loads((ROOT/'config/layer-contract.json').read_text())
+            with self.assertRaises(ValueError):recipe.create(config,contract)
+
+    def test_routine_identity_avoids_archive_hash_and_rejects_coverage_substitution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive=Path(directory)/'output.mbtiles';archive.write_bytes(b'fixture')
+            with patch.object(leaf,'hashed',side_effect=AssertionError('Full archive hash')):
+                self.assertEqual(leaf.archive_identity(archive,{'verification_mode':'routine'}),leaf.stamp(archive))
+            report=Path(directory)/'qa.json'
+            report.write_text(json.dumps(dict(status='pass',errors=0,archiveBytes=archive.stat().st_size,layers={},verificationMode='deep')))
+            with self.assertRaises(ValueError):leaf.qa(report,archive,[],mode='routine')
+
+
+if __name__=='__main__':unittest.main()

@@ -31,15 +31,22 @@ class ParallelFinishRendererTest {
   }
  }
  @Test void spooledRenderingPreservesEveryCommandCarrierGroupAndOrder() throws Exception {
+  String previous=System.getProperty("rbt.finish_render_memory_mib");
+  try {for(int mib:new int[]{0,64}){System.setProperty("rbt.finish_render_memory_mib",Integer.toString(mib));checkTransport();}}
+  finally{if(previous==null)System.clearProperty("rbt.finish_render_memory_mib");else System.setProperty("rbt.finish_render_memory_mib",previous);}
+ }
+ private void checkTransport() throws Exception {
   var config=PlanetilerConfig.defaults();var stats=Stats.inMemory();var collectors=new FeatureCollector.Factory(config,stats);
   var serial=new ArrayList<String>();try(var renderer=new FeatureRenderer(config,r->serial.add(signature(r)),stats)){inputs(collectors,renderer);}
   var parallel=new ArrayList<String>();long caller=Thread.currentThread().threadId();
+  Path directory=Path.of("test-output/finish-render-tests/"+UUID.randomUUID());
   try(var target=new FeatureRenderer(config,r->{assertEquals(caller,Thread.currentThread().threadId());parallel.add(signature(r));},stats);
-      var renderer=new ParallelFinishRenderer(target,4,1_000_000,Path.of("test-output/finish-render-tests/"+UUID.randomUUID()))) {
+      var renderer=new ParallelFinishRenderer(target,4,1_000_000,directory)) {
    // SDK tile-map iteration across different coordinates is unspecified. The
    // archive contract preserves complete records and feature order within each tile.
    inputs(collectors,renderer);renderer.drain();assertEquals(byTile(serial),byTile(parallel));assertFalse(parallel.isEmpty());
    var d=(Map<?,?>)renderer.diagnostics().get("workers");assertTrue((int)d.get("peakActiveWorkers")>1);assertEquals(d.get("submitted"),d.get("completed"));
-  }
+   assertEquals(0L,renderer.diagnostics().get("reservedMemoryBytes"));
+  } finally {java.nio.file.Files.deleteIfExists(directory);}
  }
 }

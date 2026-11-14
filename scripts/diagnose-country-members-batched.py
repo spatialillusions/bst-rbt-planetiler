@@ -53,7 +53,7 @@ def main():
         import osmium
         runtime=Path(osmium.__file__).parent
         paths += sorted(runtime.rglob('*.py'))+sorted(runtime.glob('*.pyd'))+sorted(runtime.glob('*.so'))
-        if os.name=='nt':paths += [ROOT/'scripts/lib/windows_job.py',ROOT/'scripts/lib/windows_large_job.py',ROOT/'scripts/run-windows-memory-bounded.py',ROOT/'config/geo-environment-win-64.lock',Path(sys.executable).parent/'python312.dll']
+        if os.name=='nt':paths += [ROOT/'scripts/lib/windows_job.py',ROOT/'scripts/lib/windows_large_job.py',ROOT/'scripts/run-windows-memory-bounded.py',ROOT/'config/geo-environment-win-64.lock',Path(sys.base_prefix)/f'python{sys.version_info.major}{sys.version_info.minor}.dll']
         pins={str(path):sha(path) for path in paths}
         initial=source.stat();parent_initial=parent.stat()
         def host_available():

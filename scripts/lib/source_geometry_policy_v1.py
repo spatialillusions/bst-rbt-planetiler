@@ -25,6 +25,12 @@ def verify(build,archive,input_sha256,profile_sha256):
     if build.get('failureExamples')!=[]:
         raise ValueError('Missing/nonempty unexpected processing diagnostics')
     policy=build.get('sourceGeometryPolicy',{})
+    if policy.get('osmAuditRequired') is False:
+        if (policy != {'policy': 'repair', 'osmAuditRequired': False}
+                or build.get('osmPbfSourceRead') is not False
+                or build.get('partialSourceGeometryAudit') != []):
+            raise ValueError('Explicit clean non-OSM source policy required')
+        return None
     if policy.get('policy')!='repair':
         if build.get('partialSourceGeometryAudit')!=[]:
             raise ValueError('Legacy source geometry has missing/nonempty partial diagnostics')

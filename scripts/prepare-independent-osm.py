@@ -88,8 +88,9 @@ def main():
         capacity={'checkedUtc':now(),'freeBytes':shutil.disk_usage(work).free,'maximumOutputBytes':maximum,'contextAndSortBytes':2*context,'reservedFreeBytes':int(args.reserve_free_gib*1024**3),'additionalReservedBytes':int(args.additional_reserved_gib*1024**3),'pendingCatalogBytes':pending_bytes,'requiredBytes':maximum+2*context+reserve+pending_bytes}
         write(work/'capacity.json',capacity)
         if capacity['freeBytes']<capacity['requiredBytes']:raise RuntimeError('Independent-source capacity preflight failed')
-        osmium=ROOT/'.tools/geo/Library/bin/osmium.exe' if os.name=='nt' else shutil.which('osmium')
+        osmium=shutil.which('osmium')
         if not osmium or not Path(osmium).is_file():raise ValueError('Initialize the pinned Osmium toolchain')
+        if os.name=='nt':osmium=str(Path(osmium).with_suffix('.exe'))
         staging=work/'family.partial.osm.pbf';started=now()
         if staging.exists():staging.rename(staging.with_name(staging.name+'.abandoned-'+uuid.uuid4().hex))
         expressions=work/'filters.txt';expressions.write_text('\n'.join(recipe['filters'])+'\n',encoding='utf-8')

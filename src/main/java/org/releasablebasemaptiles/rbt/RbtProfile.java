@@ -27,6 +27,7 @@ public final class RbtProfile implements Profile {
   // unit, expressed in Planetiler's 256-pixel tile coordinates.
   public static final double SIMPLIFICATION_PIXELS=256d/4096;
   public static final Set<String> IMPLEMENTED = Set.of(
+    "landcover_small_polygon", "bathymetry_polygon", "barrier_point", "barrier_line",
     "building_polygon", "builtup_polygon", "cemetery_label", "cemetery_polygon",
     "culvert_point", "energy_label", "energy_polygon", "ferry_line",
     "glacier_polygon", "grain_point", "grain_polygon", "inland_water_intermittent_polygon",
@@ -266,7 +267,7 @@ public final class RbtProfile implements Profile {
           var latLon = com.onthegomap.planetiler.geo.GeoUtils.worldToLatLonCoords(source.polygon());
           var valid = org.locationtech.jts.geom.util.GeometryFixer.fix(latLon);
           var simplified = org.locationtech.jts.simplify.TopologyPreservingSimplifier.simplify(valid, 0.000001);
-          if (intermittent) emitGeometry("inland_water_intermittent_polygon", source, features, Map.of(), com.onthegomap.planetiler.geo.GeoUtils.latLonToWorldCoords(simplified));
+          if (intermittent) emitGeometry("inland_water_intermittent_polygon", source, features, Map.of("z_level", intermittentLevel(latLon)), com.onthegomap.planetiler.geo.GeoUtils.latLonToWorldCoords(simplified));
           else {
             String waterTag = nonempty(string(source.tags(), "water"));
             String type = waterTag == null ? mapped : classifyWater(waterTag);
@@ -292,6 +293,12 @@ public final class RbtProfile implements Profile {
     }
   }
 
+  public static int intermittentLevel(org.locationtech.jts.geom.Geometry latLon) {
+    double area=BuildingRules.sphericalArea(latLon);
+    for(int z=5;z<=7;z++)if(area>=Math.pow(LandcoverLayers.resolution(z),2))return z;
+    return 8;
+  }
+
   private void processAuxiliary(SourceFeature source, FeatureCollector features) {
     if (source.getSource().equals("overture")) {
       Map<String, Object> attrs = BuildingRules.attributes(source,buildingSelectionBounds,buildingAreaCalculator);
@@ -301,6 +308,7 @@ public final class RbtProfile implements Profile {
     Map<String, Object> row = new LinkedHashMap<>();
     source.tags().forEach((key, value) -> { if (value != null) row.put(key.toLowerCase(Locale.ROOT), value); });
     String layer = source.getSourceLayer() == null ? "" : source.getSourceLayer().toLowerCase(Locale.ROOT);
+    if (source.getSource().startsWith("abt220_")) { emit(source.getSource().substring(7),source,features,row); return; }
     if (source.getSource().startsWith("admin_")) { emit(source.getSource().substring(6),source,features,row); return; }
     if (source.getSource().equals("hydrographic")) { emit("hydrographic_label",source,features,row); return; }
     if (source.getSource().equals("physical_centerlines")) {
@@ -330,7 +338,7 @@ public final class RbtProfile implements Profile {
         try { pendingUsa.add(org.locationtech.jts.geom.util.GeometryFixer.fix(source.latLonGeometry())); }
         catch (com.onthegomap.planetiler.geo.GeometryException e) { throw new IllegalArgumentException("USA polygon read failed", e); }
       }
-      if (layer.equals("ne_10m_urban_areas")) emit("builtup_polygon", source, features, Map.of("class", "ne"));
+
       if (layer.equals("ne_50m_ocean")) emit("ocean_polygon", source, features, Map.of("subclass", "ocean", "z_level", 0));
       if (layer.equals("ne_50m_lakes")) emit("water_polygon", source, features, Map.of("subclass", "lake", "z_level", 1, "capped", false));
       if (Set.of("ne_10m_antarctic_ice_shelves_polys", "ne_10m_glaciated_areas").contains(layer)) {
@@ -441,6 +449,8 @@ public final class RbtProfile implements Profile {
         // SDK render_maxzoom defaults to 14 even with maxzoom=13. Apply the
         // layer's actual RBT maximum explicitly rather than relying on that default.
         .setPixelToleranceOverrides(z -> preserveMaximumDetail && z==Math.min(layer.maxzoom(),13)?0:SIMPLIFICATION_PIXELS);
+      // Preserve identical shared land-cover boundaries; no independent polygon simplification.
+      if(id.equals("landcover_small_polygon"))feature.setPixelTolerance(0).setPixelToleranceAtMaxZoom(0).setPixelToleranceOverrides(z -> 0);
       encoded.forEach(feature::setAttr);
       // Original unindexed FGB keeps the source's natural increasing FID order.
       // The sourceless Guantanamo UNION ALL exception follows all installations.
@@ -504,7 +514,9 @@ public final class RbtProfile implements Profile {
       "rbt:pixel_tolerance",Double.toString(SIMPLIFICATION_PIXELS),
       "license", credits.path("license").toString(),
       "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
-      "rbt:upstream_revision", "7117cab284c90e975eacc3908c583587b3024748"));
+      "rbt:upstream_revision", "9f1f2a3e90176be19f5b8acc398a1123bb140654"));
+    metadata.put("rbt:abt_version","2.2.0");
+    metadata.put("rbt:schema_version","2.1.0");
     metadata.put("rbt:polygon_repair_order",Boolean.getBoolean("rbt.canonical_polygon_repair")?"canonical":"planetiler");
     if ("imposm".equals(System.getProperty("rbt.point_placement", "planetiler"))) metadata.put("rbt:point_placement", "imposm");
     metadata.put("rbt:building_owned_shard",Boolean.toString(buildingOwnedShard));

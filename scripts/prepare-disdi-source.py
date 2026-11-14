@@ -34,10 +34,27 @@ def sha(path):
 def canonical_sha(value): return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
 
 
-def fingerprint(path, layer):
+def gis_runtime():
+    import osgeo
+    package = Path(osgeo.__file__).resolve().parent
+    native = package if (package/'gdal.dll').is_file() else Path(sys.prefix)/'Library/bin'
+    share = package/'data' if (package/'data/gdal').is_dir() else Path(sys.prefix)/'Library/share'
+    gdal_data = Path(os.environ.get('GDAL_DATA', str(share/'gdal'))).resolve()
+    proj_data = Path(os.environ.get('PROJ_DATA', str(share/'proj'))).resolve()
+    if not gdal_data.is_dir() or not (proj_data/'proj.db').is_file():
+        raise ValueError('Selected Python GIS installation lacks GDAL/PROJ reference data')
+    python_dll = Path(sys.base_prefix)/f'python{sys.version_info.major}{sys.version_info.minor}.dll'
+    files = [Path(sys.executable).resolve(), python_dll, Path(osgeo.__file__).resolve()]
+    files += sorted(native.glob('*.dll')) + sorted(package.glob('*.pyd'))
+    if len(files) > 256 or any(not path.is_file() for path in files):
+        raise ValueError('Selected Python GIS runtime inventory is missing or unbounded')
+    return {'GDAL_DATA': str(gdal_data), 'PROJ_DATA': str(proj_data)}, sorted(set(files))
+
+
+def fingerprint(path, layer, *, normalize_geometry=False):
     spec = importlib.util.spec_from_file_location('disdi_fingerprint', FINGERPRINT_HELPER)
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    return module.fingerprint(path, layer)
+    return module.fingerprint(path, layer, normalize_geometry=normalize_geometry)
 
 
 def check_member(job):
@@ -61,8 +78,9 @@ def check_member(job):
 def worker(job_path):
     from osgeo import gdal, ogr
     gdal.UseExceptions(); ogr.UseExceptions(); gdal.SetCacheMax(64*1024**2)
-    for key,value in {'GDAL_DATA':ROOT/'.tools/geo/Library/share/gdal','PROJ_DATA':ROOT/'.tools/geo/Library/share/proj',
-                      'GDAL_NUM_THREADS':'1','OGR_ARC_STEPSIZE':'4'}.items(): gdal.SetConfigOption(key,str(value))
+    settings, _ = gis_runtime()
+    settings.update({'GDAL_NUM_THREADS':'1','OGR_ARC_STEPSIZE':'4'})
+    for key,value in settings.items(): gdal.SetConfigOption(key,value)
     job = read(job_path); started = time.monotonic()
     if gdal.VersionInfo('RELEASE_NAME') != read(CONFIG)['gdalVersion']: raise ValueError('DISDI GDAL runtime differs from lock')
     if job['mode'] == 'convert':
@@ -86,8 +104,15 @@ def worker(job_path):
         proof = {'outputBytes': output.stat().st_size, 'outputSha256': sha(output)}
     elif job['mode'] == 'verify':
         actual = fingerprint(Path(job['output']),job['layer'])
-        if actual != job['expected']: raise ValueError('DISDI FID/order/typed-null/schema/CRS/WKB stream differs: '+job['layer'])
-        proof = actual
+        comparison = 'exact-wkb'
+        accepted = actual
+        if actual != job['expected']:
+            accepted = fingerprint(Path(job['output']),job['layer'],normalize_geometry=True)
+            if accepted != job.get('normalizedExpected'):
+                raise ValueError('DISDI FID/order/typed-null/schema/CRS/canonical geometry stream differs: '+job['layer'])
+            comparison = 'canonical-geometry'
+        proof = {'layer':job['layer'],'comparison':comparison,'fingerprint':accepted,'actualFingerprint':actual,
+                 'referenceFingerprintSha256':canonical_sha(job['expected'])}
     else: raise ValueError('Unknown DISDI worker task')
     write(job['result'], {'status':'pass','mode':job['mode'],'pid':os.getpid(),'elapsedSeconds':time.monotonic()-started,'result':proof})
 
@@ -121,15 +146,16 @@ def main():
     declared = {r['logicalLayer']:(r['sourceLayer'],r['featureCount'],(ROOT/r['path']).resolve()) for r in prepared['validations']}
     if declared != {r['layer']:(r['sourceLayer'],r['features'],dataset) for r in config['layers']}:
         raise ValueError('DISDI source layer/count selection differs')
-    runtime = [ROOT/'.tools/geo'/name for name in ['python.exe','python312.dll','Library/bin/gdal.dll','Library/bin/geos.dll','Library/bin/geos_c.dll','Library/bin/proj_9.dll']]
-    files = [Path(__file__).resolve(),CONFIG,FINGERPRINT_HELPER,ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/lib/generated_files.py',ROOT/'config/geo-environment-win-64.lock',prepared_path,archive,*runtime,*[Path(r['path']) for r in verified]]
+    gis_settings, runtime = gis_runtime()
+    files = [Path(__file__).resolve(),CONFIG,FINGERPRINT_HELPER,ROOT/'scripts/lib/owned_process.py',ROOT/'scripts/lib/generated_files.py',prepared_path,archive,*runtime,*[Path(r['path']) for r in verified]]
     with ThreadPoolExecutor(max_workers=4) as pool: pins = dict(zip(map(str,files),pool.map(sha,files)))
     stats = {Path(p):(Path(p).stat().st_size,Path(p).stat().st_mtime_ns) for p in pins}
     output.mkdir(parents=True); work.mkdir(parents=True)
     snapshot = work/'source-snapshot'; snapshot.mkdir()
     for p in [Path(__file__).resolve(),CONFIG,FINGERPRINT_HELPER,prepared_path]: shutil.copyfile(p,snapshot/p.name)
     signature = {'kind':config['kind'],'sourceSha256':config['rawArchiveSha256'],'configurationSha256':sha(CONFIG),'pins':pins,
-                 'output':str(output),'work':str(work),'threads':args.threads,'maximumSeconds':args.maximum_seconds,'arcStepDegrees':config['arcStepDegrees']}
+                 'output':str(output),'work':str(work),'threads':args.threads,'maximumSeconds':args.maximum_seconds,'arcStepDegrees':config['arcStepDegrees'],
+                 'gisData':gis_settings,'pythonVersion':sys.version}
     write(work/'request.json',signature); write(work/'verified-members.json',verified)
     stop = threading.Event()
     def guard():
@@ -156,7 +182,9 @@ def main():
         parts.append({'id':'convert-'+row['layer'],'mode':'convert','source':str(dataset),'sourceLayer':row['sourceLayer'],'layer':row['layer'],'output':str(work/(row['layer']+'.gpkg'))})
     converted = parallel(parts); temporary = output/'selected.partial.gpkg'
     assembled = execute({'id':'assemble','mode':'assemble','layers':parts,'output':str(temporary)})
-    checked = parallel([{'id':'verify-'+row['layer'],'mode':'verify','layer':row['layer'],'output':str(temporary),'expected':row['fingerprint']} for row in config['layers']])
+    checked = parallel([{'id':'verify-'+row['layer'],'mode':'verify','layer':row['layer'],'output':str(temporary),
+                         'expected':row['fingerprint'],'normalizedExpected':{**row['fingerprint'],
+                         'orderedFeatureSha256':row.get('normalizedOrderedFeatureSha256')}} for row in config['layers']])
     guard()
     with ThreadPoolExecutor(max_workers=4) as pool:
         if any(pins[str(p)]!=h for p,h in zip(files,pool.map(sha,files))): raise ValueError('DISDI source/helper/runtime changed')
@@ -164,8 +192,12 @@ def main():
     state = {'status':'complete','kind':config['kind'],'path':str(final),'bytes':final.stat().st_size,'sha256':sha(final),
              'sourceSha256':config['rawArchiveSha256'],'sourceManifestSha256':sha(prepared_path),'configurationSha256':sha(CONFIG),
              'gdalVersion':config['gdalVersion'],'arcStepDegrees':config['arcStepDegrees'],'rawMembers':len(verified),
-             'signature':signature,'signatureSha256':canonical_sha(signature),'layers':[{'layer':r['layer'],'features':r['features'],'fingerprintSha256':r['fingerprintSha256']} for r in config['layers']],
-             'scope':'Complete verified raw FileGDB, direct explicit GDAL linearization, exact prior native-qualified ordered FID/field/null/CRS/WKB fingerprints; no default/controller adoption.'}
+             'signature':signature,'signatureSha256':canonical_sha(signature),'layers':[{'layer':r['result']['layer'],
+                 'features':r['result']['fingerprint']['features'],'comparison':r['result']['comparison'],
+                 'fingerprintSha256':canonical_sha(r['result']['fingerprint']),
+                 'actualFingerprintSha256':canonical_sha(r['result']['actualFingerprint']),
+                 'referenceFingerprintSha256':r['result']['referenceFingerprintSha256']} for r in sorted(checked,key=lambda r:r['result']['layer'])],
+             'scope':'Complete verified raw FileGDB, explicit GDAL linearization, ordered FID/field/null/schema/CRS and exact or canonical geometry fingerprints against pinned reference data; emitted geometry is unchanged.'}
     write(output/'selected.source.json',state)
     write(work/'verification.json',{'status':'complete-raw-disdi-linear-source-preparation','parityAccepted':False,'sourcePins':pins,'converted':converted,'assembled':assembled,'verified':checked,'adapter':state,'elapsedSeconds':time.monotonic()-started,'completedUtc':now()})
     print('READY raw DISDI',str(final),state['sha256'],flush=True)

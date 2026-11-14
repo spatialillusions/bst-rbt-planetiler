@@ -1,0 +1,7 @@
+# Installed Python 3.13 packages used by maintained source preparation and launchers.
+# GDAL 3.13.3 Windows wheel is installed separately with a verified checksum.
+duckdb==1.5.6
+geographiclib==2.1
+numpy==2.5.4
+osmium==4.3.1
+shapely==2.2.0

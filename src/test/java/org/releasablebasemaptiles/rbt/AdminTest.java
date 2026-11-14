@@ -15,10 +15,10 @@ import org.locationtech.jts.io.WKTReader;
 class AdminTest {
   @Test void profileEnablesEveryNonContourContractLayer() throws Exception {
     var contract = new LayerContract(Path.of("config/layer-contract.json"));
-    assertEquals(contract.layers().keySet(),RbtProfile.IMPLEMENTED); assertEquals(59,RbtProfile.IMPLEMENTED.size());
+    assertEquals(contract.layers().keySet(),RbtProfile.IMPLEMENTED); assertEquals(63,RbtProfile.IMPLEMENTED.size());
     var profile = new RbtProfile(contract,new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("adm0_label"));
     assertTrue(profile.attribution().contains("National Geospatial-Intelligence Agency")); assertTrue(profile.attribution().contains("OurAirports"));
-    assertEquals(5,new com.fasterxml.jackson.databind.ObjectMapper().readTree(profile.extraArchiveMetadata().get("license")).size());
+    assertEquals(6,new com.fasterxml.jackson.databind.ObjectMapper().readTree(profile.extraArchiveMetadata().get("license")).size());
   }
   @Test void preparedAdministrativeFeaturesKeepNamesTypesAndZoomRanges() throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("adm0_label","adm2_line"));

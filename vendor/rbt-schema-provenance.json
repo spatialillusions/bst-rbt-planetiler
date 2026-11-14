@@ -1,678 +1,908 @@
-﻿{
-    "repository":  "https://github.com/ReleasableBasemapTiles/abt",
-    "commit":  "7117cab284c90e975eacc3908c583587b3024748",
-    "files":  [
-                  {
-                      "path":  "carto_sql/000_update_aux_geom.sql",
-                      "sha256":  "7ce95f4599e2a02b4581cfb0b06ef6601fc1ab84a33f50e88c19beaf8b760d05"
-                  },
-                  {
-                      "path":  "carto_sql/001_set_schema.sql",
-                      "sha256":  "f92453b23129aecfbd2a57dab74ece19058a57600e95e5fa0662d49981f41ee5"
-                  },
-                  {
-                      "path":  "carto_sql/003_road.sql",
-                      "sha256":  "dabaac168ded1953d9b3a9720304e728cfab896e76b3ab548ae87a407b13a45a"
-                  },
-                  {
-                      "path":  "carto_sql/004_railway.sql",
-                      "sha256":  "ca0eb1fcdcfeee57f7acbaa2af1b90800c2f40a1aaefe4a5336c3a1e7db8c339"
-                  },
-                  {
-                      "path":  "carto_sql/005a_water_polygon.sql",
-                      "sha256":  "35dee5502fbabb47ed1ca7b2643eb089c2fe4f0e50f867b39020a504a263f287"
-                  },
-                  {
-                      "path":  "carto_sql/005b_water_line.sql",
-                      "sha256":  "5d9afb477ff3cc23515205c47dbb2ddf23f6e7cd3603c1288be36bf05721bf12"
-                  },
-                  {
-                      "path":  "carto_sql/006_geonames_hydrographic.sql",
-                      "sha256":  "026f6df385b54c7d26b96a241d3373162e04d1408c28263d6476df15123a150b"
-                  },
-                  {
-                      "path":  "carto_sql/007_builtup_area.sql",
-                      "sha256":  "37452f89a8912c5933a52d7ff20ad3ecbcf143711dd930579479f98e5cb4ff5b"
-                  },
-                  {
-                      "path":  "carto_sql/008_glacier.sql",
-                      "sha256":  "33ac450b8c38ae169386ae161e8735561bcf2d3d83c9b2ef836ddd705c1a9b26"
-                  },
-                  {
-                      "path":  "carto_sql/009_land_cover.sql",
-                      "sha256":  "2e8ea9bbf0b6c3baa01082cbb6575e8782903f75ec49ccf25d675d4b526417ed"
-                  },
-                  {
-                      "path":  "carto_sql/010_park.sql",
-                      "sha256":  "f82e93af05fdcc6c6909f6e585f6d2ca864725742c24a1c05c5e0e7be34ffdb9"
-                  },
-                  {
-                      "path":  "carto_sql/011_lock.sql",
-                      "sha256":  "5d826664b5577bc3335005003952e06ed98135da1bd4148bb6d13caa3fea4932"
-                  },
-                  {
-                      "path":  "carto_sql/012_port.sql",
-                      "sha256":  "4dc64c140a5c33f450f5460ab65c4ebc87f5c949b5d0ea5e6f3b89c51dfb7b5b"
-                  },
-                  {
-                      "path":  "carto_sql/013_pipeline.sql",
-                      "sha256":  "af3f625c80653085abff99715067a4ceabd4df4833f4221193e5f588f776a1cc"
-                  },
-                  {
-                      "path":  "carto_sql/014_energy.sql",
-                      "sha256":  "1e4005510b1ddf80e1c03e236ae7dea4944a07acbd7d78ec1f8037c629b7630e"
-                  },
-                  {
-                      "path":  "carto_sql/015_grain_storage.sql",
-                      "sha256":  "66a3a622f43a4444805f26eb7a9dd7588b00e15119349f188a15ea503f57f0bb"
-                  },
-                  {
-                      "path":  "carto_sql/017_utility_point.sql",
-                      "sha256":  "6f4852952ccd95594c0002a6fac3e8aac8f6857783517c0f89cc511ab1511543"
-                  },
-                  {
-                      "path":  "carto_sql/018_powerline.sql",
-                      "sha256":  "36180d2b19cf4c3d42a97316e81b2b81134bf00097c18220994c1b5adde70668"
-                  },
-                  {
-                      "path":  "carto_sql/019_power_station.sql",
-                      "sha256":  "cdbb91230708f16b9e08edaa9a4287239329991813583a97c111e5bdecf1ae93"
-                  },
-                  {
-                      "path":  "carto_sql/020_pumping_station.sql",
-                      "sha256":  "29b25edaff021877cf670c026f27c5f110740d1e4ed05f2ce99366f85f5ac905"
-                  },
-                  {
-                      "path":  "carto_sql/021_aeroway.sql",
-                      "sha256":  "23cd8525198d1592dab00135f5e1dd20cd3e3707b6102753a3cba785a6559476"
-                  },
-                  {
-                      "path":  "carto_sql/022_dam.sql",
-                      "sha256":  "6fb590cf7f0027e003b060b5acc15ad39abc2062220015cee3a60dfb479fd6a2"
-                  },
-                  {
-                      "path":  "carto_sql/023_military.sql",
-                      "sha256":  "4b5746599d427614cd2166279be616cfe9b0e5b9f8a4b7035955c0b1f7f3302d"
-                  },
-                  {
-                      "path":  "carto_sql/024_cemetery.sql",
-                      "sha256":  "3d27c0e01459589f66d6700f9f3bcf5abd9c19a0c15fb1584264d41067143dc3"
-                  },
-                  {
-                      "path":  "carto_sql/025_sports.sql",
-                      "sha256":  "f48b81e52f6d7560edfb0797624e32c1c48b0e9cc10dcc07418ea938f8909bc3"
-                  },
-                  {
-                      "path":  "carto_sql/026_places.sql",
-                      "sha256":  "068a865fe4de0b90c2a8990fe65fe1c993e8e0b65c67d5cdaaeb1f753754b265"
-                  },
-                  {
-                      "path":  "carto_sql/027_admin.sql",
-                      "sha256":  "6cea7af1eceb4f704357da6653c88596b9358b9990fcfe7e3c151a1a26707bf3"
-                  },
-                  {
-                      "path":  "carto_sql/028_ferry.sql",
-                      "sha256":  "f00144a20a0bcbaa3008fb61444a6955a541b2ccfba5942d6bbc2d2ac81ef06d"
-                  },
-                  {
-                      "path":  "carto_sql/029_physical_labels.sql",
-                      "sha256":  "82f82d3ee58dd9ed80e7d5ba1c2841321ce2482a8612e8490ae65b2c1fed94dc"
-                  },
-                  {
-                      "path":  "carto_sql/030_pier.sql",
-                      "sha256":  "062f8739e7883072dbeb6fc09a6dc04a8c8ca3f5bffb989c78778a494d56f376"
-                  },
-                  {
-                      "path":  "carto_sql/031_building.sql.skip",
-                      "sha256":  "81b2b9b0f960c2cd4b755012949ee82379b4a20933fae2a86f0ee1ffff63c415"
-                  },
-                  {
-                      "path":  "carto_sql/032_poi.sql",
-                      "sha256":  "5a33199dd00fb039aa388c53d2b742c83ca05e2e1bfc9520dd1ea488f68455c7"
-                  },
-                  {
-                      "path":  "carto_sql/033_culvert.sql",
-                      "sha256":  "8b2b6e2aaa2a4b12914efd604d97286fa4b5e9af33647d1451269b2ff60e4b91"
-                  },
-                  {
-                      "path":  "carto_sql/099_update_geometry.sql",
-                      "sha256":  "0905760ed5ca9b00dfd403f555692d8c5beb0ba84b0b645c02562f050f39560a"
-                  },
-                  {
-                      "path":  "carto_sql/execution_plan.yml",
-                      "sha256":  "278774b10cb411bbedbf34cfe269ade60c3e03d16d6a6a1367106dd0856056ac"
-                  },
-                  {
-                      "path":  "export/adm0_labels.json",
-                      "sha256":  "d540b6b09a62396126ce77b37e03f362ff51bc591b7985fb89c37dc5a15d02df"
-                  },
-                  {
-                      "path":  "export/adm0_lines.json",
-                      "sha256":  "e1302ac08c4db4c1cc1f08f0ed437d23dd1212f3c8fdcfd27d25eaced0b42919"
-                  },
-                  {
-                      "path":  "export/adm1_labels.json",
-                      "sha256":  "dadf557ec792a8a8a3153be4250a26922e20435f0f70b225f5630f7a9dc00171"
-                  },
-                  {
-                      "path":  "export/adm1_lines.json",
-                      "sha256":  "1a24b0381d78f765fbb52399e1d3b62193299c2ef9f412764f5cd94c68f8748e"
-                  },
-                  {
-                      "path":  "export/adm2_labels.json",
-                      "sha256":  "ba4d240797118d1c640b1337fa28dc64d1490945cfac6e9e045cfd8f1bdb539f"
-                  },
-                  {
-                      "path":  "export/adm2_lines.json",
-                      "sha256":  "4b46b339ea8409db17228bcc92fd8403b092f69c3e354861ab3669b6d82ded54"
-                  },
-                  {
-                      "path":  "export/airport_label.json",
-                      "sha256":  "a53b6ee1d28acdb88907b864a13443ee0a37f91fa065102d5f9a88d28e10387c"
-                  },
-                  {
-                      "path":  "export/airport_polygon.json",
-                      "sha256":  "be9118c54cb452403394bcffa90520678c2befbd989265424cca0909023875c8"
-                  },
-                  {
-                      "path":  "export/building_polygon.json.skip",
-                      "sha256":  "52e3f162bd13f55979bc416f0bb5053bba027e2b2f354ac184ebc8bdde237a1d"
-                  },
-                  {
-                      "path":  "export/builtup_polygon.json",
-                      "sha256":  "36174d2a4384a57817ada90cebf2a798b0047b0e46014694a5cc3652743ac9ab"
-                  },
-                  {
-                      "path":  "export/cemetery_label.json",
-                      "sha256":  "e8eb73f244cf275ab8967f8d6c893f0516a45d652ff1b27373da17999c7f6b12"
-                  },
-                  {
-                      "path":  "export/cemetery_polygon.json",
-                      "sha256":  "ec4faa63e760cb269eadc458ceafc9a29a1a9a95a23b00fff5f3a23879c99905"
-                  },
-                  {
-                      "path":  "export/culvert_point.json",
-                      "sha256":  "4b779f21d9389265aa8b9cda8f5f1fbb0d6a8fc55b2acdef0506b8cbabf8faaf"
-                  },
-                  {
-                      "path":  "export/dam_label.json",
-                      "sha256":  "d857af844460201f1263f98e4e0d505ac2e151552956fe3fbbf732ef06397c43"
-                  },
-                  {
-                      "path":  "export/dam_line.json",
-                      "sha256":  "80762ce0cc6b4b179396e102c468b81ba393383d097ceb82b477ae2c3b86572e"
-                  },
-                  {
-                      "path":  "export/dam_polygon.json",
-                      "sha256":  "6801948dc2d33c5923fc15a9fd79051704fd7cb6d204de47506a2ce61e94b4ff"
-                  },
-                  {
-                      "path":  "export/energy_label.json",
-                      "sha256":  "f99f3af4e6b13587d6b9a63294264ddf4a72e2f1bc6dd2025b3e100b722d355b"
-                  },
-                  {
-                      "path":  "export/energy_polygon.json",
-                      "sha256":  "115332efb2858abc8144bbb7c91eaf6258e5171b9acc662cb351a17eaa0034a1"
-                  },
-                  {
-                      "path":  "export/ferry_line.json",
-                      "sha256":  "a78b4000c67625def989551818b512a0e547a6744dabfe517a5ef9841059ce70"
-                  },
-                  {
-                      "path":  "export/glacier_polygon.json",
-                      "sha256":  "d7bb65e36b2972c474ed8e14749b8f4eef2c20b445028a82a1e3666efcbc3b64"
-                  },
-                  {
-                      "path":  "export/grain_point.json",
-                      "sha256":  "9970b75f9aab16d93e5d332036ad789757482ed237d0b8fd1e61b6299c6091ec"
-                  },
-                  {
-                      "path":  "export/grain_polygon.json",
-                      "sha256":  "53caa33593a627851109c767c0d9ce251cf256f3813b64bb8d2e08c89c02d904"
-                  },
-                  {
-                      "path":  "export/heliport_point.json",
-                      "sha256":  "e728df27b530623f310f6f731f32d98e97484b4411c92316cc0bb3454719081d"
-                  },
-                  {
-                      "path":  "export/hydrographic_label.json",
-                      "sha256":  "6851676b9817f383075d73e0d947e5a566098dbb4a598c1436f397f8dbf2520f"
-                  },
-                  {
-                      "path":  "export/inland_water_intermittent_polygon.json",
-                      "sha256":  "4153315c710073ac2b357e65462de51d3454f8e7c6251c8d96bbab2dcc9d8224"
-                  },
-                  {
-                      "path":  "export/landcover_label.json",
-                      "sha256":  "8413ecba7d154c7ccd576fb09bb4a1ae6a223aeeee7fe463ffb38830d423b864"
-                  },
-                  {
-                      "path":  "export/landcover_polygon.json",
-                      "sha256":  "1e420fc282409c8b369ded45c476116b1ff03eb6dccb44962ec0be199b1ea46b"
-                  },
-                  {
-                      "path":  "export/lock_label.json",
-                      "sha256":  "1a2edef1dd4bc8b57bc5800d61c035b75d6046697fc9573c567b512a113194d1"
-                  },
-                  {
-                      "path":  "export/lock_line.json",
-                      "sha256":  "523404af91e54ff969434ac02ac007172ebde992875ee2701589b4cfc7ca0d65"
-                  },
-                  {
-                      "path":  "export/ocean_polygon.json",
-                      "sha256":  "bec768a8458839e45e371024ec74f4da5f27a956b718cbc834ca251385c5b78d"
-                  },
-                  {
-                      "path":  "export/park_polygon.json",
-                      "sha256":  "72e0ea755b758af97439d320d5feadb3bea7cd9ee9056147cc1bfcb63ece8c38"
-                  },
-                  {
-                      "path":  "export/physical_labels.json",
-                      "sha256":  "5de14cf0312e50fd49a409191c1e7a4149bc1ff79605822fa2f66219e6ca47fa"
-                  },
-                  {
-                      "path":  "export/pier_line.json",
-                      "sha256":  "3bab4a485003f5d5b895e4f7ee37366ec1e28e25ae827c30f2c616886b38f209"
-                  },
-                  {
-                      "path":  "export/pier_polygon.json",
-                      "sha256":  "633a239eba9d8a4bf0377d0955676b0ba9ceefe63f725b98aa8a8f3551d055d9"
-                  },
-                  {
-                      "path":  "export/pipeline_line.json",
-                      "sha256":  "97363d893c780a66b7970e8aaf65f5db3a604f35ba7dd130c5b0c56874622fb1"
-                  },
-                  {
-                      "path":  "export/place_labels.json",
-                      "sha256":  "dc082d61f9cac339202d4b972fd070fd0a12321718d1562533eaa792dca42fc3"
-                  },
-                  {
-                      "path":  "export/poi_point.json",
-                      "sha256":  "6cf7d3b0d864c6515be9fd04c15b38a66f4e4d4d97e4c38f652a045d32e485b6"
-                  },
-                  {
-                      "path":  "export/port_label.json",
-                      "sha256":  "6ad8eb7069f5796f6522ef75c3c27057efac1b61c87886f68f222fe98df5ed7a"
-                  },
-                  {
-                      "path":  "export/port_polygon.json",
-                      "sha256":  "187f8b8ac7cf6e47931aee926e76c3ba933898dad76ef7a92a32323265d4837e"
-                  },
-                  {
-                      "path":  "export/power_station_label.json",
-                      "sha256":  "32323465a93b00c67a5ce6caaed18a3eacb3932eff747e365a8bc97a547a423e"
-                  },
-                  {
-                      "path":  "export/power_station_polygon.json",
-                      "sha256":  "cda7e198f4e585331040f4505fb0a726fbf740f6f32ff217d63f5994f5e49b6b"
-                  },
-                  {
-                      "path":  "export/powerline_line.json",
-                      "sha256":  "8e62e2e0a9205fe62ef7e008931866cc55b92b05f3bb916344adb2c38c952782"
-                  },
-                  {
-                      "path":  "export/pumping_station_label.json",
-                      "sha256":  "01593200588e3cac3787bd93a8dc81d64a1976ef4fce68cdb64bd87f0c7bb63c"
-                  },
-                  {
-                      "path":  "export/pumping_station_polygon.json",
-                      "sha256":  "db19730161885a257cb004b1f4e35fade88fe4b7cb0554497ca4c3e4742052a7"
-                  },
-                  {
-                      "path":  "export/radar_label.json",
-                      "sha256":  "d2990302ce55f1eeaf2493c2fa9bb55f8df94ed24e73dd58657efa2345dfd586"
-                  },
-                  {
-                      "path":  "export/rail_line.json",
-                      "sha256":  "e631516ca5ea4d39fc6eb3c4c3268a3c6e36e7315df60dc43c36d59979a11b15"
-                  },
-                  {
-                      "path":  "export/road_line.json",
-                      "sha256":  "56fd250432681631c527f21256b2d737e5e29558683bc52aef594ce99c22d45c"
-                  },
-                  {
-                      "path":  "export/road_polygon.json",
-                      "sha256":  "e30e4862299b1b549b70c8fd8d751a8f3edb34c41b4370316768120acc4debf8"
-                  },
-                  {
-                      "path":  "export/runway_line.json",
-                      "sha256":  "f7957cd7bfe9281566b76140b9fff2967dd77c5ffc81a33c640e57af50a26e1d"
-                  },
-                  {
-                      "path":  "export/stadium_label.json",
-                      "sha256":  "a45f90de6c20c800cf0298d12716ab051e4e656b32c026683a03f9345f2fae81"
-                  },
-                  {
-                      "path":  "export/stadium_polygon.json",
-                      "sha256":  "a64957cc37359ffe8b83d7765a68de6d0be985b5510514cd78e74fd6c7c780f2"
-                  },
-                  {
-                      "path":  "export/transportation_station_label.json",
-                      "sha256":  "69059d9ddb8e78e2b1ee845c3f597fb97c6336e01e7a6edbc553b7f01a9bc8eb"
-                  },
-                  {
-                      "path":  "export/transportation_station_polygon.json",
-                      "sha256":  "f079bd57670c952f73ac82c5c2392f1face7e0d608a8a68543e2a1485869b9ac"
-                  },
-                  {
-                      "path":  "export/us_military_installations_label.json",
-                      "sha256":  "1cf4c8aa0dd5ba790f5207a8b586259fcf0900381e5c8d1045abadd9146a64b1"
-                  },
-                  {
-                      "path":  "export/us_military_installations_polygon.json",
-                      "sha256":  "395f59b831e5f978aab59a4e983b31aff3e8a1483963206ad585d81f5d0f2ed8"
-                  },
-                  {
-                      "path":  "export/utility_point.json",
-                      "sha256":  "db76b597d9a5ae4a1b6872fe988a95e4f3ba0912380d15baf61b0c64346607e5"
-                  },
-                  {
-                      "path":  "export/water_line.json",
-                      "sha256":  "25b7d89fccf4aa2230f55c88b06ead475ff8e37ba6aafd49d218c4829dcc3713"
-                  },
-                  {
-                      "path":  "export/water_polygon.json",
-                      "sha256":  "efaccc3e1ab6368f32e8760dcb5f40246f3d3c3279b8065c32afd0ffa949f972"
-                  },
-                  {
-                      "path":  "export/yard_label.json",
-                      "sha256":  "28dad229fe84b399b479dfd68cbfe8de73663d6c78d0c18ad64b3fe30d97ada3"
-                  },
-                  {
-                      "path":  "import/aux_data/disdi_mirta.json",
-                      "sha256":  "8a22c779580f7599c9c4f450d05483815c72c71cd35ee2c688d2ff4a29bfc7b5"
-                  },
-                  {
-                      "path":  "import/aux_data/dos_lsib.json",
-                      "sha256":  "25bfdbdb4a3c28a21232a2c6b41833ff4b8f71019c850866e930d189055689a8"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm0_lines.json",
-                      "sha256":  "2194c3b21409e5d5a7fdfbd25641cde9dfa2b20723f0b1a74e7eded778313bc3"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm0_points.json",
-                      "sha256":  "4c93e2867f2e33eba461bbf626a55e84af411d7b46616501525897c5dc563172"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm0_polygons.json",
-                      "sha256":  "931b9b1f99336f72de407229a3d3ead3071d385ed5611182fdaae7afeebf432b"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm1_lines.json",
-                      "sha256":  "5e43af130fbf66988e1ce1a4fac837539b434fbe2ad191f3d097c6774dd25e32"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm1_points.json",
-                      "sha256":  "ba5a28c023f796bd7387bf967dbc5fb7287802796241e48453f6477a5ae02968"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm1_polygons.json",
-                      "sha256":  "123dec9b4529893af61fe4e150db56975ffeeca0a4fa4cf52ddc6c2c5f26d2b4"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm2_lines.json",
-                      "sha256":  "f692043ffe590b58fc815b45ea1001e03fccf42a17f853a1f08b150f125541cc"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm2_points.json",
-                      "sha256":  "2230b4c950ea78c69e549739b7e51eb885d9a6174afd622fbddf37b109935b97"
-                  },
-                  {
-                      "path":  "import/aux_data/fieldmaps_adm2_polygons.json",
-                      "sha256":  "8d7c9a4062757ea2881c4f54117f50b57d8fc197b5dd4d1e80d79b305d13dc5f"
-                  },
-                  {
-                      "path":  "import/aux_data/ne_physical_centerlines.json",
-                      "sha256":  "b0c151a566aa6abe382bc68f85f1eeb576fed1023c6d0b94549113013e9df40d"
-                  },
-                  {
-                      "path":  "import/aux_data/ne_vector.json",
-                      "sha256":  "a078794143736ea7db9f1bdecad6f80080a54518f5e27a69ae558fc8abcd71c1"
-                  },
-                  {
-                      "path":  "import/aux_data/nga_geonames_administrative_regions.json",
-                      "sha256":  "4237bf4c28195d58a6996927b358b1a19220ce3bf01bb7406cf756b80aa9ff89"
-                  },
-                  {
-                      "path":  "import/aux_data/nga_geonames_hydrographic.json",
-                      "sha256":  "fe1aaae493af6e4fff832d2ab56ff93fd604711d34356143c4b442b164e9530e"
-                  },
-                  {
-                      "path":  "import/aux_data/nga_geonames_populated_places.json",
-                      "sha256":  "a4d8ff22411a4cc4cb1ebe4c43691b5ad0ce35dcffb290639a74f006ef53d87f"
-                  },
-                  {
-                      "path":  "import/aux_data/osm_coastlines.json",
-                      "sha256":  "8975837853aaadde38ac74f88eaa3815bb345b8562195cfd89096288250476be"
-                  },
-                  {
-                      "path":  "import/aux_data/osm_icesheet.json",
-                      "sha256":  "e4316f86d8ab91fbb161c445408671b964e14b67b209048c5b5a81722b7e91c1"
-                  },
-                  {
-                      "path":  "import/aux_data/osm_ocean.json",
-                      "sha256":  "abe3f59188030146f2f0e3cac228f35dfd922bb606c9e9c1430637f938101fae"
-                  },
-                  {
-                      "path":  "import/aux_data/osm_ocean_simplified.json",
-                      "sha256":  "8ac16dbd23b12db120080d3cd5a841976e12997db77923aed6dbe348331a54e2"
-                  },
-                  {
-                      "path":  "import/aux_data/ourairports_airports.json",
-                      "sha256":  "8f0d9b46e191b0be2da0cadaff64d9c1a11eb51a397844984458a77b99ab0159"
-                  },
-                  {
-                      "path":  "import/aux_data/ourairports_runways.json",
-                      "sha256":  "24f1b8b4ef959eab54c571c464dde322e081116f78e2bc6621aa5a778e1d2b75"
-                  },
-                  {
-                      "path":  "import/aux_data/usgs_domestic_names_places.json",
-                      "sha256":  "16806232f719bb2c9b8049bc49bdf0cdecb47ac0b2a3d9550bb13528f5cca9cc"
-                  },
-                  {
-                      "path":  "import/imposm_base.yml",
-                      "sha256":  "e27ee7fe3596c356b41b4cd9045ed0a6bde6aa4506371367fe1f355129a86ff5"
-                  },
-                  {
-                      "path":  "import/osm/aerialway_linestring.yml",
-                      "sha256":  "04928409ad00323889aa3514116e1012e09337dae36332318e71182ef3584ac8"
-                  },
-                  {
-                      "path":  "import/osm/aeroway_linestring.yml",
-                      "sha256":  "0545cafa8a9eecc909004d41c4f13a06603471f349e62e847edc1adf81c94b98"
-                  },
-                  {
-                      "path":  "import/osm/aeroway_point.yml",
-                      "sha256":  "a17011e1aa59239bd56a89b54b491f24afa127e1e5f2bd58ef34c9513b1223be"
-                  },
-                  {
-                      "path":  "import/osm/aeroway_polygon.yml",
-                      "sha256":  "37f04a312677389d256a7042c3a670c88b90c52f0e2dc81ba5dc0e6280411e30"
-                  },
-                  {
-                      "path":  "import/osm/barrier_linestring.yml",
-                      "sha256":  "8de7ffa2b9a0a0466e93a6a5119faf704f9a622019736bb91650d1a42daf27fd"
-                  },
-                  {
-                      "path":  "import/osm/barrier_point.yml",
-                      "sha256":  "a630157e475812942277d9c18016acfe98029f09e49b1085b2bf3973c795efd6"
-                  },
-                  {
-                      "path":  "import/osm/building_polygon.yml",
-                      "sha256":  "6af8a33ec17dc0479bede3c6726591dee96ad93cf245667424963a2204eca498"
-                  },
-                  {
-                      "path":  "import/osm/building_relation.yml",
-                      "sha256":  "70be35d6b606fe1aef2b2083a79bb48f527bfc124a6d38a37f4b598978ff70f7"
-                  },
-                  {
-                      "path":  "import/osm/builtup_area.yml",
-                      "sha256":  "8b90a17a2bf304795a878fbc06033c60ef41ff3537e0e368289106e5d3cbc0d9"
-                  },
-                  {
-                      "path":  "import/osm/city_point.yml",
-                      "sha256":  "6e8edbe1a1dd776a7ec9552b47799b845a9fadcecfd232f55309b8f7642da508"
-                  },
-                  {
-                      "path":  "import/osm/country_point.yml",
-                      "sha256":  "334b56df292c343f5496570709ed4e4ee76f961a49e7780d7843762a5b34c3da"
-                  },
-                  {
-                      "path":  "import/osm/highway_linestring.yml",
-                      "sha256":  "e8b6edbd9339f4593a49c7b8d82f995514ece0a8be72a05f8da01bfcd9692c64"
-                  },
-                  {
-                      "path":  "import/osm/highway_point.yml",
-                      "sha256":  "278a5cf959cd8b68279862facccc260f152905498c0e01b38910ac21f4d7c187"
-                  },
-                  {
-                      "path":  "import/osm/highway_polygon.yml",
-                      "sha256":  "4b5c6028e26f3257a3fd1d16fef8417ce4fe80f5e8246d2ca2c87d03cf1af992"
-                  },
-                  {
-                      "path":  "import/osm/highway_relation.yml",
-                      "sha256":  "6387c2be7d36cafaff489c26d1abce21143dadf49fea2e330c6264522a7b1d6e"
-                  },
-                  {
-                      "path":  "import/osm/island_point.yml",
-                      "sha256":  "aa0eaadc23c39b1a4d45c085ed7516154960f3a1dbf60e295c467acbeaad72e8"
-                  },
-                  {
-                      "path":  "import/osm/island_polygon.yml",
-                      "sha256":  "6a22ff2eee10e421255d598c6297d6990a4e546c0461485366de2816f142cc8c"
-                  },
-                  {
-                      "path":  "import/osm/landcover_polygon.yml",
-                      "sha256":  "e4a75932b37f07b587ca82c207eb6e8682b08a89bdccda8f16953c01a4a3ecdb"
-                  },
-                  {
-                      "path":  "import/osm/landuse_polygon.yml",
-                      "sha256":  "368d3bdb53b7b8ad9b16f038cb5fdfc40adb98ddfae4b83556419e266781a410"
-                  },
-                  {
-                      "path":  "import/osm/mountain_linestring.yml",
-                      "sha256":  "dcf7fe256cf4b37cb90e2368ebb8bbb4c63cea3e38d233a381741d336f70b63c"
-                  },
-                  {
-                      "path":  "import/osm/mountain_point.yml",
-                      "sha256":  "06553ed6426a79799ad72ed8d44fd0e9508604ea2ad0fc3cca8a0b314fc21f17"
-                  },
-                  {
-                      "path":  "import/osm/park_polygon.yml",
-                      "sha256":  "f8bd58332724100921c323b88624e030922d8184c4a6659473c4ebef1ab9bf98"
-                  },
-                  {
-                      "path":  "import/osm/pier_linestring.yml",
-                      "sha256":  "b60c88d27a8952e2cfd1066528e26a3910a0972faf47fcdbaf1a2af70bb22b75"
-                  },
-                  {
-                      "path":  "import/osm/pier_polygon.yml",
-                      "sha256":  "fb9b4d1a6fc804f45ef6167c0d075c8815a2890154740cfb057a3a23fb75cc6c"
-                  },
-                  {
-                      "path":  "import/osm/poi_point.yml",
-                      "sha256":  "08fd87e9b99bcb25b7a638a5684b3dbc419fa845563d873ac2e7adcee3ec4778"
-                  },
-                  {
-                      "path":  "import/osm/poi_polygon.yml",
-                      "sha256":  "9c55e8b4fd2a48861de442565b301fca75568a600498eaf88c0f950755e46183"
-                  },
-                  {
-                      "path":  "import/osm/railway_linestring.yml",
-                      "sha256":  "ef24a7e8642b09f9a513ffad12ce3511c22c3bb1b4764f0d01f09c5050232dbe"
-                  },
-                  {
-                      "path":  "import/osm/shipway_linestring.yml",
-                      "sha256":  "1a9de60163cb296a98526a3d20a9922f822c39183dedc315e4a2631b2701dff0"
-                  },
-                  {
-                      "path":  "import/osm/state_point.yml",
-                      "sha256":  "d868891f1227fcc9c82bec2f1337157b3143a3f09fd418a93bbdd5a74519ed61"
-                  },
-                  {
-                      "path":  "import/osm/transportation_point.yml",
-                      "sha256":  "ef32e3966f15db79dc77740b0de28ff013d6dfdaaf1c1d5cc1714fe9d848113a"
-                  },
-                  {
-                      "path":  "import/osm/transportation_polygon.yml",
-                      "sha256":  "fdc110c6562fbcff59bc3077135adfd485890fdacd965ca7eabf5206fb2d5375"
-                  },
-                  {
-                      "path":  "import/osm/utility_linestring.yml",
-                      "sha256":  "d121561da15409e4395ed8d35d08536239b096ae1c45656c32f8098518f3705b"
-                  },
-                  {
-                      "path":  "import/osm/utility_point.yml",
-                      "sha256":  "30394878f07490d41937851262a6815be4179824921ce8b25b5558b173c30070"
-                  },
-                  {
-                      "path":  "import/osm/utility_polygon.yml",
-                      "sha256":  "c736b30947ae2adf091c522d87638e22d26a9bda43e34c57e026166052720900"
-                  },
-                  {
-                      "path":  "import/osm/water_point.yml",
-                      "sha256":  "fce9e1e826076057effedb1c8ed5c785a8e8b1aac8a1cf205d43f25e5db0b816"
-                  },
-                  {
-                      "path":  "import/osm/water_polygon.yml",
-                      "sha256":  "7422e81c9cca4d2f20b40b6725d50c0c00e3d59dc21a8750e5d1d12e119bebb7"
-                  },
-                  {
-                      "path":  "import/osm/waterway_linestring.yml",
-                      "sha256":  "8bdd5b8e9393f2e402bfe0d2818a557c736c8877b9deecf0dc24a9c0e3ff31e7"
-                  },
-                  {
-                      "path":  "import/osm/waterway_relation.yml",
-                      "sha256":  "0dcb3433fc40b5fda2ce93ccc1408ff1b9e56b9d9e9ada9f40cd30f61aeca193"
-                  },
-                  {
-                      "path":  "LICENSE",
-                      "sha256":  "e1267a5a2154ab1addcf95655fa4af4d6c32921de2d349e26503981d5b2e16b3"
-                  },
-                  {
-                      "path":  "NOTICE",
-                      "sha256":  "e48e717f81c012c04cdd20e7e0a8fe0d5e09ef5c9da98680938998b028bd448a"
-                  },
-                  {
-                      "path":  "README.md",
-                      "sha256":  "1497f125f6e8eeb37f764edd70f6c1776da9c43e8ff42eaebf495e8a396c2857"
-                  },
-                  {
-                      "path":  "scripts/overture/check_proj_agreement.py",
-                      "sha256":  "c52ae02b4f4e470d26c63672a284d6418ed42496b288c9e33708747c58ee4b21"
-                  },
-                  {
-                      "path":  "scripts/overture/fetch.sh",
-                      "sha256":  "b89f42088ffa3c2adc8f88278f12cdff9f5efbfa1aa7414ed5b0b6eadd981638"
-                  },
-                  {
-                      "path":  "scripts/overture/lock.sh",
-                      "sha256":  "3286407f64423b427b0d194499a4deb026ad1dd3a01d329941a82190c1b33f8e"
-                  },
-                  {
-                      "path":  "scripts/overture/README.md",
-                      "sha256":  "fe1cae830f31edad3ef6a4e425e9532d7897b73a4b216208d5b37af92f723cfc"
-                  },
-                  {
-                      "path":  "scripts/overture/shard.sh",
-                      "sha256":  "5ea071eb4a0fa1f3b78a8f1e5e038cd2e0d5d1da6249fa1628aa0c5cbf8aa1a6"
-                  },
-                  {
-                      "path":  "scripts/overture/tag_crs.py",
-                      "sha256":  "36d1c45ac6738f0a64772836241e51dd0719b3ee5cedf7b0ce5c2210be111c7d"
-                  },
-                  {
-                      "path":  "scripts/overture/tile.sh",
-                      "sha256":  "0c98d2d2ff0846c3a92439b43137ab53e18b711e681c95682ebb4954d254335c"
-                  },
-                  {
-                      "path":  "static_data/ne_physical_centerlines.fgb.zip",
-                      "sha256":  "c17feab591245436286c4958acf2ff67b96f54fbc9370f18940dce603a3d4b30"
-                  },
-                  {
-                      "path":  "tile-metadata/metadata.py",
-                      "sha256":  "ec71a1e7c3686884e4bc5ffc3ec4e1b9916955698b1f0b3faf07c4f88cba8e25"
-                  }
-              ]
+{
+  "repository": "https://github.com/ReleasableBasemapTiles/abt",
+  "release": "2.2.0",
+  "schemaVersion": "2.1.0",
+  "commit": "9f1f2a3e90176be19f5b8acc398a1123bb140654",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "a81eb18727b6bb7d19fb7c11996d7f7630379af7d3dd7d723f62a14b2775d344",
+      "bytes": 40
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "b209ed3e8459c193b36ae4e1d8c2ff39bcacad76daf586db230b5632ff224eeb",
+      "bytes": 7301
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "e1f438c143c446dbaa6c9aa901da6f12daffed823605680161b5d697d37bc9a3",
+      "bytes": 494
+    },
+    {
+      "path": "README.md",
+      "sha256": "55941830f4167b7093c0235ee292c97005ef1974df0e02c4181dc3f0a0c64706",
+      "bytes": 3567
+    },
+    {
+      "path": "carto_sql/000_update_aux_geom.sql",
+      "sha256": "73a2d971a1a99e272215b85ee93a85554da5449eb20465e82c1f553f81eb9000",
+      "bytes": 3065
+    },
+    {
+      "path": "carto_sql/001_set_schema.sql",
+      "sha256": "55dd587f6d77a367cd719333a2e8d3f96cb7019f405483b7f2c888b0cc4fe30c",
+      "bytes": 5612
+    },
+    {
+      "path": "carto_sql/003_road.sql",
+      "sha256": "61940287a12b5cffddc20d2b93c8a6fadc4d34c84e4cdbba301bc672155f9dfb",
+      "bytes": 15401
+    },
+    {
+      "path": "carto_sql/004_railway.sql",
+      "sha256": "dd90dbd5247df86bbb01cb423283352c0b8ada7bad7fd04c808fc53af98f6378",
+      "bytes": 13018
+    },
+    {
+      "path": "carto_sql/005a_water_polygon.sql",
+      "sha256": "5556047a0755480186603b1481f81b4dd1f574d9cb2b7d6b172ee7e005d12075",
+      "bytes": 41063
+    },
+    {
+      "path": "carto_sql/005b_water_line.sql",
+      "sha256": "f1570398bd744a2b7bbf52f9958b90ff440297b4e12b8713bbffd5f498da40d6",
+      "bytes": 5983
+    },
+    {
+      "path": "carto_sql/006_geonames_hydrographic.sql",
+      "sha256": "50fc1c399d566c2d3e5565acfa3bd272cae28afed91bf2e2107a084ff6beccb7",
+      "bytes": 17071
+    },
+    {
+      "path": "carto_sql/007_builtup_area.sql",
+      "sha256": "d4f7de6f9aa588f77578ded48881dfe8c1c62892f90f915410536b94bdef528a",
+      "bytes": 9138
+    },
+    {
+      "path": "carto_sql/008_glacier.sql",
+      "sha256": "fc7c8135101746c1273396fdc38cfc46374ef694ac9fa23e101230190c0c2ada",
+      "bytes": 4398
+    },
+    {
+      "path": "carto_sql/009a_land_cover_small.sql",
+      "sha256": "ad25dd301cff5f2d7c247ac1c6c4b20282c18bb7bc985c1945eeea6945c13e4f",
+      "bytes": 6490
+    },
+    {
+      "path": "carto_sql/009_land_cover.sql",
+      "sha256": "d8f40f1fb9ec24887c77e99321f27631264777dab6e9dd3122fdbcb19b4e77d8",
+      "bytes": 25160
+    },
+    {
+      "path": "carto_sql/010_park.sql",
+      "sha256": "b54474cbc5bf69fcdc6d715a41fef5f1f2e255ae22e13c3e8b67f94cf05d5a0d",
+      "bytes": 3358
+    },
+    {
+      "path": "carto_sql/011_lock.sql",
+      "sha256": "30a510fc0e6763cc72f6150b690913e3c6caa99d3b6954842afb50a31b825cb9",
+      "bytes": 3059
+    },
+    {
+      "path": "carto_sql/012_port.sql",
+      "sha256": "6b7406a16229b0ff461407bd07d6bc7af5ca15219d276398127d4f687bf2b6c4",
+      "bytes": 6359
+    },
+    {
+      "path": "carto_sql/013_pipeline.sql",
+      "sha256": "63b60399dacfdb7931ce870a407dc3816b7026d61c9c18038e8f00db3eab845e",
+      "bytes": 3213
+    },
+    {
+      "path": "carto_sql/014_energy.sql",
+      "sha256": "8ef2b19c2bbe78e477acb535bd6b6667dc4a3fd125cca9dd9835ea2a446b4a28",
+      "bytes": 8056
+    },
+    {
+      "path": "carto_sql/015_grain_storage.sql",
+      "sha256": "6ff3cfce42364eef1a1f0ff0ae2c19d0ffab6cb9bcf34c54dfe43a55f19c1983",
+      "bytes": 5320
+    },
+    {
+      "path": "carto_sql/017_utility_point.sql",
+      "sha256": "e656c594f44dd109aae2310f620bcc1c3eea998bfaf70fd51ffa273463be44a5",
+      "bytes": 8946
+    },
+    {
+      "path": "carto_sql/018_powerline.sql",
+      "sha256": "c269a24c8042e80b26e03e2b6c6c5b43695071ef2f606b6234e24214f7cc6aeb",
+      "bytes": 3124
+    },
+    {
+      "path": "carto_sql/019_power_station.sql",
+      "sha256": "a37391aee49e20ff9265ce96778ee9cafdac959b451821cf4d5797a91a1e2266",
+      "bytes": 4276
+    },
+    {
+      "path": "carto_sql/020_pumping_station.sql",
+      "sha256": "3941b9b2e2df3b15a45fd01ac338557b4796aa1b08f161aaeed8b34d3a3414c7",
+      "bytes": 3603
+    },
+    {
+      "path": "carto_sql/021_aeroway.sql",
+      "sha256": "dcf26af0e895d809e43143beb64c638f7cf26a982d993d644237b8997a3b4ad8",
+      "bytes": 38642
+    },
+    {
+      "path": "carto_sql/022_dam.sql",
+      "sha256": "885bea80073838829fb4aae3dc57f147a6814a64854cc29697230979941295aa",
+      "bytes": 16667
+    },
+    {
+      "path": "carto_sql/023_military.sql",
+      "sha256": "5e273f54501d4d20be0008ff2d2dad69cba1b80fcda5ae1d216af171ee5a57f6",
+      "bytes": 6546
+    },
+    {
+      "path": "carto_sql/024_cemetery.sql",
+      "sha256": "22aa5888b14e105a1163b86cd933d72e74909181384b3f3b5a3897be38c3183f",
+      "bytes": 3806
+    },
+    {
+      "path": "carto_sql/025_sports.sql",
+      "sha256": "464d23bad740ff93f32252167101e8d4ed12ef534ba584edf6ae52b8fe3167d0",
+      "bytes": 6120
+    },
+    {
+      "path": "carto_sql/026_places.sql",
+      "sha256": "fed8bec3444b3d0af14f4edf002282a767b9b86484518ae1498307963af1c6bc",
+      "bytes": 18980
+    },
+    {
+      "path": "carto_sql/027_admin.sql",
+      "sha256": "fdcb064fec13c6d686b90de26c07a9863bb0cf7db46c080cd0a04a1afabf6ebf",
+      "bytes": 29890
+    },
+    {
+      "path": "carto_sql/028_ferry.sql",
+      "sha256": "f53282d7de000864508c887169ca89fd7dcabd728d2b54e233ec349e45e51e1e",
+      "bytes": 1325
+    },
+    {
+      "path": "carto_sql/029_physical_labels.sql",
+      "sha256": "9398f152d2aa6098b2215eac7a4a24ce14da4ef9b8bef9010226aa637029d501",
+      "bytes": 1075
+    },
+    {
+      "path": "carto_sql/030_pier.sql",
+      "sha256": "23611f7c370a22e002b5551f593d02f586a06416b45eb32236dbc48604554d2d",
+      "bytes": 1981
+    },
+    {
+      "path": "carto_sql/031_building.sql.skip",
+      "sha256": "81b2b9b0f960c2cd4b755012949ee82379b4a20933fae2a86f0ee1ffff63c415",
+      "bytes": 1021
+    },
+    {
+      "path": "carto_sql/032_poi.sql",
+      "sha256": "ffe3e6e09d45e6c6c28786894636c82dd4d757582f2eb8dc964f3ba775789951",
+      "bytes": 3213
+    },
+    {
+      "path": "carto_sql/033_culvert.sql",
+      "sha256": "4df2c6c865c11ec543f9bb4c25aad7060d02bc9161742c0d1e121d5e1d9c9abe",
+      "bytes": 969
+    },
+    {
+      "path": "carto_sql/034_barrier.sql",
+      "sha256": "a7318999326882d416652b6d84d17cdf20ca61b3d09e63b6cf7ff7af36e5225b",
+      "bytes": 2120
+    },
+    {
+      "path": "carto_sql/035_bathymetry.sql",
+      "sha256": "a4e364dfd63184ddf00074c5654870ebf9f86de47e6c5ced15b478b4b586a442",
+      "bytes": 5630
+    },
+    {
+      "path": "carto_sql/099_update_geometry.sql",
+      "sha256": "0905760ed5ca9b00dfd403f555692d8c5beb0ba84b0b645c02562f050f39560a",
+      "bytes": 2941
+    },
+    {
+      "path": "carto_sql/execution_plan.yml",
+      "sha256": "f81ce3c7b98bb5cc0c5279c90dd8515dce3016cf36292ad4694981b841ffdc55",
+      "bytes": 5744
+    },
+    {
+      "path": "export/adm0_labels.json",
+      "sha256": "d540b6b09a62396126ce77b37e03f362ff51bc591b7985fb89c37dc5a15d02df",
+      "bytes": 1368
+    },
+    {
+      "path": "export/adm0_lines.json",
+      "sha256": "e1302ac08c4db4c1cc1f08f0ed437d23dd1212f3c8fdcfd27d25eaced0b42919",
+      "bytes": 991
+    },
+    {
+      "path": "export/adm1_labels.json",
+      "sha256": "dadf557ec792a8a8a3153be4250a26922e20435f0f70b225f5630f7a9dc00171",
+      "bytes": 634
+    },
+    {
+      "path": "export/adm1_lines.json",
+      "sha256": "1a24b0381d78f765fbb52399e1d3b62193299c2ef9f412764f5cd94c68f8748e",
+      "bytes": 704
+    },
+    {
+      "path": "export/adm2_labels.json",
+      "sha256": "ba4d240797118d1c640b1337fa28dc64d1490945cfac6e9e045cfd8f1bdb539f",
+      "bytes": 635
+    },
+    {
+      "path": "export/adm2_lines.json",
+      "sha256": "4b46b339ea8409db17228bcc92fd8403b092f69c3e354861ab3669b6d82ded54",
+      "bytes": 776
+    },
+    {
+      "path": "export/airport_label.json",
+      "sha256": "4035b46ff4678a947f5b93464b9717a93dc2e012789a8ee9deadc6a0eeb41721",
+      "bytes": 1261
+    },
+    {
+      "path": "export/airport_polygon.json",
+      "sha256": "be9118c54cb452403394bcffa90520678c2befbd989265424cca0909023875c8",
+      "bytes": 735
+    },
+    {
+      "path": "export/barrier_line.json",
+      "sha256": "457cd44935562b54f590557c8e12259ee2a8b4814a9edc508016bf64ab671fc0",
+      "bytes": 648
+    },
+    {
+      "path": "export/barrier_point.json",
+      "sha256": "f673d3077eb115bfe1da8a36c5ea988d94e2bdbb77a03a8ef660824a387595d4",
+      "bytes": 639
+    },
+    {
+      "path": "export/bathymetry_polygon.json",
+      "sha256": "a901ba7a5a339521d8f9f97062f3edb147f7f135f3d8d13ebb3caf24a061b06a",
+      "bytes": 1004
+    },
+    {
+      "path": "export/building_polygon.json.skip",
+      "sha256": "52e3f162bd13f55979bc416f0bb5053bba027e2b2f354ac184ebc8bdde237a1d",
+      "bytes": 721
+    },
+    {
+      "path": "export/builtup_polygon.json",
+      "sha256": "60c14b77220d0e71d0906c719fa525793559d3b113283e595e56f0ba042f69a3",
+      "bytes": 759
+    },
+    {
+      "path": "export/cemetery_label.json",
+      "sha256": "e8eb73f244cf275ab8967f8d6c893f0516a45d652ff1b27373da17999c7f6b12",
+      "bytes": 1216
+    },
+    {
+      "path": "export/cemetery_polygon.json",
+      "sha256": "ec4faa63e760cb269eadc458ceafc9a29a1a9a95a23b00fff5f3a23879c99905",
+      "bytes": 717
+    },
+    {
+      "path": "export/culvert_point.json",
+      "sha256": "9062df04b408d4259f64665e7c24a5c966e3a178b149db57f944db9fa23511d8",
+      "bytes": 521
+    },
+    {
+      "path": "export/dam_label.json",
+      "sha256": "d857af844460201f1263f98e4e0d505ac2e151552956fe3fbbf732ef06397c43",
+      "bytes": 772
+    },
+    {
+      "path": "export/dam_line.json",
+      "sha256": "80762ce0cc6b4b179396e102c468b81ba393383d097ceb82b477ae2c3b86572e",
+      "bytes": 616
+    },
+    {
+      "path": "export/dam_polygon.json",
+      "sha256": "6801948dc2d33c5923fc15a9fd79051704fd7cb6d204de47506a2ce61e94b4ff",
+      "bytes": 682
+    },
+    {
+      "path": "export/energy_label.json",
+      "sha256": "6a144b4a73d10ddebe45fed41f17ffd2ac7d7d9d903c73b72b1f78439f26498e",
+      "bytes": 1069
+    },
+    {
+      "path": "export/energy_polygon.json",
+      "sha256": "92cc2d9dc3c399ad4e15a31e206f2e952a574e9b2197cf3751d25a215d4761d3",
+      "bytes": 830
+    },
+    {
+      "path": "export/ferry_line.json",
+      "sha256": "a78b4000c67625def989551818b512a0e547a6744dabfe517a5ef9841059ce70",
+      "bytes": 531
+    },
+    {
+      "path": "export/glacier_polygon.json",
+      "sha256": "d7bb65e36b2972c474ed8e14749b8f4eef2c20b445028a82a1e3666efcbc3b64",
+      "bytes": 772
+    },
+    {
+      "path": "export/grain_point.json",
+      "sha256": "9970b75f9aab16d93e5d332036ad789757482ed237d0b8fd1e61b6299c6091ec",
+      "bytes": 602
+    },
+    {
+      "path": "export/grain_polygon.json",
+      "sha256": "53caa33593a627851109c767c0d9ce251cf256f3813b64bb8d2e08c89c02d904",
+      "bytes": 596
+    },
+    {
+      "path": "export/heliport_point.json",
+      "sha256": "e728df27b530623f310f6f731f32d98e97484b4411c92316cc0bb3454719081d",
+      "bytes": 980
+    },
+    {
+      "path": "export/hydrographic_label.json",
+      "sha256": "6851676b9817f383075d73e0d947e5a566098dbb4a598c1436f397f8dbf2520f",
+      "bytes": 1654
+    },
+    {
+      "path": "export/inland_water_intermittent_polygon.json",
+      "sha256": "6e7ac9e30da7c455bf85584a7a8c4a7482a35c2975b54764bd260c20bb2aff75",
+      "bytes": 858
+    },
+    {
+      "path": "export/landcover_label.json",
+      "sha256": "aa7128c545ef4edb5d515ef04a8d20fbe70c3807b6d9f80f8406f49b3b1ff7d8",
+      "bytes": 1646
+    },
+    {
+      "path": "export/landcover_polygon.json",
+      "sha256": "509d98479a529c40debdd81505ccaca374b1b0bc6c11b8596ce98c9c90dd8eac",
+      "bytes": 1737
+    },
+    {
+      "path": "export/landcover_small_polygon.json",
+      "sha256": "aac10df3de2eecd49c5e02a412645826889ef6f30e62965948cd6a8b2a547d16",
+      "bytes": 1230
+    },
+    {
+      "path": "export/lock_label.json",
+      "sha256": "1a2edef1dd4bc8b57bc5800d61c035b75d6046697fc9573c567b512a113194d1",
+      "bytes": 464
+    },
+    {
+      "path": "export/lock_line.json",
+      "sha256": "523404af91e54ff969434ac02ac007172ebde992875ee2701589b4cfc7ca0d65",
+      "bytes": 648
+    },
+    {
+      "path": "export/ocean_polygon.json",
+      "sha256": "479cfe16bdae425b2d6f74735d80616db96327d817ffbd41279345aefcde696b",
+      "bytes": 911
+    },
+    {
+      "path": "export/park_polygon.json",
+      "sha256": "72e0ea755b758af97439d320d5feadb3bea7cd9ee9056147cc1bfcb63ece8c38",
+      "bytes": 859
+    },
+    {
+      "path": "export/physical_labels.json",
+      "sha256": "aa8472ab94fd645d484b44165d3e3c1616a5b43079e7ffc9d297300d8fa3b85a",
+      "bytes": 1197
+    },
+    {
+      "path": "export/pier_line.json",
+      "sha256": "b40998b5f28676629834d0e74db4d5b83741af10242db6d511e13e2297b9299b",
+      "bytes": 761
+    },
+    {
+      "path": "export/pier_polygon.json",
+      "sha256": "7b5031ac8ac41d09d9e74bd7307e35b0a154035f1b016e17e4c949ce79da6247",
+      "bytes": 945
+    },
+    {
+      "path": "export/pipeline_line.json",
+      "sha256": "97363d893c780a66b7970e8aaf65f5db3a604f35ba7dd130c5b0c56874622fb1",
+      "bytes": 657
+    },
+    {
+      "path": "export/place_labels.json",
+      "sha256": "30d9fb8dc8ecbdc9abbeab9fd3737d0e2055821c6cc117e45eff90081843d24b",
+      "bytes": 1679
+    },
+    {
+      "path": "export/poi_point.json",
+      "sha256": "8f1fc87706e38ea855202807eeef53b4c5d168db78f1a0f33ffb6f8d2a10ccdf",
+      "bytes": 653
+    },
+    {
+      "path": "export/port_label.json",
+      "sha256": "6ad8eb7069f5796f6522ef75c3c27057efac1b61c87886f68f222fe98df5ed7a",
+      "bytes": 1096
+    },
+    {
+      "path": "export/port_polygon.json",
+      "sha256": "187f8b8ac7cf6e47931aee926e76c3ba933898dad76ef7a92a32323265d4837e",
+      "bytes": 933
+    },
+    {
+      "path": "export/powerline_line.json",
+      "sha256": "0fe8bd3500a49609cb135a4884c1d6e9c550cba61e302d8a0af3dbe0be9695e4",
+      "bytes": 978
+    },
+    {
+      "path": "export/power_station_label.json",
+      "sha256": "32323465a93b00c67a5ce6caaed18a3eacb3932eff747e365a8bc97a547a423e",
+      "bytes": 866
+    },
+    {
+      "path": "export/power_station_polygon.json",
+      "sha256": "cda7e198f4e585331040f4505fb0a726fbf740f6f32ff217d63f5994f5e49b6b",
+      "bytes": 722
+    },
+    {
+      "path": "export/pumping_station_label.json",
+      "sha256": "01593200588e3cac3787bd93a8dc81d64a1976ef4fce68cdb64bd87f0c7bb63c",
+      "bytes": 751
+    },
+    {
+      "path": "export/pumping_station_polygon.json",
+      "sha256": "db19730161885a257cb004b1f4e35fade88fe4b7cb0554497ca4c3e4742052a7",
+      "bytes": 724
+    },
+    {
+      "path": "export/radar_label.json",
+      "sha256": "d2990302ce55f1eeaf2493c2fa9bb55f8df94ed24e73dd58657efa2345dfd586",
+      "bytes": 835
+    },
+    {
+      "path": "export/rail_line.json",
+      "sha256": "4021666341714b5931022cebda2ddad72bd77aa3920af1f28268c0f7b45f5cdd",
+      "bytes": 1020
+    },
+    {
+      "path": "export/road_line.json",
+      "sha256": "56fd250432681631c527f21256b2d737e5e29558683bc52aef594ce99c22d45c",
+      "bytes": 3522
+    },
+    {
+      "path": "export/road_polygon.json",
+      "sha256": "40572b89daad930021bef81e2bef97bba29b6ceb6ca771253cc9e60f52639ce8",
+      "bytes": 767
+    },
+    {
+      "path": "export/runway_line.json",
+      "sha256": "7dd13cfdc6e54dbe4da804637a5ede160d67bebba7971006fbf38571e2586b8b",
+      "bytes": 953
+    },
+    {
+      "path": "export/stadium_label.json",
+      "sha256": "a45f90de6c20c800cf0298d12716ab051e4e656b32c026683a03f9345f2fae81",
+      "bytes": 652
+    },
+    {
+      "path": "export/stadium_polygon.json",
+      "sha256": "a64957cc37359ffe8b83d7765a68de6d0be985b5510514cd78e74fd6c7c780f2",
+      "bytes": 716
+    },
+    {
+      "path": "export/transportation_station_label.json",
+      "sha256": "9b20a2484cc0d6df830c9b6be4866a02c4fef32e8dbbb43ddc3cba9fc09b9d2b",
+      "bytes": 880
+    },
+    {
+      "path": "export/transportation_station_polygon.json",
+      "sha256": "ea405b813ecb010490c52f1c35b8cec8cfd02c8ac63115f02d62ef62bb3f8901",
+      "bytes": 1389
+    },
+    {
+      "path": "export/us_military_installations_label.json",
+      "sha256": "1cf4c8aa0dd5ba790f5207a8b586259fcf0900381e5c8d1045abadd9146a64b1",
+      "bytes": 644
+    },
+    {
+      "path": "export/us_military_installations_polygon.json",
+      "sha256": "395f59b831e5f978aab59a4e983b31aff3e8a1483963206ad585d81f5d0f2ed8",
+      "bytes": 439
+    },
+    {
+      "path": "export/utility_point.json",
+      "sha256": "db76b597d9a5ae4a1b6872fe988a95e4f3ba0912380d15baf61b0c64346607e5",
+      "bytes": 1710
+    },
+    {
+      "path": "export/water_line.json",
+      "sha256": "cb47f1b482e15a77eb1ade25be080892ef078df96e82bdbf11a2ad7624ef0e3a",
+      "bytes": 1564
+    },
+    {
+      "path": "export/water_polygon.json",
+      "sha256": "e182d24eb689c9f874d33d9b0299dd2eb900d2585b2d7644e2a0e34e320b8300",
+      "bytes": 2621
+    },
+    {
+      "path": "export/yard_label.json",
+      "sha256": "28dad229fe84b399b479dfd68cbfe8de73663d6c78d0c18ad64b3fe30d97ada3",
+      "bytes": 636
+    },
+    {
+      "path": "import/imposm_base.yml",
+      "sha256": "d1b0537cca6f9debf2decc865d59dc145b7fdd5bf36cefa5a631a9fed1b5fd29",
+      "bytes": 1960
+    },
+    {
+      "path": "static_data/ne_physical_centerlines.fgb.zip",
+      "sha256": "c17feab591245436286c4958acf2ff67b96f54fbc9370f18940dce603a3d4b30",
+      "bytes": 3966401
+    },
+    {
+      "path": "tile-metadata/metadata.py",
+      "sha256": "9555ca3e1de9a92387011438b36343525ce9b13e798359858c189df7134c6875",
+      "bytes": 2551
+    },
+    {
+      "path": "scripts/overture/check_proj_agreement.py",
+      "sha256": "c447e46e282f98f50f39c0246705188d727f35dfb8d5a4063204c26dce855c11",
+      "bytes": 14453
+    },
+    {
+      "path": "scripts/overture/fetch.sh",
+      "sha256": "08a2528ed0a3e228d5b84d44851c39a4bd5b9f28c53ec02bbdbdfd27c23028b1",
+      "bytes": 3174
+    },
+    {
+      "path": "scripts/overture/land_cover_extract.sh",
+      "sha256": "43a3ee45978807241e200bc8cd5721390ecfb34adc25bb11d117cd8bdf98da79",
+      "bytes": 4529
+    },
+    {
+      "path": "scripts/overture/lock.sh",
+      "sha256": "1235fb382efc02557ef53c9b1748b73096d3a026e68721973198ff9c4eb9f072",
+      "bytes": 2350
+    },
+    {
+      "path": "scripts/overture/README.md",
+      "sha256": "38d03bbe2bbd73e0bbc2466e24148f101363cd4f803ad976af8b1dedee3fa5ac",
+      "bytes": 11575
+    },
+    {
+      "path": "scripts/overture/shard.sh",
+      "sha256": "9028ad9f7bc33b4c46fe542125617fea0fa8286fc5f12c74c10cbf1bb399ee48",
+      "bytes": 5743
+    },
+    {
+      "path": "scripts/overture/tag_crs.py",
+      "sha256": "b432c59a1b742c7a5a5e33203f09b11b409f9310d22f89b93a6c30e2670f2a90",
+      "bytes": 1979
+    },
+    {
+      "path": "scripts/overture/tile.sh",
+      "sha256": "fddc01b31961b8f58ad7e62d52bdf543d988982933a9fa40b8469d7be14683fa",
+      "bytes": 5298
+    },
+    {
+      "path": "import/aux_data/disdi_mirta.json",
+      "sha256": "2c82acf58ffd333f589164eb1dabff858bd0476e5d6dcfb07a4d4443384ceaf0",
+      "bytes": 759
+    },
+    {
+      "path": "import/aux_data/dos_lsib.json",
+      "sha256": "16e714b2cc390ebd61177ef33c1453467cfe1aaf3f882b891236f84ee00b00cc",
+      "bytes": 373
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm0_lines.json",
+      "sha256": "99ea53202d8d7768fd1c1970b23be4bd3f61125690f09b8655541c8f0e0e1bbc",
+      "bytes": 405
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm0_points.json",
+      "sha256": "8c507ab3e90485f5e156bd3b23307ba602f363312d7684edbaef78b70b4f892c",
+      "bytes": 390
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm0_polygons.json",
+      "sha256": "a0f6970e6376f2edf6238849fa124ab74dc36d3d9010e9e4a35f488b303abc9a",
+      "bytes": 416
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm1_lines.json",
+      "sha256": "3467df6441d3f4dd11a337fcff16068565e06da1f09ef29f5abb47a53acc1f87",
+      "bytes": 423
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm1_points.json",
+      "sha256": "fe70630216e1e122ffec8e58a463df8e9fe885f6452152b0eb3c3c718a32d45f",
+      "bytes": 408
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm1_polygons.json",
+      "sha256": "7776c57a316220f4ef90accaf7da62f98d133959e28bd1f4e6ebc0f9489f4012",
+      "bytes": 435
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm2_lines.json",
+      "sha256": "6e2080e97c1744b88fdeca8b86abdd8e876dcefceedb6d20e22037f7a6ff9d07",
+      "bytes": 423
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm2_points.json",
+      "sha256": "739d0dabde9a2566d489809a0765a500150fc2702c52861625107bd88de7eb33",
+      "bytes": 408
+    },
+    {
+      "path": "import/aux_data/fieldmaps_adm2_polygons.json",
+      "sha256": "f6156be4fc59796fef1bc2b5f8d25c57aa1e3ff34d88765f90f4ce6d8df5fc2e",
+      "bytes": 435
+    },
+    {
+      "path": "import/aux_data/ne_bathymetry.json",
+      "sha256": "5afd3d3229708c500cc4d6e9f25eab898e6ae987da39cb3583ad7af271c74a29",
+      "bytes": 2300
+    },
+    {
+      "path": "import/aux_data/ne_physical_centerlines.json",
+      "sha256": "a0d9982a2662947f12216225e7b8610563d8238cca91ed100c338c7ac196ae25",
+      "bytes": 314
+    },
+    {
+      "path": "import/aux_data/ne_vector.json",
+      "sha256": "b81dd42fe421e3d730d22b51c2df43695c2e2167a9edc5900fcc085d9b45567a",
+      "bytes": 2035
+    },
+    {
+      "path": "import/aux_data/nga_geonames_administrative_regions.json",
+      "sha256": "f804dd64fecb99c847e6904062147f169f67fb2aa0b4ce5764b0ed05165371b2",
+      "bytes": 529
+    },
+    {
+      "path": "import/aux_data/nga_geonames_hydrographic.json",
+      "sha256": "998cc6e3b0ab32eb51edc91f431870c6d5101fbe6564e3edc85b1a92cec4c4c3",
+      "bytes": 489
+    },
+    {
+      "path": "import/aux_data/nga_geonames_populated_places.json",
+      "sha256": "625384a1449afc068f5f74a34be98c7e38a30b8b4c39cd3c9887a378b25f675e",
+      "bytes": 505
+    },
+    {
+      "path": "import/aux_data/osm_coastlines.json",
+      "sha256": "94a0e7d4da19d3df345edf3db5431da2634b4ac70b3bfca756014993a1ed7ae9",
+      "bytes": 379
+    },
+    {
+      "path": "import/aux_data/osm_icesheet.json",
+      "sha256": "0460c653a3da28a4b168823c7a63a7c7d540f440898a8021515fb49409c18d76",
+      "bytes": 396
+    },
+    {
+      "path": "import/aux_data/osm_ocean.json",
+      "sha256": "184c2eb38a129cf4f25941d0bc5c0b77b6b782bb16f371a4a6f1fc573f9c784f",
+      "bytes": 415
+    },
+    {
+      "path": "import/aux_data/osm_ocean_simplified.json",
+      "sha256": "8e0bd80c6bf5dbfce347f5a1e6e962992293707ad07504ec0babb7544c3154b1",
+      "bytes": 459
+    },
+    {
+      "path": "import/aux_data/ourairports_airports.json",
+      "sha256": "279abd8f2822d34e97aa895c782b06001189abb861d528108d1d3a77562a695a",
+      "bytes": 474
+    },
+    {
+      "path": "import/aux_data/ourairports_runways.json",
+      "sha256": "f5ec83fa555a913b2d9cbf69e5019697a34d37a4713d5f9be9528cbe8d8f23b5",
+      "bytes": 470
+    },
+    {
+      "path": "import/aux_data/overture_land_cover.json",
+      "sha256": "706e8c2a78d178a36b4f2c3695b2cd03dab194f37ca86e28586daed71a211a2d",
+      "bytes": 485
+    },
+    {
+      "path": "import/aux_data/usgs_domestic_names_places.json",
+      "sha256": "16806232f719bb2c9b8049bc49bdf0cdecb47ac0b2a3d9550bb13528f5cca9cc",
+      "bytes": 553
+    },
+    {
+      "path": "import/osm/aerialway_linestring.yml",
+      "sha256": "04928409ad00323889aa3514116e1012e09337dae36332318e71182ef3584ac8",
+      "bytes": 1114
+    },
+    {
+      "path": "import/osm/aeroway_linestring.yml",
+      "sha256": "4aeb39d8b2b980e6d3a6984f313681910e9ac13bdde647d68943837eff928df3",
+      "bytes": 1822
+    },
+    {
+      "path": "import/osm/aeroway_point.yml",
+      "sha256": "a17011e1aa59239bd56a89b54b491f24afa127e1e5f2bd58ef34c9513b1223be",
+      "bytes": 1339
+    },
+    {
+      "path": "import/osm/aeroway_polygon.yml",
+      "sha256": "37f04a312677389d256a7042c3a670c88b90c52f0e2dc81ba5dc0e6280411e30",
+      "bytes": 1779
+    },
+    {
+      "path": "import/osm/barrier_linestring.yml",
+      "sha256": "5f61de26d6dfd2606df226e00e7dbc47aed30df097abffb4cbdf68ee690f1b38",
+      "bytes": 1283
+    },
+    {
+      "path": "import/osm/barrier_point.yml",
+      "sha256": "cb9dfabdb929c9cdd5aa6a5a1712fd057ed93ee9268ea3313b13c731c850fd06",
+      "bytes": 1317
+    },
+    {
+      "path": "import/osm/building_polygon.yml",
+      "sha256": "6af8a33ec17dc0479bede3c6726591dee96ad93cf245667424963a2204eca498",
+      "bytes": 1892
+    },
+    {
+      "path": "import/osm/building_relation.yml",
+      "sha256": "70be35d6b606fe1aef2b2083a79bb48f527bfc124a6d38a37f4b598978ff70f7",
+      "bytes": 1338
+    },
+    {
+      "path": "import/osm/builtup_area.yml",
+      "sha256": "8b90a17a2bf304795a878fbc06033c60ef41ff3537e0e368289106e5d3cbc0d9",
+      "bytes": 2179
+    },
+    {
+      "path": "import/osm/city_point.yml",
+      "sha256": "6e8edbe1a1dd776a7ec9552b47799b845a9fadcecfd232f55309b8f7642da508",
+      "bytes": 805
+    },
+    {
+      "path": "import/osm/country_point.yml",
+      "sha256": "334b56df292c343f5496570709ed4e4ee76f961a49e7780d7843762a5b34c3da",
+      "bytes": 696
+    },
+    {
+      "path": "import/osm/highway_linestring.yml",
+      "sha256": "5aa346e0e01ec5310748ab46990261a217703d8b29014f3b853482bc6de178b9",
+      "bytes": 4315
+    },
+    {
+      "path": "import/osm/highway_point.yml",
+      "sha256": "278a5cf959cd8b68279862facccc260f152905498c0e01b38910ac21f4d7c187",
+      "bytes": 605
+    },
+    {
+      "path": "import/osm/highway_polygon.yml",
+      "sha256": "4b5c6028e26f3257a3fd1d16fef8417ce4fe80f5e8246d2ca2c87d03cf1af992",
+      "bytes": 1159
+    },
+    {
+      "path": "import/osm/highway_relation.yml",
+      "sha256": "36ac2798f4bfc2c43a8fa5924966f66858160018195e8a9b51fa838fe087b539",
+      "bytes": 459
+    },
+    {
+      "path": "import/osm/island_point.yml",
+      "sha256": "aa0eaadc23c39b1a4d45c085ed7516154960f3a1dbf60e295c467acbeaad72e8",
+      "bytes": 464
+    },
+    {
+      "path": "import/osm/island_polygon.yml",
+      "sha256": "6a22ff2eee10e421255d598c6297d6990a4e546c0461485366de2816f142cc8c",
+      "bytes": 506
+    },
+    {
+      "path": "import/osm/landcover_polygon.yml",
+      "sha256": "e4a75932b37f07b587ca82c207eb6e8682b08a89bdccda8f16953c01a4a3ecdb",
+      "bytes": 2566
+    },
+    {
+      "path": "import/osm/landuse_polygon.yml",
+      "sha256": "368d3bdb53b7b8ad9b16f038cb5fdfc40adb98ddfae4b83556419e266781a410",
+      "bytes": 2655
+    },
+    {
+      "path": "import/osm/mountain_linestring.yml",
+      "sha256": "dcf7fe256cf4b37cb90e2368ebb8bbb4c63cea3e38d233a381741d336f70b63c",
+      "bytes": 736
+    },
+    {
+      "path": "import/osm/mountain_point.yml",
+      "sha256": "06553ed6426a79799ad72ed8d44fd0e9508604ea2ad0fc3cca8a0b314fc21f17",
+      "bytes": 596
+    },
+    {
+      "path": "import/osm/park_polygon.yml",
+      "sha256": "f8bd58332724100921c323b88624e030922d8184c4a6659473c4ebef1ab9bf98",
+      "bytes": 1566
+    },
+    {
+      "path": "import/osm/pier_linestring.yml",
+      "sha256": "ac441d3caa2684e25bfed56928f9874dff4551d0dfb0525b953e75508f7cf595",
+      "bytes": 424
+    },
+    {
+      "path": "import/osm/pier_polygon.yml",
+      "sha256": "75d1e7c6eed3628311cf2021a5a0f02f709add5ecf12e2247bbe9512f29ff665",
+      "bytes": 394
+    },
+    {
+      "path": "import/osm/poi_point.yml",
+      "sha256": "08fd87e9b99bcb25b7a638a5684b3dbc419fa845563d873ac2e7adcee3ec4778",
+      "bytes": 3857
+    },
+    {
+      "path": "import/osm/poi_polygon.yml",
+      "sha256": "9c55e8b4fd2a48861de442565b301fca75568a600498eaf88c0f950755e46183",
+      "bytes": 3861
+    },
+    {
+      "path": "import/osm/railway_linestring.yml",
+      "sha256": "ecd96c31717ea2f01a54bf72422daf0a390c3c568029f80d79f0001d2e943e4f",
+      "bytes": 5284
+    },
+    {
+      "path": "import/osm/shipway_linestring.yml",
+      "sha256": "1a9de60163cb296a98526a3d20a9922f822c39183dedc315e4a2631b2701dff0",
+      "bytes": 1101
+    },
+    {
+      "path": "import/osm/state_point.yml",
+      "sha256": "d868891f1227fcc9c82bec2f1337157b3143a3f09fd418a93bbdd5a74519ed61",
+      "bytes": 724
+    },
+    {
+      "path": "import/osm/transportation_point.yml",
+      "sha256": "ef32e3966f15db79dc77740b0de28ff013d6dfdaaf1c1d5cc1714fe9d848113a",
+      "bytes": 1623
+    },
+    {
+      "path": "import/osm/transportation_polygon.yml",
+      "sha256": "fdc110c6562fbcff59bc3077135adfd485890fdacd965ca7eabf5206fb2d5375",
+      "bytes": 1427
+    },
+    {
+      "path": "import/osm/utility_linestring.yml",
+      "sha256": "deff6cdacbc62912f6d7b31ebf2f8f6070c0c7077627dc4d397a69715cc515b6",
+      "bytes": 4190
+    },
+    {
+      "path": "import/osm/utility_point.yml",
+      "sha256": "30394878f07490d41937851262a6815be4179824921ce8b25b5558b173c30070",
+      "bytes": 4087
+    },
+    {
+      "path": "import/osm/utility_polygon.yml",
+      "sha256": "c736b30947ae2adf091c522d87638e22d26a9bda43e34c57e026166052720900",
+      "bytes": 2574
+    },
+    {
+      "path": "import/osm/waterway_linestring.yml",
+      "sha256": "8bdd5b8e9393f2e402bfe0d2818a557c736c8877b9deecf0dc24a9c0e3ff31e7",
+      "bytes": 1135
+    },
+    {
+      "path": "import/osm/waterway_relation.yml",
+      "sha256": "0dcb3433fc40b5fda2ce93ccc1408ff1b9e56b9d9e9ada9f40cd30f61aeca193",
+      "bytes": 483
+    },
+    {
+      "path": "import/osm/water_point.yml",
+      "sha256": "fce9e1e826076057effedb1c8ed5c785a8e8b1aac8a1cf205d43f25e5db0b816",
+      "bytes": 830
+    },
+    {
+      "path": "import/osm/water_polygon.yml",
+      "sha256": "7422e81c9cca4d2f20b40b6725d50c0c00e3d59dc21a8750e5d1d12e119bebb7",
+      "bytes": 865
+    },
+    {
+      "path": "carto_sql/static_data/ne_physical_centerlines.sql",
+      "sha256": "c24f5d21958839d952e56fa7044426debe8ba9c66a8c4e6e24f5a3c8601b98aa",
+      "bytes": 9496937
+    }
+  ]
 }

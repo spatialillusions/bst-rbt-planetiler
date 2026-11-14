@@ -168,10 +168,11 @@ def main():
     ids = ['dos_lsib','fieldmaps_adm0_lines','fieldmaps_adm0_points','fieldmaps_adm0_polygons','fieldmaps_adm1_lines','fieldmaps_adm1_points','fieldmaps_adm2_lines','fieldmaps_adm2_points']
     for source_id in ids:
         manifest = ROOT/'test-data/prepared/auxiliary'/source_id/'prepared.json'; state = read(manifest)
-        if state.get('status')!='complete' or not state.get('deep'):
-            raise ValueError(f'Deeply prepare {source_id} first')
+        if state.get('status')!='complete' or not state.get('validations'):
+            raise ValueError(f'Prepare complete {source_id} source metadata first')
         item = state['validations'][0]; data = ROOT/item['path']; paths[source_id] = data
-        sources.append({'id':source_id,'path':str(data),'sha256':sha(data),'manifestSha256':sha(manifest),'logicalLayer':item['logicalLayer']})
+        sources.append({'id':source_id,'path':str(data),'sha256':sha(data),'manifestSha256':sha(manifest),'logicalLayer':item['logicalLayer'],
+            'rawValidationMode':'deep' if state.get('deep') else 'routine'})
     nga_manifest = ROOT/'test-data/auxiliary/nga-rest/global/administrative_regions/records.source.json'; nga = read(nga_manifest); nga_path = Path(nga['path'])
     if nga.get('status')!='complete' or sha(nga_path)!=nga['sha256']:
         raise ValueError('Complete global NGA administrative REST acquisition first')

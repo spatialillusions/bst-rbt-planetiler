@@ -53,7 +53,7 @@ test('bounded composition includes overlay-only coordinates, preserves mixed ext
     const expected=[...extractLayerPayloads(baseTile,options),...extractLayerPayloads(external,options)];
     for(const l of extractLayerPayloads(rows[0].tile_data,options))assert.deepEqual(l.payload,expected.find(e=>e.name===l.name).payload);
     assert.deepEqual(Buffer.from(rows[1].tile_data),external);
-    const meta=Object.fromEntries(db.prepare('SELECT * FROM metadata').all().map(r=>[r.name,r.value]));assert.equal(JSON.parse(meta.json).vector_layers.length,61);assert.equal(meta.attribution,'Base credit | Overlay credit');
+    const meta=Object.fromEntries(db.prepare('SELECT * FROM metadata').all().map(r=>[r.name,r.value]));assert.equal(JSON.parse(meta.json).vector_layers.length,core.layers.length+2);assert.equal(meta.attribution,'Base credit | Overlay credit');
   }finally{db.close();}
   [plan.base,plan.overlay].forEach((f,i)=>assert.deepEqual(fs.readFileSync(f),before[i]));
   assert.throws(()=>composeTerrainWindow(plan),/fresh/);

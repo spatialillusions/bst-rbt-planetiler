@@ -6,10 +6,9 @@ $downloads = "$toolsRoot/downloads"
 New-Item -ItemType Directory -Force $downloads | Out-Null
 $config = Get-Content -LiteralPath "$repo/config/toolchain-lock.json" -Raw | ConvertFrom-Json
 . "$PSScriptRoot/Resolve-SharedJava.ps1"
-if (Resolve-SharedJava) {
-    $config.tools = @($config.tools | Where-Object { $_.id -ne 'jdk' })
-    Write-Output 'READY jdk 25.0.4.1+1 (shared account-wide installation)'
-}
+. "$PSScriptRoot/Use-Toolchain.ps1"
+$config.tools = @($config.tools | Where-Object { $_.id -notin @('jdk', 'node', 'maven', 'micromamba') })
+Write-Output 'READY installed Java, Node and Maven'
 $jobs = @()
 foreach ($tool in $config.tools) {
     if ($Only -and $tool.id -notin $Only) { continue }

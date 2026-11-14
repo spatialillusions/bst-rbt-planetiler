@@ -24,13 +24,13 @@ class OsmTagFilterTest {
   }
   @Test void referenceEraAndCurrentBaseHaveExplicitLifecycleDifferences() throws Exception {
     var shape = new WKTReader().read("LINESTRING(18 59,18.01 59.01)");
-    var source = SimpleFeature.createFakeOsmFeature(shape, Map.of("railway", "construction", "construction:railway", "tram"), "osm", "", 1, List.of());
+    var source = SimpleFeature.createFakeOsmFeature(shape, Map.of("railway", "construction", "construction:railway", "unmapped_track_kind"), "osm", "", 1, List.of());
     for (String mode : List.of("upstream", "reference-2026-09")) {
       var mappings = new OsmMappings(Path.of("vendor/rbt-schema/import/osm"), mode);
       var filtered = mappings.prepare(source);
       assertEquals(mode.equals("upstream"), filtered.tags().containsKey("construction:railway"));
       var result = RailLayers.line(mappings.row("railway_linestring", filtered), filtered.tags());
-      assertEquals(mode.equals("upstream") ? "tram" : "unknown", result.get("subclass"));
+      assertEquals(mode.equals("upstream") ? "unmapped_track_kind" : "unknown", result.get("subclass"));
     }
     assertTrue(source.tags().containsKey("construction:railway"));
   }

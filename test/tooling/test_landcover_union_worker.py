@@ -1,5 +1,6 @@
 """Protocol/resource-boundary controls against the actual native worker process."""
 import json
+import importlib.util
 import os
 from pathlib import Path
 import struct
@@ -11,7 +12,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@unittest.skipUnless(os.name == 'nt' and (ROOT / '.tools/geo/python.exe').is_file(), 'Requires pinned Windows native environment')
+@unittest.skipUnless(os.name == 'nt' and importlib.util.find_spec('osgeo') is not None, 'Requires installed Windows GDAL wheel')
 class LandcoverUnionWorkerTests(unittest.TestCase):
     def run_invalid(self, payload, expected, operation=None):
         directory = ROOT / 'test-output/tests/native-landcover-protocol' / str(uuid.uuid4())

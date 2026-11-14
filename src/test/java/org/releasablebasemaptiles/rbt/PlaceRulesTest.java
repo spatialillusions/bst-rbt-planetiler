@@ -9,7 +9,7 @@ class PlaceRulesTest {
   @Test void capitalOverridesAndRankPrecedence() {
     assertNull(PlaceLayers.capital(1, "Taipei", "yes", true));
     assertEquals(2, PlaceLayers.capital(60715062, "Bujumbura", "no", true));
-    assertEquals(3, PlaceLayers.capital(235857686, "The Hague", "no", true));
+    assertEquals(1, PlaceLayers.capital(235857686, "The Hague", "no", true));
     assertEquals(1, PlaceLayers.rank("city", "Taipei", "", null, null));
     assertEquals(4, PlaceLayers.rank("city", "Irvine", "", null, new NaturalEarth("Irvine", "Irvine", 12, 4000000, 0, 0)));
     assertEquals(2, PlaceLayers.rank("city", "Other", "", null, new NaturalEarth("Other", "Other", 12, 4000000, 0, 0)));

@@ -74,8 +74,8 @@ public final class DeferredIslands {
         try (var candidates = polygons.executeQuery()) {
           while (candidates.next()) {
             var other=input.attrs(candidates.getString(1));
-            // Empty English strings compare equal in the original SQL as well.
-            if ((attrs.get("local_fold").equals(other.get("local_fold")) || attrs.get("english_fold").equals(other.get("english_fold"))) && input.geometry(candidates,2,3).distance(point) <= 0.1) { duplicate = true; break; }
+            // ABT2.2 NULLIF(name_en, empty): two missing English names do not match.
+            if ((attrs.get("local_fold").equals(other.get("local_fold")) || (!attrs.get("english_fold").equals("") && attrs.get("english_fold").equals(other.get("english_fold")))) && input.geometry(candidates,2,3).distance(point) <= 0.1) { duplicate = true; break; }
           }
         }
         return new Island(id,attrs,point,duplicate);

@@ -5,6 +5,39 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
 from lib.source_geometry_policy_v1 import verify
 
 class SourcePolicyTests(unittest.TestCase):
+    def test_explicit_non_osm_source_requires_no_osm_journal(self):
+        build = dict(
+            failureExamples=[],
+            sourceGeometryPolicy={'policy': 'repair', 'osmAuditRequired': False},
+            osmPbfSourceRead=False,
+            partialSourceGeometryAudit=[],
+        )
+        self.assertIsNone(verify(build, 'absent.mbtiles', 'a' * 64, 'b' * 64))
+
+    def test_non_osm_policy_rejects_contradictory_or_incomplete_evidence(self):
+        original = dict(
+            failureExamples=[],
+            sourceGeometryPolicy={'policy': 'repair', 'osmAuditRequired': False},
+            osmPbfSourceRead=False,
+            partialSourceGeometryAudit=[],
+        )
+        changes = [
+            ('osmPbfSourceRead', True),
+            ('osmPbfSourceRead', None),
+            ('osmPbfSourceRead', 0),
+            ('partialSourceGeometryAudit', [{'id': 1}]),
+            ('partialSourceGeometryAudit', None),
+            ('failureExamples', ['failure']),
+            ('sourceGeometryPolicy', {'policy': 'repair', 'osmAuditRequired': False, 'extra': True}),
+            ('sourceGeometryPolicy', {'policy': 'repair', 'osmAuditRequired': True}),
+        ]
+        for key, value in changes:
+            with self.subTest(key=key, value=value):
+                build = copy.deepcopy(original)
+                build[key] = value
+                with self.assertRaises(ValueError):
+                    verify(build, 'absent.mbtiles', 'a' * 64, 'b' * 64)
+
     def fixture(self):
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup);root=Path(temp.name).resolve();archive=root/'output.mbtiles'
         rows=[dict(kind='unusable-polygon',source='osm',type='relation',id=11,reason='osm_source_polygon_unusable',referencesComplete=True),dict(kind='retained-partial',source='osm',type='relation',id=12,unclosedRings=2,closedRings=1)]

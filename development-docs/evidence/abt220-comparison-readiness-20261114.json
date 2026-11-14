@@ -1,0 +1,12 @@
+{
+  "status": "component-readiness-qualified",
+  "actual_regional_reference_produced": false,
+  "evidence_directory": "D:\\geodata\\Planetiler\\history\\abt220-comparison-readiness-20261114",
+  "checks": [
+    "wsl-postgis-preflight.json",
+    "wsl-unit-probe.json",
+    "duckdb-linux-installation.json",
+    "matched-input-qualification.json",
+    "five-theme-renderer-smoke.json"
+  ]
+}

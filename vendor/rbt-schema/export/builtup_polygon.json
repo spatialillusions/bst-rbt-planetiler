@@ -14,7 +14,7 @@
         "minimum_zoom": 4,
         "maximum_zoom": 13,
         "additional_flags": "--simplify-only-low-zooms --no-tiny-polygon-reduction-at-maximum-zoom --hilbert --coalesce --detect-longitude-wraparound",
-        "filter": {"*":["any",["all",["<=","$zoom",8],["==","class","ne"]],["all",[">=","$zoom",8],["==","class","osm"]]]}
+        "filter": {"*":["any",["all",["<=","$zoom",6],["==","class","overture"]],["all",[">=","$zoom",7],["==","class","osm"]]]}
     },
     "ogr_export_options": {
         "additional_flags": "-lco SPATIAL_INDEX=NO -nlt PROMOTE_TO_MULTI"

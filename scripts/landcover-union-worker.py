@@ -8,6 +8,8 @@ normalized, clipped, fixed, or split into independent union calls.
 import argparse
 import ctypes as c
 import hashlib
+import importlib.util
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -42,13 +44,32 @@ class Geos:
     def __init__(self):
         # Load the same pinned GIS installation without loading GDAL's geometry
         # adapters or changing the operation into floating union + precision reduction.
-        library = ROOT / '.tools/geo/Library/bin/geos_c.dll'
+        configured = os.environ.get('RBT_GEOS_LIBRARY')
+        if configured:
+            library = Path(configured).resolve(strict=True)
+        else:
+            package = importlib.util.find_spec('osgeo')
+            if package is None or package.origin is None:
+                raise ValueError('Install the qualified GDAL wheel or set RBT_GEOS_LIBRARY')
+            library = Path(package.origin).resolve().parent / 'geos_c.dll'
+        if not library.is_file() or not (library.parent / 'geos.dll').is_file():
+            raise ValueError('Selected GEOS installation must contain geos_c.dll and geos.dll')
         self.directory = os.add_dll_directory(str(library.parent)) if os.name == 'nt' else None
         if os.name != 'nt':
             raise ValueError('This native worker currently requires the pinned Windows GIS environment')
         self.library_sha256 = hashlib.sha256(library.read_bytes()).hexdigest()
         self.core_library_sha256 = hashlib.sha256((library.parent / 'geos.dll').read_bytes()).hexdigest()
-        self.environment_lock_sha256 = hashlib.sha256((ROOT / 'config/geo-environment-win-64.lock').read_bytes()).hexdigest()
+        if configured:
+            lock = Path(os.environ.get('RBT_GEOS_ENVIRONMENT_LOCK', str(ROOT / 'config/geo-environment-win-64.lock')))
+            self.environment_lock_sha256 = hashlib.sha256(lock.read_bytes()).hexdigest()
+        else:
+            distribution = importlib.metadata.distribution('GDAL')
+            manifest = {'kind': 'installed-python-gdal-geos/v1', 'python': sys.executable,
+                        'pythonVersion': sys.version, 'gdalVersion': distribution.version,
+                        'pythonExecutableSha256': hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest(),
+                        'gdalMetadataSha256': hashlib.sha256(distribution.read_text('METADATA').encode('utf-8')).hexdigest(),
+                        'librarySha256': self.library_sha256, 'coreLibrarySha256': self.core_library_sha256}
+            self.environment_lock_sha256 = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode('utf-8')).hexdigest()
         self.lib = c.CDLL(str(library))
         p = c.c_void_p
         self.init = self.bind('GEOS_init_r', [], p)
@@ -65,8 +86,9 @@ class Geos:
         self.valid = self.bind('GEOSisValid_r', [p, p], c.c_byte)
         self.empty = self.bind('GEOSisEmpty_r', [p, p], c.c_byte)
         self.version = self.bind('GEOSversion', [], c.c_char_p)().decode('ascii')
-        if not self.version.startswith('3.14.1-'):
-            raise ValueError('Expected the pinned GEOS 3.14.1 kernel')
+        expected_version = os.environ.get('RBT_GEOS_VERSION', '3.14.1' if configured else '3.15.0')
+        if not self.version.startswith(expected_version + '-'):
+            raise ValueError('Expected the selected GEOS ' + expected_version + ' kernel, received ' + self.version)
 
     def bind(self, name, arguments, result):
         method = getattr(self.lib, name)

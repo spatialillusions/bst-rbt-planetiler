@@ -26,12 +26,33 @@ class ParallelVectorAdaptersTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); self.fixture(root/'reference.gpkg')
             reference = module.fingerprint(root/'reference.gpkg', 'control')
+            normalized = module.fingerprint(root/'reference.gpkg', 'control', normalize_geometry=True)
             self.fixture(root/'same.gpkg'); self.assertEqual(reference, module.fingerprint(root/'same.gpkg', 'control'))
             for i, values in enumerate([dict(fid=8), dict(value=9007199254740992), dict(geometry='POINT(2 2)'),
                                         dict(integer_type=ogr.OFTReal), dict(geometry=None), dict(geometry='POINT EMPTY')]):
                 path = root/f'changed-{i}.gpkg'; self.fixture(path, **values)
                 self.assertNotEqual(reference, module.fingerprint(path, 'control'))
+                self.assertNotEqual(normalized, module.fingerprint(path, 'control', normalize_geometry=True))
             self.assertNotEqual(module.fingerprint(root/'changed-4.gpkg', 'control'), module.fingerprint(root/'changed-5.gpkg', 'control'))
+
+    def test_canonical_geometry_accepts_representation_order_and_preserves_output(self):
+        pairs = [
+            ('POLYGON((0 0,2 0,2 2,0 2,0 0))', 'POLYGON((2 2,2 0,0 0,0 2,2 2))'),
+            ('MULTIPOINT((1 2),(3 4))', 'MULTIPOINT((3 4),(1 2))'),
+            ('LINESTRING(0 0,1 1,2 1)', 'LINESTRING(2 1,1 1,0 0)'),
+            ('GEOMETRYCOLLECTION(POINT(1 2),LINESTRING(0 0,1 1))',
+             'GEOMETRYCOLLECTION(LINESTRING(1 1,0 0),POINT(1 2))'),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for index, (left, right) in enumerate(pairs):
+                reference = root/f'reference-{index}.gpkg'; changed = root/f'changed-{index}.gpkg'
+                self.fixture(reference, geometry=left); self.fixture(changed, geometry=right)
+                before = changed.read_bytes()
+                self.assertNotEqual(module.fingerprint(reference, 'control'), module.fingerprint(changed, 'control'))
+                self.assertEqual(module.fingerprint(reference, 'control', normalize_geometry=True),
+                                 module.fingerprint(changed, 'control', normalize_geometry=True))
+                self.assertEqual(before, changed.read_bytes())
 
     def test_failed_process_cancels_remaining_workers_and_returns_diagnostics(self):
         with tempfile.TemporaryDirectory() as tmp:

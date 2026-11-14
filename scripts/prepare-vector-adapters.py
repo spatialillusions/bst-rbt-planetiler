@@ -39,7 +39,7 @@ def prepare(source_id):
             referenced.update(re.findall(r"aux_data\.(ne_\w+)", sql.read_text(encoding="utf-8")))
         selected = [v for v in selected if v["logicalLayer"] in referenced]
         # Centerlines are a separate source, not a table in the NE package.
-        missing = referenced - {v["logicalLayer"] for v in selected} - {"ne_physical_centerlines"}
+        missing = referenced - {v["logicalLayer"] for v in selected} - {"ne_physical_centerlines"} - {"ne_10m_bathymetry_"+v for v in ("a_10000","b_9000","c_8000","d_7000","e_6000","f_5000","g_4000","h_3000","i_2000","j_1000","k_200")}
         if missing:
             raise ValueError(f"Missing selected NE layers: {missing}")
     destination = ROOT / "test-data/prepared/adapters" / source_id

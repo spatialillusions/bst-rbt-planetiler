@@ -1,0 +1,11 @@
+#!/bin/sh
+# Use the worktree's maintained guard. Ignore rules prevent ingestion; this
+# additional gate prevents forced/generated or oversized blobs entering commits.
+repo_root=$(git rev-parse --show-toplevel) || exit 1
+if command -v python >/dev/null 2>&1; then
+    exec python -B "$repo_root/scripts/check-staged-payloads.py"
+elif command -v python3 >/dev/null 2>&1; then
+    exec python3 -B "$repo_root/scripts/check-staged-payloads.py"
+fi
+echo 'Python 3 is required for the staged-payload check.' >&2
+exit 1

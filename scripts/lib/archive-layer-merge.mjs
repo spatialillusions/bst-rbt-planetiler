@@ -24,7 +24,9 @@ function accumulate(hashes,counts,row,layers) {
 const finish=hashes=>Object.fromEntries([...hashes].sort(([a],[b])=>a.localeCompare(b)).map(([name,hash])=>[name,hash.digest('hex')]));
 
 /** Internal wire stage. The Python runner verifies input provenance and budgets. */
-export function mergeArchives(plan, {outputPath=generatedPath}={}) {
+export function mergeArchives(plan, {outputPath=generatedPath,extractLayers=extractLayerPayloads,mergeTiles=mergeDisjointTiles}={}) {
+  const mode=plan.verificationMode??'deep';
+  if(!['routine','deep'].includes(mode))throw new Error('Unknown archive merge verification mode');
   const output=outputPath(plan.output),report=outputPath(plan.report);
   if(!Array.isArray(plan.sources) || plan.sources.length<2 || plan.sources.length>64 || !Number.isSafeInteger(plan.maximumOutputBytes) || plan.maximumOutputBytes<4096)throw new Error('Invalid archive merge plan');
   if(fs.existsSync(output) || fs.existsSync(report))throw new Error('Merge stage requires fresh output and report');
@@ -55,10 +57,12 @@ export function mergeArchives(plan, {outputPath=generatedPath}={}) {
       for(const source of group) {
         address(source.row);
         if(source.previous && compare(source.previous,key(source.row))>=0)throw new Error('Duplicate/unsorted source tile coordinate');
-        const layers=extractLayerPayloads(source.row.tile_data,{zoom:first.zoom_level,allowedLayers:source.allowed});
-        accumulate(hashes,counts,first,layers);source.tiles++;
+        const layers=extractLayers(source.row.tile_data,{zoom:first.zoom_level,allowedLayers:source.allowed});
+        if(mode==='deep')accumulate(hashes,counts,first,layers);
+        else for(const layer of layers){const count=counts[layer.name]??={tiles:0,features:0};count.tiles++;count.features+=layer.features;}
+        source.tiles++;
       }
-      const merged=mergeDisjointTiles(group.map(source=>source.row.tile_data),{zoom:first.zoom_level,allowedLayers:owners});
+      const merged=mergeTiles(group.map(source=>source.row.tile_data),{zoom:first.zoom_level,allowedLayers:owners});
       insert.run(...key(first),merged.tileData);tiles++;if(merged.copiedUnchanged)copied++;else overlaps++;
       for(const source of group) {source.previous=key(source.row);source.row=source.scan.next().value;}
       if(tiles%500===0) {database.exec('COMMIT; BEGIN IMMEDIATE');if(tiles%10000===0)console.log('Merged tiles='+tiles);}
@@ -68,13 +72,20 @@ export function mergeArchives(plan, {outputPath=generatedPath}={}) {
     for(const source of sources)if(source.expectedTiles!==undefined && source.tiles!==source.expectedTiles)throw new Error('Source tile count differs from whole-family QA');
     const metadata=database.prepare('INSERT INTO metadata VALUES(?,?)');
     database.exec('BEGIN');for(const [name,value] of Object.entries(plan.metadata))metadata.run(name,String(value));database.exec('COMMIT');
-    if(database.prepare('PRAGMA quick_check').get().quick_check!=='ok')throw new Error('Merged SQLite quick_check failed');
-    const expected=finish(hashes),actualHashes=new Map(),actualCounts={};let verifiedTiles=0;
-    for(const row of database.prepare(query).iterate()) {accumulate(actualHashes,actualCounts,row,extractLayerPayloads(row.tile_data,{zoom:row.zoom_level,allowedLayers:owners}));verifiedTiles++;}
-    const actual=finish(actualHashes);
-    if(verifiedTiles!==tiles || JSON.stringify(expected)!==JSON.stringify(actual) || JSON.stringify(Object.entries(counts).sort())!==JSON.stringify(Object.entries(actualCounts).sort()))throw new Error('Stored layer payload conservation failed');
-    const result={status:'pass',parityAccepted:false,tiles,copiedTiles:copied,combinedTiles:overlaps,layerCounts:counts,layerPayloadSha256:actual,
-      conservation:'SHA-256 of coordinate-framed complete Layer payload bytes per layer agrees before and after SQLite storage; single-source tile blobs are copied unchanged.'};
+    let actual;
+    if(mode==='deep') {
+      if(database.prepare('PRAGMA quick_check').get().quick_check!=='ok')throw new Error('Merged SQLite quick_check failed');
+      const expected=finish(hashes),actualHashes=new Map(),actualCounts={};let verifiedTiles=0;
+      for(const row of database.prepare(query).iterate()) {accumulate(actualHashes,actualCounts,row,extractLayers(row.tile_data,{zoom:row.zoom_level,allowedLayers:owners}));verifiedTiles++;}
+      actual=finish(actualHashes);
+      if(verifiedTiles!==tiles || JSON.stringify(expected)!==JSON.stringify(actual) || JSON.stringify(Object.entries(counts).sort())!==JSON.stringify(Object.entries(actualCounts).sort()))throw new Error('Stored layer payload conservation failed');
+    }
+    const result={status:'pass',verificationMode:mode,parityAccepted:false,tiles,copiedTiles:copied,combinedTiles:overlaps,layerCounts:counts,
+      sourceCount:sources.length,completedSources:sources.filter(source=>!source.row).length,
+      sources:sources.map((source,index)=>({archive:plan.sources[index].archive,tiles:source.tiles,complete:!source.row})),
+      coverage:{inlineSourcePayloadValidation:true,mergeCounters:true,fullStoredPayloadConservation:mode==='deep',wholeDatabaseIntegrity:mode==='deep'},
+      conservation:mode==='deep'?'Coordinate-framed complete Layer payload SHA-256 and counts agree before and after storage.':'All declared sources exhausted during merge, layer ownership and tile addresses checked inline, inserts and transaction completed.'};
+    if(mode==='deep')result.layerPayloadSha256=actual;
     fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n',{flag:'wx'});return result;
   } finally {
     if(database)database.close();

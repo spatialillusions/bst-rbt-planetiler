@@ -1,0 +1,808 @@
+{
+  "status": "complete-raw-disdi-linear-source-preparation",
+  "parityAccepted": false,
+  "sourcePins": {
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-disdi-source.py": "f7979af17e4d878c2b4a2364b63c0a8a51aaf520a757b6072178e53641f43d88",
+    "D:\\GitHub\\bst-rbt-planetiler\\config\\disdi-source-preparation.json": "066048dee61ab2ce91b35222792a03ea617487afcdfbae9914d6c5a85c5fd62c",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-vector-adapters-parallel.py": "f86ab67ca50c60f2879ad45819ef416d36af2323b3b575c114af9fd084a2acc9",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+    "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\generated_files.py": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f",
+    "D:\\GitHub\\bst-rbt-planetiler\\test-data\\prepared\\auxiliary\\disdi\\prepared.json": "31304b383d1ef67781d9ec9aef3f12da0ef099251b6399be7ec5debcb42a3904",
+    "D:\\geodata\\Planetiler\\inputs\\auxiliary\\disdi\\installations_ranges.zip": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\__init__.py": "6b18d45cb406bc7d19f3a97f95476be7ccb109c64712864396063949587f1117",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gdal.cp313-win_amd64.pyd": "00e5f6d0a43cc8a9d91d4388e67d5fae89e136bae78dc810c3932c50d8944188",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gdal_array.cp313-win_amd64.pyd": "c0b551578174cf7a5cbda706104704eb9f092f5191884144cc1a32137684f29e",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gdalconst.cp313-win_amd64.pyd": "ae3441ba0e59e18a0fc4dd46004701d7aff630680ffd168d9287b48a84f5f3d1",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gnm.cp313-win_amd64.pyd": "425d0c7c25f5d63d4eb5f8490ddc6fcb5080b5f027acc8231b038ca259178427",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_ogr.cp313-win_amd64.pyd": "81ff9fd8e3c5aa9bf9bec72d1b57d5ea5fa45b0bddd6ac563e7d133c0f8331a3",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_osr.cp313-win_amd64.pyd": "6fd164bf68e8b0d0c7dd900eb80d20131e91ec0d37d31687370bae2232fe02a7",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\gdal.dll": "1808176668832641264c9c827f950e3efd0054999b416c31f51d14717485db8a",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\geos.dll": "9649d7eca2f9c47d34cc9a3824608a0fc4b922bc6c8c6248cfe8a531e4b587da",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\geos_c.dll": "5cccfb53d62aa2302db565522e042cc859226e74fcefd248bfa54f1119086a69",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\hdf5.dll": "4c267b0f7d438bc35f5c925b63c0e29037b9f26cb857accd33c9a07109f76614",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\hdf5_hl.dll": "7fa84eadfeb80c850c3381c7047b5c3bac91d83d885f2cdc72dd2553e26906cf",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\netcdf.dll": "41e1c9bc32c61de44696f92b871ed8bf14b6d82c4e7e0b735383ea4af1644e7c",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\proj_9.dll": "97fc6f1cfb3b6f9676efd441d600b908b11f37a12cac1d0aeee7a7f264b90400",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\python.exe": "85b71d8c6ec1905935f74be0c9869aae198d00e98f39df699ec66f9c5a84cecd",
+    "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\python313.dll": "e820bf024efd2b56bb2b82791e6b6ddc7303f070f8e72cba7637482a8a906238",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.gdbindexes": "80ba95b873e151074244f7655f9e29ce8967aab1bd57ff4c06a329b723a3d46c",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.gdbtable": "ff713e1c592261fd047a544f2e78e23f3fa1464a297a728746da2eea3176f48b",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.gdbtablx": "31353c22e1c4bb8b79d98b59be65a66c48691ce6adb7e723bfab67ca942deb47",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.TablesByName.atx": "35f09bc3bb964451feb2964a99a561dd3aa0f63b2eda0404adafc0c78277db6c",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000002.gdbtable": "9efa50dc62a40e109a546054943ae5ad4b3d41aa81ece0dfa026b7b23cb09da8",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000002.gdbtablx": "f3ac9865dec6ab40e73d91dd1f5c2eef0248e66e359d4abb1d97edba92b5df88",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000003.gdbindexes": "de0911d18e2f304380c04ae123ea18057d262d788301f7cc3148298231c7c618",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000003.gdbtable": "77dcd8a7bf936d59ddcc6253773beb584f8d95ae65e3a3f04df670e46efbe9ed",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000003.gdbtablx": "d63fd5f8a490aa6aeffde1336e80ce35b5399af5752a72b316570a670b09d167",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.CatItemsByPhysicalName.atx": "b2e12054d76d2353aa465461c51716aa04ccc60a97b49fbd4c8ecfb60587ce0f",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.CatItemsByType.atx": "fd10530c604475962bd16de303c683eaaf812c0f9baea25ed064243ae947c2b6",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.FDO_UUID.atx": "f58ecb5c1fff02641560688fef647c7d164e596aa541e5667d065f33b9f6f7c8",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.freelist": "d75b4e49e2d1881410049c053a3c75b3921216837f160aecbfc1950390520521",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.gdbindexes": "f29887c93b126a3feb0e20958cd73cc774f76ab79284b9c7286dc12eb05db858",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.gdbtable": "21c39da6c1ec429dbe240494d618f1835a2d44957ac8c85030ddc7e1fba3348e",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.gdbtablx": "4a52aed533fb47b35ec4f4611f4216a35301a3cfd9ccbeafb1772774277ce58e",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.spx": "b5d1ec0e91ecf5c91cae6cd2026fc4df664186059a9074c4ce29fb54dfc832a4",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.CatItemTypesByName.atx": "3a3526bdf093024777024a93a39f99f92fc8249ca121b121566d959524b8699f",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.CatItemTypesByParentTypeID.atx": "7c7c81c26dc68b8153a297897402cda6c2f0b5ef611895ee87d23bad79b1c195",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.CatItemTypesByUUID.atx": "1d69cedf1d600179052af43b1edee4994e2049f8abdfe7b92fa15fa2eb932986",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.gdbindexes": "c21e650994b48cc72d174b3caf2ac1bd19e2d7305c8087aaae97e24caecf98a5",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.gdbtable": "0d8cf6b52d451828c6f696985afc9ccb0327fa1ba36fcefa47fa90190156d22e",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.gdbtablx": "e16499817113e53d3d56aed13de01a9c54a26caa6b38b1efa52a3728f39b872f",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.CatRelsByDestinationID.atx": "9c6e070894388024cb0bd8fff260a3877b9eeccfa18499d628ed85f07426bb5b",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.CatRelsByOriginID.atx": "fe318001e83cb8279d7cfaac58f6b0455f02674265cf8e3d4d20156db9289545",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.CatRelsByType.atx": "a9afb074a44b92851663601338a1d04b9d0b6cfdc21ae87879b40fdf837c82a8",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.FDO_UUID.atx": "b2f5b4d9868baab5efa39efcefd2a3d7d8c63f24a5b56cea69fdce9d877e0bed",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.gdbindexes": "1919a00326f198a90dc97545ec448c10b2b90d367020222212f7b00433fe09b5",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.gdbtable": "cecff74298c755adaa299008d9cae907d64c9b8fce97db9d3c10f96a0e32f0aa",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.gdbtablx": "8fed1e9f1f58c4c7777fd88351c989f0dadef3f81f9ef7ab362fae49da7fe9f9",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByBackwardLabel.atx": "ab615d7b7c7d4362f55bfd1132d3335d9c37e3cb5d10aa3200fac808875c7fb7",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByDestItemTypeID.atx": "4279ee6d1c87963f28a90eecaf37dcf80645879de8cddc004b7ce171ae2d47d3",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByForwardLabel.atx": "b6c6907bb6bda02f540008159d036e3ec125af080a6762a639245a97d3cbc2fc",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByName.atx": "5c1e8134a23bdb6ccfdc07f0177bd909a3badc07b9acf5d736336600616f54c6",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByOriginItemTypeID.atx": "ac1972754536d5f3e8205777786e6fddb1461925e18cfbbfe1fd03b8f6e40a1b",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByUUID.atx": "b3f08609381eb77cfa6daeb3249d309ae8d158c8265f46c64f39199facfdd7a6",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.gdbindexes": "dc98e24d04eddd7f38905d176c1ea43c547a3a2daa0c80091a20d3443c726621",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.gdbtable": "c6cd25ed0e2834a563f7d35ca9555e3d6b72d25a5043a3e40a3e09e89f92d5a5",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.gdbtablx": "1d09654325b90fe4f98f73f1253a5b3472264c09b3dcd770f870ba156a2890d0",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.gdbindexes": "7fe4818c1dcc440365d8e0d41f7d5e2b069a6eb4b578e9a069d7b9668b422e84",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.gdbtable": "ca42cdf5d7055bfbddd8e4578dfa007d07c63804f833d30f284fc052d583b90d",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.gdbtablx": "22347ed0481cde7472680780d96802572dc84d6adf02d7e9346f6862971f5e23",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.I8featureName.atx": "e5a4573fbbaf364f40bbe451c6fd3793ca5daf394481f427e7822a5f65c36f21",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.I8siteName.atx": "e5a4573fbbaf364f40bbe451c6fd3793ca5daf394481f427e7822a5f65c36f21",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.spx": "4a9d94871eebab09df19c309fc387cdd89e841f7ac3e6849e066569abf6cc5ae",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.gdbindexes": "6beaac5d83eb20a32151d0b44793796ea2f7b8e2092ae89474168b2401f3ccfd",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.gdbtable": "ffb47e6e2a2ada23da1c90f2fdd7915ce1e848734bbf7364db13433ed58941f2",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.gdbtablx": "2098e15db0d3f98442ce118a45270ae2292069e7eb9b6ee69416d20067e20e19",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.I9featureName.atx": "164a0ede07f61f465d9f181a11ba9efde304722fb258a80ad3e9b5144fb0475b",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.spx": "a7ddc6631d0f0629009fdddc561c2b1a4391eef2102d77c99308897d9d53ad09",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\gdb": "2594b6a92ebfb1c3312deb7d01c015fb95e9fbe9bd7bc6b527af07813ec7b910",
+    "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\timestamps": "6c9f71df3a95bdfebb90cb0c2bf6aac3c2c97ce883d125e385fdecbe859ce988"
+  },
+  "converted": [
+    {
+      "status": "pass",
+      "mode": "convert",
+      "pid": 5340,
+      "elapsedSeconds": 0.45048799994401634,
+      "result": {
+        "outputBytes": 12513280,
+        "outputSha256": "43019219aceeca71b1043171d07ff218ad94536a9219dc058fc27d42f1f00bd3"
+      }
+    },
+    {
+      "status": "pass",
+      "mode": "convert",
+      "pid": 8552,
+      "elapsedSeconds": 0.06129149999469519,
+      "result": {
+        "outputBytes": 315392,
+        "outputSha256": "09e50dd5a577488948ed1e5c4d3d9e42c2a0e3f86c9dbf0a6a2446c9771b8e82"
+      }
+    }
+  ],
+  "assembled": {
+    "status": "pass",
+    "mode": "assemble",
+    "pid": 36848,
+    "elapsedSeconds": 0.18400929984636605,
+    "result": {
+      "outputBytes": 12718080,
+      "outputSha256": "b0de875fcdd277cc56777fa5653c055d3911d1f8754e8b95af07115fc95e9199"
+    }
+  },
+  "verified": [
+    {
+      "status": "pass",
+      "mode": "verify",
+      "pid": 13700,
+      "elapsedSeconds": 0.22419059998355806,
+      "result": {
+        "layer": "MirtaLocations_A",
+        "comparison": "canonical-geometry",
+        "fingerprint": {
+          "schema": {
+            "fields": [
+              [
+                "countryName",
+                4,
+                0,
+                25,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureDescription",
+                4,
+                0,
+                2000,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureName",
+                4,
+                0,
+                80,
+                0,
+                1,
+                null
+              ],
+              [
+                "isCui",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isFirrmaSite",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isJointBase",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "mediaId",
+                4,
+                0,
+                40,
+                0,
+                1,
+                null
+              ],
+              [
+                "mirtaLocationsIdpk",
+                4,
+                0,
+                40,
+                0,
+                0,
+                null
+              ],
+              [
+                "sdsId",
+                4,
+                0,
+                0,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteName",
+                4,
+                0,
+                100,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteOperationalStatus",
+                4,
+                0,
+                4,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteReportingComponent",
+                4,
+                0,
+                22,
+                0,
+                1,
+                null
+              ],
+              [
+                "stateNameCode",
+                4,
+                0,
+                5,
+                0,
+                1,
+                null
+              ],
+              [
+                "SHAPE_Length",
+                2,
+                0,
+                0,
+                0,
+                1,
+                null
+              ],
+              [
+                "SHAPE_Area",
+                2,
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            ],
+            "geometryType": 0,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+          },
+          "features": 825,
+          "orderedFeatureSha256": "3e36c04e4941ebf2943ff6d99fe094305574dbb7831ec8bf7add58a0c34e5976"
+        },
+        "actualFingerprint": {
+          "schema": {
+            "fields": [
+              [
+                "countryName",
+                4,
+                0,
+                25,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureDescription",
+                4,
+                0,
+                2000,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureName",
+                4,
+                0,
+                80,
+                0,
+                1,
+                null
+              ],
+              [
+                "isCui",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isFirrmaSite",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isJointBase",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "mediaId",
+                4,
+                0,
+                40,
+                0,
+                1,
+                null
+              ],
+              [
+                "mirtaLocationsIdpk",
+                4,
+                0,
+                40,
+                0,
+                0,
+                null
+              ],
+              [
+                "sdsId",
+                4,
+                0,
+                0,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteName",
+                4,
+                0,
+                100,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteOperationalStatus",
+                4,
+                0,
+                4,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteReportingComponent",
+                4,
+                0,
+                22,
+                0,
+                1,
+                null
+              ],
+              [
+                "stateNameCode",
+                4,
+                0,
+                5,
+                0,
+                1,
+                null
+              ],
+              [
+                "SHAPE_Length",
+                2,
+                0,
+                0,
+                0,
+                1,
+                null
+              ],
+              [
+                "SHAPE_Area",
+                2,
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            ],
+            "geometryType": 0,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+          },
+          "features": 825,
+          "orderedFeatureSha256": "90a5199b06be1005803f5dfce7b2907f84c9e3b6eceadf3c5ecb001e5526a4a9"
+        },
+        "referenceFingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb"
+      }
+    },
+    {
+      "status": "pass",
+      "mode": "verify",
+      "pid": 18736,
+      "elapsedSeconds": 0.06843869993463159,
+      "result": {
+        "layer": "MirtaLocations",
+        "comparison": "exact-wkb",
+        "fingerprint": {
+          "schema": {
+            "fields": [
+              [
+                "countryName",
+                4,
+                0,
+                25,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureDescription",
+                4,
+                0,
+                2000,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureName",
+                4,
+                0,
+                80,
+                0,
+                1,
+                null
+              ],
+              [
+                "isCui",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isFirrmaSite",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isJointBase",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "mediaId",
+                4,
+                0,
+                40,
+                0,
+                1,
+                null
+              ],
+              [
+                "mirtaLocationsIdpk",
+                4,
+                0,
+                40,
+                0,
+                0,
+                null
+              ],
+              [
+                "sdsId",
+                4,
+                0,
+                0,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteName",
+                4,
+                0,
+                100,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteOperationalStatus",
+                4,
+                0,
+                4,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteReportingComponent",
+                4,
+                0,
+                22,
+                0,
+                1,
+                null
+              ],
+              [
+                "stateNameCode",
+                4,
+                0,
+                5,
+                0,
+                1,
+                null
+              ]
+            ],
+            "geometryType": 0,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+          },
+          "features": 831,
+          "orderedFeatureSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99"
+        },
+        "actualFingerprint": {
+          "schema": {
+            "fields": [
+              [
+                "countryName",
+                4,
+                0,
+                25,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureDescription",
+                4,
+                0,
+                2000,
+                0,
+                1,
+                null
+              ],
+              [
+                "featureName",
+                4,
+                0,
+                80,
+                0,
+                1,
+                null
+              ],
+              [
+                "isCui",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isFirrmaSite",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "isJointBase",
+                4,
+                0,
+                3,
+                0,
+                1,
+                null
+              ],
+              [
+                "mediaId",
+                4,
+                0,
+                40,
+                0,
+                1,
+                null
+              ],
+              [
+                "mirtaLocationsIdpk",
+                4,
+                0,
+                40,
+                0,
+                0,
+                null
+              ],
+              [
+                "sdsId",
+                4,
+                0,
+                0,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteName",
+                4,
+                0,
+                100,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteOperationalStatus",
+                4,
+                0,
+                4,
+                0,
+                1,
+                null
+              ],
+              [
+                "siteReportingComponent",
+                4,
+                0,
+                22,
+                0,
+                1,
+                null
+              ],
+              [
+                "stateNameCode",
+                4,
+                0,
+                5,
+                0,
+                1,
+                null
+              ]
+            ],
+            "geometryType": 0,
+            "crs": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]"
+          },
+          "features": 831,
+          "orderedFeatureSha256": "c23aee2028c7e5a731f80c2f6c3248e641d87d8b117ec63155655aaf2eca8b99"
+        },
+        "referenceFingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81"
+      }
+    }
+  ],
+  "adapter": {
+    "status": "complete",
+    "kind": "gdal-raw-linearized-disdi-v2",
+    "path": "D:\\geodata\\Planetiler\\inputs\\prepared\\adapters\\installed-runtime-disdi-pass-20261114T1124\\selected.gpkg",
+    "bytes": 12718080,
+    "sha256": "b0de875fcdd277cc56777fa5653c055d3911d1f8754e8b95af07115fc95e9199",
+    "sourceSha256": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+    "sourceManifestSha256": "31304b383d1ef67781d9ec9aef3f12da0ef099251b6399be7ec5debcb42a3904",
+    "configurationSha256": "066048dee61ab2ce91b35222792a03ea617487afcdfbae9914d6c5a85c5fd62c",
+    "gdalVersion": "3.13.3",
+    "arcStepDegrees": 4,
+    "rawMembers": 52,
+    "signature": {
+      "kind": "gdal-raw-linearized-disdi-v2",
+      "sourceSha256": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+      "configurationSha256": "066048dee61ab2ce91b35222792a03ea617487afcdfbae9914d6c5a85c5fd62c",
+      "pins": {
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-disdi-source.py": "f7979af17e4d878c2b4a2364b63c0a8a51aaf520a757b6072178e53641f43d88",
+        "D:\\GitHub\\bst-rbt-planetiler\\config\\disdi-source-preparation.json": "066048dee61ab2ce91b35222792a03ea617487afcdfbae9914d6c5a85c5fd62c",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\prepare-vector-adapters-parallel.py": "f86ab67ca50c60f2879ad45819ef416d36af2323b3b575c114af9fd084a2acc9",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\owned_process.py": "809a797587adfb7fb3e392803ec1a04491f3044c914dde37c35a8ffa3e3aa4d4",
+        "D:\\GitHub\\bst-rbt-planetiler\\scripts\\lib\\generated_files.py": "62a2fd00ab4947272ae4c3cdd52812f7c91eb93c073c9f3d2e7b9213bd554a8f",
+        "D:\\GitHub\\bst-rbt-planetiler\\test-data\\prepared\\auxiliary\\disdi\\prepared.json": "31304b383d1ef67781d9ec9aef3f12da0ef099251b6399be7ec5debcb42a3904",
+        "D:\\geodata\\Planetiler\\inputs\\auxiliary\\disdi\\installations_ranges.zip": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\__init__.py": "6b18d45cb406bc7d19f3a97f95476be7ccb109c64712864396063949587f1117",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gdal.cp313-win_amd64.pyd": "00e5f6d0a43cc8a9d91d4388e67d5fae89e136bae78dc810c3932c50d8944188",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gdal_array.cp313-win_amd64.pyd": "c0b551578174cf7a5cbda706104704eb9f092f5191884144cc1a32137684f29e",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gdalconst.cp313-win_amd64.pyd": "ae3441ba0e59e18a0fc4dd46004701d7aff630680ffd168d9287b48a84f5f3d1",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_gnm.cp313-win_amd64.pyd": "425d0c7c25f5d63d4eb5f8490ddc6fcb5080b5f027acc8231b038ca259178427",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_ogr.cp313-win_amd64.pyd": "81ff9fd8e3c5aa9bf9bec72d1b57d5ea5fa45b0bddd6ac563e7d133c0f8331a3",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\_osr.cp313-win_amd64.pyd": "6fd164bf68e8b0d0c7dd900eb80d20131e91ec0d37d31687370bae2232fe02a7",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\gdal.dll": "1808176668832641264c9c827f950e3efd0054999b416c31f51d14717485db8a",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\geos.dll": "9649d7eca2f9c47d34cc9a3824608a0fc4b922bc6c8c6248cfe8a531e4b587da",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\geos_c.dll": "5cccfb53d62aa2302db565522e042cc859226e74fcefd248bfa54f1119086a69",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\hdf5.dll": "4c267b0f7d438bc35f5c925b63c0e29037b9f26cb857accd33c9a07109f76614",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\hdf5_hl.dll": "7fa84eadfeb80c850c3381c7047b5c3bac91d83d885f2cdc72dd2553e26906cf",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\netcdf.dll": "41e1c9bc32c61de44696f92b871ed8bf14b6d82c4e7e0b735383ea4af1644e7c",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\proj_9.dll": "97fc6f1cfb3b6f9676efd441d600b908b11f37a12cac1d0aeee7a7f264b90400",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\python.exe": "85b71d8c6ec1905935f74be0c9869aae198d00e98f39df699ec66f9c5a84cecd",
+        "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\python313.dll": "e820bf024efd2b56bb2b82791e6b6ddc7303f070f8e72cba7637482a8a906238",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.gdbindexes": "80ba95b873e151074244f7655f9e29ce8967aab1bd57ff4c06a329b723a3d46c",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.gdbtable": "ff713e1c592261fd047a544f2e78e23f3fa1464a297a728746da2eea3176f48b",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.gdbtablx": "31353c22e1c4bb8b79d98b59be65a66c48691ce6adb7e723bfab67ca942deb47",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000001.TablesByName.atx": "35f09bc3bb964451feb2964a99a561dd3aa0f63b2eda0404adafc0c78277db6c",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000002.gdbtable": "9efa50dc62a40e109a546054943ae5ad4b3d41aa81ece0dfa026b7b23cb09da8",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000002.gdbtablx": "f3ac9865dec6ab40e73d91dd1f5c2eef0248e66e359d4abb1d97edba92b5df88",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000003.gdbindexes": "de0911d18e2f304380c04ae123ea18057d262d788301f7cc3148298231c7c618",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000003.gdbtable": "77dcd8a7bf936d59ddcc6253773beb584f8d95ae65e3a3f04df670e46efbe9ed",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000003.gdbtablx": "d63fd5f8a490aa6aeffde1336e80ce35b5399af5752a72b316570a670b09d167",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.CatItemsByPhysicalName.atx": "b2e12054d76d2353aa465461c51716aa04ccc60a97b49fbd4c8ecfb60587ce0f",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.CatItemsByType.atx": "fd10530c604475962bd16de303c683eaaf812c0f9baea25ed064243ae947c2b6",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.FDO_UUID.atx": "f58ecb5c1fff02641560688fef647c7d164e596aa541e5667d065f33b9f6f7c8",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.freelist": "d75b4e49e2d1881410049c053a3c75b3921216837f160aecbfc1950390520521",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.gdbindexes": "f29887c93b126a3feb0e20958cd73cc774f76ab79284b9c7286dc12eb05db858",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.gdbtable": "21c39da6c1ec429dbe240494d618f1835a2d44957ac8c85030ddc7e1fba3348e",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.gdbtablx": "4a52aed533fb47b35ec4f4611f4216a35301a3cfd9ccbeafb1772774277ce58e",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000004.spx": "b5d1ec0e91ecf5c91cae6cd2026fc4df664186059a9074c4ce29fb54dfc832a4",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.CatItemTypesByName.atx": "3a3526bdf093024777024a93a39f99f92fc8249ca121b121566d959524b8699f",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.CatItemTypesByParentTypeID.atx": "7c7c81c26dc68b8153a297897402cda6c2f0b5ef611895ee87d23bad79b1c195",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.CatItemTypesByUUID.atx": "1d69cedf1d600179052af43b1edee4994e2049f8abdfe7b92fa15fa2eb932986",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.gdbindexes": "c21e650994b48cc72d174b3caf2ac1bd19e2d7305c8087aaae97e24caecf98a5",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.gdbtable": "0d8cf6b52d451828c6f696985afc9ccb0327fa1ba36fcefa47fa90190156d22e",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000005.gdbtablx": "e16499817113e53d3d56aed13de01a9c54a26caa6b38b1efa52a3728f39b872f",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.CatRelsByDestinationID.atx": "9c6e070894388024cb0bd8fff260a3877b9eeccfa18499d628ed85f07426bb5b",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.CatRelsByOriginID.atx": "fe318001e83cb8279d7cfaac58f6b0455f02674265cf8e3d4d20156db9289545",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.CatRelsByType.atx": "a9afb074a44b92851663601338a1d04b9d0b6cfdc21ae87879b40fdf837c82a8",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.FDO_UUID.atx": "b2f5b4d9868baab5efa39efcefd2a3d7d8c63f24a5b56cea69fdce9d877e0bed",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.gdbindexes": "1919a00326f198a90dc97545ec448c10b2b90d367020222212f7b00433fe09b5",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.gdbtable": "cecff74298c755adaa299008d9cae907d64c9b8fce97db9d3c10f96a0e32f0aa",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000006.gdbtablx": "8fed1e9f1f58c4c7777fd88351c989f0dadef3f81f9ef7ab362fae49da7fe9f9",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByBackwardLabel.atx": "ab615d7b7c7d4362f55bfd1132d3335d9c37e3cb5d10aa3200fac808875c7fb7",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByDestItemTypeID.atx": "4279ee6d1c87963f28a90eecaf37dcf80645879de8cddc004b7ce171ae2d47d3",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByForwardLabel.atx": "b6c6907bb6bda02f540008159d036e3ec125af080a6762a639245a97d3cbc2fc",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByName.atx": "5c1e8134a23bdb6ccfdc07f0177bd909a3badc07b9acf5d736336600616f54c6",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByOriginItemTypeID.atx": "ac1972754536d5f3e8205777786e6fddb1461925e18cfbbfe1fd03b8f6e40a1b",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.CatRelTypesByUUID.atx": "b3f08609381eb77cfa6daeb3249d309ae8d158c8265f46c64f39199facfdd7a6",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.gdbindexes": "dc98e24d04eddd7f38905d176c1ea43c547a3a2daa0c80091a20d3443c726621",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.gdbtable": "c6cd25ed0e2834a563f7d35ca9555e3d6b72d25a5043a3e40a3e09e89f92d5a5",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000007.gdbtablx": "1d09654325b90fe4f98f73f1253a5b3472264c09b3dcd770f870ba156a2890d0",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.gdbindexes": "7fe4818c1dcc440365d8e0d41f7d5e2b069a6eb4b578e9a069d7b9668b422e84",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.gdbtable": "ca42cdf5d7055bfbddd8e4578dfa007d07c63804f833d30f284fc052d583b90d",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.gdbtablx": "22347ed0481cde7472680780d96802572dc84d6adf02d7e9346f6862971f5e23",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.I8featureName.atx": "e5a4573fbbaf364f40bbe451c6fd3793ca5daf394481f427e7822a5f65c36f21",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.I8siteName.atx": "e5a4573fbbaf364f40bbe451c6fd3793ca5daf394481f427e7822a5f65c36f21",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a00000009.spx": "4a9d94871eebab09df19c309fc387cdd89e841f7ac3e6849e066569abf6cc5ae",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.gdbindexes": "6beaac5d83eb20a32151d0b44793796ea2f7b8e2092ae89474168b2401f3ccfd",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.gdbtable": "ffb47e6e2a2ada23da1c90f2fdd7915ce1e848734bbf7364db13433ed58941f2",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.gdbtablx": "2098e15db0d3f98442ce118a45270ae2292069e7eb9b6ee69416d20067e20e19",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.I9featureName.atx": "164a0ede07f61f465d9f181a11ba9efde304722fb258a80ad3e9b5144fb0475b",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\a0000000a.spx": "a7ddc6631d0f0629009fdddc561c2b1a4391eef2102d77c99308897d9d53ad09",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\gdb": "2594b6a92ebfb1c3312deb7d01c015fb95e9fbe9bd7bc6b527af07813ec7b910",
+        "D:\\geodata\\Planetiler\\inputs\\prepared\\auxiliary\\disdi\\FY24_MIRTA_Final.gdb\\timestamps": "6c9f71df3a95bdfebb90cb0c2bf6aac3c2c97ce883d125e385fdecbe859ce988"
+      },
+      "output": "D:\\geodata\\Planetiler\\inputs\\prepared\\adapters\\installed-runtime-disdi-pass-20261114T1124",
+      "work": "D:\\geodata\\projects\\bst-rbt-planetiler\\outputs\\qualification\\installed-runtime-disdi-pass-20261114T1124",
+      "threads": 2,
+      "maximumSeconds": 180,
+      "arcStepDegrees": 4,
+      "gisData": {
+        "GDAL_DATA": "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\data\\gdal",
+        "PROJ_DATA": "C:\\Users\\BlackMoon\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\osgeo\\data\\proj"
+      },
+      "pythonVersion": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]"
+    },
+    "signatureSha256": "dbe67079f505bc9c5017073a2bc4bac826c5236929f2ffec21348121a7128591",
+    "layers": [
+      {
+        "layer": "MirtaLocations",
+        "features": 831,
+        "comparison": "exact-wkb",
+        "fingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81",
+        "actualFingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81",
+        "referenceFingerprintSha256": "bf1aa113d769662170436fa3b31c5f6a09bb2ffe1bb1d353ec784161b8626c81"
+      },
+      {
+        "layer": "MirtaLocations_A",
+        "features": 825,
+        "comparison": "canonical-geometry",
+        "fingerprintSha256": "3f95a0853e0cbc4cc8606b29cede7a760baf4376f9bef9e8829a182a8f70811f",
+        "actualFingerprintSha256": "41ab37d8fd7f406d3caf6ec81b4dc83e1fc766d116144c69270727c5a5d9fdd8",
+        "referenceFingerprintSha256": "152b1ca08f73590412e020904046453a4232be0ae0e2a145cb62b853f69400eb"
+      }
+    ],
+    "scope": "Complete verified raw FileGDB, explicit GDAL linearization, ordered FID/field/null/schema/CRS and exact or canonical geometry fingerprints against pinned reference data; emitted geometry is unchanged."
+  },
+  "elapsedSeconds": 3.289369500009343,
+  "completedUtc": "2026-11-14T11:23:02.229974+00:00"
+}

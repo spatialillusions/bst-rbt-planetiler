@@ -6,6 +6,7 @@
   <version>0.1.0-SNAPSHOT</version>
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
+    <rbt.test.heap>1g</rbt.test.heap>
     <rbt.build.directory>${project.basedir}/target</rbt.build.directory>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- Stable ZIP timestamps keep exact-profile context fingerprints reusable
@@ -40,7 +41,7 @@
         </configuration>
       </plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version>
-        <configuration><argLine>-Xmx4g --enable-native-access=ALL-UNNAMED</argLine></configuration>
+        <configuration><argLine>-Xmx${rbt.test.heap} -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED</argLine></configuration>
       </plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>
         <configuration><archive><manifest><mainClass>org.releasablebasemaptiles.rbt.RbtMain</mainClass></manifest></archive></configuration>

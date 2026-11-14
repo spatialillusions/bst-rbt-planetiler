@@ -18,15 +18,10 @@ public final class RailLayers {
   private static final Set<String> STATIONS = Set.of("station", "bus_station", "ferry_terminal", "rest_area", "services", "platform");
   public static Map<String, Object> line(Map<String, Object> row, Map<String, Object> tags) {
     if (bool(row, "is_area")) return null;
-    String original = string(row, "subclass"), lifecycle = LIFECYCLE.contains(original) ? original : "intact";
-    if (lifecycle.equals("abandoned")) return null;
-    String subclass = original;
-    if (SUBCLASS_LIFECYCLE.contains(original.toLowerCase(Locale.ROOT))) {
-      String key = original.toLowerCase(Locale.ROOT);
-      subclass = trimmed(string(row, key));
-      if (subclass == null) subclass = trimmed(string(tags, key + ":railway"));
-      subclass = subclass == null ? "unknown" : subclass.toLowerCase(Locale.ROOT);
-    }
+    String original = string(row, "subclass");
+    String lifecycle = LifecycleRules.type(string(row, "class"), original, tags, "railway");
+    if (lifecycle.equals("abandoned") || LifecycleRules.future(lifecycle)) return null;
+    String subclass = LifecycleRules.subject(string(row, "class"), original, tags, "railway", "unknown");
     String rawGauge = string(row, "gauge"), gauge;
     if (Set.of("narrow_gauge", "miniature").contains(original)) gauge = "narrow";
     else if (rawGauge == null || Set.of("railway", "rail", "unknown", "no", "standard").contains(rawGauge) || rawGauge.toLowerCase(Locale.ROOT).startsWith("14")) gauge = "standard";

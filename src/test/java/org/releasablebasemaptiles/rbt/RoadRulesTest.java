@@ -29,7 +29,7 @@ class RoadRulesTest {
     assertEquals("Other", actual.get("route_type"));
   }
   @Test void constructionClassAndNegativeGeometryCases() {
-    var actual = RoadRules.line(Map.of("subclass", "construction", "construction", "primary"), Map.of(), null, false);
+    var actual = RoadRules.line(Map.of("subclass", "construction", "construction", "primary"), Map.of("construction", "primary"), null, false);
     assertEquals("primary", actual.get("subclass")); assertEquals("construction", actual.get("lifecycle_type"));
     assertNull(RoadRules.line(Map.of("subclass", "pier"), Map.of(), null, false));
     assertNull(RoadRules.line(Map.of("subclass", "primary", "is_area", true), Map.of(), null, false));

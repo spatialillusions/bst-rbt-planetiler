@@ -129,20 +129,124 @@ public final class ValidateArchive {
     }
     var report=new LinkedHashMap<String,Object>();report.put("status",audit.errors==0 && audit.tiles>0?"pass":emptyOwned?"pass-empty-owned-building-shard":"fail");report.put("emptyOwnedBuildingShard",emptyOwned);report.put("parityAccepted",false);report.put("archive",archive.toAbsolutePath().toString());report.put("archiveBytes",Files.size(archive));report.put("tiles",audit.tiles);report.put("features",audit.features);report.put("errors",audit.errors);report.put("layers",audit.layers);report.put("categories",audit.categories);report.put("errorsByLayer",audit.errorsByLayer);report.put("examples",audit.examples);report.put("workers",workers);report.put("scanOrder",scanOrder);report.put("completedUtc",java.time.Instant.now().toString());report.put("limitations",java.util.List.of("Decoded tile schema/extent/geometry audit only; source coverage, seams, labels and visual parity require separate checks.","Polygon validity uses JTS; equivalence to reference GEOS/Clipper repairs remains separate."));return report;
   }
+  private static void verifyCompletionCounters(com.fasterxml.jackson.databind.JsonNode node) {
+    if(node.isObject()) {
+      if(node.has("submitted")||node.has("completed")) {
+        if(!node.path("submitted").isIntegralNumber()||!node.path("completed").isIntegralNumber()||node.path("submitted").asLong()<0||node.path("submitted").asLong()!=node.path("completed").asLong())throw new IllegalArgumentException("Incomplete producer worker/join accounting");
+      }
+      node.forEach(ValidateArchive::verifyCompletionCounters);
+    } else if(node.isArray())node.forEach(ValidateArchive::verifyCompletionCounters);
+  }
+  /** Bounded schema and representative zoom checks for a closed producer output. */
+  public static Map<String,Object> routine(Path archive,LayerContract contract,Set<String> allowed,
+      Path completion,String scope,boolean merged) throws Exception {
+    if(!Files.isRegularFile(archive)||Files.size(archive)<512)throw new IllegalArgumentException("Closed MBTiles file required");
+    if(!Set.of("regional","planet").contains(scope)||allowed.isEmpty()||!contract.layers().keySet().containsAll(allowed))throw new IllegalArgumentException("Explicit source scope and known layer ownership required");
+    for(String suffix:java.util.List.of("-wal","-journal"))if(Files.exists(Path.of(archive+suffix)))throw new IllegalArgumentException("Archive has an active/recovery journal");
+    if(!Files.isRegularFile(completion)||Files.size(completion)>16*1024*1024)throw new IllegalArgumentException("Bounded producer completion required");
+    var proof=new ObjectMapper().readTree(completion.toFile());
+    if(merged) {
+      if(!proof.path("status").asText().equals("pass")||!proof.path("verificationMode").asText().equals("routine")||
+          !proof.path("sourceCount").isIntegralNumber()||proof.path("sourceCount").asInt()<2||
+          proof.path("completedSources").asInt(-1)!=proof.path("sourceCount").asInt()||proof.path("tiles").asLong(0)<=0||
+          proof.path("copiedTiles").asLong(-1)<0||proof.path("combinedTiles").asLong(-1)<0||
+          proof.path("tiles").asLong()!=proof.path("copiedTiles").asLong()+proof.path("combinedTiles").asLong())throw new IllegalArgumentException("Incomplete merge accounting");
+    } else {
+      if(!proof.path("status").asText().equals("partial-development")||!proof.path("completedUtc").isTextual()||
+          !proof.path("processingFailures").isIntegralNumber()||proof.path("processingFailures").asLong()!=0||
+          !proof.path("sdkGeometryFailureCount").isIntegralNumber()||proof.path("sdkGeometryFailureCount").asLong()!=0||
+          !proof.path("failureExamples").isArray()||!proof.path("failureExamples").isEmpty()||
+          proof.path("outputBytes").asLong(-1)!=Files.size(archive)||
+          !Path.of(proof.path("output").asText()).toAbsolutePath().normalize().equals(archive.toAbsolutePath().normalize()))throw new IllegalArgumentException("Producer failed or completion/output accounting differs");
+      var selected=new java.util.HashSet<String>();proof.path("enabledLayers").forEach(node->selected.add(node.asText()));
+      if(!selected.equals(allowed))throw new IllegalArgumentException("Producer layer selection differs");
+      if(!proof.path("deferredGeometry").isObject())throw new IllegalArgumentException("Producer join completion accounting required");
+      verifyCompletionCounters(proof.path("deferredGeometry"));
+    }
+    var before=Files.readAttributes(archive,java.nio.file.attribute.BasicFileAttributes.class);
+    var audit=new Audit();var metadata=new LinkedHashMap<String,String>();
+    var properties=new java.util.Properties();properties.setProperty("open_mode","1");
+    try(var connection=java.sql.DriverManager.getConnection("jdbc:sqlite:"+archive.toAbsolutePath(),properties)) {
+      try(var settings=connection.createStatement()){settings.execute("PRAGMA query_only=ON");settings.execute("PRAGMA cache_size=-4096");}
+      // The VM budget also bounds unsuccessful index seeks and malformed schemas.
+      long deadline=System.nanoTime()+30_000_000_000L;
+      org.sqlite.ProgressHandler.setHandler(connection,1000,new org.sqlite.ProgressHandler(){
+        int remaining=10000;
+        @Override protected int progress(){return --remaining<=0||System.nanoTime()>deadline?1:0;}
+      });
+      try(var query=connection.createStatement();var rows=query.executeQuery("SELECT substr(name,1,257),substr(value,1,131073) FROM metadata LIMIT 257")) {
+        while(rows.next()) {
+          String name=rows.getString(1),value=rows.getString(2);
+          if(metadata.size()>=256||name==null||value==null||name.length()>256||value.length()>131072||metadata.put(name,value)!=null)throw new IllegalArgumentException("Invalid or oversized MBTiles metadata");
+        }
+      }
+      if(!"pbf".equals(metadata.get("format")))throw new IllegalArgumentException("Vector PBF metadata required");
+      int min=Integer.parseInt(metadata.get("minzoom")),max=Integer.parseInt(metadata.get("maxzoom"));
+      if(min<0||max>13||min>max)throw new IllegalArgumentException("Invalid zoom metadata");
+      var bounds=metadata.getOrDefault("bounds","").split(",");
+      if(bounds.length!=4)throw new IllegalArgumentException("Bounds metadata required");
+      double[] b=java.util.Arrays.stream(bounds).mapToDouble(Double::parseDouble).toArray();
+      if(java.util.Arrays.stream(b).anyMatch(v->!Double.isFinite(v))||b[0]<-180||b[2]>180||b[1]<-90||b[3]>90||b[0]>=b[2]||b[1]>=b[3])throw new IllegalArgumentException("Invalid geographic bounds");
+      if(!new java.util.HashSet<>(java.util.Arrays.asList(metadata.getOrDefault("rbt:implemented_layers","").split(","))).equals(allowed))throw new IllegalArgumentException("Metadata layer ownership differs");
+      var vectorLayers=new ObjectMapper().readTree(metadata.getOrDefault("json","{}")).path("vector_layers");
+      if(!vectorLayers.isArray())throw new IllegalArgumentException("Vector-layer schema metadata required");
+      var declared=new java.util.HashSet<String>();
+      for(var layer:vectorLayers)if(!allowed.contains(layer.path("id").asText())||!declared.add(layer.path("id").asText()))throw new IllegalArgumentException("Unknown/duplicate vector layer metadata");
+      if(merged&&!metadata.getOrDefault("rbt:source_scope","").equals(scope.equals("planet")?"Full verified planet and complete global ranks; no geographic crop":"Reference-complete buffered regional context; not global ranks"))throw new IllegalArgumentException("Merged source scope differs");
+      for(int z=min;z<=max;z++)for(String order:java.util.List.of("ASC","DESC")) {
+        String sql="SELECT tile_column,tile_row,length(tile_data),substr(tile_data,1,8388609) FROM tiles WHERE zoom_level=? ORDER BY tile_column "+order+",tile_row "+order+" LIMIT 1";
+        try(var query=connection.prepareStatement(sql)) {
+          query.setInt(1,z);
+          try(var rows=query.executeQuery()) {
+            if(!rows.next())continue;
+            int x=rows.getInt(1),tms=rows.getInt(2);long bytes=rows.getLong(3);
+            if(x<0||x>=(1<<z)||tms<0||tms>=(1<<z)||bytes<=0||bytes>8*1024*1024)throw new IllegalArgumentException("Invalid/oversized sampled tile");
+            byte[] data=rows.getBytes(4);
+            if(data.length>=2&&(data[0]&255)==31&&(data[1]&255)==139)try(var gzip=new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(data))) {
+              data=gzip.readNBytes(16*1024*1024+1);if(data.length>16*1024*1024)throw new IllegalArgumentException("Oversized decoded sample");
+            }
+            inspectTile(data,z,x,(1<<z)-tms-1,contract,audit);
+          }
+        }
+      }
+    }
+    if(!allowed.containsAll(audit.layers.keySet()))throw new IllegalArgumentException("Sample contains an unowned layer");
+    var after=Files.readAttributes(archive,java.nio.file.attribute.BasicFileAttributes.class);
+    if(before.size()!=after.size()||!before.lastModifiedTime().equals(after.lastModifiedTime())||!java.util.Objects.equals(before.fileKey(),after.fileKey()))throw new IllegalArgumentException("Archive changed during routine validation");
+    var report=new LinkedHashMap<String,Object>();
+    report.put("status",audit.errors==0&&(!merged||audit.tiles>0)?"pass":"fail");report.put("verificationMode","routine");
+    report.put("archive",archive.toAbsolutePath().toString());report.put("archiveBytes",Files.size(archive));
+    report.put("tiles",merged?proof.path("tiles").asLong():null);report.put("sampledTiles",audit.tiles);report.put("sampledFeatures",audit.features);
+    report.put("errors",audit.errors);report.put("layers",audit.layers);report.put("categories",audit.categories);report.put("examples",audit.examples);
+    report.put("coverage",Map.of("metadata",true,"producerCompletion",true,"sourceScope",scope,"maximumSamples",28,"maximumCompressedSampleBytes",8*1024*1024,"maximumDecodedSampleBytes",16*1024*1024,"fullTileDecode",false,"fullArchiveHash",false));
+    report.put("completedUtc",java.time.Instant.now().toString());return report;
+  }
   public static void main(String[] args) throws Exception {
-    if(args.length<2)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles OUTPUT.json [--allow-empty-owned-building-shard] [--threads N] [--scan-order physical|coordinate]");
-    boolean allowEmpty=false;int threads=Math.min(8,Runtime.getRuntime().availableProcessors());String scanOrder="physical";
+    if(args.length<2)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles OUTPUT.json [--mode routine|deep] [--scope regional|planet --layers CSV --producer-build BUILD.json | --merge-report MERGE.json] [--allow-empty-owned-building-shard] [--threads N] [--scan-order physical|coordinate]");
+    boolean allowEmpty=false;int threads=Math.min(8,Runtime.getRuntime().availableProcessors());String scanOrder="physical",mode="routine",scope="regional";Path completion=null;boolean merged=false;Set<String> allowed=null;
     for(int i=2;i<args.length;i++) {
       if(args[i].equals("--allow-empty-owned-building-shard"))allowEmpty=true;
       else if(args[i].equals("--threads")&&i+1<args.length)threads=Integer.parseInt(args[++i]);
       else if(args[i].equals("--scan-order")&&i+1<args.length)scanOrder=args[++i];
+      else if(args[i].equals("--mode")&&i+1<args.length)mode=args[++i];
+      else if(args[i].equals("--scope")&&i+1<args.length)scope=args[++i];
+      else if(args[i].equals("--layers")&&i+1<args.length)allowed=Set.of(args[++i].split(","));
+      else if(args[i].equals("--producer-build")&&i+1<args.length)completion=Path.of(args[++i]);
+      else if(args[i].equals("--merge-report")&&i+1<args.length){completion=Path.of(args[++i]);merged=true;}
       else throw new IllegalArgumentException("Unknown validation option: "+args[i]);
     }
     Path output=GeneratedPaths.canonical(Path.of(args[1])),root=GeneratedPaths.canonical(Path.of("test-output"));
     if(!output.startsWith(root))throw new IllegalArgumentException("Validation reports must be under test-output");
     Files.createDirectories(output.getParent());if(!output.getParent().toRealPath().startsWith(root.toRealPath()))throw new IllegalArgumentException("Report directory escapes test-output");
-    var report=scan(Path.of(args[0]),new LayerContract(Path.of("config/layer-contract.json")),allowEmpty,threads,scanOrder);
-    new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.toFile(),report);System.out.println("Archive validation "+report.get("status")+": "+report.get("tiles")+" tiles, "+report.get("features")+" features, "+report.get("errors")+" errors; "+output);
+    if(!Set.of("routine","deep").contains(mode))throw new IllegalArgumentException("Unknown validation mode");
+    if(mode.equals("routine")&&(completion==null||allowed==null||allowEmpty))throw new IllegalArgumentException("Routine validation requires layer ownership and a producer/merge completion receipt");
+    var contract=new LayerContract(Path.of("config/layer-contract.json"));
+    var report=mode.equals("deep")?scan(Path.of(args[0]),contract,allowEmpty,threads,scanOrder):routine(Path.of(args[0]),contract,allowed,completion,scope,merged);
+    if(mode.equals("deep")){report.put("verificationMode","deep");report.put("coverage",Map.of("fullTileDecode",true,"fullArchiveHash",false));}
+    new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.toFile(),report);
+    System.out.println("Archive validation "+report.get("status")+" ("+mode+") "+
+        (mode.equals("routine")?report.get("sampledTiles")+" sampled tiles, "+report.get("sampledFeatures")+" sampled features":report.get("tiles")+" tiles, "+report.get("features")+" features")+
+        ", "+report.get("errors")+" errors; "+output);
     if(!report.get("status").equals("pass") && !report.get("status").equals("pass-empty-owned-building-shard"))throw new IllegalStateException("Archive validation failed; inspect "+output);
   }
 }

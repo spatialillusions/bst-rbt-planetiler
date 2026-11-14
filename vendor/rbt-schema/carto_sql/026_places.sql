@@ -1,7 +1,7 @@
 -- =============================================================================
 -- LAYER: Populated Place Labels
 -- Schema:        export
--- Source layer:  populated_places
+-- Source layer:  place_labels
 -- Sources:       osm.osm_city_point
 --                aux_data.nga_geonames_populated_places
 --                aux_data.ne_10m_populated_places
@@ -29,6 +29,21 @@
 --    Ranks 4-8   : Medium-to-large cities graded by cartographic prominence.
 --    Ranks 9-10  : Small cities and towns.
 --    Ranks 11-12 : Villages, hamlets, and minor points.
+--
+-- CAPITAL CODES (capital, with the derived text column capital_role):
+--    2 (primary)   : National capital, the one the State Department symbolizes
+--                    as THE capital. Also the value for OSM capital=yes/2,
+--                    unless the override list below names another city (it
+--                    follows the agreed list for countries with several).
+--    1 (secondary) : Additional national capital of a country with several
+--                    (executive, legislative, judicial). Chosen by osm_id in
+--                    the override list below, never read from OSM, so it
+--                    can't collide with an OSM capital= value.
+--    3, 5, 6       : State, provincial, or regional capitals (OSM capital=3,
+--                    4, 5, 6; OSM 4 is folded into 3).
+--    none (NULL)   : Not a capital.
+--    capital_role is 'primary' for 2, 'secondary' for 1, and NULL otherwise.
+--    It is derived from capital so the two can't disagree.
 
 -- -----------------------------------------------------------------------------
 -- Source table indexes (idempotent — safe to rerun)
@@ -55,38 +70,30 @@ BEGIN;
 DROP MATERIALIZED VIEW IF EXISTS export.place_labels CASCADE;
 CREATE MATERIALIZED VIEW export.place_labels AS
 
--- Cities and towns: full three-source ranking via GeoNames + NE + OSM fallback
+-- Cities and towns: full three-source ranking via GeoNames + NE + OSM fallback.
+-- The label is the BGN conventional name (GeoNames nt = 'C') when the matched
+-- GeoNames place has one, so US-policy English forms win over OSM's: Rangoon,
+-- Sanaa, Gallipoli, Calicut. A difference only in letter case keeps OSM's
+-- spelling. As of October 2026 this relabels 9 cities and 5 towns.
 SELECT
     o.osm_id,
-    COALESCE(NULLIF(o.name_en, ''), NULLIF(o.name, ''))                 AS name,
+    CASE
+        WHEN g.bgn_name IS NOT NULL
+         AND lower(g.bgn_name) <> lower(COALESCE(NULLIF(o.name_en, ''), NULLIF(o.name, ''), ''))
+            THEN g.bgn_name
+        ELSE COALESCE(NULLIF(o.name_en, ''), NULLIF(o.name, ''))
+    END                                                                 AS name,
     o.place                                                             AS class,
     CASE o.place
         WHEN 'city'    THEN 1
         WHEN 'town'    THEN 2
         ELSE                3
     END                                                                 AS class_rank,
-    CASE
-        WHEN o.name_en = 'Taipei'               THEN NULL  -- DOS Bulletin 37: Taipei must not be symbolized as capital of a sovereign state
-        -- DOS-directed primary capital override: Bujumbura remains primary per US State Dept
-        WHEN o.osm_id = 60715062               THEN 2   -- Bujumbura (Burundi)
-        -- Secondary national capitals (de facto, seat of government, legislative, judicial)
-        WHEN o.osm_id IN (
-              235857686,   -- The Hague (Netherlands)
-              266478791,   -- La Paz (Bolivia)
-             1046100133,   -- Abidjan (Côte d'Ivoire)
-             2872238032,   -- Putrajaya (Malaysia)
-               26576175,   -- Yangon (Myanmar)
-              313764484,   -- Sucre (Bolivia)
-               32675806,   -- Cape Town (South Africa)
-               26938845,   -- Bloemfontein (South Africa)
-              301351574,   -- Gitega (Burundi)
-               50794342,   -- Colombo (Sri Lanka)
-             4415037938    -- Lobamba (Eswatini)
-        )                                       THEN 3
-        WHEN o.capital = 'yes'                  THEN 2
-        WHEN o.capital IN ('2','3','5','6')     THEN o.capital::int
-        WHEN o.capital = '4'                    THEN 3
-    END                                                                 AS capital,
+    cap.capital                                                         AS capital,
+    CASE cap.capital
+        WHEN 2 THEN 'primary'
+        WHEN 1 THEN 'secondary'
+    END                                                                 AS capital_role,
     COALESCE(
         CASE
             WHEN o.name_en = 'Taipei'                                    THEN 1  -- DOS Bulletin 37: capital suppressed but prominence preserved
@@ -95,6 +102,9 @@ SELECT
             WHEN ne.rank_max = 13                                        THEN 2
             WHEN g.desig_cd = 'PPLC'                                     THEN 2
             WHEN o.capital = 'yes'                                       THEN 2
+            -- Primary capitals set by osm_id above (La Paz, Rangoon, Colombo,
+            -- Bujumbura) have no capital=yes or PPLC to earn rank 2 by.
+            WHEN cap.capital = 2                                         THEN 2
             WHEN o.name_en ILIKE 'Brussels'                              THEN 2
             WHEN o.capital::text = '3'
                 AND ne.rank_max >= 11                                    THEN 3
@@ -125,6 +135,44 @@ SELECT
     )                                                                   AS rank,
     o.geometry
 FROM osm.osm_city_point o
+-- The capital code is defined once, here, so capital_role in the SELECT list
+-- is derived from the same value and can't drift from it. It reads only
+-- columns of o, so it is cheap and the planner may inline it.
+CROSS JOIN LATERAL (
+    SELECT
+        CASE
+            WHEN o.name_en = 'Taipei'               THEN NULL  -- DOS Bulletin 37: Taipei must not be symbolized as capital of a sovereign state
+            -- Countries with two or more capitals follow the agreed list of primary and
+            -- secondary capitals (Oct 2026). Where OSM's capital=yes points elsewhere,
+            -- the primary is set here by osm_id.
+            WHEN o.osm_id IN (
+                   60715062,   -- Bujumbura (Burundi): US State Dept still treats it as primary
+                  266478791,   -- La Paz (Bolivia): seat of government
+                   26576175,   -- Rangoon/Yangon (Burma): official capital
+                   50794342    -- Colombo (Sri Lanka): executive, judicial and commercial capital
+            )                                       THEN 2
+            -- Secondary national capitals (de facto, seat of government, legislative, judicial).
+            -- Code 1 is never produced from an OSM capital= value, so it can't collide with one.
+            -- Checked before capital=yes: Nay Pyi Taw, Sri Jayewardenepura Kotte, Sucre,
+            -- Cape Town, Bloemfontein and Gitega all carry capital=yes in OSM.
+            WHEN o.osm_id IN (
+                 1776467369,   -- Cotonou (Benin)
+                  313764484,   -- Sucre (Bolivia)
+                  315390382,   -- Nay Pyi Taw (Burma)
+                  301351574,   -- Gitega (Burundi)
+                 4415037938,   -- Lobamba (Eswatini)
+                 1046100133,   -- Abidjan (Côte d'Ivoire)
+                 2872238032,   -- Putrajaya (Malaysia)
+                  235857686,   -- The Hague (Netherlands)
+                   32675806,   -- Cape Town (South Africa)
+                   26938845,   -- Bloemfontein (South Africa)
+                 3275779630    -- Sri Jayewardenepura Kotte (Sri Lanka)
+            )                                       THEN 1
+            WHEN o.capital = 'yes'                  THEN 2
+            WHEN o.capital IN ('2','3','5','6')     THEN o.capital::int
+            WHEN o.capital = '4'                    THEN 3
+        END                                                             AS capital
+) cap
 LEFT JOIN LATERAL (
     SELECT g.ufi
     FROM aux_data.nga_geonames_populated_places g
@@ -137,7 +185,9 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT
         g.desig_cd,
-        NULLIF(split_part(g.display, ',', -1), '')::int AS display_max
+        NULLIF(split_part(g.display, ',', -1), '')::int AS display_max,
+        -- The C record sorts first below, so this is the place's conventional name if it has one.
+        CASE WHEN g.nt = 'C' THEN NULLIF(g.full_nm_nd, '') END AS bgn_name
     FROM aux_data.nga_geonames_populated_places g
     WHERE g.ufi = g_match.ufi
       AND g.name_rank::text = '1'
@@ -203,12 +253,11 @@ SELECT
         WHEN 'hamlet'        THEN 6
         ELSE                      7
     END                                                                 AS class_rank,
-    CASE
-        WHEN o.name_en = 'Taipei'               THEN NULL  -- DOS Bulletin 37: Taipei must not be symbolized as capital of a sovereign state
-        WHEN o.capital = 'yes'                  THEN 2
-        WHEN o.capital IN ('2','3','5','6')     THEN o.capital::int
-        WHEN o.capital = '4'                    THEN 3
-    END                                                                 AS capital,
+    cap.capital                                                         AS capital,
+    CASE cap.capital
+        WHEN 2 THEN 'primary'
+        WHEN 1 THEN 'secondary'
+    END                                                                 AS capital_role,
     CASE o.place
         WHEN 'village'       THEN 11
         WHEN 'hamlet'        THEN 11
@@ -218,6 +267,18 @@ SELECT
     END                                                                 AS rank,
     o.geometry
 FROM osm.osm_city_point o
+-- No secondary-capital override list here: every listed osm_id is a city or
+-- town, so none can reach this branch. A national capital mapped as a village
+-- still gets capital 2 and capital_role 'primary' from its OSM capital= tag.
+CROSS JOIN LATERAL (
+    SELECT
+        CASE
+            WHEN o.name_en = 'Taipei'               THEN NULL  -- DOS Bulletin 37: Taipei must not be symbolized as capital of a sovereign state
+            WHEN o.capital = 'yes'                  THEN 2
+            WHEN o.capital IN ('2','3','5','6')     THEN o.capital::int
+            WHEN o.capital = '4'                    THEN 3
+        END                                                             AS capital
+) cap
 WHERE o.place IN ('village', 'hamlet', 'suburb', 'neighbourhood')
 
 UNION ALL
@@ -243,6 +304,7 @@ SELECT
     'island'::text                                                      AS class,
     NULL::int                                                           AS class_rank,
     NULL::int                                                           AS capital,
+    NULL::text                                                          AS capital_role,
     CASE
         WHEN island.area_m2 >= 1e12 THEN 1
         WHEN island.area_m2 >= 1e11 THEN 2
@@ -263,12 +325,16 @@ UNION ALL
 
 -- Islands from points: only where no polygon with the same name exists nearby.
 -- Avoids duplicating labels for islands mapped as both polygon and node.
+-- imposm stores a missing name:en as '', not NULL, so name_en is compared
+-- through NULLIF: a bare '' = '' would let any named polygon within 0.1°
+-- suppress every point island that lacks name:en (17,774 on the planet).
 SELECT
     osm_id,
     COALESCE(NULLIF(name_en, ''), NULLIF(name, ''))                     AS name,
     'island'::text                                                      AS class,
     NULL::int                                                           AS class_rank,
     NULL::int                                                           AS capital,
+    NULL::text                                                          AS capital_role,
     7                                                                   AS rank,
     geometry
 FROM osm.osm_island_point p
@@ -277,7 +343,8 @@ WHERE NULLIF(name, '') IS NOT NULL
       SELECT 1
       FROM osm.osm_island_polygon poly
       WHERE NULLIF(poly.name, '') IS NOT NULL
-        AND (lower(poly.name) = lower(p.name) OR lower(poly.name_en) = lower(p.name_en))
+        AND (lower(poly.name) = lower(p.name)
+             OR lower(NULLIF(poly.name_en, '')) = lower(NULLIF(p.name_en, '')))
         AND ST_DWithin(poly.geometry, p.geometry, 0.1)
   )
 
@@ -290,6 +357,7 @@ SELECT
     'island_group'::text                                                AS class,
     NULL::int                                                           AS class_rank,
     NULL::int                                                           AS capital,
+    NULL::text                                                          AS capital_role,
     scalerank + 1                                                       AS rank,
     ST_PointOnSurface(
         ST_MakeValid(geometry)

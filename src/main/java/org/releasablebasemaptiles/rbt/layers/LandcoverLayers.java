@@ -16,7 +16,7 @@ import org.releasablebasemaptiles.rbt.OsmMappings;
 /** 009_land_cover preprocessing/cascade, with eligible unions deferred to bounded source joins. */
 public final class LandcoverLayers {
   private LandcoverLayers() {}
-  private static final Set<String> COAST = Set.of("bare_rock", "beach", "dune", "dune_system", "glacier", "sand", "scree", "shoal");
+  private static final Set<String> COAST = Set.of("bare_rock", "beach", "dune", "dune_system", "glacier", "sand", "scree", "shingle", "shoal");
   private static final Set<String> WET = Set.of("bog", "fen", "mangrove", "marsh", "reedbed", "salt_flat", "saltmarsh", "string_bog", "swamp", "tidalflat", "unknown_wetland", "wet_meadow");
   private static final Set<String> FOREST = Set.of("wood", "forest");
   private static final Set<String> SMALL = Set.of("fell", "flowerbed", "grass", "grassland", "heath", "meadow", "reef", "scrub", "tundra", "village_green", "allotments", "farm", "farmland", "orchard", "paddy", "rice", "plant_nursery", "vineyard");
@@ -55,7 +55,7 @@ public final class LandcoverLayers {
   }
   public static double resolution(int zoom) { return OsmMappings.EARTH_CIRCUMFERENCE / (256 * (1 << zoom)); }
   public static boolean eligibleAt(String type, int zoom) {
-    return zoom >= 10 || COAST.contains(type) || zoom >= 6 && WET.contains(type) || zoom >= 7 && FOREST.contains(type);
+    return zoom >= 7 || COAST.contains(type) || zoom >= 6 && WET.contains(type);
   }
   /** PostGIS simplifies first, then calls MakeValid; avoid JTS's implicit buffer(0) repair. */
   public static Geometry simplify(Geometry geometry, double distanceTolerance) {

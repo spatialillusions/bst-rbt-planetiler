@@ -15,3 +15,6 @@ vendor/wagyu/LICENSE.md -text whitespace=-blank-at-eol
 
 # Benchmark snapshot hashes refer to exact observed bytes, including CRLF.
 development-docs/evidence/stock-planetiler-europe-20261025-files/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+
+# Preserve the recorded upstream schema provenance bytes.
+vendor/rbt-schema-provenance.json -text whitespace=cr-at-eol

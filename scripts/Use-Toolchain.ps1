@@ -2,18 +2,58 @@
 $rbtRepoRoot = [IO.Path]::GetFullPath("$PSScriptRoot/..")
 . "$PSScriptRoot/Resolve-SharedJava.ps1"
 $rbtSharedJava = Resolve-SharedJava
-$rbtJavaExe = if ($rbtSharedJava) { Get-Item -LiteralPath $rbtSharedJava } else {
-    Get-ChildItem "$rbtRepoRoot/.tools/jdk" -Filter java.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$rbtJavaExe = if ($rbtSharedJava) { Get-Item -LiteralPath $rbtSharedJava }
+$rbtNodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue
+$rbtNodeExe = if ($rbtNodeCommand) { Get-Item -LiteralPath $rbtNodeCommand.Source }
+elseif (Test-Path -LiteralPath 'C:/Program Files/nodejs/node.exe') { Get-Item -LiteralPath 'C:/Program Files/nodejs/node.exe' }
+$rbtMavenHome = $env:MAVEN_HOME
+if (-not $rbtMavenHome) { $rbtMavenHome = Join-Path $env:LOCALAPPDATA 'Programs/Apache/Maven/apache-maven-3.9.11' }
+if (Test-Path -LiteralPath "$rbtMavenHome/bin/mvn.cmd") { $env:Path = "$rbtMavenHome/bin;$env:Path" }
+$rbtMavenCommand = Get-Command mvn.cmd -ErrorAction SilentlyContinue
+$rbtMavenCmd = if ($rbtMavenCommand) { Get-Item -LiteralPath $rbtMavenCommand.Source }
+if (-not $rbtJavaExe -or -not $rbtNodeExe -or -not $rbtMavenCmd) {
+    throw 'Install Temurin 25.0.4.1+1, Node 24 and Maven. Set JDK25_HOME, MAVEN_HOME or PATH as needed.'
 }
-$rbtNodeExe = Get-ChildItem "$rbtRepoRoot/.tools/node" -Filter node.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-$rbtMavenCmd = Get-ChildItem "$rbtRepoRoot/.tools/maven" -Filter mvn.cmd -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $rbtJavaExe -or -not $rbtNodeExe -or -not $rbtMavenCmd) { throw 'Run scripts/Initialize-Toolchain.ps1 first' }
 $env:JAVA_HOME = Split-Path (Split-Path $rbtJavaExe.FullName)
 $env:Path = "$($rbtJavaExe.DirectoryName);$($rbtNodeExe.DirectoryName);$($rbtMavenCmd.DirectoryName);$env:Path"
-if (Test-Path -LiteralPath "$rbtRepoRoot/.tools/geo/python.exe") {
-    $env:Path = "$rbtRepoRoot/.tools/geo/Library/bin;$rbtRepoRoot/.tools/geo/Scripts;$rbtRepoRoot/.tools/geo;$env:Path"
-    $env:GDAL_DATA = "$rbtRepoRoot/.tools/geo/Library/share/gdal"
-    $env:PROJ_DATA = "$rbtRepoRoot/.tools/geo/Library/share/proj"
+$rbtPythonExe = $env:RBT_PYTHON
+if (-not $rbtPythonExe) { $rbtPythonExe = Join-Path $env:LOCALAPPDATA 'Programs/Python/Python313/python.exe' }
+if (Test-Path -LiteralPath $rbtPythonExe -PathType Leaf) {
+    $env:RBT_PYTHON = (Resolve-Path -LiteralPath $rbtPythonExe).Path
+    $env:Path = "$(Split-Path $rbtPythonExe);$(Split-Path $rbtPythonExe)/Scripts;$env:Path"
 }
+$rbtOsmiumHome = Join-Path $env:LOCALAPPDATA 'Programs/BattleStaffTools/osmium'
+if (Test-Path -LiteralPath "$rbtOsmiumHome/osmium.exe") { $env:Path = "$rbtOsmiumHome;$env:Path" }
 $rbtGitExe = 'C:/Program Files/Git/cmd/git.exe'
 if (Test-Path -LiteralPath $rbtGitExe) { $env:Path = "$(Split-Path $rbtGitExe);$env:Path" }
+
+# Recreate disposable local build/test workspace after inactive Temp cleanup.
+$rbtLocalWork = if ($env:RBT_WORK_ROOT) { [IO.Path]::GetFullPath($env:RBT_WORK_ROOT) } else { 'D:/geodata/Temp/bst-rbt-planetiler/local' }
+$rbtTempRoot = [IO.Path]::GetFullPath('D:/geodata/Temp').TrimEnd('\')
+if (-not ([IO.Path]::GetFullPath($rbtLocalWork)).StartsWith($rbtTempRoot+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'RBT_WORK_ROOT must name an owned directory under D:/geodata/Temp' }
+New-Item -ItemType Directory -Path "$rbtLocalWork/temp", "$rbtLocalWork/output" -Force | Out-Null
+$env:TEMP = "$rbtLocalWork/temp"
+$env:TMP = $env:TEMP
+$env:TMPDIR = $env:TEMP
+if (-not $env:RBT_NEW_REGIONAL_TEST_ROOT) {
+    $env:RBT_NEW_REGIONAL_TEST_ROOT = "$rbtLocalWork/tests/$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory -Path $env:RBT_NEW_REGIONAL_TEST_ROOT -Force | Out-Null
+}
+if (-not (Get-Item -LiteralPath "$rbtRepoRoot/test-output" -Force -ErrorAction SilentlyContinue)) {
+    New-Item -ItemType Junction -Path "$rbtRepoRoot/test-output" -Target "$rbtLocalWork/output" | Out-Null
+}
+
+if (-not $env:RBT_EMPTY_TILE_TEST_ROOT) { $env:RBT_EMPTY_TILE_TEST_ROOT = $env:RBT_NEW_REGIONAL_TEST_ROOT }
+
+$env:PYTHONDONTWRITEBYTECODE = '1'
+
+$rbtGisConfiguration = if ($env:RBT_GEODESIC_CONFIG) { $env:RBT_GEODESIC_CONFIG } else { "$rbtRepoRoot/dist/native/native-geodesic-windows.json" }
+if (Test-Path -LiteralPath $rbtGisConfiguration -PathType Leaf) {
+    $rbtGisLayout = Get-Content -LiteralPath $rbtGisConfiguration -Raw | ConvertFrom-Json
+    if ($rbtGisLayout.schema -eq 'bst.installed-gis-layout/v2') {
+        $env:PATH = (@($rbtGisLayout.nativeDirectories) -join [IO.Path]::PathSeparator) + [IO.Path]::PathSeparator + $env:PATH
+        $env:GDAL_DATA = $rbtGisLayout.gdalData
+        $env:PROJ_DATA = $rbtGisLayout.projData
+        $env:PROJ_NETWORK = 'OFF'
+    }
+}

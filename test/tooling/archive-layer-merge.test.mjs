@@ -48,6 +48,18 @@ test('archive merge rejects duplicate source addresses and false source QA count
   setup(({source,plan})=>assert.throws(()=>mergeArchives(plan([source('a',[[1,0,0,tile('a')],[1,0,0,tile('a')]]),source('b',[])])),/Duplicate/));
   setup(({source,plan})=>assert.throws(()=>mergeArchives(plan([source('a',[[1,0,0,tile('a')]],{expectedTiles:2}),source('b',[])])),/tile count/));
 });
+test('routine merge records complete producer counters without exhaustive storage reread',()=>setup(({source,plan})=>{
+  const p=plan([source('a',[[1,0,0,tile('a')]]),source('b',[[1,0,0,tile('b')]])]);
+  p.verificationMode='routine';const result=mergeArchives(p);
+  assert.equal(result.verificationMode,'routine');assert.equal(result.sourceCount,2);assert.equal(result.completedSources,2);
+  assert.equal(result.tiles,result.copiedTiles+result.combinedTiles);
+  assert.equal(result.coverage.fullStoredPayloadConservation,false);assert.equal(result.coverage.wholeDatabaseIntegrity,false);
+  assert.equal(result.layerPayloadSha256,undefined);
+}));
+test('unknown merge mode fails before output creation',()=>setup(({source,plan})=>{
+  const p=plan([source('a',[]),source('b',[])]);p.verificationMode='unknown';
+  assert.throws(()=>mergeArchives(p),/mode/);assert.equal(fs.existsSync(p.output),false);
+}));
 test('archive merge rejects overlapping family ownership before creating output',()=>setup(({source,plan})=>{
   const a=source('a',[]),b=source('b',[]);b.layers=['a'];const p=plan([a,b]);
   assert.throws(()=>mergeArchives(p),/Overlapping/);assert.equal(fs.existsSync(p.output),false);

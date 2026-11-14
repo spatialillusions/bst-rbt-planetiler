@@ -16,7 +16,7 @@ import org.releasablebasemaptiles.rbt.geometry.DeferredIslands;
 
 class DeferredIslandTest {
   @TempDir Path temporary;
-  @Test void islandNodeDeduplicationPreservesOriginalEmptyEnglishComparison() throws Exception {
+  @Test void islandNodeDeduplicationUsesAbt220NullEnglishComparison() throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")), new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("place_labels"));
     profile.enableGeometryJoins(temporary.resolve("islands.sqlite"), 100, 100);
     var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory()); var reader = new WKTReader();
@@ -28,9 +28,9 @@ class DeferredIslandTest {
       profile.processFeature(point, factory.get(point));
     }
     profile.finish("osm", factory, output::add);
-    assertEquals(3, output.size());
-    assertEquals(Set.of("Island", "Unique English", "Far"), output.stream().map(f -> f.getAttrsAtZoom(13).get("name")).collect(java.util.stream.Collectors.toSet()));
-    assertEquals(2L, ((Map<?,?>) profile.deferredDiagnostics().get("islands")).get("suppressedDuplicatePoints"));
+    assertEquals(4, output.size());
+    assertEquals(Set.of("Island", "Different", "Unique English", "Far"), output.stream().map(f -> f.getAttrsAtZoom(13).get("name")).collect(java.util.stream.Collectors.toSet()));
+    assertEquals(1L, ((Map<?,?>) profile.deferredDiagnostics().get("islands")).get("suppressedDuplicatePoints"));
   }
   @Test void islandRanksAndNamingOverridesAreExplicit() {
     assertEquals(7, DeferredIslands.rank(9_999_999)); assertEquals(6, DeferredIslands.rank(10_000_000));

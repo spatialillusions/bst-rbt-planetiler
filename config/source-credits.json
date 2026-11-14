@@ -1,5 +1,5 @@
 {
-  "attribution": "<a href='https://www.agc.army.mil'>Army Geospatial Center</a> <a href='https://www.openstreetmap.org/copyright'>© OpenStreetMap contributors</a> <a href='https://fieldmaps.io'>FieldMaps</a> <a href='https://www.naturalearthdata.com'>Natural Earth</a> <a href='https://overturemaps.org'>Overture Maps Foundation</a> <a href='https://www.usgs.gov'>USGS</a> <a href='https://www.nga.mil'>National Geospatial-Intelligence Agency</a> <a href='https://ourairports.com'>OurAirports</a>",
+  "attribution": "<a href='https://www.agc.army.mil'>Army Geospatial Center</a> <a href='https://www.openstreetmap.org/copyright'>\u00a9 OpenStreetMap contributors</a> <a href='https://fieldmaps.io'>FieldMaps</a> <a href='https://www.naturalearthdata.com'>Natural Earth</a> <a href='https://overturemaps.org'>Overture Maps Foundation</a> <a href='https://www.usgs.gov'>USGS</a> <a href='https://www.nga.mil'>National Geospatial-Intelligence Agency</a> <a href='https://ourairports.com'>OurAirports</a> <a href='https://esa-worldcover.org'>ESA WorldCover</a> (CC BY 4.0)",
   "license": [
     {
       "name": "OpenStreetMap",
@@ -25,8 +25,13 @@
       "name": "OurAirports",
       "license": "Public Domain",
       "url": "https://ourairports.com/about.html"
+    },
+    {
+      "name": "ESA WorldCover via Overture base/land_cover",
+      "license": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/en/data-access"
     }
   ],
   "upstream": "vendor/rbt-schema/tile-metadata/metadata.py",
-  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748"
+  "upstreamCommit": "9f1f2a3e90176be19f5b8acc398a1123bb140654"
 }

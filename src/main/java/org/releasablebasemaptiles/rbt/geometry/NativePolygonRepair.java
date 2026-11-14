@@ -19,7 +19,16 @@ public final class NativePolygonRepair {
   private static final java.util.concurrent.ConcurrentLinkedQueue<Map<String,Object>> RECORDS=new java.util.concurrent.ConcurrentLinkedQueue<>();
   public static void reset(){RECORDS.clear();}
   public static List<Map<String,Object>> records(){return List.copyOf(RECORDS);}
-  public static String defaultPython(){return Path.of(".tools/geo/python.exe").toAbsolutePath().toString();}
+  public static String defaultPython(){
+    String configured=System.getProperty("rbt.geometry_python",System.getenv("RBT_PYTHON"));
+    if(configured!=null&&!configured.isBlank())return Path.of(configured).toAbsolutePath().toString();
+    String localAppData=System.getenv("LOCALAPPDATA");
+    if(localAppData!=null){
+      Path installed=Path.of(localAppData,"Programs","Python","Python313","python.exe");
+      if(Files.isRegularFile(installed))return installed.toString();
+    }
+    return "python";
+  }
   public static String sha(Path path) throws IOException {
     try(var stream=Files.newInputStream(path)){var digest=java.security.MessageDigest.getInstance("SHA-256");byte[] bytes=new byte[65536];int n;while((n=stream.read(bytes))>=0)digest.update(bytes,0,n);return java.util.HexFormat.of().formatHex(digest.digest());}
     catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}

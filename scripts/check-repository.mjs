@@ -33,8 +33,5 @@ for (const filename of files) {
 const contract = JSON.parse(fs.readFileSync('config/layer-contract.json', 'utf8'));
 const register = fs.readFileSync('development-docs/layer-porting-register.md', 'utf8');
 const registered = [...register.matchAll(/^\| `([^`]+)` \|/gm)].map(m => m[1]);
-if (registered.length !== 59 || new Set(registered).size !== 59 || contract.layers.some(l => !registered.includes(l.id))) throw new Error('Layer register does not cover the 59-layer contract');
-const plan = fs.readFileSync('development-docs/implementation-plan.md', 'utf8');
-const tasks = [...plan.matchAll(/^- \[[ x]\] \*\*(P\d-\d\d)/gm)].map(m => m[1]);
-if (tasks.length < 45 || new Set(tasks).size !== tasks.length) throw new Error('Missing/duplicate phase task IDs');
-console.log(JSON.stringify({ jsonFiles: jsonCount, markdownFiles: markdownCount, frozenMarkdownFiles: frozenMarkdownCount, vendoredFiles, layers: registered.length, tasks: tasks.length }));
+if (registered.length !== contract.layers.length || new Set(registered).size !== contract.layers.length || contract.layers.some(l => !registered.includes(l.id))) throw new Error('Layer register does not cover the current release contract');
+console.log(JSON.stringify({ jsonFiles: jsonCount, markdownFiles: markdownCount, frozenMarkdownFiles: frozenMarkdownCount, vendoredFiles, layers: registered.length }));

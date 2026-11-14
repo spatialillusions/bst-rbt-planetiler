@@ -1,6 +1,6 @@
 {
-  "upstreamCommit": "7117cab284c90e975eacc3908c583587b3024748",
-  "sqlSha256": "23cd8525198d1592dab00135f5e1dd20cd3e3707b6102753a3cba785a6559476",
+  "upstreamCommit": "9f1f2a3e90176be19f5b8acc398a1123bb140654",
+  "sqlSha256": "dcf26af0e895d809e43143beb64c638f7cf26a982d993d644237b8997a3b4ad8",
   "patterns": [
     {
       "original": "ALUM%",
