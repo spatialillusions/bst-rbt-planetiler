@@ -12,4 +12,17 @@ The user explicitly requires ongoing cleanup so generated artifacts do not fill 
 - Record reclaimed space and remaining large-artifact purposes in the checkpoint. Do not present intentionally pruned historical scratch as still available to old reproduction commands; those commands may require fresh regenerated inputs.
 - New long-running tools should arrange terminal cleanup from the outset, including failure paths. Keeping bulk scratch for debugging should be an explicit, documented exception.
 
-See [artifact retention and cleanup](development-docs/artifact-retention-and-cleanup.md) for current dispositions and evidence.
+## Repository hygiene
+
+- Put fixed-run controllers, captures and one-off analysis scripts in that run's ignored owned artifact root. Keep reusable entrypoints and libraries in the repository; extract shared helpers rather than importing them through historical run controllers.
+- Curate commits around maintained implementation, meaningful regression tests/minimal fixtures and concise current documentation. Archive obsolete experiment versions and full chronological logs with recoverable source/provenance before retirement; do not blanket-stage every diagnostic file.
+- Do not move or remove sources named by a running workflow's bindings. Finish authoritative closure first, check actual runtime/recipe consumers, and verify the changed clean build after consolidation.
+- Before creating a generated work root inside a checkout, verify that `git check-ignore` excludes it. Prefer owned roots outside the repository. Do not force-add generated stores or use broad staging without reviewing the paths; interrupted staging can leave enormous unreferenced Git objects even without a commit.
+- Keep the versioned `.githooks/pre-commit` guard enabled with repository-local `git config core.hooksPath .githooks`. It rejects generated datasets/work directories and staged blobs above 10 MiB, with a 1 MiB exception for deliberate minimal fixtures under `test/fixtures` or `src/test/resources`. Ignore rules prevent ingestion; the hook is an additional commit gate, not a replacement for them.
+
+See [artifact retention and cleanup](development-docs/artifact-retention-and-cleanup.md) and [current priorities and deferred work](development-docs/planet-mapbundle-next-steps.md) for current dispositions and evidence.
+
+## Producer distributions
+
+- Keep this repository independently buildable, with its dependency and installation instructions here. Publish its compiled executable or JAR under its own `dist/` directory, with checksum and source metadata. Downstream mapbundle orchestration references that artifact.
+- Use the installed Java toolchain and explicitly configured Python environment. Preserve active runtime bindings when updating build outputs.
