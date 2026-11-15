@@ -237,6 +237,31 @@ def fresh_preparation(configuration,prepared,parent_sha256):
     return [pin,*proofs]
 
 
+def dam_source_bindings(configuration, source_sha256):
+    """Bind selective dependencies to the actual OSM input in either scope."""
+    planet = recipe_scope(configuration) == 'planet'
+    if not planet and 'dam-context' not in configuration['auxiliary']:
+        return []
+    dam = Path(configuration['auxiliary']['dam-context'])
+    dam_pin = hashed(dam)
+    receipt = read(str(dam) + '.source.json')
+    if (receipt.get('status') != 'complete' or receipt.get('kind') != 'dam-target-envelopes-v1'
+            or receipt.get('sha256') != dam_pin['sha256'] or receipt.get('bytes') != dam_pin['size']
+            or receipt.get('identity', {}).get('sourceSha256') != source_sha256):
+        raise ValueError('Fresh dam context differs from the actual OSM source')
+    if planet:
+        prepared = read(configuration['fresh_preparation']['path'])
+        base = Path(prepared['context']).resolve(strict=True)
+    else:
+        base = Path.cwd().resolve(strict=True)
+    if not dam.resolve(strict=True).is_relative_to(base):
+        raise ValueError('Dam context is outside this fresh processing context')
+    bindings = [dam_pin, hashed(str(dam) + '.source.json')]
+    geometry = verify_dam_source_geometry(receipt, dam, configuration['profiles']['core']['sha256'])
+    bindings.extend(hashed(row['path']) for row in (geometry['journal'], geometry['summary']))
+    return bindings
+
+
 def binding(args):
     if args.planet_pbf and args.verification_mode=='routine' and os.name=='nt':
         from lib.windows_mapped_residency_v1 import ReadonlyFileLease
@@ -307,17 +332,7 @@ def _binding(args,inherit_parent=False):
     prepared_inventory = describe_prepared(Path.cwd(), config)
     prepared_bindings = verify_prepared(prepared_inventory)
     fresh_bindings=fresh_preparation(config,prepared_bindings,args.parent_sha256) if planet else []
-    dam_bindings=[]
-    if planet:
-        dam=Path(config['auxiliary']['dam-context']);dam_pin=hashed(dam);dam_receipt=read(str(dam)+'.source.json')
-        if (dam_receipt.get('status')!='complete' or dam_receipt.get('kind')!='dam-target-envelopes-v1'
-            or dam_receipt.get('sha256')!=dam_pin['sha256'] or dam_receipt.get('bytes')!=dam_pin['size']
-            or dam_receipt.get('identity',{}).get('sourceSha256')!=args.parent_sha256):raise ValueError('Fresh dam context differs from the whole parent')
-        declared=read(config['fresh_preparation']['path']);base=Path(declared['context']).resolve(strict=True)
-        if not dam.resolve(strict=True).is_relative_to(base):raise ValueError('Dam context is outside this fresh source run')
-        dam_bindings=[dam_pin,hashed(str(dam)+'.source.json')]
-        dam_source_geometry=verify_dam_source_geometry(dam_receipt,dam,config['profiles']['core']['sha256'])
-        dam_bindings.extend([hashed(p['path']) for p in (dam_source_geometry['journal'],dam_source_geometry['summary'])])
+    dam_bindings = dam_source_bindings(config, source_sha256)
     state = dict(schema='bst.rbt.'+scope+'-source-bindings/v1',
         verification_mode=args.verification_mode,
         source=source_identity, full_parent_sha256=args.parent_sha256,
@@ -335,7 +350,8 @@ def _binding(args,inherit_parent=False):
         state.update(schema='bst.rbt.planet-source-bindings/v2',source_geometry_policy='repair',source_policy=source_policy)
         state['source_verification']='qualified-parent-receipt-and-held-readonly-lease' if inherit_parent else 'full-sha256'
         state.update(regional_selection=False,parent_planet_receipt=parent_binding)
-        state['dependencies'].extend([source_policy,parent_binding,*fresh_bindings,*dam_bindings])
+        state['dependencies'].extend([source_policy,parent_binding,*fresh_bindings])
+    state['dependencies'].extend(dam_bindings)
     root.mkdir(parents=True)
     node.mkdir(parents=True)
     for name in FAMILIES:

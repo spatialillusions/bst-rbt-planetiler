@@ -190,7 +190,8 @@ def create(configuration, contract):
             args.append('--abt220-auxiliary-manifest='+configuration['auxiliary']['abt220-auxiliary-manifest'])
         if family == 'core':
             for key in ('disdi-path', 'disdi-manifest', 'nga-places-path',
-                        'nga-places-manifest', 'nga-places-index', 'hydrographic-path',*(('dam-context',) if planet else ())):
+                        'nga-places-manifest', 'nga-places-index', 'hydrographic-path',
+                        *(('dam-context',) if planet or 'dam-context' in configuration['auxiliary'] else ())):
                 value = configuration['auxiliary'][key]
                 if not isinstance(value, str) or not value or '{' in value or (planet and not Path(value).is_absolute()):
                     raise ValueError('Explicit existing auxiliary paths required')
