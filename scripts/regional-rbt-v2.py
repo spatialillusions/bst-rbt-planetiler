@@ -22,6 +22,7 @@ from lib.prepared_auxiliary_inputs_v1 import describe as describe_prepared, veri
 from lib.regional_native_support_v1 import publish as publish_native_support
 from lib.rbt_scope_v1 import scope as recipe_scope,planet_bounds
 from lib.source_geometry_policy_v1 import verify as verify_source_geometry,verify_dam as verify_dam_source_geometry
+from lib.runtime_profile_transition import effective_state
 
 MAIN = 'org/releasablebasemaptiles/rbt/RbtMain.class'
 ENV_JAVA = ('JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS', 'CLASSPATH')
@@ -400,6 +401,7 @@ def qa(path, archive, allowed, mode='deep'):
 
 def audit(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
+    state = effective_state(root, state, __file__)
     name = args.family; selected = state['profiles'][name]
     if selected['path'] != args.profile or selected['sha256'] != args.profile_sha256:
         raise ValueError('Selected production profile differs from source binding')
@@ -435,6 +437,7 @@ def audit(args):
 
 def merge_plan(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
+    state = effective_state(root, state, __file__)
     sources = []
     for name in FAMILIES:
         result = read(root/name/'result.json')
@@ -460,6 +463,7 @@ def merge_plan(args):
 
 def finish(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
+    state = effective_state(root, state, __file__)
     mode=verification_mode(state)
     for row in [state['source'], state['overture_manifest'], state['catalog'],
                 state['contract'], state['credits'],
@@ -486,12 +490,15 @@ def finish(args):
         tiles=report['tiles'], feature_instances=report.get('features'),
         process_native_resource_lifecycle_accepted=False, release_accepted=False,
         pending='Actual enclosing process/native/resource/CPU/closure evidence, compact proof and guarded terminal cleanup')
+    if 'runtime_profile_transition' in state:
+        result['runtime_profile_transition'] = state['runtime_profile_transition']
     write(root/'result.json', result)
     return result
 
 
 def publish(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
+    state = effective_state(root, state, __file__)
     namespace = read(root.parent/'namespace-binding.json')
     destination = Path(args.publication_root).absolute()
     if str(destination) != namespace['publication_root'] or read(destination/'ownership.json') != namespace:
