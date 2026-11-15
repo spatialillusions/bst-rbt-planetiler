@@ -38,6 +38,58 @@ def identity(path):
     return dict(device=value.st_dev, inode=value.st_ino, bytes=value.st_size, mtime_ns=value.st_mtime_ns)
 
 
+def output_pin(path):
+    before = identity(path)
+    result = pin(path)
+    if identity(path) != before:
+        raise ValueError('Selected output changed while recording its digest')
+    result['identity'] = before
+    result['source_stamp'] = dict(device=before['device'], inode=before['inode'],
+                                  size=before['bytes'], mtime_ns=before['mtime_ns'])
+    return result
+
+
+def checkpoint_pin(row):
+    """Reuse the digest from a closed native checkpoint for its unchanged output."""
+    current = identity(row['path'])
+    if row.get('identity') != current or row['bytes'] != current['bytes']:
+        raise ValueError('Closed regional output identity changed')
+    return dict(row, source_stamp=dict(device=current['device'], inode=current['inode'],
+                                      size=current['bytes'], mtime_ns=current['mtime_ns']))
+
+
+def selected_geometry(region):
+    """Optional exact source AOI, with the historical rectangle as the default."""
+    if 'geometry' not in region:
+        return None
+    from shapely.geometry import shape
+    value = region['geometry']
+    if not isinstance(value, dict) or value.get('type') not in ('Polygon', 'MultiPolygon'):
+        raise ValueError('Regional geometry must be Polygon or MultiPolygon')
+    geometry = shape(value)
+    if geometry.is_empty or not geometry.is_valid:
+        raise ValueError('Regional geometry must be nonempty and valid')
+    if list(geometry.bounds) != list(region['bounds']):
+        raise ValueError('Region bounds must match its exact geometry')
+    source = region.get('geometry_source')
+    if not source or pin(source['path']) != source:
+        raise ValueError('Pinned regional geometry source changed')
+    document = read(source['path'])
+    source_geometry = document.get('geometry') if document.get('type') == 'Feature' else document
+    if source_geometry != value:
+        raise ValueError('Inline geometry differs from the pinned source')
+    return geometry
+
+
+def regional_predicate(geometry_sql, bounds, geometry=None, has_bbox=False):
+    w, s, e, n = bounds
+    envelope = (f'bbox.xmin<={e} AND bbox.xmax>={w} AND '
+                f'bbox.ymin<={n} AND bbox.ymax>={s}') if has_bbox else 'true'
+    mask = (f'ST_GeomFromGeoJSON({literal(json.dumps(geometry, separators=(",", ":")))})'
+            if geometry is not None else f'ST_MakeEnvelope({w},{s},{e},{n})')
+    return f'({envelope}) AND ST_Intersects({geometry_sql},{mask})'
+
+
 def literal(value):
     return "'" + str(value).replace("'", "''") + "'"
 
@@ -85,6 +137,7 @@ def validate(plan):
         w, s, e, n = bounds
         if not -180 <= w < e <= 180 or not -85.051129 <= s < n <= 85.051129:
             raise ValueError('Non-wrapping regional bounds required')
+        selected_geometry(region)
     if not ids or len(ids) > 8:
         raise ValueError('Bounded batch of regions required')
     for name in ['maximum_bytes', 'maximum_seconds', 'duckdb_memory_bytes']:
@@ -192,7 +245,7 @@ def stage(plan, resume=False):
             if previous_output.exists():
                 previous_output.rename(work / ('failed-output-' + uuid.uuid4().hex + previous_output.suffix))
         run_owned(arguments, work, name, os.environ.copy(), guard, root)
-        value = dict(argv=argv, inputs=inputs, outputs=[{**pin(p), 'identity': identity(p)} for p in outputs])
+        value = dict(argv=argv, inputs=inputs, outputs=[output_pin(p) for p in outputs])
         checkpoint.write_text(json.dumps(value, indent=2))
         return value
 
@@ -200,7 +253,13 @@ def stage(plan, resume=False):
     try:
         seeds = root / 'seeds'
         seeds.mkdir(exist_ok=resume)
-        config = dict(directory=str(seeds), extracts=[dict(output=r['id'] + '.osm.pbf', bbox=r['bounds']) for r in plan['regions']])
+        extracts = []
+        for region in plan['regions']:
+            selected_geometry(region)
+            area = (dict(polygon=dict(file_name=region['geometry_source']['path'], file_type='geojson'))
+                    if 'geometry' in region else dict(bbox=region['bounds']))
+            extracts.append(dict(output=region['id'] + '.osm.pbf', **area))
+        config = dict(directory=str(seeds), extracts=extracts)
         config_path = root / 'extracts.json'
         serialized = json.dumps(config, indent=2)
         if not config_path.exists():
@@ -238,11 +297,10 @@ def stage(plan, resume=False):
                     files = '[' + ','.join(literal(item['path']) for item in plan[product]) + ']'
                     con.execute(f'CREATE VIEW {product}_source AS SELECT * FROM read_parquet({files},union_by_name=true)')
                 types = {product: dict((r[0], r[1]) for r in con.execute('DESCRIBE ' + product + '_source').fetchall()) for product in ['buildings', 'landcover']}
-                def predicate(product, bounds):
-                    w, s, e, n = bounds
+                def predicate(product, region):
                     geometry = 'geometry' if types[product]['geometry'].startswith('GEOMETRY') else 'ST_GeomFromWKB(geometry)'
-                    bbox = f'bbox.xmin<={e} AND bbox.xmax>={w} AND bbox.ymin<={n} AND bbox.ymax>={s}' if 'bbox' in types[product] else 'true'
-                    return f'({bbox}) AND ST_Intersects({geometry},ST_MakeEnvelope({w},{s},{e},{n}))'
+                    return regional_predicate(geometry, region['bounds'], region.get('geometry'),
+                                              has_bbox='bbox' in types[product])
 
                 def derive(sql, target):
                     checkpoint = target.with_name(target.name + '.completed.json')
@@ -255,12 +313,12 @@ def stage(plan, resume=False):
                         target.rename(target.with_name(target.stem + '.failed-' + uuid.uuid4().hex + target.suffix))
                     con.execute(sql)
                     guard()
-                    value = dict(sql=sql, identity=identity(target), pin=pin(target))
+                    value = dict(sql=sql, identity=identity(target), pin=output_pin(target))
                     checkpoint.write_text(json.dumps(value, indent=2))
                     return value['pin']
 
                 geometry = 'geometry' if types['landcover']['geometry'].startswith('GEOMETRY') else 'ST_GeomFromWKB(geometry)'
-                union_filter = ' OR '.join('(' + predicate('landcover', r['bounds']) + ')' for r in plan['regions'])
+                union_filter = ' OR '.join('(' + predicate('landcover', r) + ')' for r in plan['regions'])
                 landcover = root / 'overture_land_cover.fgb'
                 lc_sql = f"COPY (SELECT subtype,cartography.min_zoom AS min_zoom,cartography.max_zoom AS max_zoom,{geometry} AS geometry FROM landcover_source WHERE ({LANDCOVER_WHERE}) AND ({union_filter})) TO {literal(landcover)} WITH (FORMAT GDAL,DRIVER 'FlatGeobuf',SRS 'EPSG:4326')"
                 landcover_pin = derive(lc_sql, landcover)
@@ -268,26 +326,45 @@ def stage(plan, resume=False):
                                   release=plan['overture_release'], upstreamCommit=plan.get('upstream_commit', '9f1f2a3e90176be19f5b8acc398a1123bb140654'),
                                   path=str(landcover), bytes=landcover_pin['bytes'], sha256=landcover_pin['sha256'], input_plan=pin(frozen), raw_inputs=plan['landcover'],
                                   predicate=LANDCOVER_WHERE, region_bounds=[r['bounds'] for r in plan['regions']], geometry_policy='Whole rows selected once by union of exact regional intersection predicates')
+                if any('geometry' in region for region in plan['regions']):
+                    lc_receipt['region_geometries']=[dict(id=region['id'],geometry=region.get('geometry'),
+                        geometry_source=region.get('geometry_source')) for region in plan['regions']]
                 Path(str(landcover) + '.source.json').write_text(json.dumps(lc_receipt, indent=2))
                 for region, seed in zip(plan['regions'], seed_paths):
                     guard()
                     directory = root / region['id']
                     directory.mkdir(exist_ok=resume)
                     osm = directory / 'extract.osm.pbf'
-                    native('close-' + region['id'], closure_arguments(osmium, seed, union, osm), [osm])
+                    core_checkpoint = native('close-' + region['id'], closure_arguments(osmium, seed, union, osm), [osm])
                     native('references-' + region['id'], [osmium, 'check-refs', '-r', osm])
+                    graph = None
+                    if 'geometry' in region:
+                        graph = directory / 'graph.osm.pbf'
+                        graph_checkpoint = native('graph-' + region['id'], [osmium, 'extract', '--polygon', region['geometry_source']['path'],
+                               '--strategy', 'complete_ways', '-S', 'relations=false', osm, '-o', graph, '--fsync'], [graph])
+                        native('graph-references-' + region['id'], [osmium, 'check-refs', '-r', graph])
                     w, s, e, n = region['bounds']
                     envelope = f'ST_MakeEnvelope({w},{s},{e},{n})'
                     outputs = {'landcover': landcover_pin}
                     target = directory / 'buildings.parquet'
-                    building_sql = f"COPY (SELECT * FROM buildings_source WHERE {predicate('buildings', region['bounds'])}) TO {literal(target)} WITH (FORMAT PARQUET)"
+                    building_sql = f"COPY (SELECT * FROM buildings_source WHERE {predicate('buildings', region)}) TO {literal(target)} WITH (FORMAT PARQUET)"
                     outputs['buildings'] = derive(building_sql, target)
                     sql_rows = [building_sql, lc_sql]
                     selection_receipt = directory / 'input-selection.json'
-                    selection_receipt.write_text(json.dumps(dict(bounds=region['bounds'],sql=sql_rows,geometry_policy='Whole intersecting input geometries and original building attributes are preserved; no clipping or derived building properties. Shared land cover contains the union of selected AOIs, with each original row retained once.',source_release=plan['overture_release'], stage_plan=pin(frozen), raw_buildings=plan['buildings'], raw_landcover=plan['landcover']), indent=2))
+                    selection_value=dict(bounds=region['bounds'],sql=sql_rows,geometry_policy='Whole intersecting input geometries and original building attributes are preserved; no clipping or derived building properties. Shared land cover contains the union of selected AOIs, with each original row retained once.',source_release=plan['overture_release'], stage_plan=pin(frozen), raw_buildings=plan['buildings'], raw_landcover=plan['landcover'])
+                    if 'geometry' in region:
+                        selection_value.update(geometry=region['geometry'],geometry_source=region['geometry_source'])
+                    selection_receipt.write_text(json.dumps(selection_value,indent=2))
                     manifest = dict(schema='bst.abt220.matched-regional-inputs/v1', run_id=plan['run_id'], region_id=region['id'], bounds=region['bounds'],
-                                    parent_planet_receipt=receipt_pin, overture_release=plan['overture_release'], osm=pin(osm),
+                                    parent_planet_receipt=receipt_pin, overture_release=plan['overture_release'], osm=checkpoint_pin(core_checkpoint['outputs'][0]),
                                     buildings=outputs['buildings'], landcover=outputs['landcover'], auxiliary=plan.get('auxiliary', []), input_selection_receipt=pin(selection_receipt))
+                    if graph is not None:
+                        manifest.update(graph_osm=checkpoint_pin(graph_checkpoint['outputs'][0]), geometry=region['geometry'],
+                                        geometry_source=region['geometry_source'])
+                    else:
+                        # Legacy reference adapters compare the three-field pins exactly.
+                        for field in ['osm','buildings','landcover']:
+                            manifest[field]={key:manifest[field][key] for key in ['path','bytes','sha256']}
                     manifest_path = directory / 'matched-inputs.json'
                     manifest_path.write_text(json.dumps(manifest, indent=2))
                     result['regions'].append(pin(manifest_path))
@@ -298,6 +375,8 @@ def stage(plan, resume=False):
                     raise failures[0]
         if identity(planet) != before or any(identity(p) != value for p, value in snapshots.items()):
             raise ValueError('Raw matched-input source changed during preparation')
+        for region in plan['regions']:
+            selected_geometry(region)
         result.update(status='complete', commands=commands, parent_planet=parent_receipt['sha256'], completed_utc=datetime.now(timezone.utc).isoformat())
         (root / 'result.json').write_text(json.dumps(result, indent=2))
         print(json.dumps(result, indent=2))
