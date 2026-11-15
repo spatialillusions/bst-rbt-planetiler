@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +19,40 @@ leaf=importlib.util.module_from_spec(spec);spec.loader.exec_module(leaf)
 
 
 class RoutineArchiveTests(unittest.TestCase):
+    @unittest.skipUnless(os.name=='nt','Windows write-exclusion source lease')
+    def test_routine_global_binding_holds_source_write_exclusion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'planet.osm.pbf';source.write_bytes(b'qualified raw fixture')
+            args=SimpleNamespace(planet_pbf=str(source),verification_mode='routine')
+            def admitted(arguments,inherit_parent=False):
+                self.assertTrue(inherit_parent)
+                with self.assertRaises(OSError):source.write_bytes(b'changed')
+                return dict(status='tiny fixture')
+            with patch.object(leaf,'_binding',side_effect=admitted):
+                self.assertEqual(leaf.binding(args),dict(status='tiny fixture'))
+            with source.open('r+b'),patch.object(leaf,'_binding') as numerical:
+                with self.assertRaises(OSError):leaf.binding(args)
+                numerical.assert_not_called()
+            args.verification_mode='deep'
+            with patch.object(leaf,'_binding',return_value={}) as numerical:
+                leaf.binding(args);numerical.assert_called_once_with(args)
+
+    def test_parent_receipt_requires_full_parse_and_exact_current_identity(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'planet.osm.pbf';source.write_bytes(b'qualified raw fixture')
+            sha=hashlib.sha256(source.read_bytes()).hexdigest();info=source.stat()
+            proof=Path(directory)/'source.json'
+            receipt=dict(status='verified-planet-source',validation=dict(full_parse=True),sha256=sha,path=str(source),size=info.st_size,
+                source_stamp=dict(device=info.st_dev,inode=info.st_ino,size=info.st_size,mtime_ns=info.st_mtime_ns))
+            def configuration():
+                proof.write_text(json.dumps(receipt));return dict(parent_planet_receipt=leaf.hashed(proof))
+            leaf.parent_planet(configuration(),source,sha)
+            receipt['validation']['full_parse']=False
+            with self.assertRaisesRegex(ValueError,'fully verified'):leaf.parent_planet(configuration(),source,sha)
+            receipt['validation']['full_parse']=True;source.write_bytes(b'replacement')
+            with self.assertRaisesRegex(ValueError,'identity changed'):leaf.parent_planet(configuration(),source,sha)
+
     def test_source_binding_versions_preserve_legacy_and_new_global_scope(self):
         for schema in ('bst.rbt.planet-source-bindings/v1','bst.rbt.planet-source-bindings/v2'):
             self.assertEqual(leaf.leaf_scope({'schema':schema}),'planet')

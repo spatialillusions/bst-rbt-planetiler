@@ -231,6 +231,16 @@ def fresh_preparation(configuration,prepared,parent_sha256):
 
 
 def binding(args):
+    if args.planet_pbf and args.verification_mode=='routine' and os.name=='nt':
+        from lib.windows_mapped_residency_v1 import ReadonlyFileLease
+        with ReadonlyFileLease(args.planet_pbf) as lease:
+            result=_binding(args,inherit_parent=True)
+            lease.validate()
+            return result
+    return _binding(args)
+
+
+def _binding(args,inherit_parent=False):
     config = read(args.configuration)
     scope=recipe_scope(config);planet=scope=='planet'
     if planet:
@@ -279,7 +289,9 @@ def binding(args):
                 raise ValueError('Duplicate class/resource names in selected profile')
             profiles[name] = dict(config['profiles'][name],
                 main_class_sha256=hashlib.sha256(archive.read(MAIN)).hexdigest())
-    source_identity = hashed(source)
+    # parent_planet above has checked the fully parsed receipt, exact raw FileID,
+    # size and timestamp. The routine Windows caller holds write exclusion.
+    source_identity = dict(stamp(source),sha256=source_sha256) if inherit_parent and planet else hashed(source)
     if source_identity['sha256'] != source_sha256:
         raise ValueError('Actual source differs from frozen source/parent receipt')
     catalog = hashed('config/auxiliary-sources.json')
@@ -314,6 +326,7 @@ def binding(args):
     if planet:
         source_policy=hashed('scripts/lib/source_geometry_policy_v1.py')
         state.update(schema='bst.rbt.planet-source-bindings/v2',source_geometry_policy='repair',source_policy=source_policy)
+        state['source_verification']='qualified-parent-receipt-and-held-readonly-lease' if inherit_parent else 'full-sha256'
         state.update(regional_selection=False,parent_planet_receipt=parent_binding)
         state['dependencies'].extend([source_policy,parent_binding,*fresh_bindings,*dam_bindings])
     root.mkdir(parents=True)
