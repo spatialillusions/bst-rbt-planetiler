@@ -55,6 +55,16 @@ class ExactGeometryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'identity changed'):
             flow.checkpoint_pin(row)
 
+    def test_explicit_duckdb_thread_budget_is_bounded_and_legacy_default_remains_valid(self):
+        plan=dict(schema='bst.abt220.neutral-input-plan/v1',output=str(self.root/'stage'),regions=[self.region],
+                  limits=dict(maximum_bytes=1024,maximum_seconds=60,duckdb_memory_bytes=1024**3,reserve_free_gib=700))
+        flow.validate(plan)
+        for threads in [1,16,64]:
+            flow.validate(dict(plan,limits=dict(plan['limits'],duckdb_threads=threads)))
+        for threads in [0,-1,65,True,1.5]:
+            with self.subTest(threads=threads),self.assertRaisesRegex(ValueError,'DuckDB threads'):
+                flow.validate(dict(plan,limits=dict(plan['limits'],duckdb_threads=threads)))
+
     def test_actual_spatial_predicate_preserves_holes_and_whole_intersecting_footprints(self):
         try:
             import duckdb
@@ -99,7 +109,7 @@ class ExactGeometryTests(unittest.TestCase):
             regions=[self.region],parent_planet_receipt=flow.pin(receipt),osmium=flow.pin(tool),
             buildings=[flow.pin(buildings)],landcover=[flow.pin(landcover)],overture_release='fixture',
             spatial_extension=str(extension),limits=dict(maximum_bytes=16*1024**2,maximum_seconds=60,
-                duckdb_memory_bytes=256*1024**2,reserve_free_gib=700))
+                duckdb_memory_bytes=2*1024**3,duckdb_threads=16,reserve_free_gib=700))
         flow.validate(plan)
         with redirect_stdout(io.StringIO()):
             result=flow.stage(plan)

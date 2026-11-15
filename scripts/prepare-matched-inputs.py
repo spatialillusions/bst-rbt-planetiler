@@ -143,6 +143,9 @@ def validate(plan):
     for name in ['maximum_bytes', 'maximum_seconds', 'duckdb_memory_bytes']:
         if type(plan['limits'][name]) is not int or plan['limits'][name] <= 0:
             raise ValueError('Positive finite ' + name + ' required')
+    threads=plan['limits'].get('duckdb_threads',2)
+    if type(threads) is not int or not 1<=threads<=64:
+        raise ValueError('DuckDB threads must be an integer from 1 to 64')
     if plan['limits'].get('reserve_free_gib', 0) < 700:
         raise ValueError('Preserve the D: reserve')
     return plan
@@ -275,7 +278,7 @@ def stage(plan, resume=False):
             native('merge-seeds', [osmium, 'merge', *seed_paths, '-o', union_seed, '--fsync'], [union_seed])
         union = root / 'reference-complete-union.osm.pbf'
         native('parent-reference-closure', closure_arguments(osmium, union_seed, planet, union), [union])
-        configuration = dict(threads=2, memory_limit=str(plan['limits']['duckdb_memory_bytes']) + 'B',
+        configuration = dict(threads=plan['limits'].get('duckdb_threads',2), memory_limit=str(plan['limits']['duckdb_memory_bytes']) + 'B',
                              autoinstall_known_extensions=False, autoload_known_extensions=False, temp_directory=str(root / 'duckdb-spill'))
         with duckdb.connect(config=configuration) as con:
             con.load_extension(plan['spatial_extension'])
