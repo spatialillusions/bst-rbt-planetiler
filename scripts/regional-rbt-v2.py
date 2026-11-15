@@ -68,7 +68,7 @@ def archive_identity(path,state):
     return hashed(path) if verification_mode(state)=='deep' else stamp(path)
 
 
-def verify_bound_file(expected):
+def verify_bound_file(expected,mode='deep'):
     """Verify either a content pin or a complete filesystem identity pin."""
     content = {'path', 'size', 'sha256'}
     identity = content | {'mtime_ns', 'device', 'file_id'}
@@ -81,7 +81,14 @@ def verify_bound_file(expected):
         raise ValueError('Invalid bound-file content pin')
     if set(expected) == identity and any(type(expected[k]) is not int for k in ('mtime_ns', 'device', 'file_id')):
         raise ValueError('Invalid bound-file identity pin')
-    actual = hashed(expected['path'])
+    if mode not in ('routine','deep'):raise ValueError('Unknown bound-file verification mode')
+    if mode=='routine' and set(expected)==identity and os.name=='nt':
+        from lib.windows_mapped_residency_v1 import ReadonlyFileLease
+        with ReadonlyFileLease(expected['path']) as lease:
+            actual=dict(stamp(expected['path']),sha256=expected['sha256'])
+            if actual!=expected:raise ValueError('Bound file identity changed before finalization')
+            lease.validate()
+    else:actual = hashed(expected['path'])
     if any(actual[k] != v for k, v in expected.items()):
         raise ValueError('Bound file changed before finalization: ' + expected['path'])
     return actual
@@ -437,16 +444,16 @@ def merge_plan(args):
 
 def finish(args):
     root = owned_root(args.root); state = read(root/'source-bindings.json')
+    mode=verification_mode(state)
     for row in [state['source'], state['overture_manifest'], state['catalog'],
                 state['contract'], state['credits'],
                 state['namespace_binding'], *state['dependencies'],
                 *[{k: v for k, v in row.items() if k not in ('role', 'historical_digest_verified')}
                   for row in state['prepared_inputs']]]:
-        verify_bound_file(row)
+        verify_bound_file(row,mode)
     configuration = read(read(root.parent/'namespace-binding.json')['configuration']['path'])
     if describe_prepared(Path.cwd(), configuration) != read(root/'prepared-input-inventory.json'):
         raise ValueError('Prepared input/default/sidecar inventory changed during production')
-    mode=verification_mode(state)
     report = qa(root/'archive.validation.json', root/'output.mbtiles',
                 sum(state['family_layers'].values(), []),mode)
     merged = read(root/'merge-report.json')

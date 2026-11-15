@@ -19,6 +19,21 @@ leaf=importlib.util.module_from_spec(spec);spec.loader.exec_module(leaf)
 
 
 class RoutineArchiveTests(unittest.TestCase):
+    @unittest.skipUnless(os.name=='nt','Windows identity-bound finalization')
+    def test_routine_bound_file_reuses_qualified_digest_under_write_exclusion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'prepared.gpkg';source.write_bytes(b'qualified fixture')
+            original=leaf.hashed(source)
+            with patch.object(leaf,'hashed',side_effect=AssertionError('duplicate payload pass')):
+                self.assertEqual(leaf.verify_bound_file(original,'routine'),original)
+            with source.open('r+b'):
+                with self.assertRaises(OSError):leaf.verify_bound_file(original,'routine')
+            source.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'identity changed'):leaf.verify_bound_file(original,'routine')
+            content={key:original[key] for key in ('path','size','sha256')}
+            with patch.object(leaf,'hashed',return_value=original) as full:
+                leaf.verify_bound_file(content,'routine');full.assert_called_once_with(str(source.resolve()))
+
     @unittest.skipUnless(os.name=='nt','Windows write-exclusion source lease')
     def test_routine_global_binding_holds_source_write_exclusion(self):
         with tempfile.TemporaryDirectory() as directory:
