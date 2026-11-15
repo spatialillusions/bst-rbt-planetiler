@@ -36,6 +36,8 @@ class ExactGeometryTests(unittest.TestCase):
 
     def test_exact_polygon_requires_same_pinned_geometry_and_bounds(self):
         self.assertEqual(11,flow.selected_geometry(self.region).area)
+        reordered=dict(self.geometry,coordinates=[list(reversed(ring)) for ring in self.geometry['coordinates']])
+        self.assertEqual(11,flow.selected_geometry(dict(self.region,geometry=reordered)).area)
         for field,value in [('bounds',[0,0,5,3]),('geometry',dict(type='Point',coordinates=[0,0]))]:
             with self.subTest(field=field),self.assertRaises(ValueError):
                 flow.selected_geometry(dict(self.region,**{field:value}))

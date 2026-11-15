@@ -76,7 +76,7 @@ def selected_geometry(region):
         raise ValueError('Pinned regional geometry source changed')
     document = read(source['path'])
     source_geometry = document.get('geometry') if document.get('type') == 'Feature' else document
-    if source_geometry != value:
+    if not shape(source_geometry).normalize().equals_exact(geometry.normalize(),0):
         raise ValueError('Inline geometry differs from the pinned source')
     return geometry
 
