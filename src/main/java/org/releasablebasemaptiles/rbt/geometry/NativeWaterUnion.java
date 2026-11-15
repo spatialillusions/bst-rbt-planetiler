@@ -46,7 +46,7 @@ public final class NativeWaterUnion implements AutoCloseable {
     input=process.inputReader(java.nio.charset.StandardCharsets.UTF_8);
     output=process.outputWriter(java.nio.charset.StandardCharsets.UTF_8);
     try {
-      var greeting=exchange(15);
+      var greeting=exchange(600);
       if(!greeting.path("status").asText().equals("running")||greeting.path("pid").asLong()!=process.pid()
           ||greeting.path("formatVersion").asInt()!=1||greeting.path("processMemoryLimitBytes").asLong()!=4L*1024*1024*1024
           ||greeting.path("maximumComponentVertices").asInt()!=maximumVertices||greeting.path("maximumMemberVertices").asInt()!=THRESHOLD
@@ -81,7 +81,7 @@ public final class NativeWaterUnion implements AutoCloseable {
       String sha=NativePolygonRepair.sha(source);
       output.write(json.writeValueAsString(Map.of("operation","union","input",source.getFileName().toString(),"inputBytes",Files.size(source),
         "inputSha256",sha,"inputVertices",vertices,"inputGeometries",shapes.size())));output.newLine();output.flush();
-      var reply=exchange(1800);
+      var reply=exchange(86400);
       if(!reply.path("status").asText().equals("complete")||!reply.path("valid").asBoolean()
           ||!reply.path("inputSha256").asText().equals(sha)||reply.path("inputBytes").asLong()!=Files.size(source)
           ||reply.path("inputVertices").asLong()!=vertices||reply.path("inputGeometries").asInt()!=shapes.size()
@@ -125,7 +125,7 @@ public final class NativeWaterUnion implements AutoCloseable {
     if(closed)return;closed=true;
     try {
       if(!failed){verifyPins();output.write("{\"operation\":\"close\"}\n");output.flush();
-        if(!process.waitFor(15,TimeUnit.SECONDS)||process.exitValue()!=0)throw new IOException("Water worker did not close successfully");
+        if(!process.waitFor(86400,TimeUnit.SECONDS)||process.exitValue()!=0)throw new IOException("Water worker did not close successfully");
         var receipt=json.readTree(directory.resolve("worker.json").toFile());
         if(!receipt.path("status").asText().equals("complete")||receipt.path("calls").asLong()!=calls)throw new IOException("Water terminal receipt differs");verifyPins();}
     }finally{if(process.isAlive())abort();io.shutdownNow();input.close();output.close();}

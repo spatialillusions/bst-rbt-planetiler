@@ -49,7 +49,7 @@ public final class NativePolygonRepair {
       process=new ProcessBuilder(command).redirectOutput(directory.resolve("stdout.json").toFile()).redirectError(directory.resolve("stderr.log").toFile()).start();
       var record=new LinkedHashMap<String,Object>();record.put("pid",process.pid());record.put("helperSha256",helperSha);record.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));record.put("command",command);record.put("startedUtc",java.time.Instant.now().toString());
       new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(directory.resolve("run.json").toFile(),record);
-      if(!process.waitFor(120,TimeUnit.SECONDS)){process.destroyForcibly();process.waitFor();throw new IOException("Native polygon repair timed out; inspect "+directory);}
+      if(!process.waitFor(86400,TimeUnit.SECONDS)){process.destroyForcibly();process.waitFor();throw new IOException("Native polygon repair timed out; inspect "+directory);}
       if(process.exitValue()!=0 || !Files.isRegularFile(output))throw new IOException("Native polygon repair failed; inspect "+directory);
       if(!sha(helper).equals(helperSha))throw new IOException("Native repair helper changed during execution");
       byte[] bytes;try(var gzip=new GZIPInputStream(Files.newInputStream(output))){bytes=gzip.readNBytes(64*1024*1024+1);}

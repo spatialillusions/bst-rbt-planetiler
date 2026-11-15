@@ -29,8 +29,8 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private final int maximumVertices;
   private final int requestTimeoutSeconds = configuredRequestTimeoutSeconds();
   public static int configuredRequestTimeoutSeconds() {
-    int value=Integer.parseInt(System.getProperty("rbt.geometry_native_timeout_seconds","120"));
-    if(value<1 || value>900)throw new IllegalArgumentException("Native request timeout must be1..900seconds");
+    int value=Integer.parseInt(System.getProperty("rbt.geometry_native_timeout_seconds","86400"));
+    if(value<1 || value>604800)throw new IllegalArgumentException("Native request timeout must be 1..604800 seconds");
     return value;
   }
   private final String operation;
@@ -206,8 +206,8 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     if (closed) return; closed = true;
     if (failed) {fail(firstFailure.get());return;}
     try {
-      exchange(() -> { output.writeInt(0); output.flush(); return true; },10);
-      if (!process.waitFor(10,TimeUnit.SECONDS) || process.exitValue()!=0) throw new IOException("Native union worker failed to close normally");
+      exchange(() -> { output.writeInt(0); output.flush(); return true; },86400);
+      if (!process.waitFor(86400,TimeUnit.SECONDS) || process.exitValue()!=0) throw new IOException("Native union worker failed to close normally");
       verifyHelpers(); calls.close(); input.close(); output.close(); session("complete",null);
     } catch (Exception error) { fail(error); throw error; }
     finally { io.shutdownNow(); }

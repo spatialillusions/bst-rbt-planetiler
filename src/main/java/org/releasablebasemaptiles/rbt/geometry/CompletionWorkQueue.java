@@ -34,7 +34,7 @@ public final class CompletionWorkQueue<T> implements AutoCloseable {
   public void submit(long inputWeight,Callable<T> operation,OrderedWorkQueue.Commit<T> commit) throws Exception {
     healthy();if(inputWeight<1||inputWeight>maximumWeight)throw new IllegalArgumentException("Work item exceeds completion queue input budget");
     while(!pending.isEmpty()&&(pending.size()>=maximumPending||weight+inputWeight>maximumWeight))commitCompleted();
-    long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(300);
+    long deadline=System.nanoTime()+TimeUnit.DAYS.toNanos(1);
     var future=completion.submit(()->{
       int running=active.incrementAndGet();peakActive.accumulateAndGet(running,Math::max);long started=System.nanoTime();
       try{if(Thread.currentThread().isInterrupted())throw new InterruptedException("Worker cancelled");return operation.call();}

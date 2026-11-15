@@ -26,10 +26,10 @@ public final class OrderedWorkQueue<T> implements AutoCloseable {
   private final java.util.concurrent.atomic.AtomicLong maximumTaskNanos = new java.util.concurrent.atomic.AtomicLong();
 
   public OrderedWorkQueue(String name, int threads, long maximumWeight) {
-    this(name, threads, maximumWeight, 300);
+    this(name, threads, maximumWeight, 86400);
   }
   public OrderedWorkQueue(String name, int threads, long maximumWeight, int taskSeconds) {
-    if(threads<1 || threads>64 || maximumWeight<1 || taskSeconds<1 || taskSeconds>3600)
+    if(threads<1 || threads>64 || maximumWeight<1 || taskSeconds<1 || taskSeconds>604800)
       throw new IllegalArgumentException("Invalid bounded worker/weight/deadline budget");
     this.threads=threads;this.maximumPending=threads*2;this.maximumWeight=maximumWeight;
     taskNanos=TimeUnit.SECONDS.toNanos(taskSeconds);
