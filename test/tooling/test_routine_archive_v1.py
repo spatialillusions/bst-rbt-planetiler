@@ -18,6 +18,12 @@ leaf=importlib.util.module_from_spec(spec);spec.loader.exec_module(leaf)
 
 
 class RoutineArchiveTests(unittest.TestCase):
+    def test_source_binding_versions_preserve_legacy_and_new_global_scope(self):
+        for schema in ('bst.rbt.planet-source-bindings/v1','bst.rbt.planet-source-bindings/v2'):
+            self.assertEqual(leaf.leaf_scope({'schema':schema}),'planet')
+        self.assertEqual(leaf.leaf_scope({'schema':'bst.rbt.regional-source-bindings/v1'}),'regional')
+        with self.assertRaises(ValueError):leaf.leaf_scope({'schema':'bst.rbt.planet-source-bindings/v3'})
+
     def test_bounded_heap_and_native_worker_options_reach_all_families(self):
         with tempfile.TemporaryDirectory() as directory:
             config = self.configuration(Path(directory))

@@ -177,7 +177,8 @@ def bounds(value):
 
 
 def leaf_scope(state):
-    schemas={'bst.rbt.regional-source-bindings/v1':'regional','bst.rbt.planet-source-bindings/v1':'planet'}
+    schemas={'bst.rbt.regional-source-bindings/v1':'regional','bst.rbt.planet-source-bindings/v1':'planet',
+        'bst.rbt.planet-source-bindings/v2':'planet'}
     if state.get('schema') not in schemas:raise ValueError('Explicit geographic source binding required')
     return schemas[state['schema']]
 
@@ -311,8 +312,10 @@ def binding(args):
         external_requirements=recipe['integration_requirements'],
         created_at_utc=datetime.now(timezone.utc).isoformat())
     if planet:
+        source_policy=hashed('scripts/lib/source_geometry_policy_v1.py')
+        state.update(schema='bst.rbt.planet-source-bindings/v2',source_geometry_policy='repair',source_policy=source_policy)
         state.update(regional_selection=False,parent_planet_receipt=parent_binding)
-        state['dependencies'].extend([parent_binding,*fresh_bindings,*dam_bindings])
+        state['dependencies'].extend([source_policy,parent_binding,*fresh_bindings,*dam_bindings])
     root.mkdir(parents=True)
     node.mkdir(parents=True)
     for name in FAMILIES:
