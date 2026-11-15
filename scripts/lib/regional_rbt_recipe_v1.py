@@ -178,7 +178,7 @@ def create(configuration, contract):
                 '-Drbt.native_receipt_publication_batch_v1=true',
                 '-Drbt.tile_failure_directory=' + work + '/tile-failures',
                 '-Drbt.tile_failure_overlay_sha256=' + profile['sha256'],
-                '-Drbt.geometry_native_timeout_seconds=600',
+                '-Drbt.geometry_native_timeout_seconds=86400',
             ]
         args = common + native_options[family] + [
             '--layers=' + ','.join(sorted(owners[family])), '--region=' + run_id,
