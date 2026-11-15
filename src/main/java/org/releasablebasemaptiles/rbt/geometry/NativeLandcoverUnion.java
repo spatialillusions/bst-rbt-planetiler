@@ -79,7 +79,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     input = new DataInputStream(new BufferedInputStream(process.getInputStream()));
     output = new DataOutputStream(new BufferedOutputStream(process.getOutputStream()));
     try {
-      Map<String,Object> greeting = exchange(() -> readJsonFrame(),15);
+      Map<String,Object> greeting = exchange(() -> readJsonFrame(),600);
       if(!operation.equals(greeting.get("operation")))throw new IOException("Native land-cover operation differs from request");
       if (!Objects.equals(greeting.get("formatVersion"),operation.equals("mixed")?2:1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || ((Number)greeting.get("processMemoryLimitBytes")).longValue()!=2L*1024*1024*1024) throw new IOException("Unexpected native union greeting");
       if(operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(greeting.get("originalHelperSha256")))throw new IOException("Original GEOS operation helper differs");

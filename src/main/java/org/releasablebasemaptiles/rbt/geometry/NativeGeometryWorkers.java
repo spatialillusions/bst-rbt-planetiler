@@ -52,7 +52,7 @@ public final class NativeGeometryWorkers {
       if(failed)throw new IllegalStateException("Shared native pool failed");
       long vertices=input.stream().mapToLong(Geometry::getNumPoints).sum();
       if(input.isEmpty() || vertices>maximumVertices || maximumVertices>workerVertices)throw new IllegalArgumentException("Native request exceeds caller's vertex budget");
-      Slot slot=available.poll(120,java.util.concurrent.TimeUnit.SECONDS);
+      Slot slot=available.poll(86400,java.util.concurrent.TimeUnit.SECONDS);
       if(slot==null)throw new java.util.concurrent.TimeoutException("Timed out waiting for shared native memory slot");
       int running=active.incrementAndGet();peak.accumulateAndGet(running,Math::max);
       try {

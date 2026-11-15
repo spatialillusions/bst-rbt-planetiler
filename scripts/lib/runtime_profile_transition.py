@@ -8,7 +8,7 @@ import zipfile
 
 FAMILIES = ('core', 'cemeteries', 'landcover', 'buildings')
 TIMEOUT_CLASSES = ('CompletionWorkQueue', 'NativeLandcoverUnion', 'NativePolygonRepair',
-                   'NativeWaterUnion', 'OrderedWorkQueue')
+                   'NativeWaterUnion', 'OrderedWorkQueue', 'NativeGeometryWorkers')
 CLASS_ROOT = 'org/releasablebasemaptiles/rbt/geometry/'
 MAX_METADATA = 16 * 1024**2
 
