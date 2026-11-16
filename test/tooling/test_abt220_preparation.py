@@ -31,9 +31,12 @@ class PreparationTest(unittest.TestCase):
             receipt=root/'extract.json';receipt.write_text(json.dumps(dict(status='complete',schema='abt.overture-landcover-extract/v1',source='fresh-raw-parquet',product='base/land_cover',upstreamCommit=aux.geometry.UPSTREAM,sha256=aux.sha(cover),bytes=cover.stat().st_size)))
             bathy_receipt=root/'bathy.json';bathy_receipt.write_text(json.dumps(dict(status='complete')))
             bind('overture_extract',cover);bind('overture_extract_receipt',receipt);bind('bathymetry_receipt',bathy_receipt)
-            request=dict(schema='bst.abt220.auxiliary-request/v1',output=str(root/'out'),inputs=pins,bathymetry=bands,max_component_vertices=100000)
+            request=dict(schema='bst.abt220.auxiliary-request/v1',output=str(root/'out'),inputs=pins,bathymetry=bands,
+                         max_component_vertices=100000,workers=2,max_in_flight_bytes=51200000)
             result=aux.prepare(request)
             self.assertEqual('complete',result['status'])
+            self.assertEqual(2,result['parameters']['workers'])
+            self.assertEqual(51200000,result['parameters']['max_in_flight_bytes'])
             self.assertEqual({'builtup_polygon','landcover_small_polygon','bathymetry_polygon'},{r['layer'] for r in result['outputs']})
             self.assertTrue(all(r['rows']>0 for r in result['outputs']))
             self.assertTrue((root/'out/prepared.json').is_file())

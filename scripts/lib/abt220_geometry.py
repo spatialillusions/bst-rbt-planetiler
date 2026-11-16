@@ -6,6 +6,9 @@ tile/grid seam partitions are introduced to evade a component resource budget.
 """
 import math
 import sqlite3
+import time
+from collections import deque
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from geographiclib.geodesic import Geodesic
 from shapely import make_valid, from_wkb, to_wkb, get_num_coordinates
@@ -112,49 +115,172 @@ def urban_open(row, max_vertices):
         return None
     k = scale(g)
     g = checked(mercator(g), max_vertices)
-    return g.buffer(-150 * k, quad_segs=4).buffer(150 * k, quad_segs=4).buffer(200 * k, quad_segs=4)
+    return checked(g.buffer(-150 * k, quad_segs=4).buffer(150 * k, quad_segs=4).buffer(200 * k, quad_segs=4), max_vertices)
 
 
-def builtup(rows, scratch, max_vertices=2_000_000):
-    """Global connected clustering, retaining original component IDs in disk FIFO."""
-    store = DiskIndex(scratch)
+def _open_job(job):
+    raw, maximum = job
+    shape = urban_open(dict(geometry=from_wkb(raw), subtype='urban', min_zoom=8), maximum)
+    return None if shape is None else _bounded_wkb(shape, maximum)
+
+
+def _bounded_wkb(shape, maximum):
+    raw = to_wkb(shape)
+    if len(raw) > maximum * 64:
+        raise ValueError('Serialized geometry exceeds admitted byte budget')
+    return raw
+
+
+def _component_job(job):
+    members, max_vertices = job
+    dissolved = checked(unary_union([from_wkb(raw) for raw in members]), max_vertices)
+    k = scale(lonlat(dissolved))
+    result = []
+    output_vertices = 0
+    output_bytes = 0
+    for part in polygons(dissolved.buffer(-200 * k, quad_segs=4)):
+        if part.area / k**2 < 13.72e6:
+            continue
+        holes = [r for r in part.interiors if Polygon(r).area / k**2 >= 13.72e6]
+        filled = Polygon(part.exterior, holes)
+        # PostGIS default quad_segs=8 for smoothing.
+        smooth = filled.buffer(150*k, quad_segs=8).buffer(-300*k, quad_segs=8).buffer(150*k, quad_segs=8).simplify(50*k, preserve_topology=True)
+        for final in polygons(checked(smooth, max_vertices)):
+            if final.area / k**2 >= 13.72e6:
+                output_vertices += get_num_coordinates(final)
+                if output_vertices > max_vertices:
+                    raise ValueError('Component output exceeds admitted vertex budget')
+                raw = _bounded_wkb(lonlat(final), max_vertices)
+                output_bytes += len(raw)
+                if output_bytes > max_vertices * 64:
+                    raise ValueError('Component output exceeds admitted byte budget')
+                result.append((raw, final.area))
+    return result
+
+
+def _ordered_jobs(executor, function, jobs, capacity):
+    """Consume at most capacity jobs, including completed results awaiting output."""
+    if executor is None:
+        for job in jobs:
+            yield function(job)
+        return
+    pending = deque()
+    iterator = iter(jobs)
+    exhausted = False
     try:
-        for row in rows:
-            g = urban_open(row, max_vertices)
-            if g is not None:
-                store.add(g)
-        store.db.commit()
-        store.db.execute('CREATE TABLE queue(id INTEGER PRIMARY KEY,done INTEGER DEFAULT 0)')
-        while seed := store.db.execute('SELECT id,g FROM features WHERE seen=0 ORDER BY id LIMIT 1').fetchone():
-            store.db.execute('DELETE FROM queue')
-            store.db.execute('INSERT INTO queue(id) VALUES(?)', (seed[0],))
-            store.db.execute('UPDATE features SET seen=1 WHERE id=?', (seed[0],))
-            members = []
-            vertices = 0
-            while current := store.db.execute('SELECT q.id,f.g FROM queue q JOIN features f USING(id) WHERE q.done=0 ORDER BY q.id LIMIT 1').fetchone():
-                g = from_wkb(current[1]); vertices += get_num_coordinates(g)
-                if vertices > max_vertices:
-                    raise ValueError('Whole urban cluster exceeds admitted vertex budget')
-                members.append(g)
-                for ident, raw in store.overlaps(g, unseen=True):
-                    if g.intersects(from_wkb(raw)):
-                        store.db.execute('INSERT OR IGNORE INTO queue(id) VALUES(?)', (ident,))
-                        store.db.execute('UPDATE features SET seen=1 WHERE id=?', (ident,))
-                store.db.execute('UPDATE queue SET done=1 WHERE id=?', (current[0],))
-            dissolved = checked(unary_union(members), max_vertices)
-            k = scale(lonlat(dissolved))
-            for part in polygons(dissolved.buffer(-200 * k, quad_segs=4)):
-                if part.area / k**2 < 13.72e6:
-                    continue
-                holes = [r for r in part.interiors if Polygon(r).area / k**2 >= 13.72e6]
-                filled = Polygon(part.exterior, holes)
-                # PostGIS default quad_segs=8 for smoothing (not Shapely's 16).
-                smooth = filled.buffer(150*k, quad_segs=8).buffer(-300*k, quad_segs=8).buffer(150*k, quad_segs=8).simplify(50*k, preserve_topology=True)
-                for final in polygons(checked(smooth, max_vertices)):
-                    if final.area / k**2 >= 13.72e6:
-                        yield dict(geometry=lonlat(final), **{'class': 'overture', 'subclass': 'urban', 'area': final.area})
-            store.db.commit()
+        while pending or not exhausted:
+            while len(pending) < capacity and not exhausted:
+                try:
+                    job = next(iterator)
+                except StopIteration:
+                    exhausted = True
+                else:
+                    pending.append(executor.submit(function, job))
+            if pending:
+                yield pending.popleft().result()
     finally:
+        for future in pending:
+            future.cancel()
+        close = getattr(iterator, 'close', None)
+        if close is not None:
+            close()
+
+
+def _components(store, max_vertices, report):
+    store.db.execute('CREATE INDEX unseen_features ON features(id) WHERE seen=0')
+    store.db.execute('CREATE TABLE queue(id INTEGER PRIMARY KEY,done INTEGER DEFAULT 0)')
+    store.db.execute('CREATE INDEX unfinished_queue ON queue(id) WHERE done=0')
+    discovered = visited = 0
+    while seed := store.db.execute('SELECT id,g FROM features WHERE seen=0 ORDER BY id LIMIT 1').fetchone():
+        store.db.execute('DELETE FROM queue')
+        store.db.execute('INSERT INTO queue(id) VALUES(?)', (seed[0],))
+        store.db.execute('UPDATE features SET seen=1 WHERE id=?', (seed[0],))
+        members = []
+        vertices = 0
+        geometry_bytes = 0
+        while current := store.db.execute('SELECT q.id,f.g FROM queue q JOIN features f USING(id) WHERE q.done=0 ORDER BY q.id LIMIT 1').fetchone():
+            g = from_wkb(current[1]); vertices += get_num_coordinates(g)
+            if vertices > max_vertices:
+                raise ValueError('Whole urban cluster exceeds admitted vertex budget')
+            geometry_bytes += len(current[1])
+            if geometry_bytes > max_vertices * 64:
+                raise ValueError('Whole urban cluster exceeds admitted byte budget')
+            members.append(current[1])
+            visited += 1
+            report('discovery', visited=visited, components=discovered)
+            for ident, raw in store.overlaps(g, unseen=True):
+                if g.intersects(from_wkb(raw)):
+                    store.db.execute('INSERT OR IGNORE INTO queue(id) VALUES(?)', (ident,))
+                    store.db.execute('UPDATE features SET seen=1 WHERE id=?', (ident,))
+            store.db.execute('UPDATE queue SET done=1 WHERE id=?', (current[0],))
+        store.db.commit()
+        discovered += 1
+        report('discovery', visited=visited, components=discovered)
+        yield members, max_vertices
+    report('discovery', force=True, visited=visited, components=discovered)
+
+
+def builtup(rows, scratch, max_vertices=2_000_000, *, workers=1,
+            max_in_flight_bytes=None, progress=None, progress_seconds=30):
+    """Single-writer global connectivity, ordered bounded geometry workers.
+
+    Each admitted task reserves 256 bytes per allowed coordinate for geometry
+    inputs, outputs and working copies. This is a scheduling estimate, not a
+    process RSS cap. The enclosing managed stage retains memory supervision.
+    """
+    if type(workers) is not int or not 1 <= workers <= 8:
+        raise ValueError('Use one through eight admitted geometry workers')
+    if type(max_vertices) is not int or max_vertices <= 0:
+        raise ValueError('Positive component vertex budget required')
+    reservation = max_vertices * 256
+    if max_in_flight_bytes is None:
+        max_in_flight_bytes = workers * 2 * 1024**3
+    if type(max_in_flight_bytes) is not int or max_in_flight_bytes < reservation:
+        raise ValueError('In-flight geometry budget cannot fit one component reservation')
+    capacity = min(workers, max_in_flight_bytes // reservation)
+    start = time.monotonic()
+    last_report = {}
+    def report(phase, force=False, **counts):
+        now = time.monotonic()
+        if progress is not None and (force or now - last_report.get(phase, -float('inf')) >= progress_seconds):
+            progress(dict(phase=phase, elapsed_seconds=round(now-start, 3), **counts))
+            last_report[phase] = now
+    def ingest_jobs():
+        total = eligible = 0
+        for row in rows:
+            total += 1
+            shape = row['geometry']
+            if row.get('subtype') == 'urban' and row.get('min_zoom') == 8 and shape is not None and not shape.is_empty:
+                checked(shape, max_vertices)
+                eligible += 1
+                yield _bounded_wkb(shape, max_vertices), max_vertices
+            report('ingest', rows=total, eligible=eligible)
+        report('ingest', force=True, rows=total, eligible=eligible)
+    store = DiskIndex(scratch)
+    executor = None
+    try:
+        if capacity > 1:
+            executor = ProcessPoolExecutor(max_workers=capacity)
+        admitted = 0
+        for raw in _ordered_jobs(executor, _open_job, ingest_jobs(), capacity):
+            if raw is not None:
+                store.add(from_wkb(raw))
+                admitted += 1
+        store.db.commit()
+        report('ingest-complete', force=True, admitted=admitted, workers=capacity,
+               reserved_geometry_bytes=capacity*reservation)
+        completed = output_rows = 0
+        for result in _ordered_jobs(executor, _component_job, _components(store, max_vertices, report), capacity):
+            completed += 1
+            output_rows += len(result)
+            for raw, area in result:
+                yield dict(geometry=from_wkb(raw), **{'class': 'overture', 'subclass': 'urban', 'area': area})
+            result.clear()
+            report('components', completed=completed, output_rows=output_rows)
+        report('components', force=True, completed=completed, output_rows=output_rows)
+    finally:
+        if executor is not None:
+            executor.shutdown(wait=True, cancel_futures=True)
         store.close()
 
 

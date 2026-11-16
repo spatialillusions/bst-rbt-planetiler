@@ -115,7 +115,12 @@ def prepare(request):
         count = write_layer(partial, layer, rows, fields)
         final = root/(layer+'.gpkg'); os.replace(partial, final)
         outputs.append(dict(layer=layer, path=str(final), bytes=final.stat().st_size, sha256=sha(final), rows=count))
-    emit('builtup_polygon', geometry.builtup(read_rows(paths['overture_extract']), root/'urban-components.sqlite', maximum),
+    workers = request.get('workers', 1)
+    in_flight = request.get('max_in_flight_bytes', workers * 2 * 1024**3)
+    def progress(event):
+        print('ABT builtup '+json.dumps(event, sort_keys=True), flush=True)
+    emit('builtup_polygon', geometry.builtup(read_rows(paths['overture_extract']), root/'urban-components.sqlite', maximum,
+         workers=workers, max_in_flight_bytes=in_flight, progress=progress),
          [('class',ogr.OFTString),('subclass',ogr.OFTString),('area',ogr.OFTReal)])
     urban = geometry.DiskIndex(root/'urban-mask.sqlite'); cities = geometry.DiskIndex(root/'builtup-mask.sqlite')
     try:
@@ -139,7 +144,8 @@ def prepare(request):
     for item in pins:
         pin(item)
     state = dict(schema='bst.abt220.prepared/v1', status='complete', upstream_commit=geometry.UPSTREAM,
-                 inputs=pins, outputs=outputs, parameters=dict(max_component_vertices=maximum, partitioning='global-connected-components'),
+                 inputs=pins, outputs=outputs, parameters=dict(max_component_vertices=maximum, partitioning='global-connected-components',
+                     workers=workers, max_in_flight_bytes=in_flight),
                  implementation_sha256=sha(Path(geometry.__file__)), adapter_sha256=sha(__file__),
                  runtime=dict(gdal=gdal.VersionInfo('RELEASE_NAME'), shapely=shapely.__version__, geos=shapely.geos_version_string),
                  wall_seconds=time.monotonic()-start,
@@ -151,7 +157,7 @@ def prepare(request):
     return state
 
 
-def request_from_context(context, extract, maximum):
+def request_from_context(context, extract, maximum, workers=1, max_in_flight_bytes=None):
     """Bind freshly produced receipts when the admitted source stage reaches us."""
     context=Path(context).resolve(strict=True);extract=Path(extract).resolve(strict=True)
     receipt=context/'test-data/prepared/auxiliary/ne_bathymetry/prepared.json'
@@ -170,16 +176,21 @@ def request_from_context(context, extract, maximum):
         for suffix in ('.shx','.dbf','.prj'):
             add(role+suffix,path.with_suffix(suffix))
     return dict(schema='bst.abt220.auxiliary-request/v1',output=str(context/'test-data/prepared/adapters/abt220'),
-                inputs=inputs,bathymetry=bands,max_component_vertices=maximum)
+                inputs=inputs,bathymetry=bands,max_component_vertices=maximum,workers=workers,
+                max_in_flight_bytes=max_in_flight_bytes if max_in_flight_bytes is not None else workers*2*1024**3)
 
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(); parser.add_argument('--request')
     parser.add_argument('--context');parser.add_argument('--extract');parser.add_argument('--max-component-vertices',type=int,default=2_000_000)
+    parser.add_argument('--workers',type=int,choices=range(1,9),default=1,
+                        help='Frozen geometry_native_workers selected by the hardware policy')
+    parser.add_argument('--max-in-flight-bytes',type=int,
+                        help='Geometry scheduling budget, default 2 GiB per admitted worker')
     args=parser.parse_args()
     if args.request:
         request=json.loads(Path(args.request).read_text(encoding='utf-8-sig'))
     elif args.context and args.extract:
-        request=request_from_context(args.context,args.extract,args.max_component_vertices)
+        request=request_from_context(args.context,args.extract,args.max_component_vertices,args.workers,args.max_in_flight_bytes)
     else:parser.error('Use --request or both --context and --extract')
     print(json.dumps(prepare(request),indent=2))
