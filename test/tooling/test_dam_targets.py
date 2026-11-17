@@ -17,6 +17,32 @@ spec=importlib.util.spec_from_file_location('rbt_dam_targets',ROOT/'scripts/prep
 dam=importlib.util.module_from_spec(spec);spec.loader.exec_module(dam)
 
 class DamTargetCompletenessTest(unittest.TestCase):
+    def test_verified_planet_receipt_reuses_digest_for_exact_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=(Path(directory)/'planet.osm.pbf').resolve()
+            source.write_bytes(b'fixture')
+            info=source.stat()
+            receipt=dict(status='verified-planet-source',path=str(source),size=info.st_size,sha256='a'*64,
+                validation=dict(full_parse=True),source_stamp=dict(device=info.st_dev,inode=info.st_ino,size=info.st_size,mtime_ns=info.st_mtime_ns))
+            manifest=Path(str(source)+'.source.json')
+            manifest.write_text(json.dumps(receipt))
+            with patch.object(dam,'sha',side_effect=AssertionError('Verified planet must not be rehashed')):
+                self.assertEqual('a'*64,dam.parent_source_digest(source)[1])
+                source.write_bytes(b'changed fixture')
+                with self.assertRaisesRegex(ValueError,'provenance'):
+                    dam.parent_source_digest(source)
+
+    def test_complete_parent_receipt_still_checks_payload_hash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=(Path(directory)/'extract.osm.pbf').resolve()
+            source.write_bytes(b'fixture')
+            manifest=Path(str(source)+'.source.json')
+            manifest.write_text(json.dumps(dict(status='complete',bytes=source.stat().st_size,sha256=dam.sha(source))))
+            self.assertEqual(dam.sha(source),dam.parent_source_digest(source)[1])
+            source.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'provenance'):
+                dam.parent_source_digest(source)
+
     def reports(self):
         return ({'status':'complete','inputSha256':'a','missingRequiredWayMembers':0,'missingIgnoredWayMembers':0},
                 {'status':'complete','inputSha256':'a','missingRequiredWayMembers':0})
