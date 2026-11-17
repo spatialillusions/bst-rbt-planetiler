@@ -1,6 +1,6 @@
 # Standalone Java producer
 
-The distribution contains a runnable `planetiler-rbt.jar`, its pinned SDK and JDBC libraries under `lib`, native GDAL/GEOS/PROJ/Wagyu/DuckDB/SQLite libraries under `native`, and source configuration/mapping resources under `resources`. Install Java 25 and retain this directory structure. The qualified native package targets Windows x64. Reference tests and the developer GIS setup can still use Python. The distributed conversion commands launch Java workers and the explicitly selected Osmium executable when an OSM extraction needs it.
+The distribution contains a runnable `planetiler-rbt.jar`, its pinned SDK and JDBC libraries under `lib`, native GDAL/GEOS/PROJ/Wagyu/DuckDB/SQLite libraries under `native`, and source configuration/mapping resources under `resources`. Install Java 25 and retain this directory structure. The qualified native package targets Windows x64 with the Microsoft Visual C++ x64 runtime used by its GIS binaries, including `msvcp140_2.dll` and `vcomp140.dll`. Reference tests and the developer GIS setup can still use Python. The distributed conversion commands launch Java workers and the explicitly selected Osmium executable when an OSM extraction needs it.
 
 ## Commands
 
