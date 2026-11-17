@@ -91,6 +91,22 @@ class AcquisitionTest {
     }
   }
 
+  @Test void zeroByteTransferIntentRecoversMissingOrUncommittedPartial() throws Exception {
+    byte[] payload = "fresh source".getBytes(StandardCharsets.UTF_8);
+    try (var server = new Fixture(exchange -> {
+      assertNull(exchange.getRequestHeaders().getFirst("Range")); exchange.getResponseHeaders().set("ETag", "\"v1\"");
+      exchange.sendResponseHeaders(200, payload.length); exchange.getResponseBody().write(payload); exchange.close();
+    })) {
+      ObjectNode remote = object().put("url", server.url()).put("etag", "v1").put("bytes", payload.length);
+      for (boolean withPartial : List.of(false, true)) {
+        Path target = root.resolve(withPartial ? "partial.txt" : "absent.txt"), part = Path.of(target + ".part");
+        ObjectNode saved = object().put("committedBytes", 0).put("prefixSha256", sha(new byte[0])); saved.set("identity", remote); checkpoint(Path.of(part + ".json"), saved);
+        if (withPartial) Files.writeString(part, "uncommitted-prefix");
+        new SourceTransfer(new AcquisitionPolicy(policy(payload.length))).acquire(entry(server.url(), "txt"), remote, target, object()); assertArrayEquals(payload, Files.readAllBytes(target));
+      }
+    }
+  }
+
   @Test void failedChecksumRetainsPartialAndPublishesNoReceipt() throws Exception {
     byte[] bytes = "source payload".getBytes(StandardCharsets.UTF_8);
     try (var server = new Fixture(exchange -> {
@@ -270,6 +286,53 @@ class AcquisitionTest {
     }
   }
 
+  @Test void overtureWorkersStayBoundedKeepPlanOrderAndResumeCompletedObjectsAfterFailure() throws Exception {
+    Path parquet = root.resolve("payload.parquet");
+    String geo = "{\"version\":\"1.0.0\",\"primary_column\":\"geometry\",\"columns\":{\"geometry\":{\"encoding\":\"WKB\",\"geometry_types\":[\"Point\"]}}}";
+    var properties = new java.util.Properties(); properties.setProperty("autoload_known_extensions", "false"); properties.setProperty("autoinstall_known_extensions", "false");
+    Class.forName("org.duckdb.DuckDBDriver");
+    try (var database = java.sql.DriverManager.getConnection("jdbc:duckdb:", properties); var sql = database.createStatement()) {
+      sql.execute("COPY (SELECT 'test' AS id, from_hex('010100000000000000000032400000000000804d40') AS geometry) TO '" + parquet.toString().replace("'", "''") + "' (FORMAT PARQUET, KV_METADATA {geo: '" + geo + "'})");
+    }
+    byte[] payload = Files.readAllBytes(parquet); AtomicInteger active = new AtomicInteger(), peak = new AtomicInteger(), gets = new AtomicInteger();
+    var arrivals = new AtomicReference<>(new java.util.concurrent.CountDownLatch(2)); var failFirst = new java.util.concurrent.atomic.AtomicBoolean();
+    try (var server = new Fixture(exchange -> {
+      if (exchange.getRequestURI().getRawQuery() != null) {
+        String prefix = "release/2026-11-17.0/theme=buildings/type=building/";
+        StringBuilder xml = new StringBuilder("<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Prefix>" + prefix + "</Prefix>");
+        for (String name : List.of("first.parquet", "second.parquet")) xml.append("<Contents><Key>").append(prefix).append(name).append("</Key><Size>").append(payload.length).append("</Size><ETag>\"opaque\"</ETag><LastModified>2026-11-17T00:00:00Z</LastModified></Contents>");
+        byte[] bytes = xml.append("<IsTruncated>false</IsTruncated></ListBucketResult>").toString().getBytes(StandardCharsets.UTF_8);
+        exchange.sendResponseHeaders(200, bytes.length); exchange.getResponseBody().write(bytes); exchange.close(); return;
+      }
+      gets.incrementAndGet(); peak.accumulateAndGet(active.incrementAndGet(), Math::max);
+      try {
+        var latch = arrivals.get(); latch.countDown(); assertTrue(latch.await(5, java.util.concurrent.TimeUnit.SECONDS));
+        boolean first = exchange.getRequestURI().getPath().endsWith("first.parquet"); if (first) Thread.sleep(75);
+        exchange.getResponseHeaders().add("ETag", failFirst.get() && first ? "\"changed\"" : "\"opaque\"");
+        exchange.sendResponseHeaders(200, payload.length); exchange.getResponseBody().write(payload);
+      } finally { active.decrementAndGet(); exchange.close(); }
+    })) {
+      Path catalog = root.resolve("parallel-catalog.json"); ObjectNode base = object(); base.putArray("entries"); publish(catalog, base);
+      ObjectNode request = policy(2L * payload.length).put("release", "2026-11-17.0").put("checksumPolicy", "listing").put("catalog", catalog.toString()).put("store", root.resolve("store").toString()).put("output", root.resolve("plan").toString()).put("workers", 2);
+      request.putArray("products").add("buildings/building"); var discoveryPolicy = new AcquisitionPolicy(request);
+      OvertureAcquisition.discover(request, discoveryPolicy, new SourceTransfer(discoveryPolicy, uri -> URI.create(server.url() + "?" + uri.getRawQuery())));
+      request.put("plan", root.resolve("plan/plan.json").toString()).put("receipt", root.resolve("sync.json").toString());
+      assertThrows(Exception.class, () -> syncLocal(request.deepCopy().put("workers", 33), server.url())); assertEquals(0, gets.get());
+      ObjectNode result = syncLocal(request, server.url()); assertEquals(2, peak.get()); assertEquals(2, result.path("workers").asInt());
+      assertTrue(result.path("files").get(0).path("path").asText().endsWith("first.parquet")); assertTrue(result.path("files").get(1).path("path").asText().endsWith("second.parquet")); assertEquals(2L * payload.length, result.path("downloadedBytes").asLong());
+      int before = gets.get(); request.put("offline", true).put("receipt", root.resolve("offline.json").toString()); assertEquals(0, syncLocal(request, server.url()).path("downloadedBytes").asLong()); assertEquals(before, gets.get());
+      request.put("offline", false).put("store", root.resolve("failed-store").toString()).put("receipt", root.resolve("failed.json").toString()); failFirst.set(true); arrivals.set(new java.util.concurrent.CountDownLatch(2));
+      assertThrows(Exception.class, () -> syncLocal(request, server.url())); assertEquals("failed", read(root.resolve("failed.json")).path("status").asText());
+      assertTrue(Files.isRegularFile(root.resolve("failed-store/2026-11-17.0/products/buildings/building/second.parquet.source.json")));
+      failFirst.set(false); before = gets.get(); request.put("receipt", root.resolve("resumed.json").toString()); result = syncLocal(request, server.url()); assertEquals(1, gets.get() - before); assertEquals(payload.length, result.path("downloadedBytes").asLong()); assertEquals(2, result.path("files").size());
+    }
+  }
+
+  private ObjectNode syncLocal(JsonNode request, String server) throws Exception {
+    var policy = new AcquisitionPolicy(request);
+    return OvertureAcquisition.synchronize(request, policy, new SourceTransfer(policy, uri -> URI.create(server + uri.getRawPath().substring(1))));
+  }
+
   private ObjectNode entry(String url, String format) { return object().put("id", "test").put("url", url).put("path", "auxiliary/test.txt").put("format", format).put("zipped", false); }
   private Path zip(String name, List<String> members) throws Exception {
     Path path = root.resolve(name);
@@ -282,12 +345,14 @@ class AcquisitionTest {
   interface Handler { void handle(HttpExchange exchange) throws Exception; }
   static final class Fixture implements AutoCloseable {
     private final HttpServer server;
+    private final java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(8);
     Fixture(Handler handler) throws Exception {
       server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+      server.setExecutor(executor);
       server.createContext("/", exchange -> { try { handler.handle(exchange); } catch (Exception error) { exchange.close(); throw new java.io.IOException(error); } });
       server.start();
     }
     String url() { return "http://127.0.0.1:" + server.getAddress().getPort() + "/"; }
-    @Override public void close() { server.stop(0); }
+    @Override public void close() { server.stop(0); executor.shutdownNow(); executor.close(); }
   }
 }

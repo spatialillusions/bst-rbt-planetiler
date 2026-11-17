@@ -18,6 +18,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RegionalRbtControlTest {
   @TempDir Path temporary;
+  @org.junit.jupiter.api.BeforeEach void canonicalTemporaryRoot() throws Exception { temporary = temporary.toRealPath(); }
 
   @Test void bindsAuditsMergesAndPublishesRoutineCandidateWithOriginalContracts() throws Exception {
     Fixture fixture = fixture();

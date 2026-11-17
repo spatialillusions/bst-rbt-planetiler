@@ -135,14 +135,19 @@ public final class SourceTransfer {
       JsonNode saved = read(checkpoint);
       require(same(saved.path("identity"), identity), "Partial source identity differs");
       committed = number(saved, "committedBytes", -1);
-      require(committed >= 0 && committed <= expected && Files.exists(part) && Files.size(part) >= committed, "Partial source/checkpoint length differs");
-      require(hashPrefix(part, committed).equals(saved.path("prefixSha256").asText()), "Partial prefix SHA256 differs");
-      try (var channel = FileChannel.open(part, StandardOpenOption.WRITE)) { channel.truncate(committed); channel.force(true); }
+      require(committed >= 0 && committed <= expected && (Files.exists(part) ? Files.size(part) >= committed : committed == 0), "Partial source/checkpoint length differs");
+      String prefix = committed == 0 ? sha(new byte[0]) : hashPrefix(part, committed);
+      require(prefix.equals(saved.path("prefixSha256").asText()), "Partial prefix SHA256 differs");
+      if (Files.exists(part)) try (var channel = FileChannel.open(part, StandardOpenOption.WRITE)) { channel.truncate(committed); channel.force(true); }
       if (remote.path("etag").asText().isEmpty() || remote.path("etag").asText().startsWith("W/")) committed = 0;
     } else require(!Files.exists(part), "Unidentified partial source retained " + part);
     policy.admit(expected - committed);
+    // Publish identity before creating the partial. A crash before the first
+    // 8-MiB checkpoint can then restart a known transfer from its empty prefix.
+    if (!Files.exists(checkpoint)) saveCheckpoint(checkpoint, identity, 0, MessageDigest.getInstance("SHA-256"));
     IOException failure = null;
     for (int attempt = 0; committed < expected && attempt < 3; attempt++) {
+      if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Source transfer cancelled");
       ObjectNode headers = object();
       String validator = remote.path("etag").asText();
       if (!validator.isEmpty() && !validator.startsWith("W/")) headers.put("If-Match", '"' + validator + '"');
@@ -163,6 +168,7 @@ public final class SourceTransfer {
           long savedAt = committed;
           int count;
           while ((count = input.read(buffer)) >= 0) {
+            if (Thread.currentThread().isInterrupted()) throw new java.io.InterruptedIOException("Source transfer cancelled");
             policy.charge(count);
             require(count <= expected - committed, "Source response exceeds frozen length");
             ByteBuffer block = ByteBuffer.wrap(buffer, 0, count);

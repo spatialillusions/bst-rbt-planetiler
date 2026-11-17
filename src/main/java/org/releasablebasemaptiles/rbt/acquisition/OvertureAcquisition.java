@@ -15,6 +15,9 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.releasablebasemaptiles.rbt.SourceAcquisitionSupport;
@@ -160,6 +163,11 @@ public final class OvertureAcquisition {
   public static ObjectNode synchronize(JsonNode request) throws Exception {
     var policy = new AcquisitionPolicy(request);
     var transfer = new SourceTransfer(policy);
+    return synchronize(request, policy, transfer);
+  }
+
+  static ObjectNode synchronize(JsonNode request, AcquisitionPolicy policy, SourceTransfer transfer) throws Exception {
+    int workers = workers(request.path("workers"));
     Path planPath = Path.of(text(request, "plan")).toAbsolutePath().normalize();
     ObjectNode plan = loadPlan(planPath);
     Path store = Path.of(text(request, "store")).toAbsolutePath().normalize();
@@ -167,7 +175,7 @@ public final class OvertureAcquisition {
     try (var lock = new Locked(store.resolve(".update.lock"))) {
       ObjectNode report = object().put("kind", "overture-sync-receipt-v2").put("status", "complete")
         .put("planSha256", plan.path("planSha256").asText()).put("release", plan.path("release").asText())
-        .put("store", store.toRealPath().toString()).put("validationMode", "routine").put("workers", 1).put("offline", policy.offline);
+        .put("store", store.toRealPath().toString()).put("validationMode", "routine").put("workers", workers).put("offline", policy.offline);
       report.set("products", plan.path("products")); report.putArray("errors");
       ArrayNode files = report.putArray("files");
       Path receipt = Path.of(text(request, "receipt"));
@@ -181,28 +189,71 @@ public final class OvertureAcquisition {
         }
         if (missing > 0) policy.admit(missing);
         require(Files.getFileStore(store).getUsableSpace() >= Math.addExact(missing, policy.reserveBytes), "Overture aggregate disk admission failed");
-        for (JsonNode item : plan.path("files")) {
-          JsonNode entry = item.path("entry"); String relative = text(item, "relativePath"), product = text(entry, "product");
-          Path target = child(store, relative);
-          ObjectNode remote = object().put("url", text(entry, "url")).put("bytes", entry.path("expectedBytes").asLong()).put("etag", text(entry, "etag"));
-          ObjectNode additional = object().put("overtureRelease", plan.path("release").asText()).put("planSha256", plan.path("planSha256").asText()).put("product", product);
-          JsonNode catalog = read(planPath.getParent().resolve("catalog.json")); additional.set("upstreamCommit", catalog.has("upstreamCommit") ? catalog.get("upstreamCommit") : JSON.nullNode());
-          Path candidate = reusable(entry, available);
-          ObjectNode state = candidate == null ? transfer.acquire(entry, remote, target, additional)
-            : transfer.reuse(entry, remote, target, candidate, additional);
-          JsonNode before = JSON.valueToTree(SourceAcquisitionSupport.identity(target));
-          ObjectNode parquet = ParquetVerification.verify(target, product);
-          require(before.equals(JSON.valueToTree(SourceAcquisitionSupport.identity(target))), "Object changed during Parquet check");
-          ObjectNode row = files.addObject().put("path", relative).put("product", product).put("bytes", Files.size(target)).put("sha256", state.path("sha256").asText()).put("action", "verified-java");
-          row.set("fileIdentity", before); row.set("parquet", parquet);
-          System.err.println("Overture verified " + files.size() + "/" + plan.path("files").size());
-        }
+        synchronizeFiles(plan, store, read(planPath.getParent().resolve("catalog.json")), available, transfer, workers, files);
         require(loadPlan(planPath).equals(plan), "Overture plan changed during synchronization");
       } catch (Exception error) {
         report.put("status", "failed"); ((ArrayNode) report.path("errors")).addObject().put("error", error.toString());
         report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString()); publish(receipt, report); throw error;
       }
       report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString()); publish(receipt, report); return report;
+    }
+  }
+
+  private record CompletedFile(int index, ObjectNode row) {}
+
+  private static int workers(JsonNode value) throws Exception {
+    if (value.isMissingNode()) return 1;
+    if (value.isTextual() && value.textValue().equals("auto")) return Math.max(1, Math.min(8, (Runtime.getRuntime().availableProcessors() + 3) / 4));
+    require(value.isIntegralNumber() || value.isTextual() && value.textValue().matches("[1-9][0-9]?"), "Use auto or 1..32 Overture workers");
+    long workers = value.isTextual() ? Long.parseLong(value.textValue()) : number(object().set("workers", value), "workers", 1);
+    require(workers >= 1 && workers <= 32, "Use auto or 1..32 Overture workers"); return (int) workers;
+  }
+
+  /** At most workers tasks are queued/running. Only the owner thread writes the ordered report. */
+  private static void synchronizeFiles(JsonNode plan, Path store, JsonNode catalog, ReuseIndex available,
+    SourceTransfer transfer, int workers, ArrayNode files) throws Exception {
+    int count = plan.path("files").size(), submitted = 0, completed = 0;
+    ObjectNode[] rows = new ObjectNode[count];
+    var outstanding = new HashSet<Future<CompletedFile>>();
+    try (var pool = Executors.newFixedThreadPool(workers)) {
+      var queue = new ExecutorCompletionService<CompletedFile>(pool);
+      try {
+        while (completed < count) {
+          while (submitted < count && outstanding.size() < workers) {
+            int index = submitted++;
+            outstanding.add(queue.submit(() -> new CompletedFile(index, synchronizeFile(plan.path("files").get(index), plan, store, catalog, available, transfer))));
+          }
+          Future<CompletedFile> future = queue.take(); outstanding.remove(future);
+          CompletedFile result;
+          try { result = future.get(); }
+          catch (java.util.concurrent.ExecutionException error) { if (error.getCause() instanceof Exception exception) throw exception; throw error; }
+          rows[result.index()] = result.row(); completed++;
+          System.err.println("Overture verified " + completed + "/" + count);
+        }
+      } finally {
+        for (var future : outstanding) future.cancel(true);
+        pool.shutdownNow();
+        // close() waits for bounded HTTP/JDBC operations before releasing the shared store lock.
+        for (ObjectNode row : rows) if (row != null) files.add(row);
+      }
+    }
+  }
+
+  private static ObjectNode synchronizeFile(JsonNode item, JsonNode plan, Path store, JsonNode catalog,
+    ReuseIndex available, SourceTransfer transfer) throws Exception {
+    JsonNode entry = item.path("entry"); String relative = text(item, "relativePath"), product = text(entry, "product");
+    Path target = child(store, relative);
+    ObjectNode remote = object().put("url", text(entry, "url")).put("bytes", entry.path("expectedBytes").asLong()).put("etag", text(entry, "etag"));
+    ObjectNode additional = object().put("overtureRelease", plan.path("release").asText()).put("planSha256", plan.path("planSha256").asText()).put("product", product);
+    additional.set("upstreamCommit", catalog.has("upstreamCommit") ? catalog.get("upstreamCommit") : JSON.nullNode());
+    Path candidate = reusable(entry, available);
+    ObjectNode state = candidate == null ? transfer.acquire(entry, remote, target, additional)
+      : transfer.reuse(entry, remote, target, candidate, additional);
+    try (var guard = new SourceAcquisitionSupport.SourceGuard(target)) {
+      JsonNode before = JSON.valueToTree(SourceAcquisitionSupport.identity(target));
+      ObjectNode parquet = ParquetVerification.verify(target, product); guard.recheck();
+      ObjectNode row = object().put("path", relative).put("product", product).put("bytes", Files.size(target)).put("sha256", state.path("sha256").asText()).put("action", "verified-java");
+      row.set("fileIdentity", before); row.set("parquet", parquet); return row;
     }
   }
 
@@ -256,7 +307,7 @@ public final class OvertureAcquisition {
       require(Set.of("base/land_cover", "buildings/building").contains(product), "Unsupported Overture product");
       String relative = text(item, "relativePath"), name = Path.of(relative).getFileName().toString();
       require(relative.equals(release + "/products/" + product + "/" + name) && name.endsWith(".parquet") && !name.contains("\\")
-        && paths.add(relative) && entry.path("path").asText().equals("overture/" + relative)
+        && paths.add(System.getProperty("os.name").startsWith("Windows") ? relative.toLowerCase(java.util.Locale.ROOT) : relative) && entry.path("path").asText().equals("overture/" + relative)
         && entry.path("id").asText().equals("overture/" + product + "/" + name)
         && entry.path("url").asText().equals(objectUrl(release, product, name)) && entry.path("expectedBytes").asLong() >= 8
         && entry.path("etag").asText().matches("[A-Za-z0-9_-]+"), "Invalid planned release object");
