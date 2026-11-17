@@ -8,6 +8,8 @@ from contextlib import contextmanager
 import ctypes
 from datetime import datetime,timezone
 import hashlib
+import importlib.util
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -21,6 +23,16 @@ def now():return datetime.now(timezone.utc).isoformat()
 def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))
 def sha(path):
     with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+
+def osm_runtime_signature():
+    """Bind the installed OSM tools actually used by these converters."""
+    executable=shutil.which('osmium')
+    module=importlib.util.find_spec('osmium._osmium')
+    if not executable or module is None or not module.origin:
+        raise ValueError('Install the documented Osmium CLI and Python osmium package')
+    tools=dict(python=Path(sys.executable).resolve(),osmium=Path(executable).resolve(),pyosmium=Path(module.origin).resolve())
+    return dict(pyosmiumVersion=importlib.metadata.version('osmium'),
+        tools={name:dict(path=str(path),sha256=sha(path)) for name,path in tools.items()})
 def write(path,value):
     temporary=path.with_name(path.name+'.tmp-'+uuid.uuid4().hex)
     temporary.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8');os.replace(temporary,path)
@@ -90,7 +102,7 @@ def main():
             if source.stat().st_size!=stat.st_size or source.stat().st_mtime_ns!=stat.st_mtime_ns:raise RuntimeError('Source changed while hashing')
             write(cache,dict(source_identity,status='complete',verifiedUtc=now()))
         rules=ROOT/'config/osm-global-place-filters.json';expressions=read(rules)
-        signature={'input':source_identity,'filters':expressions,'filterRulesSha256':sha(rules),'adapterSha256':sha(Path(__file__)),'geoEnvironmentSha256':sha(ROOT/'config/geo-environment-win-64.lock'),'areaRulesSha256':sha(ROOT/'config/osm-area-rules.json'),'areaCheckerSha256':sha(ROOT/'scripts/check-osm-areas.py')}
+        signature={'input':source_identity,'filters':expressions,'filterRulesSha256':sha(rules),'adapterSha256':sha(Path(__file__)),'osmRuntime':osm_runtime_signature(),'areaRulesSha256':sha(ROOT/'config/osm-area-rules.json'),'areaCheckerSha256':sha(ROOT/'scripts/check-osm-areas.py')}
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest()
         manifest=Path(str(output)+'.source.json');pending=Path(str(manifest)+'.pending')
         if output.exists():

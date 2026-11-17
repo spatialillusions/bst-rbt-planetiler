@@ -69,9 +69,9 @@ def main():
             old=read(native)
             if old.get('status')=='running' and common.alive(old['pid']):raise RuntimeError('Recorded target-preparation worker is still alive')
         initial,source_digest,source_manifest=parent_source_digest(source)
-        pins=[Path(__file__),ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/check-osm-context.py',filters_path,ROOT/'config/osm-area-rules.json',ROOT/'config/osm-relation-member-rules.json',ROOT/'config/geo-environment-win-64.lock']
+        pins=[Path(__file__),ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/check-osm-context.py',filters_path,ROOT/'config/osm-area-rules.json',ROOT/'config/osm-relation-member-rules.json']
         if source_manifest.exists():pins.append(source_manifest)
-        signature={'parentSourceSha256':source_digest,'parentBytes':initial.st_size,'parentMtimeNs':initial.st_mtime_ns,'pins':{str(p):sha(p) for p in pins},'filters':filters}
+        signature={'parentSourceSha256':source_digest,'parentBytes':initial.st_size,'parentMtimeNs':initial.st_mtime_ns,'pins':{str(p):sha(p) for p in pins},'filters':filters,'osmRuntime':common.osm_runtime_signature()}
         signature_digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();manifest=Path(str(output)+'.source.json')
         if output.exists():
             state=read(manifest) if manifest.exists() else {}

@@ -84,11 +84,11 @@ def main():
             if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns:raise RuntimeError('Source changed while hashing')
             write(cache,dict(identity,status='complete',verifiedUtc=now()))
         source_manifest=Path(str(source)+'.source.json');filters=ROOT/'config/osm-base-filters.json';contract=ROOT/'config/layer-contract.json'
-        pinned=[Path(__file__),COMMON,filters,contract,ROOT/'scripts/check-osm-context.py',ROOT/'config/osm-area-rules.json',ROOT/'config/osm-relation-member-rules.json',ROOT/'config/geo-environment-win-64.lock']
+        pinned=[Path(__file__),COMMON,filters,contract,ROOT/'scripts/check-osm-context.py',ROOT/'config/osm-area-rules.json',ROOT/'config/osm-relation-member-rules.json']
         if source_manifest.exists():pinned.append(source_manifest)
         signature={'input':identity,'pins':{str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p):sha(p) for p in pinned}}
         digest=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest();manifest=Path(str(output)+'.source.json');pending=Path(str(manifest)+'.pending')
-        filter_digest=hashlib.sha256(json.dumps({'input':identity,'filtersSha256':sha(filters),'geoEnvironmentSha256':sha(ROOT/'config/geo-environment-win-64.lock'),'filterCommandVersion':1},sort_keys=True).encode()).hexdigest()
+        filter_digest=hashlib.sha256(json.dumps({'input':identity,'filtersSha256':sha(filters),'osmRuntime':common.osm_runtime_signature(),'filterCommandVersion':1},sort_keys=True).encode()).hexdigest()
         if output.exists():
             state=read(manifest if manifest.exists() else pending) if manifest.exists() or pending.exists() else {}
             if state.get('status')=='complete' and state.get('signatureSha256')==digest and output.stat().st_size==state.get('bytes') and sha(output)==state.get('sha256'):
