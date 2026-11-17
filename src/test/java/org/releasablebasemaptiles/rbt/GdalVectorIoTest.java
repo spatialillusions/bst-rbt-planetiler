@@ -151,7 +151,8 @@ class GdalVectorIoTest {
     PrepareRawSources.prepare(request); request.putArray("sources").add("disdi"); request.put("deep", true);
     JsonNode adapter = PrepareVectorAdapters.prepare(request).path("results").get(0);
     assertEquals("gdal-raw-linearized-disdi-v3", adapter.path("kind").asText()); assertEquals(sha(archive), adapter.path("sourceSha256").asText());
-    for (JsonNode layer : adapter.path("layers")) { assertEquals(1, layer.path("sourceFeatures").asInt()); assertEquals(1, layer.path("features").asInt()); assertTrue(layer.has("comparison")); }
+    for (JsonNode layer : adapter.path("layers")) { assertEquals(1, layer.path("sourceFeatures").asInt()); assertEquals(1, layer.path("features").asInt()); assertTrue(layer.has("comparison")); assertEquals(layer.path("inputFields"), layer.path("outputFields")); }
+    assertEquals(SourceAcquisitionSupport.fingerprint(adapter.path("signature")), adapter.path("signatureSha256").asText());
     assertNotEquals(read(Path.of("config/disdi-source-preparation.json")).path("rawArchiveSha256").asText(), adapter.path("sourceSha256").asText());
   }
 

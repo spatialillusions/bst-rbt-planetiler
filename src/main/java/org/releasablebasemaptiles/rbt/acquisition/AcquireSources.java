@@ -67,8 +67,12 @@ public final class AcquireSources {
           Path local = Path.of(entry.path("localSource").asText());
           if (!local.isAbsolute()) local = child(Path.of(text(request, "localSourceRoot")), entry.path("localSource").asText());
           Path source = local.toRealPath();
-          SourceTransfer.validateEnvelope(source, entry.path("format").asText(), entry.path("zipped").asBoolean());
-          files.addObject().put("id", id).put("path", source.toString()).set("source", object().put("status", "complete").put("sha256", sha(source)).put("bytes", Files.size(source)));
+          try (var guard = new SourceAcquisitionSupport.SourceGuard(source)) {
+            SourceTransfer.validateEnvelope(source, entry.path("format").asText(), entry.path("zipped").asBoolean());
+            ObjectNode state = object().put("status", "complete").put("sha256", sha(source)).put("bytes", Files.size(source));
+            state.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(source))); guard.recheck();
+            files.addObject().put("id", id).put("path", source.toString()).set("source", state);
+          }
           continue;
         }
         String key = sha(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
