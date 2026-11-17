@@ -5,7 +5,7 @@ $rbtSharedJava = Resolve-SharedJava
 $rbtJavaExe = if ($rbtSharedJava) { Get-Item -LiteralPath $rbtSharedJava }
 $rbtNodeCommand = Get-Command node.exe -ErrorAction SilentlyContinue
 $rbtNodeExe = if ($rbtNodeCommand) { Get-Item -LiteralPath $rbtNodeCommand.Source }
-elseif (Test-Path -LiteralPath 'C:/Program Files/nodejs/node.exe') { Get-Item -LiteralPath 'C:/Program Files/nodejs/node.exe' }
+elseif (Test-Path -LiteralPath "$env:ProgramFiles/nodejs/node.exe") { Get-Item -LiteralPath "$env:ProgramFiles/nodejs/node.exe" }
 $rbtMavenHome = $env:MAVEN_HOME
 if (-not $rbtMavenHome) { $rbtMavenHome = Join-Path $env:LOCALAPPDATA 'Programs/Apache/Maven/apache-maven-3.9.11' }
 if (Test-Path -LiteralPath "$rbtMavenHome/bin/mvn.cmd") { $env:Path = "$rbtMavenHome/bin;$env:Path" }
@@ -24,13 +24,14 @@ if (Test-Path -LiteralPath $rbtPythonExe -PathType Leaf) {
 }
 $rbtOsmiumHome = Join-Path $env:LOCALAPPDATA 'Programs/BattleStaffTools/osmium'
 if (Test-Path -LiteralPath "$rbtOsmiumHome/osmium.exe") { $env:Path = "$rbtOsmiumHome;$env:Path" }
-$rbtGitExe = 'C:/Program Files/Git/cmd/git.exe'
+$rbtGitExe = Join-Path $env:ProgramFiles 'Git/cmd/git.exe'
 if (Test-Path -LiteralPath $rbtGitExe) { $env:Path = "$(Split-Path $rbtGitExe);$env:Path" }
 
 # Recreate disposable local build/test workspace after inactive Temp cleanup.
-$rbtLocalWork = if ($env:RBT_WORK_ROOT) { [IO.Path]::GetFullPath($env:RBT_WORK_ROOT) } else { 'D:/geodata/Temp/bst-rbt-planetiler/local' }
-$rbtTempRoot = [IO.Path]::GetFullPath('D:/geodata/Temp').TrimEnd('\')
-if (-not ([IO.Path]::GetFullPath($rbtLocalWork)).StartsWith($rbtTempRoot+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'RBT_WORK_ROOT must name an owned directory under D:/geodata/Temp' }
+$rbtGeodataRoot = if ($env:RBT_GEODATA_ROOT) { $env:RBT_GEODATA_ROOT } else { Join-Path $env:USERPROFILE 'geodata' }
+$rbtTempRoot = [IO.Path]::GetFullPath((Join-Path $rbtGeodataRoot 'Temp')).TrimEnd('\')
+$rbtLocalWork = if ($env:RBT_WORK_ROOT) { [IO.Path]::GetFullPath($env:RBT_WORK_ROOT) } else { Join-Path $rbtTempRoot 'bst-rbt-planetiler/local' }
+if (-not $rbtLocalWork.StartsWith($rbtTempRoot+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'RBT_WORK_ROOT must name an owned directory under RBT_GEODATA_ROOT/Temp' }
 New-Item -ItemType Directory -Path "$rbtLocalWork/temp", "$rbtLocalWork/output" -Force | Out-Null
 $env:TEMP = "$rbtLocalWork/temp"
 $env:TMP = $env:TEMP

@@ -10,6 +10,7 @@ import sys
 import urllib.request
 from osgeo import gdal,osr
 import osgeo
+import shapely
 
 HEADER_SHA256={'9.9.0':'a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10'}
 
@@ -44,7 +45,14 @@ def configure(output,header=None,download_header=False):
     config=dict(schema='bst.installed-gis-layout/v2',platform='windows-x86_64',projVersion=version,geodesicVersion='2.2.0',geodGeodesicBytes=408,
         library=str(library),librarySha256=sha(library),header=str(target),headerSha256=expected,projData=str(proj),gdalData=str(gdal_data),nativeDirectories=[str(native)],
         source='https://github.com/OSGeo/PROJ/blob/'+version+'/src/geodesic.h')
-    for name,value in [('native-geodesic-windows.json',config),('installed-gis-qualification.json',dict(status='installed-gdal-proj-geodesic-abi-qualified',python=sys.executable,gdal=gdal.VersionInfo('--version'),proj=version,geodesic_bytes=408,canary_bytes=16,area=area.value,config_sha256=hashlib.sha256(json.dumps(config,indent=2).encode()).hexdigest()))]:
+    if shapely.geos_version_string!='3.14.1':raise ValueError('ABT preparation requires the qualified GEOS 3.14.1 kernel')
+    preparation_root=Path(shapely.__file__).resolve().parent.parent/'shapely.libs'
+    preparation_library=list(preparation_root.glob('geos_c-*.dll'))
+    preparation_core=list(preparation_root.glob('geos-*.dll'))
+    if len(preparation_library)!=1 or len(preparation_core)!=1:raise ValueError('Installed preparation GEOS libraries are ambiguous or missing')
+    preparation=dict(library=str(preparation_library[0]),coreLibrary=str(preparation_core[0]),version=shapely.geos_version_string,
+        librarySha256=sha(preparation_library[0]),coreLibrarySha256=sha(preparation_core[0]))
+    for name,value in [('native-geodesic-windows.json',config),('abt-geos.json',preparation),('installed-gis-qualification.json',dict(status='installed-gdal-proj-geodesic-abi-qualified',python=sys.executable,gdal=gdal.VersionInfo('--version'),proj=version,geodesic_bytes=408,canary_bytes=16,area=area.value,config_sha256=hashlib.sha256(json.dumps(config,indent=2).encode()).hexdigest()))]:
         partial=output/(name+'.partial');partial.write_text(json.dumps(value,indent=2),encoding='utf-8');os.replace(partial,output/name)
     return config
 

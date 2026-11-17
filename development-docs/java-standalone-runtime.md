@@ -77,6 +77,8 @@ Published RBT archives and compact evidence belong outside disposable workspace.
 
 Build this repository with its pinned SDK and Maven dependencies. Pass the completed build directory and native dependency configurations to `scripts/Publish-Standalone.ps1`.
 
+`scripts/Initialize-Geo.ps1` creates `dist/native/native-geodesic-windows.json` and `dist/native/abt-geos.json` from the installed developer GIS dependencies. The existing `config/wagyu-kernel.json` identifies the qualified Wagyu library. These setup-time files provide the publisher's GIS, preparation-GEOS and Wagyu inputs.
+
 ```powershell
 ./scripts/Publish-Standalone.ps1 `
   -BuildDirectory /absolute/build-output `

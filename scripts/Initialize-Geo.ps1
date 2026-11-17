@@ -9,7 +9,7 @@ try {
     & $env:RBT_PYTHON -c "from osgeo import gdal, ogr; assert gdal.VersionInfo('RELEASE_NAME') == '3.13.3'; assert (ogr.GetGEOSVersionMajor(), ogr.GetGEOSVersionMinor(), ogr.GetGEOSVersionMicro()) == (3,15,0)" 2>$null
     if ($LASTEXITCODE -or $GdalWheelPath) {
         if (-not $GdalWheelPath) {
-            $downloadRoot = Join-Path 'D:/geodata/Temp/rbt-gis-install' ([guid]::NewGuid().ToString('N'))
+            $downloadRoot = Join-Path $rbtTempRoot ('rbt-gis-install/' + [guid]::NewGuid().ToString('N'))
             New-Item -ItemType Directory -Path $downloadRoot -Force | Out-Null
             $GdalWheelPath = Join-Path $downloadRoot 'gdal-3.13.3-cp313-cp313-win_amd64.whl'
             Invoke-WebRequest -Uri 'https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp313-cp313-win_amd64.whl' -OutFile $GdalWheelPath
