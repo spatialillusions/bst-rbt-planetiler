@@ -146,6 +146,7 @@ public final class PrepareAdmin {
     Path audit = output.resolve("lsib-audit.json");
     publish(audit, qa);
     for (String layer : LAYERS) Files.move(output.resolve(layer + ".part.parquet"), output.resolve(layer + ".parquet"));
+    for(var item:outputs)((ObjectNode)item).set("fileIdentity",JSON.valueToTree(SourceAcquisitionSupport.identity(Path.of(item.path("path").asText()))));
     ObjectNode result = JSON.createObjectNode();
     result.put("status", "complete").put("lsibAuditSha256", sha(audit)).put("startedUtc", started).put("completedUtc", Instant.now().toString());
     result.set("signature", signature);

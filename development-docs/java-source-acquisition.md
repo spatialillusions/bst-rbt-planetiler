@@ -66,6 +66,8 @@ Use `operation=check` with `catalog`, `store`, fresh `output`, optional `release
 
 Use `operation=sync` with `plan`, `store` and a fresh `receipt` path, plus explicit transfer admission settings. Sync preserves pending publication, verified existing objects and eligible cross-release hard-link reuse. It verifies GeoParquet footer, required typed schema, WKB/CRS metadata and at most 64 rows using pinned DuckDB JDBC. Its v2 sync receipt is accepted by the Java land-cover converter. Existing source digests are inherited only while their local Windows identity remains unchanged. Legacy inputs receive a compatible identity binding after one verified hash.
 
+Failed sync attempts retain immutable sibling reports named `RECEIPT.failed-UUID.json`. The success receipt remains available for a retry of the same bound request, which reuses completed object receipts and partial checkpoints. `resumableReceipt=false` retains the initial compatibility behavior of publishing the failure at the requested receipt path, requiring a fresh receipt path for the next attempt.
+
 ## Raw preparation and vector adapters
 
 `org.releasablebasemaptiles.rbt.PrepareRawSources` and `PrepareVectorAdapters` each accept `--request REQUEST.json` and expose `prepare(JsonNode)`.

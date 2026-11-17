@@ -365,7 +365,7 @@ public final class RegionalRbtControl {
     require(build.path("status").asText().equals("partial-development") && RegionalSourceGeometry.integer(build.path("processingFailures"), 0, 0) == 0 && RegionalSourceGeometry.integer(build.path("sdkGeometryFailureCount"), 0, 0) == 0 && build.path("profileArtifactSha256").asText().equals(digest) && build.path("contractSha256").equals(state.path("contract").path("sha256")) && strings(build.path("enabledLayers")).equals(strings(state.path("family_layers").path(name))), "Family source-loss/profile/contract evidence differs");
     ObjectNode geometry = RegionalSourceGeometry.verify(build, archive, state.path("source").path("sha256").asText(), digest);
     Set<Path> workers = new HashSet<>();
-    for (String key : List.of("deferredGeometry", "nativeGeometryPool", "nativeGeometryWorkers", "sourceGeometryPolicy", "nativePolygonRepairEvidence")) verifyNativeWorkers(build.path(key), root, workers, digest);
+    for (String key : List.of("deferredGeometry", "nativeGeometryPool", "nativeGeometryWorkers", "landcoverSourceRepair", "sourceGeometryPolicy", "nativePolygonRepairEvidence")) verifyNativeWorkers(build.path(key), root, workers, digest);
     require(name.equals("buildings") || geometry != null, "Every OSM family requires complete source repair evidence"); require(build.path("osmPbfSourceRead").isBoolean() && build.path("osmPbfSourceRead").asBoolean() != name.equals("buildings"), "Actual OSM/raw building source mode differs");
     loadedFrom(work.resolve("class-load.log"), "org.releasablebasemaptiles.rbt.RbtMain", profile); loadedFrom(work.resolve("class-load.log"), "org.releasablebasemaptiles.rbt.RbtProfile", profile); loadedFrom(work.resolve("qa-class-load.log"), "org.releasablebasemaptiles.rbt.ValidateArchive", profile);
     String mode = mode(state); JsonNode report = qa(work.resolve("archive.validation.json"), archive, state.path("family_layers").path(name), mode);
@@ -393,8 +393,12 @@ public final class RegionalRbtControl {
       if (node.path("workerBackend").asText().equals("java-ffm/v1")) {
         long ceiling = RegionalSourceGeometry.integer(node.path("processMemoryLimitBytes"), 1, Long.MAX_VALUE);
         JsonNode kernel = node.path("kernel");
-        require(node.path("status").asText().equals("complete") && kernel.path("processCommitLimitBytes").asLong(-1) == ceiling && (kernel.path("limitFlags").asLong() & 0x100) != 0, "Native kernel memory limit differs");
-        RegionalSourceGeometry.integer(kernel.path("peakProcessMemoryUsedBytes"), 0, ceiling);
+        boolean aggregate = node.path("operation").asText().equals("water");
+        String limit = aggregate ? "aggregateCommitLimitBytes" : "processCommitLimitBytes";
+        long flags = aggregate ? 0x2200 : 0x100;
+        require(node.path("status").asText().equals("complete") && kernel.path(limit).asLong(-1) == ceiling &&
+          (kernel.path("limitFlags").asLong() & flags) == flags, "Native kernel memory limit differs");
+        RegionalSourceGeometry.integer(kernel.path(aggregate ? "peakJobMemoryUsedBytes" : "peakProcessMemoryUsedBytes"), 0, ceiling);
         if (node.has("peakCommittedMemoryBytes")) RegionalSourceGeometry.integer(node.path("peakCommittedMemoryBytes"), 0, ceiling);
       }
       if (node.path("directory").isTextual()) {

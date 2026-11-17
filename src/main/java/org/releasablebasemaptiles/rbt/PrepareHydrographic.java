@@ -150,6 +150,7 @@ public final class PrepareHydrographic {
     result.put("status", "complete").put("path", payload.toString()).put("rows", count).put("bytes", Files.size(payload))
       .put("sha256", sha(payload)).put("geometryAxisOrder", "xy").put("startedUtc", started).put("completedUtc", Instant.now().toString());
     result.set("signature", signature);
+    result.set("fileIdentity",JSON.valueToTree(SourceAcquisitionSupport.identity(payload)));
     result.putArray("knownLimitations").add("Equal-priority NGA rows at identical coordinates have unspecified order in upstream SQL.")
       .add("Actual historical source snapshots differ from the supplied reference.");
     Path pending = output.resolve("labels.source.json.partial");

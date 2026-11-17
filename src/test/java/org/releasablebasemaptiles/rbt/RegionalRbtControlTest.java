@@ -91,6 +91,10 @@ class RegionalRbtControlTest {
     publish(workerDirectory.resolve("worker.json"), worker); ObjectNode session = object().put("directory", workerDirectory.toString()).put("completedCalls", 1).put("processAlive", false);
     assertThrows(Exception.class, () -> RegionalRbtControl.verifyNativeWorkers(session, temporary, new HashSet<>()));
     worker.put("status", "complete"); checkpoint(workerDirectory.resolve("worker.json"), worker); RegionalRbtControl.verifyNativeWorkers(session, temporary, new HashSet<>());
+    worker.put("operation","water");
+    worker.putObject("kernel").put("aggregateCommitLimitBytes",1024).put("limitFlags",0x2200).put("peakJobMemoryUsedBytes",512);
+    checkpoint(workerDirectory.resolve("worker.json"),worker);
+    RegionalRbtControl.verifyNativeWorkers(session,temporary,new HashSet<>());
     session.put("processAlive", true); assertThrows(Exception.class, () -> RegionalRbtControl.verifyNativeWorkers(session, temporary, new HashSet<>()));
     ((ObjectNode) build.path("geometryDiagnostics")).removeAll();
     Path journal = Path.of(archive + ".source-geometry.jsonl"); Files.writeString(journal, "{}\n");

@@ -193,7 +193,11 @@ public final class OvertureAcquisition {
         require(loadPlan(planPath).equals(plan), "Overture plan changed during synchronization");
       } catch (Exception error) {
         report.put("status", "failed"); ((ArrayNode) report.path("errors")).addObject().put("error", error.toString());
-        report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString()); publish(receipt, report); throw error;
+        report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString());
+        Path failure = request.path("resumableReceipt").asBoolean(true)
+          ? receipt.resolveSibling(receipt.getFileName()+".failed-"+java.util.UUID.randomUUID()+".json") : receipt;
+        publish(failure, report);
+        throw error;
       }
       report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString()); publish(receipt, report); return report;
     }

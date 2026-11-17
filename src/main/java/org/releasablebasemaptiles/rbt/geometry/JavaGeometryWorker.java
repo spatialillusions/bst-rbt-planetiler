@@ -1,0 +1,243 @@
+package org.releasablebasemaptiles.rbt.geometry;
+
+import com.fasterxml.jackson.databind.*;
+import java.io.*;
+import java.lang.foreign.MemorySegment;
+import java.nio.ByteBuffer;
+import java.nio.file.*;
+import java.security.*;
+import java.util.*;
+
+/** Isolated GEOS/Wagyu server using the existing bounded binary/file protocols. */
+public final class JavaGeometryWorker {
+  static final int MAX_BYTES = 64 * 1024 * 1024;
+  private static final int COMPONENT_BYTES = 256 * 1024 * 1024;
+  private static final ObjectMapper JSON = new ObjectMapper();
+  private JavaGeometryWorker() {}
+
+  public static void main(String[] args) throws Exception {
+    var options = new HashMap<String,String>();
+    for (int i = 0; i < args.length; i += 2) {
+      if (i + 1 == args.length || !args[i].startsWith("--") || options.put(args[i].substring(2), args[i + 1]) != null) throw new IllegalArgumentException("Expected unique --key value options");
+    }
+    if (options.containsKey("repair")) GdalRepairWorker.run(options);
+    else if (options.containsKey("directory")) water(options);
+    else framed(options);
+  }
+
+  private static Path receipt(Path path) throws IOException {
+    Path generated = Path.of("test-output").toRealPath();
+    Path parent = path.toAbsolutePath().normalize().getParent().toRealPath();
+    if (!parent.startsWith(generated) || parent.equals(generated) || Files.exists(path, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Fresh owned worker receipt required");
+    return parent.resolve(path.getFileName());
+  }
+
+  static void publish(Path file, Object state) throws IOException, InterruptedException {
+    Path partial = file.resolveSibling(file.getFileName() + ".partial-" + UUID.randomUUID());
+    Files.writeString(partial, JSON.writeValueAsString(state) + "\n", StandardOpenOption.CREATE_NEW);
+    for (int attempt = 0; ; attempt++) {
+      try { Files.move(partial, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); return; }
+      catch (AccessDeniedException error) {
+        if (attempt == 7) throw error;
+        Thread.sleep(Math.min(10L << attempt, 200));
+      }
+    }
+  }
+
+  private static Map<String,Object> state(int version, int maximum, String operation, long limit) throws IOException {
+    var state = new LinkedHashMap<String,Object>();
+    state.put("status", "running"); state.put("formatVersion", version); state.put("pid", ProcessHandle.current().pid());
+    state.put("calls", 0L); state.put("operation", operation); state.put("maximumVertices", maximum);
+    state.put("maximumBytesPerRequest", MAX_BYTES); state.put("processMemoryLimitBytes", limit);
+    state.put("workerBackend", "java-ffm/v1"); state.put("workerCodeSha256", JavaWorkerRuntime.codeSha());
+    return state;
+  }
+
+  private static void frame(DataOutputStream output, byte[] raw) throws IOException {
+    output.writeInt(raw.length); output.write(raw);
+  }
+
+  private static byte[] exact(DataInputStream input, int length) throws IOException {
+    if (length < 1 || length > MAX_BYTES) throw new IOException("Geometry frame byte budget exceeded");
+    byte[] result = input.readNBytes(length);
+    if (result.length != length) throw new EOFException("Truncated native geometry frame");
+    return result;
+  }
+
+  private static String digest(byte[] bytes) throws NoSuchAlgorithmException {
+    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+  }
+
+  private static void framed(Map<String,String> options) throws Exception {
+    int maximum = Integer.parseInt(options.get("maximum-vertices"));
+    String operation = options.get("operation");
+    if (maximum < 1 || maximum > 100_000_000 || !Set.of("mixed", "union", "make-valid").contains(operation)) throw new IllegalArgumentException("Invalid geometry worker limits/operation");
+    Path receipt = receipt(Path.of(options.get("receipt")));
+    var memory = new WorkerMemoryLimit(2L * 1024 * 1024 * 1024, false);
+    var state = state(operation.equals("mixed") ? 2 : 1, maximum, operation, 2L * 1024 * 1024 * 1024);
+    try {
+      var geos = new GeosKernel();
+      WagyuKernel wagyu = options.getOrDefault("wagyu", "false").equals("true") ? new WagyuKernel() : null;
+      state.putAll(geos.identity);
+      if (wagyu != null) { state.putAll(wagyu.identity); state.put("operations", List.of("union", "make-valid", "wagyu-clean")); }
+      state.put("kernel", memory.snapshot()); state.put("peakCommittedMemoryBytes", memory.snapshot().get("peakProcessMemoryUsedBytes")); publish(receipt, state);
+      var input = new DataInputStream(new BufferedInputStream(System.in));
+      var output = new DataOutputStream(new BufferedOutputStream(System.out));
+      frame(output, JSON.writeValueAsBytes(state)); output.flush();
+      long calls = 0;
+      while (true) {
+        int code = input.readInt();
+        if (code == 0) break;
+        String requested = operation;
+        int count = code;
+        if (operation.equals("mixed")) {
+          requested = switch (code) { case 1 -> "union"; case 2 -> "make-valid"; case 3 -> "wagyu-clean"; default -> throw new IOException("Unknown native operation"); };
+          count = input.readInt();
+        }
+        long start = System.nanoTime();
+        var response = request(geos, wagyu, input, count, maximum, requested, false);
+        response.receipt.put("call", ++calls);
+        response.receipt.put("seconds", (System.nanoTime() - start) / 1e9);
+        state.put("calls", calls); state.put("lastCall", response.receipt); state.put("kernel", memory.snapshot());
+        state.put("peakCommittedMemoryBytes", memory.snapshot().get("peakProcessMemoryUsedBytes"));
+        publish(receipt, state);
+        frame(output, response.raw); frame(output, JSON.writeValueAsBytes(response.receipt)); output.flush();
+      }
+      state.put("status", "complete"); state.put("kernel", memory.snapshot());
+      state.put("peakCommittedMemoryBytes", memory.snapshot().get("peakProcessMemoryUsedBytes")); publish(receipt, state);
+    } catch (Exception error) {
+      state.put("status", "failed"); state.put("error", error.toString()); publish(receipt, state); throw error;
+    }
+  }
+
+  private record Response(byte[] raw, Map<String,Object> receipt) {}
+
+  private static Response request(GeosKernel geos, WagyuKernel wagyu, DataInputStream input, int count,
+      int maximum, String operation, boolean water) throws Exception {
+    if (count < 1 || count > maximum || !operation.equals("union") && count != 1) throw new IOException("Native geometry count exceeds operation budget");
+    var digest = MessageDigest.getInstance("SHA-256");
+    long bytes = 0, vertices = 0, reducedVertices = 0;
+    MemorySegment ctx = geos.context(), group = MemorySegment.NULL, result = MemorySegment.NULL;
+    var members = new ArrayList<MemorySegment>();
+    try {
+      byte[] wagyuRaw = null;
+      for (int i = 0; i < count; i++) {
+        int size = input.readInt();
+        bytes += size;
+        if (bytes > (water ? COMPONENT_BYTES : MAX_BYTES)) throw new IOException("Native component byte budget exceeded");
+        byte[] raw = exact(input, size);
+        digest.update(ByteBuffer.allocate(4).putInt(size).array()); digest.update(raw);
+        if (operation.equals("wagyu-clean")) {
+          if (wagyu == null) throw new IOException("Wagyu capability was not requested");
+          vertices = WagyuKernel.vertices(raw, maximum); wagyuRaw = raw; continue;
+        }
+        MemorySegment geometry = geos.read(ctx, raw);
+        members.add(geometry);
+        int points = geos.points(ctx, geometry), kind = geos.kind(ctx, geometry);
+        if (points < 0 || operation.equals("union") && (kind != 3 && kind != 6 ||
+            !water && !geos.flag("GEOSisValid_r", ctx, geometry))) throw new IOException("Native union requires individually valid polygonal input");
+        if (water && (points < 1 || points > 2_000_000)) throw new IOException("Water member vertex budget exceeded");
+        vertices += points;
+        if (vertices > maximum) throw new IOException("Native component vertex budget exceeded");
+        if (water) {
+          MemorySegment reduced = geos.precision(ctx, geometry, .000001);
+          members.set(members.size() - 1, reduced);
+          geos.destroy(ctx, geometry);
+          reducedVertices += geos.points(ctx, reduced);
+          if (reducedVertices > maximum) throw new IOException("Reduced water vertex budget exceeded");
+        }
+      }
+      byte[] raw;
+      int outputVertices;
+      if (operation.equals("wagyu-clean")) {
+        var cleaned = wagyu.apply(wagyuRaw, Math.min(maximum, 2_000_000));
+        raw = cleaned.wkb(); outputVertices = cleaned.vertices();
+      } else {
+        group = operation.equals("make-valid") ? members.getFirst() : geos.collection(ctx, members);
+        members.clear();
+        result = geos.apply(ctx, group, water ? "water" : operation);
+        outputVertices = geos.points(ctx, result);
+        if (outputVertices < 0 || outputVertices > maximum || !geos.flag("GEOSisValid_r", ctx, result) ||
+            operation.equals("union") && !geos.flag("GEOSisEmpty_r", ctx, result) && geos.kind(ctx, result) != 3 && geos.kind(ctx, result) != 6) throw new IOException("Native output validity/type/vertex budget failed");
+        raw = geos.write(ctx, result, water ? COMPONENT_BYTES : MAX_BYTES);
+      }
+      var receipt = new LinkedHashMap<String,Object>();
+      receipt.put("operation", operation); receipt.put("inputGeometries", count); receipt.put("inputVertices", vertices);
+      receipt.put("inputBytes", bytes); receipt.put("inputSha256", HexFormat.of().formatHex(digest.digest()));
+      receipt.put("outputVertices", outputVertices); receipt.put("outputBytes", raw.length); receipt.put("outputSha256", digest(raw));
+      if (water) receipt.put("reducedVertices", reducedVertices);
+      return new Response(raw, receipt);
+    } finally {
+      geos.destroy(ctx, result); geos.destroy(ctx, group);
+      for (var member : members) geos.destroy(ctx, member);
+      geos.finish(ctx);
+    }
+  }
+
+  private static String control(BufferedReader input) throws IOException {
+    var line = new StringBuilder(); int next;
+    while ((next = input.read()) != -1 && next != '\n') {
+      if (line.length() == 65536) throw new IOException("Oversized water control message");
+      line.append((char) next);
+    }
+    if (next == -1) throw new EOFException("Truncated water control message");
+    return line.toString();
+  }
+
+  private static void water(Map<String,String> options) throws Exception {
+    Path root = Path.of(options.get("directory")).toRealPath();
+    Path receipt = receipt(root.resolve("worker.json"));
+    int maximum = Integer.parseInt(options.get("maximum-vertices"));
+    String profile = options.get("profile-sha256");
+    if (maximum < 1 || maximum > 10_000_000 || profile == null || !profile.matches("[0-9a-f]{64}")) throw new IOException("Invalid water worker binding");
+    var memory = new WorkerMemoryLimit(4L * 1024 * 1024 * 1024, true);
+    var state = state(1, maximum, "water", 4L * 1024 * 1024 * 1024);
+    state.put("maximumComponentVertices", maximum); state.put("maximumMemberVertices", 2_000_000);
+    state.put("maximumGeometryBytes", MAX_BYTES); state.put("maximumComponentBytes", COMPONENT_BYTES);
+    state.put("profileArtifactSha256", profile); state.put("helperPins", Map.of()); state.put("transport", "owned-file-v1");
+    try {
+      var geos = new GeosKernel(); state.putAll(geos.identity); state.put("kernel", memory.snapshot()); publish(receipt, state);
+      var input = new BufferedReader(new InputStreamReader(System.in, java.nio.charset.StandardCharsets.UTF_8));
+      System.out.println(JSON.writeValueAsString(state));
+      long calls = 0;
+      while (true) {
+        var message = JSON.readTree(control(input));
+        if (message.path("operation").asText().equals("close")) break;
+        String name = message.path("input").asText();
+        if (!message.path("operation").asText().equals("union") || !name.matches("component-[0-9]{9}\\.bin")) throw new IOException("Invalid owned water operation");
+        Path source = root.resolve(name);
+        if (Files.isSymbolicLink(source) || !source.toRealPath().equals(source) || Files.size(source) > COMPONENT_BYTES || Files.size(source) < 8 || message.path("inputBytes").asLong() != Files.size(source)) throw new IOException("Water file identity/size differs");
+        var before = Files.readAttributes(source, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        long start = System.nanoTime();
+        Response response;
+        var digest = MessageDigest.getInstance("SHA-256");
+        try (var stream = new DataInputStream(new DigestInputStream(Files.newInputStream(source), digest))) {
+          if (stream.readInt() != 0x52425731) throw new IOException("Invalid water transfer header");
+          int count = stream.readInt();
+          if (count > 2_500_000) throw new IOException("Water member count exceeds budget");
+          response = request(geos, null, stream, count, maximum, "union", true);
+          if (stream.read() != -1) throw new IOException("Trailing water transfer bytes");
+        }
+        var after = Files.readAttributes(source, java.nio.file.attribute.BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        String hash = HexFormat.of().formatHex(digest.digest());
+        if (!Objects.equals(before.fileKey(), after.fileKey()) || before.size() != after.size() || !before.lastModifiedTime().equals(after.lastModifiedTime()) ||
+            !hash.equals(message.path("inputSha256").asText()) || ((Number) response.receipt.get("inputVertices")).longValue() != message.path("inputVertices").asLong() ||
+            ((Number) response.receipt.get("inputGeometries")).intValue() != message.path("inputGeometries").asInt()) throw new IOException("Water input changed or accounting differs");
+        Path target = root.resolve(name.replace(".bin", ".wkb"));
+        Path partial = target.resolveSibling(target.getFileName() + ".partial");
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Fresh water output required");
+        Files.write(partial, response.raw, StandardOpenOption.CREATE_NEW); Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
+        response.receipt.put("status", "complete"); response.receipt.put("valid", true);
+        response.receipt.put("input", name); response.receipt.put("output", target.getFileName().toString());
+        response.receipt.put("inputBytes", before.size()); response.receipt.put("inputSha256", hash);
+        response.receipt.put("seconds", (System.nanoTime() - start) / 1e9); response.receipt.put("kernel", memory.snapshot());
+        state.put("calls", ++calls); state.put("kernel", memory.snapshot());
+        Files.writeString(root.resolve("calls.jsonl"), JSON.writeValueAsString(response.receipt) + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        publish(receipt, state); System.out.println(JSON.writeValueAsString(response.receipt));
+      }
+      state.put("status", "complete"); publish(receipt, state);
+    } catch (Exception error) {
+      state.put("status", "failed"); state.put("error", error.toString()); publish(receipt, state); throw error;
+    }
+  }
+}

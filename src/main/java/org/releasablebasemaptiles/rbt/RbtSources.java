@@ -53,7 +53,7 @@ public final class RbtSources {
           throw new IllegalArgumentException("Unexpected or duplicate ABT2.2 auxiliary layer");
         if(!enabled.contains(id))continue;
         Path data=Path.of(item.path("path").asText());
-        if(Files.size(data)!=item.path("bytes").asLong() || !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(data).equals(item.path("sha256").asText()))
+        if(Files.size(data)!=item.path("bytes").asLong() || !SourceAcquisitionSupport.verifiedDigest(data,item).equals(item.path("sha256").asText()))
           throw new IllegalArgumentException("Prepared ABT2.2 geometry identity differs: "+id);
         builder.addGeoPackageSource("abt220_"+id,data,null);
         inputs.add(describe("abt220_"+id,data,manifest));
@@ -134,12 +134,39 @@ public final class RbtSources {
     var state=new ObjectMapper().readTree(manifest.toFile());
     boolean legacy="gdal-linearized-disdi-v1".equals(state.path("kind").asText());
     boolean raw="gdal-raw-linearized-disdi-v2".equals(state.path("kind").asText());
-    if(!"complete".equals(state.path("status").asText()) || !(legacy||raw) ||
-      state.path("bytes").asLong()!=Files.size(data) || !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(data).equals(state.path("sha256").asText()) ||
+    boolean current="gdal-raw-linearized-disdi-v3".equals(state.path("kind").asText());
+    if(!"complete".equals(state.path("status").asText()) || !(legacy||raw||current) ||
+      state.path("bytes").asLong()!=Files.size(data) || !SourceAcquisitionSupport.verifiedDigest(data,state).equals(state.path("sha256").asText()) ||
       legacy&&!"1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d".equals(state.path("sourceSha256").asText()) || state.path("arcStepDegrees").asDouble()!=4)
       throw new IllegalArgumentException("Versioned DISDI adapter identity/linearization receipt differs");
     var layers=new java.util.HashMap<String,Long>();
     for(var layer:state.path("layers"))if(layers.put(layer.path("layer").asText(),layer.path("features").asLong())!=null)throw new IllegalArgumentException("Duplicate DISDI layer receipt");
+    if(current) {
+      if(!layers.keySet().equals(Set.of("MirtaLocations","MirtaLocations_A")))throw new IllegalArgumentException("DISDI adapter layer inventory differs");
+      var json=new ObjectMapper();
+      Path config=Path.of("config/disdi-source-preparation.json");var policy=json.readTree(config.toFile());
+      Path source=Path.of(policy.path("sourceManifest").asText("test-data/prepared/auxiliary/disdi/prepared.json"));
+      var prepared=json.readTree(source.toFile());
+      var signature=state.path("signature");
+      var selected=new java.util.HashSet<String>();
+      for(var value:signature.path("selected"))if(!selected.add(value.asText()))throw new IllegalArgumentException("Duplicate DISDI selected layer");
+      if(!signature.isObject()||!SourceAcquisitionSupport.fingerprint(signature).equals(state.path("signatureSha256").asText())||
+        !signature.path("sourceManifestSha256").equals(state.path("sourceManifestSha256"))||
+        !signature.path("configurationSha256").equals(state.path("configurationSha256"))||
+        signature.path("arcStepDegrees").asDouble()!=4||!signature.path("geometryPolicy").asText().equals("CONVERT_TO_LINEAR")||
+        !signature.path("targetCrs").asText().equals("EPSG:4326")||!selected.equals(layers.keySet()))throw new IllegalArgumentException("DISDI preparation signature differs");
+      if(!prepared.path("status").asText().equals("complete")||!prepared.path("rawSha256").asText().equals(state.path("sourceSha256").asText())||
+        !SourceAcquisitionSupport.fingerprint(prepared.path("members")).equals(state.path("rawInventorySha256").asText())||
+        prepared.path("members").size()!=state.path("rawMembers").asInt()||
+        !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(config).equals(state.path("configurationSha256").asText())||
+        !org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(source).equals(state.path("sourceManifestSha256").asText()))throw new IllegalArgumentException("DISDI source receipt/inventory differs");
+      for(var layer:state.path("layers")) {
+        if(layer.path("features").asLong(-1)<0||layer.path("sourceFeatures").asLong(-2)!=layer.path("features").asLong()||
+          !layer.path("fidPolicy").asText().equals("preserve-source-fids")||!layer.path("crs").asText().equals("EPSG:4326")||
+          !layer.path("inputFields").isArray()||!layer.path("inputFields").equals(layer.path("outputFields")))throw new IllegalArgumentException("DISDI input/output conservation differs");
+      }
+      return data;
+    }
     if(!layers.equals(Map.of("MirtaLocations",831L,"MirtaLocations_A",825L)))throw new IllegalArgumentException("Versioned DISDI adapter has incomplete source coverage");
     if(raw) {
       Path config=Path.of("config/disdi-source-preparation.json");var lock=new ObjectMapper().readTree(config.toFile());

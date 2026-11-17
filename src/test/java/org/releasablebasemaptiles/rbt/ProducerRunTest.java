@@ -1,0 +1,51 @@
+package org.releasablebasemaptiles.rbt;
+
+import static org.junit.jupiter.api.Assertions.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class ProducerRunTest {
+  @TempDir Path temporary;
+  private static final ObjectMapper JSON=new ObjectMapper();
+
+  @Test void tinyInputsResumeAcrossFreshJvmInvocationsAndRejectChangedSources() throws Exception {
+    Assumptions.assumeTrue(System.getProperty("os.name").startsWith("Windows"));
+    Path root=temporary.toRealPath(),context=Files.createDirectory(root.resolve("context"));
+    Path archive=root.resolve("source.zip");
+    try(var output=new ZipOutputStream(Files.newOutputStream(archive))){output.putNextEntry(new ZipEntry("fixture.csv"));output.write("id,name\n1,test\n".getBytes());output.closeEntry();}
+    Path catalog=root.resolve("catalog.json");
+    var source=JSON.createObjectNode();source.putArray("entries").addObject().put("id","fixture").put("path","auxiliary/fixture.zip")
+      .put("format","csv").put("zipped",true).put("localSource",archive.toString());
+    Files.writeString(catalog,JSON.writeValueAsString(source));
+    Path request=root.resolve("acquisition.json"),result=root.resolve("acquisition-result.json");
+    Files.writeString(request,JSON.writeValueAsString(Map.of("catalog",catalog.toString(),"store",root.resolve("store").toString(),
+      "cohort",root.resolve("cohort").toString(),"offline",true,"maxAgeSeconds",0)));
+    var plan=JSON.createObjectNode().put("schema","bst.java-producer-run/v1").put("context",context.toString()).put("work",root.resolve("run").toString()).put("memoryMiB",1024);
+    var step=plan.putArray("steps").addObject().put("id","acquire").put("command","acquire").put("heapMiB",256).put("threads",2);
+    step.putArray("arguments").add("static").add("--request").add(request.toString()).add("--result").add(result.toString());
+    step.putArray("inputs").add(catalog.toString()).add(archive.toString()).add(request.toString());
+    step.putArray("outputs").add(result.toString()).add(root.resolve("cohort/static-sources.json").toString());
+    Path file=root.resolve("plan.json");Files.writeString(file,JSON.writeValueAsString(plan));
+    assertEquals(0,invoke(file,root.resolve("first.log")));
+    byte[] accepted=Files.readAllBytes(root.resolve("run/steps/acquire/accepted.json"));
+    assertEquals(0,invoke(file,root.resolve("second.log")));
+    assertTrue(Files.readString(root.resolve("second.log")).contains("REUSE acquire"));
+    assertArrayEquals(accepted,Files.readAllBytes(root.resolve("run/steps/acquire/accepted.json")));
+    Files.writeString(archive,"changed input");
+    assertNotEquals(0,invoke(file,root.resolve("changed.log")));
+    assertEquals("failed",JSON.readTree(root.resolve("run/result.json").toFile()).path("status").asText());
+  }
+
+  private int invoke(Path plan,Path log) throws Exception {
+    var command=List.of(Path.of(System.getProperty("java.home"),"bin/java.exe").toString(),"-Xmx256m","-XX:ActiveProcessorCount=2","--enable-native-access=ALL-UNNAMED",
+      "-cp",System.getProperty("java.class.path"),RbtCli.class.getName(),"run","--request",plan.toString());
+    Process child=new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+    try{assertTrue(child.waitFor(60,TimeUnit.SECONDS),"Tiny fixture exceeded its qualification deadline");return child.exitValue();}
+    finally{if(child.isAlive()){child.destroyForcibly();child.waitFor();}}
+  }
+}

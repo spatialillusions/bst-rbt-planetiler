@@ -34,7 +34,8 @@ public final class RbtMain {
     int nativeWorkers=args.getInteger("geometry_native_workers","Process-wide native union/repair workers, each capped at 2 GiB",2);
     if(nativeWorkers<1||nativeWorkers>8)throw new IllegalArgumentException("Native geometry workers must be 1..8");
     System.setProperty("rbt.geometry_native_workers",Integer.toString(nativeWorkers));
-    System.setProperty("rbt.geometry_mixed_helper_sha256",sha256(Path.of("scripts/geometry-kernel-worker.py")));
+    boolean javaWorkers = org.releasablebasemaptiles.rbt.geometry.JavaWorkerRuntime.enabled();
+    if (!javaWorkers) System.setProperty("rbt.geometry_mixed_helper_sha256",sha256(Path.of("scripts/geometry-kernel-worker.py")));
     System.setProperty("rbt.geometry_native_vertices",Integer.toString(nativeVertexBudget(args)));
     String nodeCoordinates = args.getString("node_coordinates","OSM node coordinate storage: imposm or planetiler","imposm");
     if (!java.util.List.of("imposm","planetiler").contains(nodeCoordinates)) throw new IllegalArgumentException("Unknown OSM coordinate mode: " + nodeCoordinates);
@@ -69,7 +70,7 @@ public final class RbtMain {
     String militaryCleaner=args.getString("military_cleaner","Military cleanup: jts or opt-in pinned original wagyu","jts");
     if(!Set.of("jts","wagyu").contains(militaryCleaner)||militaryCleaner.equals("wagyu")&&!tinyPolygons.equals("military"))throw new IllegalArgumentException("Wagyu cleanup requires --tiny-polygon-reduction=military");
     System.setProperty("rbt.military_cleaner",militaryCleaner);
-    if(militaryCleaner.equals("wagyu"))System.setProperty("rbt.geometry_wagyu_helper_sha256",sha256(Path.of("scripts/geometry-kernel-wagyu-worker.py")));
+    if(!javaWorkers && militaryCleaner.equals("wagyu"))System.setProperty("rbt.geometry_wagyu_helper_sha256",sha256(Path.of("scripts/geometry-kernel-wagyu-worker.py")));
     else System.clearProperty("rbt.geometry_wagyu_helper_sha256");
     org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.reset();
     String landcoverSimplifier=args.getString("landcover_simplifier","Land-cover VW implementation: jts, heap or experimental postgis","jts");
@@ -81,7 +82,7 @@ public final class RbtMain {
     System.setProperty("rbt.geometry_python",args.getString("geometry_python","Pinned GDAL Python interpreter for optional GEOS repair",org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython()));
     System.setProperty("rbt.geometry_repair_directory",args.getString("geometry_repair_directory","Generated optional native-repair evidence directory","test-output/geometry-repairs"));
     org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.reset();
-    if(nativeRepair){
+    if(nativeRepair && !javaWorkers){
       if(!Files.isRegularFile(Path.of(System.getProperty("rbt.geometry_python"))))throw new IllegalArgumentException("Initialize the pinned GIS environment before native polygon repair");
       System.setProperty("rbt.native_repair_helper_sha256",sha256(Path.of("scripts/repair-coalesced.py")));
     }else System.clearProperty("rbt.native_repair_helper_sha256");
@@ -143,7 +144,7 @@ public final class RbtMain {
     boolean landcoverCellPartition=args.getBoolean("landcover_cell_partition","Enable experimental envelope partition of oversized land-cover cells; geometry acceptance pending",false);
     String landcoverUnion=args.getString("landcover_union","Land-cover whole-group union kernel: jts or experimental geos","jts");
     if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
-    if (landcoverUnion.equals("geos") || landcoverSimplifier.equals("postgis") || militaryCleaner.equals("wagyu")) {
+    if (!javaWorkers && (landcoverUnion.equals("geos") || landcoverSimplifier.equals("postgis") || militaryCleaner.equals("wagyu"))) {
       System.setProperty("rbt.landcover_union_helper_sha256",sha256(Path.of("scripts/landcover-union-worker.py")));
       System.setProperty("rbt.landcover_memory_helper_sha256",sha256(Path.of("scripts/lib/native_memory.py")));
     } else { System.clearProperty("rbt.landcover_union_helper_sha256"); System.clearProperty("rbt.landcover_memory_helper_sha256"); }
@@ -230,8 +231,9 @@ public final class RbtMain {
     manifest.put("militaryLabels",militaryLabels);
     manifest.put("militaryGrid",militaryGrid);
     if(militaryCleaner.equals("wagyu")) {
-      manifest.put("wagyuKernelLock",new ObjectMapper().readTree(Path.of("config/wagyu-kernel.json").toFile()));
-      manifest.put("wagyuKernelLockSha256",sha256(Path.of("config/wagyu-kernel.json")));
+      Path wagyuLock=Path.of(System.getProperty("rbt.wagyu_config","config/wagyu-kernel.json"));
+      manifest.put("wagyuKernelLock",new ObjectMapper().readTree(wagyuLock.toFile()));
+      manifest.put("wagyuKernelLockSha256",sha256(wagyuLock));
     }
     manifest.put("landcoverSimplifier",landcoverSimplifier);
     manifest.put("landcoverSourceRepair",org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.diagnostics());
@@ -256,7 +258,13 @@ public final class RbtMain {
     manifest.put("partialSourceGeometryPolicy",sourceGeometryPolicy.equals("repair")?
       "Preserve reference-qualified Imposm geometry with complete source-reference checks and a conserved typed outcome journal; no per-input relation-ID reviews. Reference and full archive qualification remain required.":
       "Strict mode rejects unclassified partial geometry without input-hash or feature-ID waivers.");
-    manifest.put("deferredGeometry", profile.deferredDiagnostics());
+    var deferred=new ObjectMapper().valueToTree(profile.deferredDiagnostics());
+    var nativeUnion=deferred.path("landcover").path("nativeUnion");
+    if(nativeUnion.path("mode").asText().equals("shared-native-pool")) {
+      ((com.fasterxml.jackson.databind.node.ObjectNode)nativeUnion).set("pool",
+        new ObjectMapper().valueToTree(org.releasablebasemaptiles.rbt.geometry.NativeGeometryWorkers.diagnostics()));
+    }
+    manifest.put("deferredGeometry", deferred);
     manifest.put("sourceExceptionPolicy", "generic-geometry-no-id-review/v2");
     manifest.put("geometryDiagnostics", new java.util.TreeMap<>(planetiler.stats().dataErrors()));
     manifest.put("javaVersion", System.getProperty("java.version")); manifest.put("maximumHeapBytes", Runtime.getRuntime().maxMemory());

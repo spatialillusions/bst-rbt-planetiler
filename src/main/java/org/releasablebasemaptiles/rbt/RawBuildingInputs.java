@@ -40,10 +40,9 @@ public final class RawBuildingInputs {
     var frozen=json.readTree(catalog.toFile());
     if(!frozen.path("overtureRelease").asText().equals(state.path("overtureRelease").asText()))throw new IllegalArgumentException("Raw Overture release differs from catalog");
     var entries=new LinkedHashMap<String,com.fasterxml.jackson.databind.JsonNode>();
-    for(var entry:frozen.path("entries"))if(entry.path("format").asText().equals("geoparquet"))entries.put(entry.path("id").asText(),entry);
+    for(var entry:frozen.path("entries"))if(entry.path("format").asText().equals("geoparquet") && entry.path("product").asText("buildings/building").equals("buildings/building"))entries.put(entry.path("id").asText(),entry);
     var paths=new ArrayList<Path>();var files=new ArrayList<Map<String,Object>>();var ids=new java.util.HashSet<String>();long total=0;
-    Path dataRoot=root.resolve("test-data").toRealPath();
-    Path overtureRoot=dataRoot.resolve("overture").toRealPath();
+    Path overtureRoot=state.hasNonNull("store") ? Path.of(state.path("store").asText()).toRealPath() : root.resolve("test-data/overture").toRealPath();
     for(var file:state.path("files")) {
       String id=file.path("id").asText();var entry=entries.get(id);
       if(entry==null || !ids.add(id))throw new IllegalArgumentException("Unknown/duplicate raw Overture catalog member: "+id);
@@ -51,7 +50,7 @@ public final class RawBuildingInputs {
       if(relative.isAbsolute()||!relative.startsWith("overture")||
           java.util.stream.StreamSupport.stream(relative.spliterator(),false).anyMatch(part->part.toString().equals("..")))
         throw new IllegalArgumentException("Raw Overture catalog path escapes its shared root: "+id);
-      Path expected=dataRoot.resolve(relative).toRealPath();
+      Path expected=overtureRoot.resolve(relative.subpath(1,relative.getNameCount())).toRealPath();
       Path path=Path.of(file.path("path").asText()).toRealPath();
       if(!path.startsWith(overtureRoot)||!path.equals(expected))throw new IllegalArgumentException("Raw Overture member path differs from catalog: "+id);
       if(!file.path("sha256").asText().matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Raw Overture member needs verified SHA: "+id);

@@ -35,6 +35,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   }
   private final String operation;
   private final boolean wagyu;
+  private final boolean javaWorker = JavaWorkerRuntime.enabled();
   private final Map<Path,String> wagyuPins=new LinkedHashMap<>();
   private final BufferedWriter calls;
   private final DataInputStream input;
@@ -53,7 +54,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     this.operation=operation;
     wagyu=operation.equals("mixed")&&"wagyu".equals(System.getProperty("rbt.military_cleaner","jts"));
     helper=Path.of(operation.equals("mixed")?(wagyu?"scripts/geometry-kernel-wagyu-worker.py":"scripts/geometry-kernel-worker.py"):"scripts/landcover-union-worker.py").toAbsolutePath();
-    if(wagyu) {
+    if(wagyu && !javaWorker) {
       Path config=Path.of("config/wagyu-kernel.json");
       var lock=json.readTree(config.toFile());
       Path library=Path.of(lock.path("library").asText());
@@ -68,13 +69,17 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     Files.createDirectories(root);
     if (!root.toRealPath().startsWith(generated.toRealPath())) throw new IOException("Native union evidence escapes generated output");
     directory = Files.createDirectory(root.resolve(UUID.randomUUID().toString()));
-    helperSha = NativePolygonRepair.sha(helper); memoryHelperSha = NativePolygonRepair.sha(memoryHelper);
-    originalHelperSha=NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py"));
+    helperSha = javaWorker ? JavaWorkerRuntime.codeSha() : NativePolygonRepair.sha(helper);
+    memoryHelperSha = javaWorker ? helperSha : NativePolygonRepair.sha(memoryHelper);
+    originalHelperSha = javaWorker ? helperSha : NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py"));
     verifyHelpers();
     calls = Files.newBufferedWriter(directory.resolve("calls.jsonl"),StandardOpenOption.CREATE_NEW);
     try {
-      process = new ProcessBuilder(NativePolygonRepair.defaultPython(),helper.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--operation",operation,"--receipt",directory.resolve("worker.json").toString())
-        .redirectError(directory.resolve("stderr.log").toFile()).start();
+      var command = javaWorker ? JavaWorkerRuntime.command("--maximum-vertices", Integer.toString(maximumVertices),
+          "--operation", operation, "--receipt", directory.resolve("worker.json").toString(), "--wagyu", Boolean.toString(wagyu))
+        : List.of(NativePolygonRepair.defaultPython(),helper.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--operation",operation,"--receipt",directory.resolve("worker.json").toString());
+      process = JavaWorkerRuntime.start(new ProcessBuilder(command)
+        .redirectError(directory.resolve("stderr.log").toFile()));
     } catch (IOException error) { calls.close(); io.shutdownNow(); throw error; }
     input = new DataInputStream(new BufferedInputStream(process.getInputStream()));
     output = new DataOutputStream(new BufferedOutputStream(process.getOutputStream()));
@@ -82,8 +87,9 @@ public final class NativeLandcoverUnion implements AutoCloseable {
       Map<String,Object> greeting = exchange(() -> readJsonFrame(),600);
       if(!operation.equals(greeting.get("operation")))throw new IOException("Native land-cover operation differs from request");
       if (!Objects.equals(greeting.get("formatVersion"),operation.equals("mixed")?2:1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || ((Number)greeting.get("processMemoryLimitBytes")).longValue()!=2L*1024*1024*1024) throw new IOException("Unexpected native union greeting");
-      if(operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(greeting.get("originalHelperSha256")))throw new IOException("Original GEOS operation helper differs");
-      if(wagyu&&(!Objects.equals(greeting.get("wagyuConfigSha256"),wagyuPins.get(Path.of("config/wagyu-kernel.json")))||
+      if(javaWorker && (!"java-ffm/v1".equals(greeting.get("workerBackend")) || !helperSha.equals(greeting.get("workerCodeSha256")))) throw new IOException("Java native worker code differs");
+      if(!javaWorker && operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(greeting.get("originalHelperSha256")))throw new IOException("Original GEOS operation helper differs");
+      if(!javaWorker && wagyu&&(!Objects.equals(greeting.get("wagyuConfigSha256"),wagyuPins.get(Path.of("config/wagyu-kernel.json")))||
         !Objects.equals(greeting.get("mixedHelperSha256"),wagyuPins.get(Path.of("scripts/geometry-kernel-worker.py")))||
         !Objects.equals(greeting.get("wagyuLibrarySha256"),json.readTree(Path.of("config/wagyu-kernel.json").toFile()).path("binarySha256").asText())||
         !List.of("union","make-valid","wagyu-clean").equals(greeting.get("operations"))))throw new IOException("Unexpected Wagyu native capability or identity");
@@ -171,6 +177,10 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     catch (TimeoutException | InterruptedException error) { process.destroyForcibly(); future.cancel(true); throw error; }
   }
   private void verifyHelpers() throws IOException {
+    if (javaWorker) {
+      if (!helperSha.equals(JavaWorkerRuntime.codeSha())) throw new IOException("Java native worker code changed");
+      return;
+    }
     String key=operation.equals("mixed")?(wagyu?"rbt.geometry_wagyu_helper_sha256":"rbt.geometry_mixed_helper_sha256"):"rbt.landcover_union_helper_sha256";
     if (!NativePolygonRepair.sha(helper).equals(System.getProperty(key,helperSha)) || !NativePolygonRepair.sha(memoryHelper).equals(System.getProperty("rbt.landcover_memory_helper_sha256",memoryHelperSha))) throw new IOException("Native land-cover helper changed since startup");
     if(operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(System.getProperty("rbt.landcover_union_helper_sha256",originalHelperSha)))throw new IOException("Original GEOS helper changed");

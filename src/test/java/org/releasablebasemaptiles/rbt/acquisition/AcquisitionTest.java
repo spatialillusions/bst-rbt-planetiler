@@ -24,6 +24,7 @@ import org.releasablebasemaptiles.rbt.PrepareNgaSnapshot;
 
 class AcquisitionTest {
   @TempDir Path root;
+  @org.junit.jupiter.api.BeforeEach void canonicalRoot() throws Exception { root=root.toRealPath(); }
 
   ObjectNode policy(long budget) {
     return object().put("allowDownloads", true).put("maximumDownloadBytes", budget).put("maximumObjectBytes", 1024 * 1024)
@@ -322,9 +323,14 @@ class AcquisitionTest {
       assertTrue(result.path("files").get(0).path("path").asText().endsWith("first.parquet")); assertTrue(result.path("files").get(1).path("path").asText().endsWith("second.parquet")); assertEquals(2L * payload.length, result.path("downloadedBytes").asLong());
       int before = gets.get(); request.put("offline", true).put("receipt", root.resolve("offline.json").toString()); assertEquals(0, syncLocal(request, server.url()).path("downloadedBytes").asLong()); assertEquals(before, gets.get());
       request.put("offline", false).put("store", root.resolve("failed-store").toString()).put("receipt", root.resolve("failed.json").toString()); failFirst.set(true); arrivals.set(new java.util.concurrent.CountDownLatch(2));
-      assertThrows(Exception.class, () -> syncLocal(request, server.url())); assertEquals("failed", read(root.resolve("failed.json")).path("status").asText());
+      assertThrows(Exception.class, () -> syncLocal(request, server.url()));
+      assertFalse(Files.exists(root.resolve("failed.json")));
+      try(var history=Files.list(root)) {
+        Path failure=history.filter(path->path.getFileName().toString().startsWith("failed.json.failed-")).findFirst().orElseThrow();
+        assertEquals("failed",read(failure).path("status").asText());
+      }
       assertTrue(Files.isRegularFile(root.resolve("failed-store/2026-11-17.0/products/buildings/building/second.parquet.source.json")));
-      failFirst.set(false); before = gets.get(); request.put("receipt", root.resolve("resumed.json").toString()); result = syncLocal(request, server.url()); assertEquals(1, gets.get() - before); assertEquals(payload.length, result.path("downloadedBytes").asLong()); assertEquals(2, result.path("files").size());
+      failFirst.set(false); before = gets.get(); result = syncLocal(request, server.url()); assertEquals(1, gets.get() - before); assertEquals(payload.length, result.path("downloadedBytes").asLong()); assertEquals(2, result.path("files").size());
     }
   }
 

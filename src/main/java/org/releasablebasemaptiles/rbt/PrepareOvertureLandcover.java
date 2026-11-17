@@ -111,6 +111,7 @@ public final class PrepareOvertureLandcover {
             item.putArray("identity").add(row.stamp().inode()).add(row.stamp().size()).add(row.stamp().modifiedNanos());
           }
           Files.move(staging, output);
+          state.set("fileIdentity",JSON.valueToTree(SourceAcquisitionSupport.identity(output)));
           publish(Path.of(output + ".source.json"), state);
           PrepareHydrographic.deleteScratch(scratch);
           Files.delete(partial);
