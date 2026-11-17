@@ -119,6 +119,7 @@ def prepare(request):
         outputs.append(dict(layer=layer, path=str(final), bytes=final.stat().st_size, sha256=sha(final), rows=count))
     workers = request.get('workers', 1)
     in_flight = request.get('max_in_flight_bytes', workers * 2 * 1024**3)
+    commit_interval = request.get('component_commit_interval', 128)
     def progress(event):
         print('ABT builtup '+json.dumps(event, sort_keys=True), flush=True)
     source_binding = bindings(ingest_pin(paths['overture_extract']),ingest_pin(paths['overture_extract_receipt']))
@@ -133,7 +134,8 @@ def prepare(request):
                    producer,maximum,closed_evidence=([recovery] if recovery else []))
     emit('builtup_polygon', geometry.builtup(read_rows(paths['overture_extract']), root/'urban-components.sqlite', maximum,
          workers=workers, max_in_flight_bytes=in_flight, progress=progress,
-         ingest_receipt=recovery['path'] if recovery else None,source_binding=source_binding,ingest_checkpoint=ingest_ready),
+         ingest_receipt=recovery['path'] if recovery else None,source_binding=source_binding,ingest_checkpoint=ingest_ready,
+         component_commit_interval=commit_interval),
          [('class',ogr.OFTString),('subclass',ogr.OFTString),('area',ogr.OFTReal)])
     urban = geometry.DiskIndex(root/'urban-mask.sqlite'); cities = geometry.DiskIndex(root/'builtup-mask.sqlite')
     try:
@@ -158,7 +160,7 @@ def prepare(request):
         pin(item)
     state = dict(schema='bst.abt220.prepared/v1', status='complete', upstream_commit=geometry.UPSTREAM,
                  inputs=pins, outputs=outputs, parameters=dict(max_component_vertices=maximum, partitioning='global-connected-components',
-                     workers=workers, max_in_flight_bytes=in_flight),
+                     workers=workers, max_in_flight_bytes=in_flight, component_commit_interval=commit_interval),
                  implementation_sha256=sha(Path(geometry.__file__)), adapter_sha256=sha(__file__),
                  runtime=dict(gdal=gdal.VersionInfo('RELEASE_NAME'), shapely=shapely.__version__, geos=shapely.geos_version_string),
                  wall_seconds=time.monotonic()-start,
@@ -221,6 +223,8 @@ if __name__ == '__main__':
                         help='Frozen geometry_native_workers selected by the hardware policy')
     parser.add_argument('--max-in-flight-bytes',type=int,
                         help='Geometry scheduling budget, default 2 GiB per admitted worker')
+    parser.add_argument('--component-commit-interval',type=int,default=None,
+                        help='SQLite component commit batch size, default 128; use 1 for comparison')
     args=parser.parse_args()
     if args.attest_ingest_request:
         print(json.dumps(attest_ingest(json.loads(Path(args.attest_ingest_request).read_text(encoding='utf-8-sig'))),indent=2))
@@ -232,4 +236,5 @@ if __name__ == '__main__':
     else:parser.error('Use --request or both --context and --extract')
     if args.ingest_receipt:request['ingest_receipt']=ingest_pin(args.ingest_receipt)
     if args.output:request['output']=str(Path(args.output).resolve())
+    if args.component_commit_interval is not None:request['component_commit_interval']=args.component_commit_interval
     print(json.dumps(prepare(request),indent=2))

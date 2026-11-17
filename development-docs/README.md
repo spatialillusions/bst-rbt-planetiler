@@ -15,3 +15,4 @@ Historical source and chronological qualification records are archived outside t
 - [Matched inputs and WSL ABT execution](wsl-abt-comparison.md)
 
 - [Source curation and JVM migration review](source-curation-and-jvm-review.md)
+- [Spatial preparation optimizations and staged Java migration](spatial-performance-and-java-plan.md)
