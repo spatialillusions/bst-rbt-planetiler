@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -18,6 +19,29 @@ spec=importlib.util.spec_from_file_location('rbt_dam_base',ROOT/'scripts/prepare
 base=importlib.util.module_from_spec(spec);spec.loader.exec_module(base)
 common=base.common
 read=common.read;write=common.write;sha=common.sha;now=common.now
+
+
+def parent_source_digest(source):
+    """Reuse a fully parsed planet receipt only for its unchanged physical file."""
+    initial=source.stat()
+    manifest=Path(str(source)+'.source.json')
+    parent=read(manifest) if manifest.exists() else None
+    if parent and parent.get('status')=='verified-planet-source':
+        identity=dict(device=initial.st_dev,inode=initial.st_ino,size=initial.st_size,mtime_ns=initial.st_mtime_ns)
+        if (parent.get('validation',{}).get('full_parse') is not True
+            or parent.get('source_stamp')!=identity or parent.get('size')!=initial.st_size
+            or Path(parent.get('path','')).resolve()!=source
+            or not re.fullmatch('[0-9a-f]{64}',parent.get('sha256',''))):
+            raise ValueError('Parent source provenance does not match')
+        digest=parent['sha256']
+    else:
+        digest=sha(source)
+        if parent and (parent.get('status')!='complete' or parent.get('sha256')!=digest or parent.get('bytes')!=initial.st_size):
+            raise ValueError('Parent source provenance does not match')
+    final=source.stat()
+    if (final.st_dev,final.st_ino,final.st_size,final.st_mtime_ns)!=(initial.st_dev,initial.st_ino,initial.st_size,initial.st_mtime_ns):
+        raise RuntimeError('Parent source changed during verification')
+    return initial,digest,manifest
 
 def verify_member_reports(area,river,digest):
     if any(report.get('status')!='complete' or report.get('inputSha256')!=digest or report.get('missingRequiredWayMembers')!=0 for report in [area,river]) or area.get('missingIgnoredWayMembers')!=0:
@@ -44,12 +68,7 @@ def main():
         if native.exists():
             old=read(native)
             if old.get('status')=='running' and common.alive(old['pid']):raise RuntimeError('Recorded target-preparation worker is still alive')
-        initial=source.stat();source_digest=sha(source)
-        if source.stat().st_size!=initial.st_size or source.stat().st_mtime_ns!=initial.st_mtime_ns:raise RuntimeError('Parent source changed while hashing')
-        source_manifest=Path(str(source)+'.source.json')
-        if source_manifest.exists():
-            parent=read(source_manifest)
-            if parent.get('status')!='complete' or parent.get('sha256')!=source_digest or parent.get('bytes')!=initial.st_size:raise ValueError('Parent source provenance does not match')
+        initial,source_digest,source_manifest=parent_source_digest(source)
         pins=[Path(__file__),ROOT/'scripts/prepare-base-osm.py',ROOT/'scripts/prepare-global-places.py',ROOT/'scripts/check-osm-context.py',filters_path,ROOT/'config/osm-area-rules.json',ROOT/'config/osm-relation-member-rules.json',ROOT/'config/geo-environment-win-64.lock']
         if source_manifest.exists():pins.append(source_manifest)
         signature={'parentSourceSha256':source_digest,'parentBytes':initial.st_size,'parentMtimeNs':initial.st_mtime_ns,'pins':{str(p):sha(p) for p in pins},'filters':filters}
