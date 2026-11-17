@@ -4,6 +4,8 @@ This producer implements ABT 2.2.0 schema 2.1.0 with 63 vector layers. The quali
 
 ## Build and install
 
+Java entrypoints for NGA snapshots, administrative layers, hydrographic labels and Overture land-cover extraction are described in [Java source preparation](development-docs/java-source-preparation.md).
+
 Use installed Java 25, Python 3.13, Node 24 and Maven. Install the Python GIS dependencies through `scripts/Initialize-Geo.ps1`, then build with `scripts/Build.ps1`. The GIS setup writes the qualified native configuration and official matching geodesic header under `dist/native`.
 
 ```powershell
