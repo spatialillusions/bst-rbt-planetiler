@@ -14,6 +14,7 @@ from geographiclib.geodesic import Geodesic
 from shapely import make_valid, from_wkb, to_wkb, get_num_coordinates
 from shapely.geometry import Polygon, box
 from shapely.ops import transform, unary_union
+from lib.prepared_urban_ingest_v1 import recover
 
 UPSTREAM = '9f1f2a3e90176be19f5b8acc398a1123bb140654'
 RADIUS = 6378137.0
@@ -217,7 +218,8 @@ def _components(store, max_vertices, report):
 
 
 def builtup(rows, scratch, max_vertices=2_000_000, *, workers=1,
-            max_in_flight_bytes=None, progress=None, progress_seconds=30):
+            max_in_flight_bytes=None, progress=None, progress_seconds=30,
+            ingest_receipt=None, source_binding=None, ingest_checkpoint=None):
     """Single-writer global connectivity, ordered bounded geometry workers.
 
     Each admitted task reserves 256 bytes per allowed coordinate for geometry
@@ -252,17 +254,26 @@ def builtup(rows, scratch, max_vertices=2_000_000, *, workers=1,
                 yield _bounded_wkb(shape, max_vertices), max_vertices
             report('ingest', rows=total, eligible=eligible)
         report('ingest', force=True, rows=total, eligible=eligible)
-    store = DiskIndex(scratch)
+    if ingest_receipt is None:
+        store = DiskIndex(scratch)
+    else:
+        store = DiskIndex.__new__(DiskIndex)
+        store.db = recover(ingest_receipt,scratch,source_binding,max_vertices)
     executor = None
     try:
         if capacity > 1:
             executor = ProcessPoolExecutor(max_workers=capacity)
-        admitted = 0
-        for raw in _ordered_jobs(executor, _open_job, ingest_jobs(), capacity):
-            if raw is not None:
-                store.add(from_wkb(raw))
-                admitted += 1
-        store.db.commit()
+        if ingest_receipt is None:
+            admitted = 0
+            for raw in _ordered_jobs(executor, _open_job, ingest_jobs(), capacity):
+                if raw is not None:
+                    store.add(from_wkb(raw))
+                    admitted += 1
+            store.db.commit()
+        else:
+            admitted = store.db.execute('SELECT count(*) FROM features').fetchone()[0]
+        if ingest_checkpoint is not None:
+            ingest_checkpoint(store)
         report('ingest-complete', force=True, admitted=admitted, workers=capacity,
                reserved_geometry_bytes=capacity*reservation)
         completed = output_rows = 0

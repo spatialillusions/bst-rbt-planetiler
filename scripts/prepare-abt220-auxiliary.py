@@ -13,6 +13,8 @@ from osgeo import ogr, osr, gdal
 import shapely
 from shapely import from_wkb, to_wkb
 from lib import abt220_geometry as geometry
+from lib.prepared_urban_ingest_v1 import checkpoint, bindings, pin as ingest_pin, verify as verify_ingest_pin
+import sqlite3
 
 ogr.UseExceptions()
 gdal.UseExceptions()
@@ -119,8 +121,19 @@ def prepare(request):
     in_flight = request.get('max_in_flight_bytes', workers * 2 * 1024**3)
     def progress(event):
         print('ABT builtup '+json.dumps(event, sort_keys=True), flush=True)
+    source_binding = bindings(ingest_pin(paths['overture_extract']),ingest_pin(paths['overture_extract_receipt']))
+    recovery = request.get('ingest_receipt')
+    inherited = None
+    if recovery is not None:
+        verify_ingest_pin(recovery)
+        inherited = json.loads(Path(recovery['path']).read_text(encoding='utf-8-sig'))
+    def ingest_ready(store):
+        producer = inherited['producer_code'] if inherited else ingest_pin(geometry.__file__)
+        checkpoint(store.db,root/'urban-components.sqlite',root/'urban-ingest.json',source_binding,
+                   producer,maximum,closed_evidence=([recovery] if recovery else []))
     emit('builtup_polygon', geometry.builtup(read_rows(paths['overture_extract']), root/'urban-components.sqlite', maximum,
-         workers=workers, max_in_flight_bytes=in_flight, progress=progress),
+         workers=workers, max_in_flight_bytes=in_flight, progress=progress,
+         ingest_receipt=recovery['path'] if recovery else None,source_binding=source_binding,ingest_checkpoint=ingest_ready),
          [('class',ogr.OFTString),('subclass',ogr.OFTString),('area',ogr.OFTReal)])
     urban = geometry.DiskIndex(root/'urban-mask.sqlite'); cities = geometry.DiskIndex(root/'builtup-mask.sqlite')
     try:
@@ -149,12 +162,30 @@ def prepare(request):
                  implementation_sha256=sha(Path(geometry.__file__)), adapter_sha256=sha(__file__),
                  runtime=dict(gdal=gdal.VersionInfo('RELEASE_NAME'), shapely=shapely.__version__, geos=shapely.geos_version_string),
                  wall_seconds=time.monotonic()-start,
+                 urban_ingest=ingest_pin(root/'urban-ingest.json'),ingest_recovery=recovery,
                  qualification='Semantic fixture candidate; regional oracle/render and global resource admission required')
     temporary = root/'prepared.partial.json'
     with temporary.open('w',encoding='utf-8') as stream:
         json.dump(state,stream,indent=2); stream.flush(); os.fsync(stream.fileno())
     os.replace(temporary,root/'prepared.json')
     return state
+
+
+def attest_ingest(request):
+    if request.get('schema') != 'bst.abt220.ingest-attestation-request/v1':
+        raise ValueError('Versioned explicit ingest attestation request required')
+    verify_ingest_pin(request['store'])
+    maximum=request['max_component_vertices']
+    if type(maximum) is not int or not 1024 <= maximum <= 2_000_000:
+        raise ValueError('Explicit compatible component vertex admission required')
+    db=sqlite3.connect(Path(request['store']['path']).resolve(strict=True).as_uri()+'?mode=ro',uri=True)
+    try:
+        db.execute('PRAGMA query_only=ON')
+        db.execute('BEGIN')
+        return checkpoint(db,request['store']['path'],request['output'],request['source'],
+                          request['producer_code'],maximum,closed_evidence=request['closed_evidence'],legacy=True)
+    finally:
+        db.close()
 
 
 def request_from_context(context, extract, maximum, workers=1, max_in_flight_bytes=None):
@@ -182,15 +213,23 @@ def request_from_context(context, extract, maximum, workers=1, max_in_flight_byt
 
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(); parser.add_argument('--request')
+    parser.add_argument('--attest-ingest-request')
+    parser.add_argument('--ingest-receipt')
+    parser.add_argument('--output')
     parser.add_argument('--context');parser.add_argument('--extract');parser.add_argument('--max-component-vertices',type=int,default=2_000_000)
     parser.add_argument('--workers',type=int,choices=range(1,9),default=1,
                         help='Frozen geometry_native_workers selected by the hardware policy')
     parser.add_argument('--max-in-flight-bytes',type=int,
                         help='Geometry scheduling budget, default 2 GiB per admitted worker')
     args=parser.parse_args()
+    if args.attest_ingest_request:
+        print(json.dumps(attest_ingest(json.loads(Path(args.attest_ingest_request).read_text(encoding='utf-8-sig'))),indent=2))
+        raise SystemExit(0)
     if args.request:
         request=json.loads(Path(args.request).read_text(encoding='utf-8-sig'))
     elif args.context and args.extract:
         request=request_from_context(args.context,args.extract,args.max_component_vertices,args.workers,args.max_in_flight_bytes)
     else:parser.error('Use --request or both --context and --extract')
+    if args.ingest_receipt:request['ingest_receipt']=ingest_pin(args.ingest_receipt)
+    if args.output:request['output']=str(Path(args.output).resolve())
     print(json.dumps(prepare(request),indent=2))

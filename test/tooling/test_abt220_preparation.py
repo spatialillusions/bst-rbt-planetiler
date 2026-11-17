@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
 path=Path(__file__).resolve().parents[2]/'scripts/prepare-abt220-auxiliary.py'
@@ -40,6 +41,16 @@ class PreparationTest(unittest.TestCase):
             self.assertEqual({'builtup_polygon','landcover_small_polygon','bathymetry_polygon'},{r['layer'] for r in result['outputs']})
             self.assertTrue(all(r['rows']>0 for r in result['outputs']))
             self.assertTrue((root/'out/prepared.json').is_file())
+            request['output']=str(root/'recovered')
+            request['ingest_receipt']=aux.ingest_pin(root/'out/urban-ingest.json')
+            with patch.object(aux.geometry,'urban_open',side_effect=AssertionError('completed ingest repeated')):
+                recovered=aux.prepare(request)
+            self.assertEqual([r['rows'] for r in result['outputs']],[r['rows'] for r in recovered['outputs']])
+            original=list(aux.read_rows(root/'out/builtup_polygon.gpkg'))
+            resumed=list(aux.read_rows(root/'recovered/builtup_polygon.gpkg'))
+            self.assertEqual([aux.to_wkb(r.pop('geometry')) for r in original],
+                             [aux.to_wkb(r.pop('geometry')) for r in resumed])
+            self.assertEqual(original,resumed)
             receipt.write_text('{}');request['output']=str(root/'bad')
             with self.assertRaisesRegex(ValueError,'identity'):aux.prepare(request)
             self.assertFalse((root/'bad/prepared.json').exists())
