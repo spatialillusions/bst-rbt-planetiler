@@ -27,7 +27,7 @@ class OvertureJavaDifferentialTests(unittest.TestCase):
             request_file = Path(request['output']).with_suffix('.request.json')
             document(request_file, request)
             return subprocess.run(preparation_wrapper('OvertureLandcover') + ['-Request', str(request_file),
-                                  '-DuckdbJar', str(distribution / 'lib/duckdb_jdbc-1.5.6.0.jar')],
+                                  '-DuckdbJar', str(distribution / 'lib/duckdb_jdbc-1.5.6.0-classes.jar')],
                                   capture_output=True, text=True, encoding='utf-8')
         return subprocess.run([shutil.which('java'), '-Xmx512m', '-XX:ActiveProcessorCount=1', '--enable-native-access=ALL-UNNAMED',
                                '-cp', CLASSPATH + os.pathsep + os.environ['RBT_DUCKDB_JDBC_TEST_JAR'],

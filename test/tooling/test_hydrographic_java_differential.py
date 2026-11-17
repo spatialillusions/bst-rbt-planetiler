@@ -21,7 +21,7 @@ class HydrographicJavaDifferentialTests(unittest.TestCase):
             distribution = Path(os.environ['RBT_PREPARATION_DIST_TEST'])
             return subprocess.run(preparation_wrapper('Hydrographic') + ['-Context', str(context),
                                   '-SpatialExtension', str(extension), '-DuckdbJar',
-                                  str(distribution / 'lib/duckdb_jdbc-1.5.6.0.jar')],
+                                  str(distribution / 'lib/duckdb_jdbc-1.5.6.0-classes.jar')],
                                   capture_output=True, text=True, encoding='utf-8')
         return subprocess.run([shutil.which('java'), '-Xmx512m', '-XX:ActiveProcessorCount=1', '--enable-native-access=ALL-UNNAMED',
                                '-cp', CLASSPATH + os.pathsep + os.environ['RBT_DUCKDB_JDBC_TEST_JAR'],

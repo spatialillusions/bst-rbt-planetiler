@@ -18,7 +18,7 @@ if (-not (Test-Path -LiteralPath $producerDuckdbSource -PathType Leaf)) { throw 
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
 $producerLibraryDirectory = Join-Path $destination 'lib'
 New-Item -ItemType Directory -Path $producerLibraryDirectory -Force | Out-Null
-$producerDuckdbDestination = Join-Path $producerLibraryDirectory "duckdb_jdbc-$producerDuckdbVersion.jar"
+$producerDuckdbDestination = Join-Path $producerLibraryDirectory "duckdb_jdbc-$producerDuckdbVersion-classes.jar"
 Copy-Item -LiteralPath $producerDuckdbSource -Destination $producerDuckdbDestination -Force
 $producerNativeDirectory = Join-Path $destination 'native'
 New-Item -ItemType Directory -Path $producerNativeDirectory -Force | Out-Null
@@ -30,6 +30,13 @@ try {
     if (-not $producerDuckdbEntry) { throw 'Pinned JDBC artifact lacks its Windows native library.' }
     [IO.Compression.ZipFileExtensions]::ExtractToFile($producerDuckdbEntry, $producerDuckdbNative, $true)
 } finally { $producerDuckdbArchive.Dispose() }
+$producerDuckdbClasses = [IO.Compression.ZipFile]::Open($producerDuckdbDestination, [IO.Compression.ZipArchiveMode]::Update)
+try {
+    # The vendor loader always unpacks bundled natives before trying loadLibrary.
+    # Ship unchanged Java classes with the separately pinned native library.
+    $producerBundledNatives = @($producerDuckdbClasses.Entries | Where-Object FullName -Like 'libduckdb_java.so_*')
+    foreach ($producerBundledNative in $producerBundledNatives) { $producerBundledNative.Delete() }
+} finally { $producerDuckdbClasses.Dispose() }
 $artifactPath = Join-Path $destination 'planetiler-rbt.jar'
 Copy-Item -LiteralPath $source -Destination $artifactPath -Force
 $revision = $null
@@ -47,8 +54,10 @@ $producerBuildMetadata = @{
     source_revision = $revision
     source_has_uncommitted_changes = $dirty
     dependencies = @(@{
-        artifact = "lib/duckdb_jdbc-$producerDuckdbVersion.jar"
+        artifact = "lib/duckdb_jdbc-$producerDuckdbVersion-classes.jar"
         coordinates = "org.duckdb:duckdb_jdbc:$producerDuckdbVersion"
+        packaging = 'unchanged-classes-with-external-native-library'
+        upstream_sha256 = (Get-FileHash -LiteralPath $producerDuckdbSource -Algorithm SHA256).Hash.ToLowerInvariant()
         sha256 = (Get-FileHash -LiteralPath $producerDuckdbDestination -Algorithm SHA256).Hash.ToLowerInvariant()
         bytes = (Get-Item -LiteralPath $producerDuckdbDestination).Length
     }, @{

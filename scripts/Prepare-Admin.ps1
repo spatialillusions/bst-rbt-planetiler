@@ -15,7 +15,7 @@ if (-not $ProfileJar) { $ProfileJar = Join-Path $adminProducerRoot 'dist/planeti
 if (-not $SdkJar) { $SdkJar = Join-Path $adminProducerRoot '.tools/planetiler/planetiler-d88cf89.jar' }
 if (-not $DuckdbJar) {
     $adminPom = [xml](Get-Content -LiteralPath (Join-Path $adminProducerRoot 'pom.xml') -Raw)
-    $DuckdbJar = Join-Path $adminProducerRoot "dist/lib/duckdb_jdbc-$($adminPom.project.properties.'duckdb.version').jar"
+    $DuckdbJar = Join-Path $adminProducerRoot "dist/lib/duckdb_jdbc-$($adminPom.project.properties.'duckdb.version')-classes.jar"
 }
 if (-not $Java) {
     . "$PSScriptRoot/Resolve-SharedJava.ps1"
