@@ -83,6 +83,7 @@ public final class PrepareAdmin {
     if (Files.exists(manifest)) {
       ObjectNode previous = (ObjectNode) read(manifest);
       require(previous.path("status").asText().equals("complete") && signature.equals(previous.path("signature")), "Existing administrative output has different inputs");
+      validateCachedLayers(previous.path("outputs"), output);
       for (JsonNode item : previous.path("outputs")) {
         require(sha(Path.of(item.path("path").asText())).equals(item.path("sha256").asText()), "Administrative output changed");
       }
@@ -168,6 +169,18 @@ public final class PrepareAdmin {
       selected = selected.replace(original, "poly.projected_area");
     }
     return selected;
+  }
+
+  static void validateCachedLayers(JsonNode outputs, Path output) {
+    require(outputs.isArray() && outputs.size() == LAYERS.size(), "Administrative cache lacks its six layers");
+    for (int index = 0; index < LAYERS.size(); index++) {
+      JsonNode item = outputs.get(index);
+      String layer = LAYERS.get(index);
+      require(item.path("layer").asText().equals(layer)
+        && Path.of(item.path("path").asText()).equals(output.resolve(layer + ".parquet"))
+        && item.path("rows").isIntegralNumber() && item.path("rows").asLong() > 0,
+        "Administrative cache layer or output binding differs");
+    }
   }
 
   static List<String> policy(String sql) {

@@ -10,13 +10,19 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from test_nga_java_differential import CLASSPATH, ROOT, digest, document
+from test_nga_java_differential import CLASSPATH, ROOT, digest, document, preparation_wrapper
 
 
 @unittest.skipUnless(CLASSPATH and os.environ.get('RBT_DUCKDB_JDBC_TEST_JAR')
                      and os.environ.get('RBT_SPATIAL_EXTENSION_TEST'), 'Set the Java JDBC qualification paths')
 class HydrographicJavaDifferentialTests(unittest.TestCase):
     def invoke(self, context, extension):
+        if os.environ.get('RBT_PREPARATION_DIST_TEST'):
+            distribution = Path(os.environ['RBT_PREPARATION_DIST_TEST'])
+            return subprocess.run(preparation_wrapper('Hydrographic') + ['-Context', str(context),
+                                  '-SpatialExtension', str(extension), '-DuckdbJar',
+                                  str(distribution / 'lib/duckdb_jdbc-1.5.6.0.jar')],
+                                  capture_output=True, text=True, encoding='utf-8')
         return subprocess.run([shutil.which('java'), '-Xmx512m', '-XX:ActiveProcessorCount=1', '--enable-native-access=ALL-UNNAMED',
                                '-cp', CLASSPATH + os.pathsep + os.environ['RBT_DUCKDB_JDBC_TEST_JAR'],
                                'org.releasablebasemaptiles.rbt.PrepareHydrographic', '--context', str(context),

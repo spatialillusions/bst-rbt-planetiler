@@ -27,6 +27,13 @@ def document(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, allow_nan=False), encoding='utf-8')
 
 
+def preparation_wrapper(name):
+    distribution = Path(os.environ['RBT_PREPARATION_DIST_TEST'])
+    return [shutil.which('pwsh'), '-NoProfile', '-File', str(ROOT / 'scripts' / f'Prepare-{name}.ps1'),
+            '-ProfileJar', str(distribution / 'planetiler-rbt.jar'),
+            '-SdkJar', os.environ['RBT_SDK_TEST_JAR']]
+
+
 def snapshot(root, fields, attributes, page_size=3000):
     raw = root / 'raw'
     (raw / 'pages').mkdir(parents=True)
@@ -64,6 +71,11 @@ def snapshot(root, fields, attributes, page_size=3000):
 @unittest.skipUnless(CLASSPATH, 'Set RBT_JAVA_TEST_CLASSPATH after building the producer')
 class NgaJavaDifferentialTests(unittest.TestCase):
     def invoke(self, request):
+        if os.environ.get('RBT_PREPARATION_DIST_TEST'):
+            request_file = Path(request['output']).with_suffix('.request.json')
+            document(request_file, request)
+            return subprocess.run(preparation_wrapper('NgaSnapshot') + ['-Request', str(request_file)],
+                                  capture_output=True, text=True, encoding='utf-8')
         return subprocess.run([shutil.which('java'), '-Xmx512m', '-XX:ActiveProcessorCount=1', '-cp', CLASSPATH,
                                'org.releasablebasemaptiles.rbt.PrepareNgaSnapshot', '--request-json', json.dumps(request)],
                               capture_output=True, text=True, encoding='utf-8')

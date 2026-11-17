@@ -40,6 +40,7 @@ if (Test-Path -LiteralPath (Join-Path $producerRoot '.git')) {
     $dirty = [bool](& git -C $producerRoot status --porcelain --untracked-files=no)
 }
 $producerBuildMetadata = @{
+    source_preparation = 'bst.java-source-preparation/v1'
     artifact = 'planetiler-rbt.jar'
     sha256 = (Get-FileHash -LiteralPath $artifactPath -Algorithm SHA256).Hash.ToLowerInvariant()
     bytes = (Get-Item -LiteralPath $artifactPath).Length

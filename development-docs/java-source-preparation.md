@@ -15,7 +15,7 @@ The existing producer SDK JAR remains necessary on the classpath. The wrappers d
 ./scripts/Prepare-OvertureLandcover.ps1 -Request D:/geodata/Temp/producer/run/landcover-request.json
 ```
 
-Hydrographic conversion accepts optional `-Region west,south,east,north`. Administrative and hydrographic commands accept `-OutputDirectory` under the context's prepared-data or owned generated root. They consume the existing prepared-source manifests and vendored policy SQL. Defaults produce the established six administrative GeoParquet files and hydrographic label GeoParquet.
+Hydrographic conversion accepts optional `-Region ID` to select a previously prepared regional NGA snapshot. Administrative and hydrographic commands accept `-OutputDirectory` under the context's prepared-data or owned generated root. They consume the existing prepared-source manifests and vendored policy SQL. Defaults produce the established six administrative GeoParquet files and hydrographic label GeoParquet.
 
 NGA uses the existing `bst.nga-fresh-snapshot/v1` request. Its result uses the explicitly versioned `bst.nga-fresh-snapshot-result/v2` identity contract. Java file identities and Python source-stamp identities require different receipt handling. Preserve the request's independent raw snapshot/configuration pins and budgets. The converter reports per-page progress, preserves failed partial outputs and publishes a ready receipt after output completion. TSV quoting, Unicode, empty values, booleans and Python-compatible floating-point spelling are qualified byte-for-byte.
 
@@ -39,7 +39,7 @@ Land-cover output must be fresh and outside the raw store. The command acquires 
 
 ## Qualification
 
-Thirteen focused JUnit tests passed, including all 128 retained official land-cover source identities with zero payload bytes rehashed. Eight differential tests passed across the four entrypoints. NGA coverage includes 9,000 retained rows from three source families and 10,000 floating-point cases. Administrative coverage includes all six outputs over bounded extracts from the eight actual source datasets. Hydrographic and land-cover fixtures compare all attributes and geometry WKB. Lock contention, changed inputs, failure publication, output reuse and legacy identity-cache recovery are exercised.
+Fourteen focused JUnit tests passed, including all 128 retained official land-cover source identities with zero payload bytes rehashed. Eight differential tests passed across the four entrypoints. NGA coverage includes 9,000 retained rows from three source families and 10,000 floating-point cases. Administrative coverage includes all six outputs over bounded extracts from the eight actual source datasets. Hydrographic and land-cover fixtures compare all attributes and geometry WKB. Lock contention, changed inputs, failure publication, output reuse and legacy identity-cache recovery are exercised.
 
 Administrative routine mode records the GDAL area operation and layer checks. The former diagnostic LSIB distance audit is omitted. It did not affect the export policy or row selection. Deep numerical diagnostics remain available through the retained qualification tooling. The Java implementation is currently qualified on Windows x64.
 

@@ -10,6 +10,18 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class PrepareAdminTest {
+  @Test void rejectsIncompleteOrRedirectedCachedLayers() {
+    var outputs = new com.fasterxml.jackson.databind.ObjectMapper().createArrayNode();
+    Path root = Path.of("prepared");
+    assertThrows(IllegalArgumentException.class, () -> PrepareAdmin.validateCachedLayers(outputs, root));
+    for (String layer : java.util.List.of("adm0_line", "adm0_label", "adm1_line", "adm1_label", "adm2_line", "adm2_label")) {
+      outputs.addObject().put("layer", layer).put("path", root.resolve(layer + ".parquet").toString()).put("rows", 1);
+    }
+    assertDoesNotThrow(() -> PrepareAdmin.validateCachedLayers(outputs, root));
+    ((com.fasterxml.jackson.databind.node.ObjectNode) outputs.get(0)).put("path", "other.parquet");
+    assertThrows(IllegalArgumentException.class, () -> PrepareAdmin.validateCachedLayers(outputs, root));
+  }
+
   @Test void preservesEveryPreviousAdaptedSelect() throws Exception {
     String sql = Files.readString(Path.of("vendor/rbt-schema/carto_sql/027_admin.sql")).replace("\r\n", "\n");
     var expected = Map.of(
