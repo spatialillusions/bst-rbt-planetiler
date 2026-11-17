@@ -235,11 +235,17 @@ public final class GdalVectorIo implements AutoCloseable {
 
   public void translate(Path source, String sourceLayer, Path output, String outputLayer, String geometryType,
       boolean update, boolean transform) throws Exception {
+    translate(source, sourceLayer, output, outputLayer, geometryType, update, transform, "GPKG");
+  }
+
+  void translate(Path source, String sourceLayer, Path output, String outputLayer, String geometryType,
+      boolean update, boolean transform, String format) throws Exception {
     require(update || !Files.exists(output), "Fresh vector translation output required");
     Files.createDirectories(output.toAbsolutePath().getParent());
     try (var arena = Arena.ofConfined()) {
       MemorySegment dataset = open(source, arena);
-      List<String> options = new ArrayList<>(List.of("-f", "GPKG", "-preserve_fid", "-nlt", geometryType, "-nln", outputLayer, "-lco", "SPATIAL_INDEX=YES"));
+      List<String> options = new ArrayList<>(List.of("-f", format, "-preserve_fid", "-nlt", geometryType, "-nln", outputLayer, "-lco",
+        format.equals("GPKG") ? "SPATIAL_INDEX=YES" : "ENCODING=UTF-8"));
       if (update) options.add("-update");
       if (transform) options.addAll(List.of("-t_srs", "EPSG:4326"));
       options.add(sourceLayer);
@@ -253,6 +259,26 @@ public final class GdalVectorIo implements AutoCloseable {
         require(translated.address() != 0 && error.get(JAVA_INT, 0) == 0, "GDAL VectorTranslate failed");
         require((int) call("GDALClose", JAVA_INT, POINTER, translated) == 0, "GDAL output close failed");
       } finally { call("GDALVectorTranslateOptionsFree", null, POINTER, configuration); call("OGR_DS_Destroy", null, POINTER, dataset); }
+    }
+  }
+
+  public long spatialIndex(Path source, boolean create) throws Exception {
+    try (var arena = Arena.ofConfined()) {
+      MemorySegment dataset = pointer("OGROpen", new MemoryLayout[]{ADDRESS, JAVA_INT, ADDRESS}, arena.allocateFrom(source.toString()), create ? 1 : 0, MemorySegment.NULL);
+      try {
+        MemorySegment selected = layer(dataset, null, arena);
+        String name = string((MemorySegment) call("OGR_L_GetName", ADDRESS, POINTER, selected));
+        require(name.matches("[A-Za-z0-9_]+"), "Explicit safe shapefile layer name required");
+        long count = (long) call("OGR_L_GetFeatureCount", JAVA_LONG, new MemoryLayout[]{ADDRESS, JAVA_INT}, selected, 1);
+        require(count > 0, "Nonempty shapefile required");
+        if (create) {
+          MemorySegment result = (MemorySegment) call("OGR_DS_ExecuteSQL", ADDRESS, new MemoryLayout[]{ADDRESS, ADDRESS, ADDRESS, ADDRESS},
+            dataset, arena.allocateFrom("CREATE SPATIAL INDEX ON " + name), MemorySegment.NULL, MemorySegment.NULL);
+          if (result.address() != 0) call("OGR_DS_ReleaseResultSet", null, new MemoryLayout[]{ADDRESS, ADDRESS}, dataset, result);
+          require((int) call("OGR_DS_SyncToDisk", JAVA_INT, POINTER, dataset) == 0, "Spatial-index flush failed");
+        } else require((int) call("OGR_L_TestCapability", JAVA_INT, new MemoryLayout[]{ADDRESS, ADDRESS}, selected, arena.allocateFrom("FastSpatialFilter")) != 0, "Spatial index is unusable");
+        return count;
+      } finally { call("OGR_DS_Destroy", null, POINTER, dataset); }
     }
   }
 

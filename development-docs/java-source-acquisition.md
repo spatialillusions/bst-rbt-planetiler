@@ -2,6 +2,8 @@
 
 The producer provides `org.releasablebasemaptiles.rbt.acquisition.AcquireSources` and its `run(command, request)` API. Its CLI accepts `static|nga|overture --request REQUEST.json --result RESULT.json`. Results and source cohorts use exclusive publication. Reuse the existing Java NGA, administration, hydrographic and land-cover converters after acquisition.
 
+Replace `/absolute/...` placeholders with platform-native absolute paths before invoking the commands.
+
 ## Shared policy
 
 Requests accept these settings.
@@ -25,9 +27,9 @@ Transfers use strong ETag identity, exact status/length/range checks, SHA256 rec
 
 ```json
 {
-  "catalog": "D:/geodata/Planetiler/inputs/source-catalogs/run/catalog.json",
-  "store": "D:/geodata/Planetiler/inputs",
-  "cohort": "D:/geodata/Temp/bst-rbt-planetiler/run/source-cohort",
+  "catalog": "/absolute/source-store/source-catalogs/run/catalog.json",
+  "store": "/absolute/source-store",
+  "cohort": "/absolute/run-workspace/source-cohort",
   "only": ["natural_earth_10m"],
   "allowDownloads": true,
   "maximumDownloadBytes": 1073741824,
@@ -43,10 +45,10 @@ For a relative catalog `localSource`, provide `localSourceRoot`. This supports t
 
 ```json
 {
-  "configuration": "D:/geodata/Planetiler/inputs/source-catalogs/run/nga-rest-sources.json",
+  "configuration": "/absolute/source-store/source-catalogs/run/nga-rest-sources.json",
   "family": "hydrographic",
-  "store": "D:/geodata/Planetiler/inputs",
-  "output": "D:/geodata/Temp/bst-rbt-planetiler/run/nga/hydrographic",
+  "store": "/absolute/source-store",
+  "output": "/absolute/run-workspace/nga/hydrographic",
   "allowDownloads": true,
   "maximumDownloadBytes": 1073741824
 }
@@ -76,8 +78,14 @@ Vector `sources` defaults to Natural Earth and physical centerlines. `disdi` sel
 
 ## Qualification
 
-Sixteen focused JUnit cases passed on the installed Windows x64 runtime. They cover local HTTP range/resume failures and prefix tampering, digest failures, pending publication, offline canonical adoption, immutable static age/cohort behavior, cached NGA output feeding the existing Java converter, complete paginated Overture listings, real JDBC GeoParquet checks, ZIP traversal/case/link rejection, source locks and exclusive receipts, text quoting/coordinates, GDAL null/FID/WKB round trips and normal raw-to-Natural-Earth adapter entrypoints.
+Twenty focused JUnit cases passed on the installed Windows x64 runtime. They cover local HTTP range/resume failures and prefix tampering, digest failures, pending publication, offline canonical adoption, immutable static age/cohort behavior, cached NGA output feeding the existing Java converter, complete paginated Overture listings, real JDBC GeoParquet checks, ZIP traversal/case/link rejection, source locks and exclusive receipts, text quoting/coordinates, GDAL null/FID/WKB round trips and normal raw-to-Natural-Earth adapter entrypoints. Reader qualification adds real shapefile indexing, complete baseline inventory and drift rejection. Dam qualification exercises installed Osmium filtering, compatible target receipts and exact area/ignored-area/waterway-role membership policy.
 
 Complete DISDI qualification used the retained 3.7-MB archive, all 52 members and both pinned layers. Ordered attributes/FIDs, schema and CRS matched. Exact or canonical WKB fingerprints passed the retained policy. Set `rbt.test.gdalConfiguration` and `rbt.test.disdiArchive` to enable those installed-native qualification tests. The source acquisition tests use loopback HTTP fixtures and perform no public source downloads.
+
+## Reader indexes and dam targets
+
+`PrepareSourceReaders --request REQUEST.json` accepts `action` (`ocean-index`, `ice-sheet-index` or `baseline`), `context` and `output`. Index creation also requires `gdalConfiguration`. Optional settings are `validationMode` (`routine` or `deep`), `abtRelease` (`2.2.0`) and `requireIceSheetIndex`. Existing schema names, group IDs and path/bytes/SHA256 pins are preserved. Payload digests are inherited from bound local identities. Raw cohort paths may be outside the fresh context. Newly extracted shapefile members remain inside it. Index generation checks unchanged original member identities, reopens the index and verifies fast spatial filtering and count. Deep mode rehashes the original members. Accepted indexes and baselines support verified same-input recovery.
+
+`PrepareDamTargets --request REQUEST.json` accepts `context`, `input`, `output`, `workDirectory` and the installed `osmium` executable. Explicit capacities are `maximumOutputBytes` (default 2 GiB), `maximumContextBytes` (default 1 GiB), `reserveBytes` (default 64 GiB) and `additionalReservedBytes`. Work and output belong inside the owned context and remain disjoint. Osmium performs tags-filter and node-reference validation. Java performs relation/way checks through the pinned SDK PBF decoder and a bounded SQLite merge. It preserves `dam-targets-v1`, filter selection, area/waterway report fields and the consumer's complete-reference requirements. Parent planet digests require the matching fully parsed physical-file receipt. Healthy native work has no total elapsed cutoff. Native failures, resource limits and cancellation retain diagnostics. Completed publication and member sidecars recover through durable receipts. Set `rbt.test.osmium` for the native-filter tests.
 
 The source report and focused tests qualify these components. Full producer/controller integration, a fresh standalone distribution run and regional production qualification remain separate completion gates. Preserve the active planet attempt's frozen bindings until its authoritative closure.

@@ -40,6 +40,14 @@ public final class SourceAcquisitionSupport {
       "fileKey", String.valueOf(attributes.fileKey()));
   }
 
+  public static boolean matchesIdentity(Path path, JsonNode expected) throws Exception {
+    if (System.getProperty("os.name").startsWith("Windows")) {
+      try (var handle = new WindowsFileIdentity(path)) { return handle.stamp().matches(expected); }
+    }
+    return org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.same(
+      org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.JSON.valueToTree(identity(path)), expected);
+  }
+
   /** Inherit a digest only through an unchanged local file identity, hashing legacy inputs once. */
   public static String verifiedDigest(Path path, JsonNode state) throws Exception {
     String expected = state.path("sha256").asText();
