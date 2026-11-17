@@ -12,6 +12,14 @@ from shapely.ops import unary_union
 
 
 class GeometryTest(unittest.TestCase):
+    def test_component_output_preserves_individual_geometry_vertex_admission(self):
+        shapes=[g.mercator(box(i,-.03,i+.06,.03)) for i in (0,1)]
+        result=g._component_job(([g.to_wkb(shape) for shape in shapes],10))
+        counts=[g.get_num_coordinates(g.from_wkb(raw)) for raw,_ in result]
+        self.assertEqual(2,len(result))
+        self.assertTrue(all(count<=10 for count in counts))
+        self.assertGreater(sum(counts),10)
+
     def test_parallel_global_clusters_match_serial_bytes_and_attributes(self):
         # Interleaved sources cross an arbitrary partition meridian and require
         # a transitive connection through the last feature in the input.

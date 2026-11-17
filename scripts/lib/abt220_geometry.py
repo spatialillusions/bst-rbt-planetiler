@@ -136,7 +136,6 @@ def _component_job(job):
     dissolved = checked(unary_union([from_wkb(raw) for raw in members]), max_vertices)
     k = scale(lonlat(dissolved))
     result = []
-    output_vertices = 0
     output_bytes = 0
     for part in polygons(dissolved.buffer(-200 * k, quad_segs=4)):
         if part.area / k**2 < 13.72e6:
@@ -147,9 +146,6 @@ def _component_job(job):
         smooth = filled.buffer(150*k, quad_segs=8).buffer(-300*k, quad_segs=8).buffer(150*k, quad_segs=8).simplify(50*k, preserve_topology=True)
         for final in polygons(checked(smooth, max_vertices)):
             if final.area / k**2 >= 13.72e6:
-                output_vertices += get_num_coordinates(final)
-                if output_vertices > max_vertices:
-                    raise ValueError('Component output exceeds admitted vertex budget')
                 raw = _bounded_wkb(lonlat(final), max_vertices)
                 output_bytes += len(raw)
                 if output_bytes > max_vertices * 64:
