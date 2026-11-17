@@ -1,0 +1,285 @@
+package org.releasablebasemaptiles.rbt.acquisition;
+
+import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.ByteArrayInputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.releasablebasemaptiles.rbt.SourceAcquisitionSupport;
+import org.w3c.dom.Element;
+
+/** Complete release listing and frozen v2 plan synchronization. */
+public final class OvertureAcquisition {
+  public static final String BUCKET = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/";
+  public static final String STAC = "https://stac.overturemaps.org/catalog.json";
+  private OvertureAcquisition() {}
+
+  public static ObjectNode run(JsonNode request) throws Exception {
+    return switch (request.path("operation").asText("sync")) {
+      case "check" -> discover(request);
+      case "sync" -> synchronize(request);
+      default -> throw new IllegalArgumentException("Use overture operation check or sync");
+    };
+  }
+
+  public static ObjectNode discover(JsonNode request) throws Exception {
+    var policy = new AcquisitionPolicy(request);
+    var transfer = new SourceTransfer(policy);
+    return discover(request, policy, transfer);
+  }
+
+  static ObjectNode discover(JsonNode request, AcquisitionPolicy policy, SourceTransfer transfer) throws Exception {
+    Path store = Path.of(text(request, "store")).toAbsolutePath().normalize();
+    Path output = Path.of(text(request, "output")).toAbsolutePath().normalize();
+    Path catalogPath = Path.of(text(request, "catalog"));
+    Files.createDirectories(store); Files.createDirectories(output);
+    try (var lock = new Locked(store.resolve(".update.lock"))) {
+      Path planPath = output.resolve("plan.json");
+      if (Files.exists(planPath)) return loadPlan(planPath);
+      JsonNode base = read(catalogPath);
+      ObjectNode binding = object().put("catalogSha256", sha(catalogPath)).put("release", request.path("release").asText("latest"));
+      binding.set("products", request.path("products").isMissingNode() ? JSON.valueToTree(List.of("base/land_cover", "buildings/building")) : request.path("products"));
+      Path bindingPath = output.resolve("discovery.json");
+      if (Files.exists(bindingPath)) require(same(read(bindingPath), binding), "Interrupted discovery belongs to different inputs");
+      else publish(bindingPath, binding);
+      String release = request.path("release").asText("latest");
+      Path releasePath = output.resolve("release.json");
+      if (Files.exists(releasePath)) release = text(read(releasePath), "release");
+      if (release.equals("latest")) {
+        Path cached = child(store, "metadata/latest-release.json");
+        JsonNode state = Files.exists(cached) ? read(cached) : object();
+        if (!state.has("release") || !policy.offline && policy.checkDue("overture", state, Instant.now())) {
+          JsonNode catalog = JSON.readTree(transfer.metadata(STAC));
+          state = object().put("release", text(catalog, "latest")).put("checkedUtc", Instant.now().toString());
+          checkpoint(cached, state);
+        }
+        release = text(state, "release");
+      }
+      require(release.matches("\\d{4}-\\d{2}-\\d{2}\\.\\d+"), "Explicit Overture release required");
+      if (!Files.exists(releasePath)) publish(releasePath, object().put("release", release));
+      List<String> products = new ArrayList<>();
+      if (request.path("products").isArray()) for (JsonNode value : request.path("products")) products.add(value.asText());
+      else products.addAll(List.of("base/land_cover", "buildings/building"));
+      products.sort(String::compareTo);
+      require(new HashSet<>(products).size() == products.size() && !products.isEmpty()
+        && Set.of("base/land_cover", "buildings/building").containsAll(products), "Complete unique supported Overture products required");
+      var entries = new ArrayList<ObjectNode>();
+      ArrayNode listings = JSON.createArrayNode();
+      for (String product : products) {
+        String[] parts = product.split("/");
+        String prefix = "release/" + release + "/theme=" + parts[0] + "/type=" + parts[1] + "/";
+        String token = "";
+        Set<String> tokens = new HashSet<>(), keys = new HashSet<>();
+        ArrayNode pages = JSON.createArrayNode();
+        for (int page = 0; ; page++) {
+          require(page < 10000, "Overture listing page ceiling exceeded");
+          String url = BUCKET + "?list-type=2&prefix=" + encode(prefix) + (token.isEmpty() ? "" : "&continuation-token=" + encode(token));
+          String filename = "objects-" + product.replace('/', '-') + "-" + String.format(java.util.Locale.ROOT, "%04d", page) + ".xml";
+          Path proof = output.resolve(filename);
+          byte[] bytes = Files.exists(proof) ? readBytes(proof, policy.maximumMetadataBytes) : transfer.metadata(url);
+          if (!Files.exists(proof)) write(proof, bytes, false);
+          pages.addObject().put("path", filename).put("sha256", sha(bytes));
+          Element document = document(bytes);
+          require(elementText(document, "Prefix").equals(prefix), "Overture listing prefix differs");
+          var children = document.getChildNodes();
+          for (int i = 0; i < children.getLength(); i++) {
+            if (!(children.item(i) instanceof Element item) || !item.getLocalName().equals("Contents")) continue;
+            String key = elementText(item, "Key");
+            if (!key.endsWith(".parquet")) continue;
+            require(key.startsWith(prefix), "Object outside release prefix");
+            String name = key.substring(prefix.length());
+            require(!name.isBlank() && !name.contains("/") && !name.contains("\\") && !name.contains(":") && keys.add(key), "Invalid/duplicate release object");
+            long size = Long.parseLong(elementText(item, "Size"));
+            String etag = SourceTransfer.etag(elementText(item, "ETag"));
+            require(size >= 8 && size <= policy.maximumObjectBytes && etag.matches("[A-Za-z0-9_-]+"), "Invalid release object identity");
+            String objectUrl = objectUrl(release, product, name);
+            ObjectNode entry = object().put("id", "overture/" + product + "/" + name).put("url", objectUrl)
+              .put("path", "overture/" + release + "/products/" + product + "/" + name).put("format", "geoparquet")
+              .put("zipped", false).put("expectedBytes", size).put("etag", etag).put("lastModified", elementText(item, "LastModified")).put("product", product);
+            String checksumPolicy = request.path("checksumPolicy").asText("full-object");
+            require(Set.of("full-object", "listing").contains(checksumPolicy), "Use listing or full-object checksum policy");
+            if (checksumPolicy.equals("full-object")) {
+              ObjectNode identity = transfer.inspect(objectUrl);
+              require(identity.path("bytes").asLong() == size && identity.path("etag").asText().equals(etag), "Object changed during listing discovery");
+              if (identity.has("expectedSha256")) entry.set("expectedSha256", identity.get("expectedSha256"));
+            }
+            entries.add(entry);
+          }
+          String truncated = elementText(document, "IsTruncated");
+          require(truncated.equals("true") || truncated.equals("false"), "Missing listing completion flag");
+          if (truncated.equals("false")) break;
+          token = elementText(document, "NextContinuationToken");
+          require(!token.isBlank() && tokens.add(token), "Missing/repeated listing continuation token");
+        }
+        require(!keys.isEmpty(), "No objects in release product " + product);
+        ObjectNode listing = listings.addObject().put("product", product).put("prefix", prefix).put("objects", keys.size()).put("complete", true);
+        listing.set("pages", pages);
+      }
+      entries.sort(Comparator.comparing(value -> value.path("path").asText()));
+      ObjectNode catalog = ((ObjectNode) base).deepCopy();
+      ArrayNode catalogEntries = catalog.putArray("entries");
+      for (JsonNode entry : base.path("entries")) if (!entry.path("id").asText().startsWith("overture/")) catalogEntries.add(entry);
+      entries.forEach(catalogEntries::add);
+      catalog.put("createdUtc", Instant.now().toString()).put("overtureRelease", release);
+      ObjectNode plan = object().put("kind", "overture-update-plan-v2").put("createdUtc", Instant.now().toString())
+        .put("release", release).put("observedStore", store.toString()).put("baseCatalogSha256", sha(catalogPath))
+        .put("catalogSha256", SourceAcquisitionSupport.fingerprint(catalog)).put("checksumPolicy", request.path("checksumPolicy").asText("full-object"));
+      plan.set("products", JSON.valueToTree(products)); plan.set("listings", listings);
+      ArrayNode files = plan.putArray("files");
+      long bytes = 0;
+      for (ObjectNode entry : entries) {
+        bytes = Math.addExact(bytes, entry.path("expectedBytes").asLong());
+        ObjectNode file = files.addObject().put("relativePath", entry.path("path").asText().substring("overture/".length())).put("action", "download");
+        file.set("entry", entry); file.putArray("reuseCandidates");
+      }
+      plan.set("summary", object().put("files", entries.size()).put("bytes", bytes));
+      plan.put("planSha256", SourceAcquisitionSupport.fingerprint(plan));
+      Path publishedCatalog = output.resolve("catalog.json");
+      if (Files.exists(publishedCatalog)) {
+        JsonNode saved = read(publishedCatalog);
+        require(same(saved.path("entries"), catalog.path("entries")) && saved.path("overtureRelease").equals(catalog.path("overtureRelease")), "Incomplete plan catalog differs");
+        plan.put("catalogSha256", SourceAcquisitionSupport.fingerprint(saved));
+        plan.remove("planSha256"); plan.put("planSha256", SourceAcquisitionSupport.fingerprint(plan));
+      } else publish(publishedCatalog, catalog);
+      publish(planPath, plan); return plan;
+    }
+  }
+
+  public static ObjectNode synchronize(JsonNode request) throws Exception {
+    var policy = new AcquisitionPolicy(request);
+    var transfer = new SourceTransfer(policy);
+    Path planPath = Path.of(text(request, "plan")).toAbsolutePath().normalize();
+    ObjectNode plan = loadPlan(planPath);
+    Path store = Path.of(text(request, "store")).toAbsolutePath().normalize();
+    Files.createDirectories(store);
+    try (var lock = new Locked(store.resolve(".update.lock"))) {
+      ObjectNode report = object().put("kind", "overture-sync-receipt-v2").put("status", "complete")
+        .put("planSha256", plan.path("planSha256").asText()).put("release", plan.path("release").asText())
+        .put("store", store.toRealPath().toString()).put("validationMode", "routine").put("workers", 1).put("offline", policy.offline);
+      report.set("products", plan.path("products")); report.putArray("errors");
+      ArrayNode files = report.putArray("files");
+      Path receipt = Path.of(text(request, "receipt"));
+      require(!Files.exists(receipt), "Use a fresh sync receipt path");
+      try {
+        List<Path> available = inventory(store);
+        long missing = 0;
+        for (JsonNode item : plan.path("files")) {
+          Path target = child(store, item.path("relativePath").asText());
+          if (!Files.exists(target) && !Files.exists(Path.of(target + ".pending.json")) && reusable(item.path("entry"), available) == null) missing = Math.addExact(missing, item.path("entry").path("expectedBytes").asLong());
+        }
+        if (missing > 0) policy.admit(missing);
+        require(Files.getFileStore(store).getUsableSpace() >= Math.addExact(missing, policy.reserveBytes), "Overture aggregate disk admission failed");
+        for (JsonNode item : plan.path("files")) {
+          JsonNode entry = item.path("entry"); String relative = text(item, "relativePath"), product = text(entry, "product");
+          Path target = child(store, relative);
+          ObjectNode remote = object().put("url", text(entry, "url")).put("bytes", entry.path("expectedBytes").asLong()).put("etag", text(entry, "etag"));
+          ObjectNode additional = object().put("overtureRelease", plan.path("release").asText()).put("planSha256", plan.path("planSha256").asText()).put("product", product);
+          JsonNode catalog = read(planPath.getParent().resolve("catalog.json")); additional.set("upstreamCommit", catalog.has("upstreamCommit") ? catalog.get("upstreamCommit") : JSON.nullNode());
+          Path candidate = reusable(entry, available);
+          ObjectNode state = candidate == null ? transfer.acquire(entry, remote, target, additional)
+            : transfer.reuse(entry, remote, target, candidate, additional);
+          JsonNode before = JSON.valueToTree(SourceAcquisitionSupport.identity(target));
+          ObjectNode parquet = ParquetVerification.verify(target, product);
+          require(before.equals(JSON.valueToTree(SourceAcquisitionSupport.identity(target))), "Object changed during Parquet check");
+          ObjectNode row = files.addObject().put("path", relative).put("product", product).put("bytes", Files.size(target)).put("sha256", state.path("sha256").asText()).put("action", "verified-java");
+          row.set("fileIdentity", before); row.set("parquet", parquet);
+          System.err.println("Overture verified " + files.size() + "/" + plan.path("files").size());
+        }
+        require(loadPlan(planPath).equals(plan), "Overture plan changed during synchronization");
+      } catch (Exception error) {
+        report.put("status", "failed"); ((ArrayNode) report.path("errors")).addObject().put("error", error.toString());
+        report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString()); publish(receipt, report); throw error;
+      }
+      report.put("downloadedBytes", policy.downloadedBytes()).put("completedUtc", Instant.now().toString()); publish(receipt, report); return report;
+    }
+  }
+
+  private static List<Path> inventory(Path store) throws Exception {
+    var result = new ArrayList<Path>();
+    try (var paths = Files.walk(store, 7)) {
+      for (Path receipt : paths.filter(path -> path.getFileName().toString().endsWith(".parquet.source.json")).toList()) {
+        Path source = Path.of(receipt.toString().substring(0, receipt.toString().length() - ".source.json".length()));
+        child(store, store.relativize(source).toString().replace('\\', '/'));
+        if (Files.isRegularFile(source, java.nio.file.LinkOption.NOFOLLOW_LINKS)) result.add(source);
+      }
+    }
+    return result;
+  }
+
+  private static Path reusable(JsonNode entry, List<Path> available) throws Exception {
+    for (Path source : available) {
+      JsonNode state = read(Path.of(source + ".source.json"));
+      if (!state.path("status").asText().equals("complete") || Files.size(source) != entry.path("expectedBytes").asLong()) continue;
+      String product = state.path("product").asText("buildings/building");
+      if (!product.equals(entry.path("product").asText())) continue;
+      boolean sameKey = state.path("url").asText().equals(entry.path("url").asText())
+        && SourceTransfer.etag(state.path("etag").asText()).equals(entry.path("etag").asText());
+      boolean providerDigest = entry.hasNonNull("expectedSha256") && entry.path("expectedSha256").asText().equals(state.path("sha256").asText());
+      if (sameKey || providerDigest) return source;
+    }
+    return null;
+  }
+
+  public static ObjectNode loadPlan(Path path) throws Exception {
+    ObjectNode plan = (ObjectNode) read(path);
+    JsonNode signature = plan.remove("planSha256");
+    require(signature != null && signature.asText().equals(SourceAcquisitionSupport.fingerprint(plan)) && plan.path("kind").asText().equals("overture-update-plan-v2"), "Overture plan digest/kind differs");
+    plan.set("planSha256", signature);
+    JsonNode catalog = read(path.getParent().resolve("catalog.json"));
+    require(SourceAcquisitionSupport.fingerprint(catalog).equals(plan.path("catalogSha256").asText()), "Overture catalog differs");
+    String release = text(plan, "release"); require(release.matches("\\d{4}-\\d{2}-\\d{2}\\.\\d+"), "Invalid release");
+    ArrayNode catalogEntries = JSON.createArrayNode(), entries = JSON.createArrayNode();
+    for (JsonNode entry : catalog.path("entries")) if (entry.path("id").asText().startsWith("overture/")) catalogEntries.add(entry);
+    Set<String> paths = new HashSet<>(), products = new HashSet<>();
+    for (JsonNode item : plan.path("files")) {
+      JsonNode entry = item.path("entry"); String product = text(entry, "product");
+      require(Set.of("base/land_cover", "buildings/building").contains(product), "Unsupported Overture product");
+      String relative = text(item, "relativePath"), name = Path.of(relative).getFileName().toString();
+      require(relative.equals(release + "/products/" + product + "/" + name) && name.endsWith(".parquet") && !name.contains("\\")
+        && paths.add(relative) && entry.path("path").asText().equals("overture/" + relative)
+        && entry.path("id").asText().equals("overture/" + product + "/" + name)
+        && entry.path("url").asText().equals(objectUrl(release, product, name)) && entry.path("expectedBytes").asLong() >= 8
+        && entry.path("etag").asText().matches("[A-Za-z0-9_-]+"), "Invalid planned release object");
+      entries.add(entry); products.add(product);
+    }
+    require(!paths.isEmpty() && catalogEntries.equals(entries) && JSON.valueToTree(products.stream().sorted().toList()).equals(plan.path("products")), "Incomplete plan/catalog inventory");
+    Set<String> proofs = new HashSet<>();
+    for (JsonNode listing : plan.path("listings")) {
+      String product = text(listing, "product");
+      long count = 0; for (JsonNode entry : entries) if (entry.path("product").asText().equals(product)) count++;
+      require(proofs.add(product) && products.contains(product) && listing.path("complete").asBoolean() && listing.path("objects").asLong() == count
+        && listing.path("pages").isArray() && !listing.path("pages").isEmpty(), "Incomplete listing proof");
+      for (JsonNode page : listing.path("pages")) require(sha(child(path.getParent(), text(page, "path"))).equals(page.path("sha256").asText()), "Listing proof changed");
+    }
+    require(proofs.equals(products), "Missing product listing proof"); return plan;
+  }
+
+  private static String objectUrl(String release, String product, String name) {
+    String[] parts = product.split("/");
+    return BUCKET + "release/" + release + "/theme%3D" + parts[0] + "/type%3D" + parts[1] + "/" + encode(name);
+  }
+  private static String encode(String value) { return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20"); }
+  private static Element document(byte[] bytes) throws Exception {
+    var factory = DocumentBuilderFactory.newInstance(); factory.setNamespaceAware(true);
+    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+    factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, ""); factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+    return factory.newDocumentBuilder().parse(new ByteArrayInputStream(bytes)).getDocumentElement();
+  }
+  private static String elementText(Element parent, String name) {
+    var nodes = parent.getChildNodes();
+    for (int i = 0; i < nodes.getLength(); i++) if (nodes.item(i) instanceof Element element && name.equals(element.getLocalName())) return element.getTextContent();
+    return "";
+  }
+}

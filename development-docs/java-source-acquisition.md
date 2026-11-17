@@ -1,0 +1,83 @@
+# Java source acquisition and adapters
+
+The producer provides `org.releasablebasemaptiles.rbt.acquisition.AcquireSources` and its `run(command, request)` API. Its CLI accepts `static|nga|overture --request REQUEST.json --result RESULT.json`. Results and source cohorts use exclusive publication. Reuse the existing Java NGA, administration, hydrographic and land-cover converters after acquisition.
+
+## Shared policy
+
+Requests accept these settings.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `allowDownloads` | `false` | Explicit payload transfer opt-in |
+| `offline` | `false` | Disable all HTTP, including metadata checks |
+| `maximumDownloadBytes` | `0` | Invocation transfer ceiling, including retried payload bytes |
+| `maximumObjectBytes` | 1 TiB | Individual raw object ceiling |
+| `maximumMetadataBytes` | 64 MiB | Per-response metadata ceiling, configurable through 256 MiB |
+| `reserveBytes` | 5,000,000,000 | Disk free-space reserve |
+| `maxAgeSeconds` | 86,400 | Maximum age of a successful metadata check before checking again for a new cohort |
+| `sourceMaxAgeSeconds` | `{}` | Per-source age overrides keyed by static catalog ID, `nga_geonames_FAMILY`, or `overture` |
+
+Metadata checks can run with payload downloads disabled. Setting an age to zero checks again for each new cohort. Immutable release/object pins and an already-published run cohort remain authoritative for that cohort. An offline invocation can consume an older verified cache. Acquisition preserves older accepted inputs and original receipts.
+
+Transfers use strong ETag identity, exact status/length/range checks, SHA256 receipts, durable prefix checkpoints and pending-publication recovery. Servers without strong ETags restart interrupted transfers from zero. Accepted files survive failed replacement downloads. Cooperative store/source locks exclude simultaneous writers. Downloads use bounded serial transfer, with progress after each committed 8-MiB block. Read inactivity is bounded by the HTTP socket timeout. Raw-object CPU/I/O supervision remains the enclosing controller's responsibility.
+
+## Static sources
+
+```json
+{
+  "catalog": "D:/geodata/Planetiler/inputs/source-catalogs/run/catalog.json",
+  "store": "D:/geodata/Planetiler/inputs",
+  "cohort": "D:/geodata/Temp/bst-rbt-planetiler/run/source-cohort",
+  "only": ["natural_earth_10m"],
+  "allowDownloads": true,
+  "maximumDownloadBytes": 1073741824,
+  "sourceMaxAgeSeconds": {"natural_earth_10m": 604800}
+}
+```
+
+The catalog retains existing `entries`, `id`, `path`, `url`, `format`, `zipped` and optional content pins. Accepted canonical `store/entry.path` inputs can be adopted through their original source receipts. `existingRoot` selects a separate existing raw-input root. Content-identity reuse requires a strong matching validator or a pinned digest. Offline reuse accepts a verified local receipt. New content is published under immutable `versions` paths and the cohort freezes ID/path/source-receipt selections in `static-sources.json`.
+
+For a relative catalog `localSource`, provide `localSourceRoot`. This supports the vendored Natural Earth physical-centerline archive without a network request.
+
+## NGA
+
+```json
+{
+  "configuration": "D:/geodata/Planetiler/inputs/source-catalogs/run/nga-rest-sources.json",
+  "family": "hydrographic",
+  "store": "D:/geodata/Planetiler/inputs",
+  "output": "D:/geodata/Temp/bst-rbt-planetiler/run/nga/hydrographic",
+  "allowDownloads": true,
+  "maximumDownloadBytes": 1073741824
+}
+```
+
+Families come from the existing configuration. Optional `scope` and `requestBounds` select a frozen regional request. Supply the actual acquisition envelope, including any required regional halo. The default scope is global with null bounds. A durable `store` enables age-based reuse of complete immutable snapshots across fresh output cohorts. An interrupted acquisition retains its fixed-ID snapshot and completed gzip pages for recovery.
+
+Live acquisition verifies metadata/schema, unique sorted IDs, every page's exact membership and final counts. It writes the retained `service-metadata.json`, `snapshot.json`, `pages`, TSV and `records.source.json` formats consumed by `PrepareNgaSnapshot`. Attributes remain subject to the service's nontransactional live behavior. Omitting `store` selects direct acquisition into the explicitly owned output directory.
+
+## Overture
+
+Use `operation=check` with `catalog`, `store`, fresh `output`, optional `release` (default `latest`) and `products` (default building and land-cover products). Complete paginated S3 listings and their proofs produce the existing v2 `catalog.json` and `plan.json` contracts. Latest-release metadata follows the `overture` age setting. The default `checksumPolicy=full-object` checks provider HEAD metadata and accepts only provider-declared FULL_OBJECT SHA256 as cross-key content identity. `checksumPolicy=listing` retains the complete listing/ETag/length identity.
+
+Use `operation=sync` with `plan`, `store` and a fresh `receipt` path, plus explicit transfer admission settings. Sync preserves pending publication, verified existing objects and eligible cross-release hard-link reuse. It verifies GeoParquet footer, required typed schema, WKB/CRS metadata and at most 64 rows using pinned DuckDB JDBC. Its v2 sync receipt is accepted by the Java land-cover converter. Existing source digests are inherited only while their local Windows identity remains unchanged. Legacy inputs receive a compatible identity binding after one verified hash.
+
+## Raw preparation and vector adapters
+
+`org.releasablebasemaptiles.rbt.PrepareRawSources` and `PrepareVectorAdapters` each accept `--request REQUEST.json` and expose `prepare(JsonNode)`.
+
+Shared request fields are `context` and `gdalConfiguration`. Raw preparation also accepts `catalog`, `only` (a source-ID glob), `cohort` (the static cohort file or directory), archive byte/entry budgets and `reserveBytes`. Without a cohort it reads the established context `test-data` layout. Cohort input paths are consumed directly. Raw input handles exclude Windows write/delete sharing during verification and preparation.
+
+Raw preparation checks text headers/row shape/coordinates, GDAL schema/layer/CRS metadata and a ten-feature geometry sample. ZIP extraction checks central-directory Unix file modes, traversal/case collisions, member CRC/length, declared expansion and disk reserves. Member CRC and SHA are computed during streamed extraction. A verified raw digest is inherited under the held source guard. Routine bathymetry checks use metadata and the bounded sample. `deep=true` enables complete geometry inspection for fresh preparation. Routine builds retain the normal publication and structure checks.
+
+Vector `sources` defaults to Natural Earth and physical centerlines. `disdi` selects the pinned raw-linear adapter. Natural Earth selection follows the vendored SQL references. Adapters preserve FIDs, field order/types, selected layer names and EPSG4326. DISDI retains the exact two-stage conversion policy, first `CONVERT_TO_LINEAR` with arc step four, then `GEOMETRY` assembly. Routine verification checks source pins and output count/schema/CRS. SQLite `quick_check` is an explicit deep option.
+
+`GdalVectorIo` provides GDAL-backed layer enumeration, metadata inspection, scalar/null/FID/ISO-WKB streaming, bounded sampling, VectorTranslate and transactional GeoPackage writing. Its explicit `fingerprint` API reproduces the retained Python qualification digest, including field-set/null flags, schema, CRS, FIDs/order and exact or GDAL-normalized WKB. Unsupported non-scalar streaming field types fail explicitly. VectorTranslate preserves complete native field representations for adapters.
+
+## Qualification
+
+Sixteen focused JUnit cases passed on the installed Windows x64 runtime. They cover local HTTP range/resume failures and prefix tampering, digest failures, pending publication, offline canonical adoption, immutable static age/cohort behavior, cached NGA output feeding the existing Java converter, complete paginated Overture listings, real JDBC GeoParquet checks, ZIP traversal/case/link rejection, source locks and exclusive receipts, text quoting/coordinates, GDAL null/FID/WKB round trips and normal raw-to-Natural-Earth adapter entrypoints.
+
+Complete DISDI qualification used the retained 3.7-MB archive, all 52 members and both pinned layers. Ordered attributes/FIDs, schema and CRS matched. Exact or canonical WKB fingerprints passed the retained policy. Set `rbt.test.gdalConfiguration` and `rbt.test.disdiArchive` to enable those installed-native qualification tests. The source acquisition tests use loopback HTTP fixtures and perform no public source downloads.
+
+The source report and focused tests qualify these components. Full producer/controller integration, a fresh standalone distribution run and regional production qualification remain separate completion gates. Preserve the active planet attempt's frozen bindings until its authoritative closure.
