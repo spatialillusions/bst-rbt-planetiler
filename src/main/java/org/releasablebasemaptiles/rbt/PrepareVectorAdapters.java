@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -31,12 +32,18 @@ public final class PrepareVectorAdapters {
     else sources.addAll(List.of("natural_earth_10m", "ne_physical_centerlines"));
     require(!sources.isEmpty() && new HashSet<>(sources).size() == sources.size(), "Unique adapter sources required");
     ObjectNode result = object().put("status", "complete"); ArrayNode results = result.putArray("results");
+    List<SourceAcquisitionSupport.SourceGuard> sourceGuards = new ArrayList<>();
+    Set<Path> guarded = new HashSet<>();
     try (var gdal = new GdalVectorIo(configuration)) {
       for (String id : sources) {
         require(Set.of("natural_earth_10m", "ne_physical_centerlines", "disdi").contains(id), "Unsupported adapter " + id);
         Path manifest = child(context.resolve("test-data/prepared/auxiliary"), id + "/prepared.json");
         JsonNode prepared = read(manifest);
         require(prepared.path("status").asText().equals("complete"), "Validated raw source required");
+        List<Path> originalFiles = new ArrayList<>(List.of(manifest, configuration));
+        if (prepared.has("rawPath")) originalFiles.add(PrepareRawSources.resolve(context, prepared.path("rawPath").asText()));
+        for (JsonNode member : prepared.path("members")) originalFiles.add(PrepareRawSources.resolve(context, member.path("path").asText()));
+        for (Path file : originalFiles) if (guarded.add(file.toRealPath())) sourceGuards.add(new SourceAcquisitionSupport.SourceGuard(file));
         List<JsonNode> selected = new ArrayList<>(); prepared.path("validations").forEach(selected::add);
         JsonNode disdi = id.equals("disdi") ? read(context.resolve("config/disdi-source-preparation.json")) : JSON.nullNode();
         if (id.equals("natural_earth_10m")) {
@@ -67,12 +74,14 @@ public final class PrepareVectorAdapters {
           if (Files.exists(receipt)) {
             JsonNode old = read(receipt);
             require(same(old.path("signature"), signature) && Files.size(output) == old.path("bytes").asLong(), "Existing adapter selection differs");
+            SourceAcquisitionSupport.verifiedDigest(output, old);
             results.add(old); continue;
           }
           if (Files.exists(binding)) require(same(read(binding), signature), "Unfinished adapter belongs to different inputs");
           else publish(binding, signature);
           Path staging = output;
           List<Path> convertedParts = new ArrayList<>();
+          Map<String, Path> linearParts = new java.util.LinkedHashMap<>();
           if (!Files.exists(output)) {
             staging = destination.resolve("selected-" + java.util.UUID.randomUUID() + ".part.gpkg");
             for (JsonNode layer : selected) {
@@ -82,6 +91,7 @@ public final class PrepareVectorAdapters {
                 Path part = destination.resolve("linear-" + java.util.UUID.randomUUID() + ".part.gpkg");
                 gdal.translate(source, layer.path("sourceLayer").asText(), part, name, "CONVERT_TO_LINEAR", false, true);
                 convertedParts.add(part);
+                linearParts.put(name, part);
                 gdal.translate(part, name, staging, name, "GEOMETRY", Files.exists(staging), false);
               } else gdal.translate(source, layer.path("sourceLayer").asText(), staging, name, "GEOMETRY", Files.exists(staging), true);
               System.err.println("Adapter " + id + "/" + layer.path("logicalLayer").asText());
@@ -99,7 +109,28 @@ public final class PrepareVectorAdapters {
               JsonNode field = actual.path("fields").get(i), expected = layer.path("fields").get(i);
               require(field.path("name").equals(expected.path("name")) && field.path("type").equals(expected.path("type")), "Adapter field names/order/types differ");
             }
-            counts.addObject().put("layer", name).put("features", actual.path("featureCount").asLong());
+            ObjectNode conservation = counts.addObject().put("layer", name).put("sourceLayer", layer.path("sourceLayer").asText())
+              .put("sourceFeatures", layer.path("featureCount").asLong()).put("features", actual.path("featureCount").asLong())
+              .put("fidPolicy", "preserve-source-fids").put("crs", "EPSG:4326");
+            conservation.set("inputFields", layer.path("fields")); conservation.set("outputFields", actual.path("fields"));
+            if (id.equals("disdi") && request.path("deep").asBoolean(false) && linearParts.containsKey(name)) {
+              JsonNode sourceFingerprint = gdal.fingerprint(linearParts.get(name), name, false), outputFingerprint = gdal.fingerprint(staging, name, false);
+              boolean exact = sourceFingerprint.path("orderedFeatureSha256").equals(outputFingerprint.path("orderedFeatureSha256"));
+              if (!exact) {
+                sourceFingerprint = gdal.fingerprint(linearParts.get(name), name, true); outputFingerprint = gdal.fingerprint(staging, name, true);
+                require(sourceFingerprint.path("orderedFeatureSha256").equals(outputFingerprint.path("orderedFeatureSha256")), "DISDI current typed FIDs/attributes/WKB conservation differs");
+              }
+              conservation.put("comparison", exact ? "exact-wkb" : "canonical-geometry").put("orderedFeatureSha256", outputFingerprint.path("orderedFeatureSha256").asText());
+              if (prepared.path("rawSha256").equals(disdi.path("rawArchiveSha256"))) {
+                for (JsonNode baseline : disdi.path("layers")) if (baseline.path("layer").asText().equals(name)) {
+                  JsonNode fingerprint = gdal.fingerprint(staging, name, false);
+                  if (!same(fingerprint, baseline.path("fingerprint"))) {
+                    ObjectNode normalized = ((ObjectNode) baseline.path("fingerprint")).deepCopy(); normalized.put("orderedFeatureSha256", baseline.path("normalizedOrderedFeatureSha256").asText());
+                    require(same(gdal.fingerprint(staging, name, true), normalized), "Pinned historical DISDI qualification differs");
+                  }
+                }
+              }
+            }
           }
           if (request.path("deep").asBoolean(false)) quickCheck(staging);
           require(sha(manifest).equals(signature.path("sourceManifestSha256").asText()) && sha(configuration).equals(signature.path("gdalConfigurationSha256").asText()), "Adapter source/configuration changed");
@@ -107,14 +138,23 @@ public final class PrepareVectorAdapters {
           ObjectNode state = object().put("status", "complete").put("path", output.toString()).put("bytes", Files.size(output))
             .put("sha256", sha(output)).put("implementation", "java").put("completedUtc", Instant.now().toString());
           state.set("signature", signature); state.set("layers", counts);
+          state.put("signatureSha256", SourceAcquisitionSupport.fingerprint(signature));
+          state.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(output)));
           if (id.equals("disdi")) {
-            state.put("kind", disdi.path("kind").asText()).put("sourceSha256", prepared.path("rawSha256").asText())
-              .put("configurationSha256", signature.path("configurationSha256").asText()).put("gdalVersion", disdi.path("gdalVersion").asText()).put("arcStepDegrees", 4);
+            state.put("kind", "gdal-raw-linearized-disdi-v3").put("sourceSha256", prepared.path("rawSha256").asText())
+              .put("sourceManifestSha256", sha(manifest)).put("rawMembers", prepared.path("members").size())
+              .put("rawInventorySha256", SourceAcquisitionSupport.fingerprint(prepared.path("members")))
+              .put("configurationSha256", signature.path("configurationSha256").asText()).put("gdalVersion", gdal.version()).put("arcStepDegrees", 4);
           }
           publish(receipt, state); results.add(state);
           for (Path part : convertedParts) Files.delete(part);
         }
       }
+    } finally {
+      Exception failure = null;
+      for (int index = sourceGuards.size() - 1; index >= 0; index--) try { sourceGuards.get(index).close(); }
+      catch (Exception error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
+      if (failure != null) throw failure;
     }
     return result;
   }
@@ -123,23 +163,32 @@ public final class PrepareVectorAdapters {
     Path archive = PrepareRawSources.resolve(context, text(prepared, "rawPath"));
     ObjectNode source = object().put("sha256", prepared.path("rawSha256").asText()).put("bytes", Files.size(archive));
     source.set("fileIdentity", prepared.path("rawFileIdentity"));
-    require(prepared.path("rawSha256").equals(config.path("rawArchiveSha256"))
-      && prepared.path("upstreamCommit").equals(config.path("upstreamCommit"))
+    require(prepared.path("rawSha256").asText().matches("[a-f0-9]{64}")
       && Files.size(archive) <= config.path("maximumArchiveBytes").asLong()
-      && SourceAcquisitionSupport.verifiedDigest(archive, source).equals(config.path("rawArchiveSha256").asText()), "DISDI archive/upstream pin differs");
-    require(config.path("arcStepDegrees").asInt() == 4 && prepared.path("members").size() == config.path("expectedMembers").asInt(), "DISDI raw member/arc policy differs");
+      && SourceAcquisitionSupport.verifiedDigest(archive, source).equals(prepared.path("rawSha256").asText()), "DISDI actual archive pin differs");
+    require(config.path("arcStepDegrees").asInt() == 4 && prepared.path("members").isArray() && !prepared.path("members").isEmpty(), "DISDI raw member/arc policy differs");
     long bytes = 0;
+    Set<Path> members = new HashSet<>();
+    Path preparedRoot = context.resolve("test-data/prepared/auxiliary/disdi");
+    try (var zip = new java.util.zip.ZipFile(archive.toFile())) {
     for (JsonNode member : prepared.path("members")) {
       Path path = PrepareRawSources.resolve(context, text(member, "path"));
+      require(members.add(path), "Duplicate DISDI raw member");
       require(Files.size(path) == member.path("bytes").asLong(), "DISDI raw member size differs"); bytes = Math.addExact(bytes, Files.size(path));
       if (member.has("sha256")) SourceAcquisitionSupport.verifiedDigest(path, member);
+      else {
+        String relative = preparedRoot.relativize(path).toString().replace('\\', '/');
+        var entry = zip.getEntry(relative); require(entry != null && entry.getSize() == Files.size(path), "DISDI legacy archive member differs");
+        try (var original = zip.getInputStream(entry); var actual = Files.newInputStream(path)) {
+          byte[] expected = new byte[1024 * 1024]; int count;
+          while ((count = original.read(expected)) >= 0) require(java.util.Arrays.equals(java.util.Arrays.copyOf(expected, count), actual.readNBytes(count)), "DISDI legacy member bytes differ");
+          require(actual.read() == -1, "DISDI legacy member has trailing bytes");
+        }
+      }
     }
-    require(bytes <= config.path("maximumExtractedBytes").asLong() && layers.size() == config.path("layers").size(), "DISDI member/layer budget differs");
-    for (JsonNode expected : config.path("layers")) {
-      List<JsonNode> found = layers.stream().filter(layer -> layer.path("logicalLayer").equals(expected.path("layer"))).toList();
-      require(found.size() == 1 && found.getFirst().path("sourceLayer").equals(expected.path("sourceLayer"))
-        && found.getFirst().path("featureCount").asLong() == expected.path("features").asLong(), "DISDI pinned layer/count differs");
     }
+    require(bytes <= config.path("maximumExtractedBytes").asLong() && layers.size() == 2
+      && new HashSet<>(layers.stream().map(layer -> layer.path("logicalLayer").asText()).toList()).equals(Set.of("MirtaLocations", "MirtaLocations_A")), "DISDI member/layer inventory differs");
   }
 
   static void quickCheck(Path path) throws Exception {

@@ -32,6 +32,13 @@ public final class SourceTransfer {
     return result;
   }
 
+  public static String receiptEtag(JsonNode state) {
+    if (state.hasNonNull("etag")) return etag(state.path("etag").asText());
+    if (state.path("remote").hasNonNull("etag")) return etag(state.path("remote").path("etag").asText());
+    var matcher = java.util.regex.Pattern.compile("(?im)^ETag:\\s*(.+?)\\s*$").matcher(state.path("responseHeaders").asText(""));
+    String result = ""; while (matcher.find()) result = etag(matcher.group(1)); return result;
+  }
+
   private HttpURLConnection connection(String url, String method, JsonNode headers) throws Exception {
     require(!policy.offline, "Offline mode forbids remote metadata/transfer");
     URI uri = URI.create(url);
@@ -115,7 +122,7 @@ public final class SourceTransfer {
     if (Files.exists(target)) {
       JsonNode state = read(receipt);
       require(state.path("status").asText().equals("complete") && state.path("url").asText().equals(url)
-        && state.path("bytes").asLong() == expected && etag(state.path("etag").asText()).equals(remote.path("etag").asText())
+        && state.path("bytes").asLong() == expected && receiptEtag(state).equals(remote.path("etag").asText())
         && Files.size(target) == expected && SourceAcquisitionSupport.verifiedDigest(target, state).equals(state.path("sha256").asText()), "Existing source differs from frozen identity " + target);
       expectedDigest(entry, remote, state.path("sha256").asText());
       return (ObjectNode) state;
@@ -201,6 +208,7 @@ public final class SourceTransfer {
   /** Reuse requires a provider digest for a different release key. Caller verifies candidate eligibility. */
   public ObjectNode reuse(JsonNode entry, ObjectNode remote, Path target, Path origin, ObjectNode additional) throws Exception {
     if (Files.exists(target) || Files.exists(Path.of(target + ".pending.json"))) return acquire(entry, remote, target, additional);
+    try (var guard = new SourceAcquisitionSupport.SourceGuard(origin)) {
     JsonNode original = read(Path.of(origin + ".source.json"));
     String digest = SourceAcquisitionSupport.verifiedDigest(origin, original);
     require(original.path("status").asText().equals("complete") && original.path("sha256").asText().equals(digest)
@@ -214,10 +222,13 @@ public final class SourceTransfer {
     ObjectNode state = additional.deepCopy();
     state.put("status", "complete").put("id", entry.path("id").asText()).put("path", entry.path("path").asText())
       .put("url", entry.path("url").asText()).put("etag", remote.path("etag").asText()).put("bytes", Files.size(origin))
-      .put("sha256", digest).put("completedUtc", Instant.now().toString()).put("implementation", "java").put("reusedFrom", origin.toString());
+      .put("sha256", digest).put("completedUtc", Instant.now().toString()).put("implementation", "java");
+    state.set("reusedFrom", object().put("path", origin.toString()).put("receiptSha256", sha(Path.of(origin + ".source.json"))));
     state.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(origin)));
     ObjectNode marker = object(); marker.set("state", state); marker.set("remote", stableRemote(remote));
     publish(Path.of(target + ".pending.json"), marker);
+    guard.recheck();
+    }
     return acquire(entry, remote, target, additional);
   }
 

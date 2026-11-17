@@ -111,8 +111,6 @@ public final class AcquireSources {
   }
 
   private static String acceptedEtag(JsonNode state) {
-    if (state.hasNonNull("etag")) return SourceTransfer.etag(state.path("etag").asText());
-    var matcher = java.util.regex.Pattern.compile("(?im)^ETag:\\s*(.+?)\\s*$").matcher(state.path("responseHeaders").asText(""));
-    String result = ""; while (matcher.find()) result = SourceTransfer.etag(matcher.group(1)); return result;
+    return SourceTransfer.receiptEtag(state);
   }
 }

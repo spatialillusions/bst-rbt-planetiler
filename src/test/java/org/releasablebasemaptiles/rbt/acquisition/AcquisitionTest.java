@@ -38,6 +38,7 @@ class AcquisitionTest {
     assertFalse(policy.checkDue("other", state, Instant.parse("2026-11-17T23:59:59Z")));
     assertTrue(policy.checkDue("other", state, Instant.parse("2026-11-18T00:00:00Z")));
     assertTrue(policy.checkDue("daily", state, Instant.parse("2026-11-17T00:00:10Z")));
+    assertFalse(new AcquisitionPolicy(object().put("maxAgeSeconds", Long.MAX_VALUE)).checkDue("other", state, Instant.parse("2026-11-18T00:00:00Z")));
     assertThrows(Exception.class, () -> new AcquisitionPolicy(object().put("maxAgeSeconds", -1)));
     assertThrows(Exception.class, () -> new AcquisitionPolicy(object()).admit(1));
     assertThrows(Exception.class, () -> new AcquisitionPolicy(policy(100).put("offline", true)).admit(1));
@@ -219,6 +220,28 @@ class AcquisitionTest {
     JsonNode proof = ParquetVerification.verify(path, "base/land_cover");
     assertEquals("parquet-footer-sample-v1", proof.path("kind").asText()); assertEquals(1, proof.path("rows").asInt());
     assertEquals(1, proof.path("sampleRows").asInt()); assertTrue(proof.path("schema").path("geometry").asText().startsWith("GEOMETRY"));
+  }
+
+  @Test void overtureReuseIndexesReceiptsOnceAndPrefersStableSameKeyCandidates() throws Exception {
+    Path store = root.resolve("store"); Files.createDirectories(store);
+    String digest = sha("payload".getBytes(StandardCharsets.UTF_8));
+    List<Path> candidates = new ArrayList<>();
+    for (String release : List.of("2026-10-01.0", "2026-11-01.0", "2026-11-02.0")) {
+      Path path = store.resolve(release + "/products/buildings/building/part.parquet"); Files.createDirectories(path.getParent()); Files.writeString(path, "payload");
+      String url = release.equals("2026-10-01.0") ? "https://example.test/old" : "https://example.test/current";
+      publish(Path.of(path + ".source.json"), object().put("status", "complete").put("product", "buildings/building")
+        .put("url", url).put("responseHeaders", "ETag: \"opaque\"\r\n").put("bytes", 7).put("sha256", digest));
+      candidates.add(path);
+    }
+    var index = OvertureAcquisition.inventory(store);
+    assertEquals(3, index.receiptsRead);
+    ObjectNode entry = object().put("product", "buildings/building").put("url", "https://example.test/current").put("etag", "opaque")
+      .put("expectedBytes", 7).put("expectedSha256", digest);
+    assertEquals(candidates.get(1), OvertureAcquisition.reusable(entry, index));
+    entry.put("url", "https://example.test/new-key"); assertEquals(candidates.getFirst(), OvertureAcquisition.reusable(entry, index));
+    for (Path candidate : candidates) Files.delete(Path.of(candidate + ".source.json"));
+    assertEquals(candidates.getFirst(), OvertureAcquisition.reusable(entry, index)); assertEquals(3, index.receiptsRead);
+    entry.remove("expectedSha256"); assertNull(OvertureAcquisition.reusable(entry, index));
   }
 
   @Test void overtureDiscoversEveryListingPageAndPinsRelease() throws Exception {

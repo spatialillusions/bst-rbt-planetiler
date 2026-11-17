@@ -41,7 +41,7 @@ public final class AcquisitionPolicy {
     long age = number(overrides, id, maximumAgeSeconds);
     if (!metadata.hasNonNull("checkedUtc")) return true;
     Instant checked = Instant.parse(metadata.path("checkedUtc").asText());
-    return checked.isAfter(now) || !checked.plusSeconds(age).isAfter(now);
+    return checked.isAfter(now) || java.time.Duration.between(checked, now).getSeconds() >= age;
   }
 
   public synchronized void admit(long bytes) throws Exception {

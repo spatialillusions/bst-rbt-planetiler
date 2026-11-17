@@ -173,7 +173,7 @@ public final class OvertureAcquisition {
       Path receipt = Path.of(text(request, "receipt"));
       require(!Files.exists(receipt), "Use a fresh sync receipt path");
       try {
-        List<Path> available = inventory(store);
+        ReuseIndex available = inventory(store);
         long missing = 0;
         for (JsonNode item : plan.path("files")) {
           Path target = child(store, item.path("relativePath").asText());
@@ -206,30 +206,38 @@ public final class OvertureAcquisition {
     }
   }
 
-  private static List<Path> inventory(Path store) throws Exception {
-    var result = new ArrayList<Path>();
+  static ReuseIndex inventory(Path store) throws Exception {
+    var result = new ReuseIndex();
     try (var paths = Files.walk(store, 7)) {
-      for (Path receipt : paths.filter(path -> path.getFileName().toString().endsWith(".parquet.source.json")).toList()) {
+      for (Path receipt : paths.filter(path -> path.getFileName().toString().endsWith(".parquet.source.json"))
+          .sorted(Comparator.comparing(path -> store.relativize(path).toString())).toList()) {
         Path source = Path.of(receipt.toString().substring(0, receipt.toString().length() - ".source.json".length()));
         child(store, store.relativize(source).toString().replace('\\', '/'));
-        if (Files.isRegularFile(source, java.nio.file.LinkOption.NOFOLLOW_LINKS)) result.add(source);
+        if (!Files.isRegularFile(source, java.nio.file.LinkOption.NOFOLLOW_LINKS)) continue;
+        JsonNode state = read(receipt); result.receiptsRead++;
+        String product = state.path("product").asText("buildings/building"), digest = state.path("sha256").asText();
+        long bytes = state.path("bytes").asLong(-1);
+        if (!state.path("status").asText().equals("complete") || Files.size(source) != bytes || !digest.matches("[a-f0-9]{64}")) continue;
+        result.sameKey.computeIfAbsent(new RemoteKey(product, state.path("url").asText(), SourceTransfer.receiptEtag(state), bytes), ignored -> new ArrayList<>()).add(source);
+        result.digest.computeIfAbsent(new DigestKey(product, digest, bytes), ignored -> new ArrayList<>()).add(source);
       }
     }
     return result;
   }
 
-  private static Path reusable(JsonNode entry, List<Path> available) throws Exception {
-    for (Path source : available) {
-      JsonNode state = read(Path.of(source + ".source.json"));
-      if (!state.path("status").asText().equals("complete") || Files.size(source) != entry.path("expectedBytes").asLong()) continue;
-      String product = state.path("product").asText("buildings/building");
-      if (!product.equals(entry.path("product").asText())) continue;
-      boolean sameKey = state.path("url").asText().equals(entry.path("url").asText())
-        && SourceTransfer.etag(state.path("etag").asText()).equals(entry.path("etag").asText());
-      boolean providerDigest = entry.hasNonNull("expectedSha256") && entry.path("expectedSha256").asText().equals(state.path("sha256").asText());
-      if (sameKey || providerDigest) return source;
-    }
-    return null;
+  private record RemoteKey(String product, String url, String etag, long bytes) {}
+  private record DigestKey(String product, String sha256, long bytes) {}
+  static final class ReuseIndex {
+    final java.util.Map<RemoteKey, List<Path>> sameKey = new java.util.HashMap<>();
+    final java.util.Map<DigestKey, List<Path>> digest = new java.util.HashMap<>();
+    long receiptsRead;
+  }
+  static Path reusable(JsonNode entry, ReuseIndex available) {
+    String product = entry.path("product").asText(); long bytes = entry.path("expectedBytes").asLong();
+    List<Path> same = available.sameKey.get(new RemoteKey(product, entry.path("url").asText(), entry.path("etag").asText(), bytes));
+    if (same != null && !same.isEmpty()) return same.getFirst();
+    List<Path> content = entry.hasNonNull("expectedSha256") ? available.digest.get(new DigestKey(product, entry.path("expectedSha256").asText(), bytes)) : null;
+    return content == null || content.isEmpty() ? null : content.getFirst();
   }
 
   public static ObjectNode loadPlan(Path path) throws Exception {

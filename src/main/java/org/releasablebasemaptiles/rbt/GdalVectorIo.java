@@ -85,6 +85,10 @@ public final class GdalVectorIo implements AutoCloseable {
 
   private static String string(MemorySegment value) { return value.address() == 0 ? null : value.reinterpret(Long.MAX_VALUE).getString(0); }
 
+  public String version() throws Exception {
+    try (var arena = Arena.ofConfined()) { return string(pointer("GDALVersionInfo", POINTER, arena.allocateFrom("RELEASE_NAME"))); }
+  }
+
   public List<String> layers(Path source) throws Exception {
     try (var arena = Arena.ofConfined()) {
       MemorySegment dataset = open(source, arena);

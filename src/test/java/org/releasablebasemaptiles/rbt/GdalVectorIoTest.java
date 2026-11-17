@@ -117,6 +117,44 @@ class GdalVectorIoTest {
     }
   }
 
+  @Test void updatedDisdiUsesActualInventoryAndCountsWithoutHistoricalBaselineConstraint() throws Exception {
+    Path config = configuration(); Path context = root.resolve("updated-context"); Files.createDirectories(context.resolve("config"));
+    Files.copy(Path.of("config/disdi-source-preparation.json"), context.resolve("config/disdi-source-preparation.json"));
+    Path point = root.resolve("point.gpkg"), polygon = root.resolve("polygon.gpkg"), database = root.resolve("FY25Updated.gdb");
+    try (var gdal = new GdalVectorIo(config)) {
+      var fields = List.of(new GdalVectorIo.Field("featureName", 4), new GdalVectorIo.Field("featureDescription", 4));
+      try (var writer = gdal.create(point, "point", fields, 1)) {
+        writer.write(new GdalVectorIo.Feature(java.util.Map.of("featureName", "new point", "featureDescription", "installation"),
+          new WKBWriter().write(new GeometryFactory().createPoint(new Coordinate(18, 59))), 41));
+      }
+      try (var writer = gdal.create(polygon, "polygon", fields, 3)) {
+        var shape = new GeometryFactory().createPolygon(new Coordinate[]{new Coordinate(18, 59), new Coordinate(19, 59), new Coordinate(19, 60), new Coordinate(18, 59)});
+        writer.write(new GdalVectorIo.Feature(java.util.Map.of("featureName", "new area", "featureDescription", "range"), new WKBWriter().write(shape), 84));
+      }
+      gdal.translate(point, "point", database, "FY25MirtaLocations", "POINT", false, true, "OpenFileGDB");
+      gdal.translate(polygon, "polygon", database, "FY25MirtaLocations_A", "MULTIPOLYGON", true, true, "OpenFileGDB");
+    }
+    Path archive = context.resolve("test-data/auxiliary/disdi/installations_ranges.zip"); Files.createDirectories(archive.getParent());
+    try (var zip = new ZipOutputStream(Files.newOutputStream(archive)); var paths = Files.walk(database)) {
+      for (Path member : paths.filter(Files::isRegularFile).sorted().toList()) {
+        zip.putNextEntry(new ZipEntry(database.getFileName() + "/" + database.relativize(member).toString().replace('\\', '/'))); Files.copy(member, zip); zip.closeEntry();
+      }
+    }
+    publish(Path.of(archive + ".source.json"), object().put("status", "complete").put("sha256", sha(archive)).put("bytes", Files.size(archive)).put("upstreamCommit", "current-catalog"));
+    var catalog = object();
+    var entry = catalog.putArray("entries").addObject().put("id", "disdi").put("format", "gdb").put("zipped", true).put("path", "auxiliary/disdi/installations_ranges.zip");
+    var layers = entry.putArray("importLayers");
+    layers.addObject().put("aux_source_name", "*MirtaLocations").put("aux_layer_name", "MirtaLocations");
+    layers.addObject().put("aux_source_name", "*MirtaLocations_A").put("aux_layer_name", "MirtaLocations_A");
+    publish(context.resolve("config/auxiliary-sources.json"), catalog);
+    var request = object().put("context", context.toString()).put("gdalConfiguration", config.toString()).put("reserveBytes", 0);
+    PrepareRawSources.prepare(request); request.putArray("sources").add("disdi"); request.put("deep", true);
+    JsonNode adapter = PrepareVectorAdapters.prepare(request).path("results").get(0);
+    assertEquals("gdal-raw-linearized-disdi-v3", adapter.path("kind").asText()); assertEquals(sha(archive), adapter.path("sourceSha256").asText());
+    for (JsonNode layer : adapter.path("layers")) { assertEquals(1, layer.path("sourceFeatures").asInt()); assertEquals(1, layer.path("features").asInt()); assertTrue(layer.has("comparison")); }
+    assertNotEquals(read(Path.of("config/disdi-source-preparation.json")).path("rawArchiveSha256").asText(), adapter.path("sourceSha256").asText());
+  }
+
   private GdalVectorIo.Feature fixture(GdalVectorIo gdal, Path source) throws Exception {
     var shape = new GeometryFactory().createPolygon(new Coordinate[]{new Coordinate(18, 59), new Coordinate(19, 59), new Coordinate(19, 60), new Coordinate(18, 59)});
     var properties = new LinkedHashMap<String, Object>(); properties.put("name", "Å quoted\""); properties.put("population", 1234567890123L); properties.put("optional", null);
