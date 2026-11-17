@@ -9,7 +9,7 @@ from lib.overture_updates import check, synchronize, PRODUCTS
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='action',required=True)
-    default_root=Path(os.environ.get('RBT_GEODATA_ROOT','D:/geodata' if os.name=='nt' else str(Path.home()/'geodata')))/'Overture'
+    default_root=Path(os.environ.get('RBT_GEODATA_ROOT',str(Path.home()/'geodata')))/'Overture'
     discovery=sub.add_parser('check',help='Fetch metadata only; write a fresh plan/catalog without changing build pins')
     discovery.add_argument('--store',type=Path,default=default_root)
     discovery.add_argument('--catalog',type=Path,default=Path(__file__).resolve().parents[1]/'config/auxiliary-sources.json')
@@ -21,7 +21,7 @@ def main():
     sync.add_argument('--plan',type=Path,required=True)
     sync.add_argument('--store',type=Path,default=default_root)
     sync.add_argument('--workers',default='auto')
-    sync.add_argument('--reserve-free-gib',type=int,default=700,help='Original D volume reserve; admission may require a higher floor')
+    sync.add_argument('--reserve-free-gib',type=int,default=700,help='Free-space floor on the selected store volume; choose for local capacity')
     sync.add_argument('--validation-mode',choices=('routine','deep'),default='routine',help='Routine checks footer/schema/CRS and 64 rows; deep additionally decodes all rows/columns and rehashes cached objects')
     sync.add_argument('--offline',action='store_true',help='Forbid all network access; require completed local objects')
     sync.add_argument('--max-download-gib',type=float,default=0,help='Explicit transfer budget; default zero permits local reuse only')
