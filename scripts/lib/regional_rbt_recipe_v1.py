@@ -45,21 +45,22 @@ def layer_owners(contract):
 def create(configuration, contract):
     """Return a complete command graph; do not read/hash source payloads."""
     scope=recipe_scope(configuration);planet=scope=='planet'
+    java_mode=configuration.get('processing_backend')=='java'
     mode=configuration.get('verification_mode','routine')
     if mode not in ('routine','deep'):raise ValueError('Unknown RBT verification mode')
     run_id = configuration['run_id']
     if not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,95}', run_id):
         raise ValueError('Portable fresh run ID required')
-    tools = {name: pin(configuration['tools'][name]) for name in ('python', 'java', 'node', 'sdk')}
+    tools = {name: pin(configuration['tools'][name]) for name in (('java','sdk') if java_mode else ('python', 'java', 'node', 'sdk'))}
     if tools['sdk']['sha256'] != SDK_SHA:
         raise ValueError('Selected SDK differs from qualified profile ABI')
     profiles = {name: pin(configuration['profiles'][name]) for name in FAMILIES}
     qualified=configuration.get('qualified_profiles', {})
     if (set(qualified)!=set(FAMILIES) or any(profiles[name]['sha256'] != qualified[name] for name in FAMILIES)):
         raise ValueError('Family profile selection requires explicit new qualification')
-    observer = pin(configuration['native_boundary_observer'])
-    policy = pin(configuration['native_receipt_policy'])
-    if observer['sha256'] != OBSERVER_SHA or policy['sha256'] != RECEIPT_POLICY_SHA:
+    observer = None if java_mode else pin(configuration['native_boundary_observer'])
+    policy = None if java_mode else pin(configuration['native_receipt_policy'])
+    if not java_mode and (observer['sha256'] != OBSERVER_SHA or policy['sha256'] != RECEIPT_POLICY_SHA):
         raise ValueError('Qualified unchanged native receipt implementation required')
     auxiliary_baseline = pin(configuration['prepared_auxiliary_baseline'])
     parent_receipt=pin(configuration['parent_planet_receipt']) if planet else None
@@ -89,7 +90,10 @@ def create(configuration, contract):
     observer_copy = root + '/landcover/native-support/native_receipt_publication_worker.py'
     node_root = str(node_base / run_id).replace('\\', '/')
     script = str(repository / 'scripts/regional-rbt-v2.py')
-    source_guard = [tools['python']['path'], '-X', 'utf8', '-B', script]
+    source_guard = ([tools['java']['path'], '-Xmx2g', '--enable-native-access=ALL-UNNAMED',
+        '-cp', profiles['core']['path']+';'+tools['sdk']['path'],
+        'org.releasablebasemaptiles.rbt.RegionalRbtControl']
+        if java_mode else [tools['python']['path'], '-X', 'utf8', '-B', script])
     workers=configuration.get('worker_threads',20 if planet else 8)
     if type(workers)is not int or not 1<=workers<=20:raise ValueError('Finite producer worker count required')
     heap_mib=configuration.get('heap_mib',28672 if planet else 8192)
@@ -107,7 +111,7 @@ def create(configuration, contract):
         '--nodemap-type=sparsearray', '--nodemap-storage=mmap',
         '--free-osm-after-read=false', '--node-coordinates=imposm',
         '--jts-graph-keys=uniform', '--line-order=tippecanoe', '--point-order=tippecanoe',
-        '--geometry-python=' + configuration['geometry_python'],
+        *([] if java_mode else ['--geometry-python=' + configuration['geometry_python']]),
     ]
     native_options = {
         'core': ['--minzoom=0', '--tag-compatibility=upstream',
@@ -136,6 +140,8 @@ def create(configuration, contract):
             '--maximum-source-geometry-journal-bytes=67108864'])
     steps = []
     def step(name, argv):
+        if java_mode and 'org.releasablebasemaptiles.rbt.RegionalRbtControl' in argv:
+            argv=[*argv,'--recipe',configuration['recipe_file']]
         steps.append(dict(id=name, argv=argv, cwd='{planetiler_context}'))
     step('rbt-context-bind', source_guard + ['context', '--configuration',
         configuration['configuration_file'], '--context', '{planetiler_context}',
@@ -166,7 +172,12 @@ def create(configuration, contract):
         if 'worker_threads' in configuration:jvm.insert(1,'-XX:ActiveProcessorCount='+str(workers))
         if planet:jvm[1:1]=['-XX:MinHeapFreeRatio=20','-XX:MaxHeapFreeRatio=40','-XX:G1PeriodicGCInterval=30000',
             '-XX:+G1PeriodicGCInvokesConcurrent','-XX:G1PeriodicGCSystemLoadThreshold=0','-Xlog:gc=info']
-        if family == 'landcover':
+        if family == 'landcover' and java_mode:
+            jvm[1:1]=['-Drbt.lc_omit_source_rtree_v1=true','-Drbt.lc_reuse_mutation_statements_v1=true',
+                '-Drbt.lc_mutation_timing_v1=false','-Drbt.lc_cost_attribution_v1=false',
+                '-Drbt.native_boundary_accounting_v1=false','-Drbt.tile_failure_directory='+work+'/tile-failures',
+                '-Drbt.tile_failure_overlay_sha256='+profile['sha256'],'-Drbt.geometry_native_timeout_seconds=86400']
+        if family == 'landcover' and not java_mode:
             jvm[1:1] = [
                 '-Drbt.lc_omit_source_rtree_v1=true',
                 '-Drbt.lc_reuse_mutation_statements_v1=true',
@@ -209,7 +220,10 @@ def create(configuration, contract):
         step('rbt-' + family + '-audit', source_guard + ['audit', '--root', root,
             '--family', family, '--profile', profile['path'], '--profile-sha256', profile['sha256']])
     step('rbt-prepare-merge', source_guard + ['merge-plan', '--root', root])
-    step('rbt-merge', [tools['node']['path'], str(repository/'scripts/merge-owned-layer-archives-v2.mjs'), root + '/merge-plan.json'])
+    step('rbt-merge', [tools['java']['path'],'-Xmx2g','--enable-native-access=ALL-UNNAMED',
+        '-cp',profiles['core']['path']+';'+tools['sdk']['path'],
+        'org.releasablebasemaptiles.rbt.MergeOwnedArchives','--request',root+'/merge-plan.json'] if java_mode else
+        [tools['node']['path'], str(repository/'scripts/merge-owned-layer-archives-v2.mjs'), root + '/merge-plan.json'])
     core = profiles['core']
     step('rbt-all63-qa', [tools['java']['path'], '-Xmx2g',
         '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow',
@@ -220,21 +234,21 @@ def create(configuration, contract):
     step('rbt-finish', source_guard + ['finish', '--root', root])
     step('rbt-publish', source_guard + ['publish', '--root', root,
         '--publication-root', '{run_dir}/rbt'])
-    pins = [*tools.values(), *profiles.values(), observer, policy, auxiliary_baseline,
+    pins = [*tools.values(), *profiles.values(), *([] if java_mode else [observer,policy]), auxiliary_baseline,
             *([parent_receipt,preparation] if planet else []),*map(pin, configuration['source_pins'])]
     unique = {}
     for item in pins:
         if item['path'] in unique and unique[item['path']] != item:
             raise ValueError('Contradictory dependency pins')
         unique[item['path']] = item
-    return dict(schema_version=1, steps=steps, pins=list(unique.values()),
+    return dict(schema_version=1, steps=steps, pins=list(unique.values()),processing_backend='java' if java_mode else 'legacy',
         outputs=(['{run_dir}/rbt/output.mbtiles'] if mode=='deep' else [])+['{run_dir}/rbt/result.json'],
         verification_mode=mode,
         scope=scope,source_scope='Full verified planet input and full global auxiliary/ranking context; no regional selection' if planet else 'Reference-complete buffered regional input; regional ranks are not global ranks',
         family_layers={name: sorted(value) for name, value in owners.items()},
         limits=limits, node_root=node_root, physical_generated_root=str(generated_scope),
         native_support=dict(directory=root + '/landcover/native-support',
-                            sources=[observer, policy], observer_path=observer_copy),
+                            sources=[] if java_mode else [observer, policy], observer_path=observer_copy),
         native_environment_contract='Controller owns process-local cooperative child hook; no shared runtime/site changes',
         status='constructed-needs-admitted-first-'+scope+'-execution',
         integration_requirements=[

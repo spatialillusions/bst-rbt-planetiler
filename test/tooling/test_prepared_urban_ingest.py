@@ -4,6 +4,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import subprocess
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'scripts'))
@@ -13,6 +14,22 @@ from shapely.geometry import box
 
 
 class UrbanIngestTest(unittest.TestCase):
+    def hot_journal(self):
+        program = (
+            'import os,sqlite3,sys;'
+            'db=sqlite3.connect(sys.argv[1]);'
+            'db.execute("PRAGMA cache_size=1");'
+            'db.execute("BEGIN EXCLUSIVE");'
+            'db.execute("UPDATE features SET seen=1");'
+            'db.execute("CREATE TABLE queue(id INTEGER PRIMARY KEY,padding BLOB)");'
+            'db.executemany("INSERT INTO queue VALUES(?,zeroblob(8192))",[(i,) for i in range(100)]);'
+            'os._exit(99)')
+        result = subprocess.run([sys.executable, '-B', '-c', program, str(self.store)], check=False)
+        self.assertEqual(99, result.returncode)
+        journal = Path(str(self.store)+'-journal')
+        self.assertTrue(journal.is_file())
+        return journal
+
     def setUp(self):
         temporary=tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -48,6 +65,30 @@ class UrbanIngestTest(unittest.TestCase):
         self.assertEqual(encoded(expected),encoded(recovered))
         self.assertEqual(2,len(recovered))
         self.assertEqual(before,ingest.pin(self.store))
+
+    def test_interrupted_batch_rolls_back_only_an_owned_copy(self):
+        journal = self.hot_journal()
+        before = [ingest.pin(self.store), ingest.pin(journal)]
+        destination = self.root/'recovered-hot.sqlite'
+        recovered = ingest.recover(self.receipt, destination, self.source, 10000)
+        try:
+            self.assertEqual(2, recovered.execute('SELECT count(*) FROM features WHERE seen=0').fetchone()[0])
+            self.assertEqual(0, recovered.execute("SELECT count(*) FROM sqlite_master WHERE name='queue'").fetchone()[0])
+        finally:
+            recovered.close()
+        self.assertEqual(before, [ingest.pin(self.store), ingest.pin(journal)])
+        self.assertFalse(Path(str(destination)+'.source-copy').exists())
+        self.assertFalse(Path(str(destination)+'.source-copy-journal').exists())
+
+    def test_existing_recovery_copy_is_preserved(self):
+        self.hot_journal()
+        destination = self.root/'recovery.sqlite'
+        existing = Path(str(destination)+'.source-copy')
+        existing.write_bytes(b'keep existing diagnostic')
+        with self.assertRaisesRegex(ValueError,'Fresh owned SQLite recovery copy'):
+            ingest.recover(self.receipt, destination, self.source, 10000)
+        self.assertEqual(b'keep existing diagnostic', existing.read_bytes())
+        self.assertFalse(destination.exists())
 
     def test_store_mutation_rejected_before_destination_creation(self):
         db=sqlite3.connect(self.store)

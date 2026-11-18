@@ -101,7 +101,13 @@ class DiskIndex:
 
     def intersects_point(self, polygon):
         point = polygon.representative_point()
-        return any(from_wkb(raw).intersects(point) for _, raw in self.overlaps(polygon))
+        return next(self.intersecting(point), None) is not None
+
+    def intersecting(self, geometry):
+        for _, raw in self.overlaps(geometry):
+            shape = from_wkb(raw)
+            if shape.intersects(geometry):
+                yield shape
 
     def close(self):
         self.db.commit()
@@ -183,7 +189,9 @@ def _ordered_jobs(executor, function, jobs, capacity):
             close()
 
 
-def _components(store, max_vertices, report):
+def _components(store, max_vertices, report, commit_interval=128):
+    if type(commit_interval) is not int or not 1 <= commit_interval <= 4096:
+        raise ValueError('Component commit interval must be an integer from 1 to 4096')
     store.db.execute('CREATE INDEX unseen_features ON features(id) WHERE seen=0')
     store.db.execute('CREATE TABLE queue(id INTEGER PRIMARY KEY,done INTEGER DEFAULT 0)')
     store.db.execute('CREATE INDEX unfinished_queue ON queue(id) WHERE done=0')
@@ -210,16 +218,19 @@ def _components(store, max_vertices, report):
                     store.db.execute('INSERT OR IGNORE INTO queue(id) VALUES(?)', (ident,))
                     store.db.execute('UPDATE features SET seen=1 WHERE id=?', (ident,))
             store.db.execute('UPDATE queue SET done=1 WHERE id=?', (current[0],))
-        store.db.commit()
         discovered += 1
+        if discovered % commit_interval == 0:
+            store.db.commit()
         report('discovery', visited=visited, components=discovered)
         yield members, max_vertices
+    store.db.commit()
     report('discovery', force=True, visited=visited, components=discovered)
 
 
 def builtup(rows, scratch, max_vertices=2_000_000, *, workers=1,
             max_in_flight_bytes=None, progress=None, progress_seconds=30,
-            ingest_receipt=None, source_binding=None, ingest_checkpoint=None):
+            ingest_receipt=None, source_binding=None, ingest_checkpoint=None,
+            component_commit_interval=128):
     """Single-writer global connectivity, ordered bounded geometry workers.
 
     Each admitted task reserves 256 bytes per allowed coordinate for geometry
@@ -230,6 +241,8 @@ def builtup(rows, scratch, max_vertices=2_000_000, *, workers=1,
         raise ValueError('Use one through eight admitted geometry workers')
     if type(max_vertices) is not int or max_vertices <= 0:
         raise ValueError('Positive component vertex budget required')
+    if type(component_commit_interval) is not int or not 1 <= component_commit_interval <= 4096:
+        raise ValueError('Component commit interval must be an integer from 1 to 4096')
     reservation = max_vertices * 256
     if max_in_flight_bytes is None:
         max_in_flight_bytes = workers * 2 * 1024**3
@@ -275,9 +288,10 @@ def builtup(rows, scratch, max_vertices=2_000_000, *, workers=1,
         if ingest_checkpoint is not None:
             ingest_checkpoint(store)
         report('ingest-complete', force=True, admitted=admitted, workers=capacity,
-               reserved_geometry_bytes=capacity*reservation)
+               reserved_geometry_bytes=capacity*reservation, component_commit_interval=component_commit_interval)
         completed = output_rows = 0
-        for result in _ordered_jobs(executor, _component_job, _components(store, max_vertices, report), capacity):
+        components = _components(store, max_vertices, report, component_commit_interval)
+        for result in _ordered_jobs(executor, _component_job, components, capacity):
             completed += 1
             output_rows += len(result)
             for raw, area in result:
@@ -296,20 +310,26 @@ def screen_area(g):
 
 
 def smallcover(rows, urban_index, builtup_index, max_vertices=2_000_000):
+    thresholds = [(zoom, (3 * CIRCUMFERENCE / (256 * 2**zoom))**2) for zoom in range(4, 8)]
     for row in rows:
         if row.get('max_zoom') is None or row['max_zoom'] > 7 or row.get('subtype') == 'urban':
             continue
         # No six-class whitelist: upstream preserves every nonurban class.
         subclass = 'ice' if row['subtype'] == 'snow' else row['subtype']
         for band in polygons(make_valid(checked(row['geometry'], max_vertices))):
-            cut = bounded_union((from_wkb(raw) for _, raw in builtup_index.overlaps(band) if from_wkb(raw).intersects(band)), max_vertices)
+            cut = bounded_union(builtup_index.intersecting(band), max_vertices)
             for part in polygons(band if cut.is_empty else band.difference(cut)):
                 area = screen_area(part)
-                for zoom in range(4, 8):
-                    minimum = (3 * CIRCUMFERENCE / (256 * 2**zoom))**2
-                    if area < minimum:
-                        continue
-                    holes = [r for r in part.interiors if urban_index.intersects_point(Polygon(r)) or builtup_index.intersects_point(Polygon(r)) or screen_area(Polygon(r)) >= minimum]
+                visible = [(zoom, minimum) for zoom, minimum in thresholds if area >= minimum]
+                if not visible:
+                    continue
+                hole_details = []
+                for ring in part.interiors:
+                    hole = Polygon(ring)
+                    masked = urban_index.intersects_point(hole) or builtup_index.intersects_point(hole)
+                    hole_details.append((ring, masked, 0 if masked else screen_area(hole)))
+                for zoom, minimum in visible:
+                    holes = [ring for ring, masked, hole_area in hole_details if masked or hole_area >= minimum]
                     yield dict(geometry=Polygon(part.exterior, holes), subclass=subclass, z_level=zoom)
 
 

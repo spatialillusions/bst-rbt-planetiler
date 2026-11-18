@@ -7,6 +7,7 @@
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <rbt.test.heap>1g</rbt.test.heap>
+    <duckdb.version>1.5.6.0</duckdb.version>
     <rbt.build.directory>${project.basedir}/target</rbt.build.directory>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- Stable ZIP timestamps keep exact-profile context fingerprints reusable
@@ -15,6 +16,9 @@
     <planetiler.revision>d88cf89f88b7feed75f2e5c9c87d6e7793c4e614</planetiler.revision>
   </properties>
   <dependencies>
+    <dependency>
+      <groupId>org.duckdb</groupId><artifactId>duckdb_jdbc</artifactId><version>${duckdb.version}</version>
+    </dependency>
     <!-- Upstream's dependency-inclusive build, verified by toolchain-lock.json and installed locally by Build.ps1. -->
     <dependency>
       <groupId>org.releasablebasemaptiles.pinned</groupId><artifactId>planetiler-runtime</artifactId><version>${planetiler.revision}</version>

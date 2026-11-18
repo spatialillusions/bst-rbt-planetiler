@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import sqlite3
 import struct
+import shutil
+import stat
+from contextlib import contextmanager
 
 SCHEMA = 'bst.abt220.urban-ingest/v1'
 RECIPE = 'abt220.global-urban-opening/v1'
@@ -97,6 +100,51 @@ def checkpoint(db, store, output, source, producer_code, maximum, *, closed_evid
     return value
 
 
+@contextmanager
+def readable_store(path, destination):
+    """Recover a closed hot journal on an owned copy while preserving its source."""
+    path = Path(path).resolve(strict=True)
+    source = sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)
+    copied = []
+    try:
+        try:
+            source.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
+        except sqlite3.OperationalError as error:
+            journal = Path(str(path)+'-journal')
+            if (getattr(error,'sqlite_errorcode',0) & 255 != sqlite3.SQLITE_READONLY
+                    or not journal.is_file() or Path(str(path)+'-wal').exists()):
+                raise
+            source.close()
+            scratch = Path(str(destination)+'.source-copy')
+            members = [path,journal]
+            snapshots = {}
+            for member in members:
+                info = member.lstat()
+                if not stat.S_ISREG(info.st_mode) or getattr(info,'st_file_attributes',0) & 0x400:
+                    raise ValueError('Ordinary closed SQLite store files required')
+                snapshots[member] = (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns)
+                target = Path(str(scratch)+str(member)[len(str(path)):])
+                if target.exists():
+                    raise ValueError('Fresh owned SQLite recovery copy required')
+                with member.open('rb') as incoming, target.open('xb') as outgoing:
+                    copied.append(target)
+                    shutil.copyfileobj(incoming,outgoing)
+            for member,before in snapshots.items():
+                info = member.stat()
+                if before != (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns):
+                    raise ValueError('SQLite source changed while copying its closed journal')
+            if not journal.exists() or Path(str(path)+'-wal').exists():
+                raise ValueError('SQLite source journal membership changed')
+            source = sqlite3.connect(scratch)
+            source.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
+        yield source
+    finally:
+        source.close()
+        for temporary in reversed(copied):
+            if temporary.exists():
+                temporary.unlink()
+
+
 def recover(receipt_path, destination, expected_source, maximum):
     receipt = json.loads(Path(receipt_path).read_text(encoding='utf-8-sig'))
     if (receipt.get('schema') != SCHEMA or receipt.get('status') != 'complete'
@@ -114,15 +162,15 @@ def recover(receipt_path, destination, expected_source, maximum):
     destination = Path(destination)
     if destination.exists():
         raise ValueError('Fresh owned recovery store required')
-    source = sqlite3.connect(Path(receipt['store']).resolve(strict=True).as_uri()+'?mode=ro',uri=True)
     db = None
     try:
-        source.execute('PRAGMA query_only=ON')
-        source.execute('BEGIN')
-        if content(source) != receipt['content']:
-            raise ValueError('Urban-ingest store content changed')
-        db = sqlite3.connect(destination)
-        source.backup(db)
+        with readable_store(receipt['store'], destination) as source:
+            source.execute('PRAGMA query_only=ON')
+            source.execute('BEGIN')
+            if content(source) != receipt['content']:
+                raise ValueError('Urban-ingest store content changed')
+            db = sqlite3.connect(destination)
+            source.backup(db)
         if db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
             raise ValueError('Recovered urban-ingest store failed SQLite checks')
         db.execute('UPDATE features SET seen=0')
@@ -136,5 +184,3 @@ def recover(receipt_path, destination, expected_source, maximum):
         if db is not None:
             db.close()
         raise
-    finally:
-        source.close()

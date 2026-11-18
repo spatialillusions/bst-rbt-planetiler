@@ -25,6 +25,8 @@ public final class NativeWaterUnion implements AutoCloseable {
   private final int maximumVertices;
   private long calls;
   private boolean failed, closed;
+  private final boolean javaWorker = JavaWorkerRuntime.enabled();
+  private final String workerCodeSha = JavaWorkerRuntime.codeSha();
 
   public NativeWaterUnion(Path root, int maximumVertices) throws Exception {
     if(maximumVertices<1 || maximumVertices>10_000_000)throw new IllegalArgumentException("Water component budget must be 1..10000000");
@@ -35,18 +37,21 @@ public final class NativeWaterUnion implements AutoCloseable {
     Files.createDirectories(root);
     if(!root.toRealPath().startsWith(generated.toRealPath()))throw new IOException("Water evidence escapes generated root");
     directory=Files.createDirectory(root.resolve(UUID.randomUUID().toString())).toRealPath();
-    for(String name:List.of("scripts/water-union-worker-v1.py","scripts/landcover-union-worker.py","scripts/lib/windows_job.py")) {
+    for(String name:javaWorker ? List.<String>of() : List.of("scripts/water-union-worker-v1.py","scripts/landcover-union-worker.py","scripts/lib/windows_job.py")) {
       Path path=Path.of(name).toAbsolutePath();pins.put(path,NativePolygonRepair.sha(path));
     }
     String profile=System.getProperty("rbt.profile.sha256","");
     if(!profile.matches("[0-9a-f]{64}"))throw new IOException("Water worker requires a frozen profile identity");
-    process=new ProcessBuilder(NativePolygonRepair.defaultPython(),Path.of("scripts/water-union-worker-v1.py").toAbsolutePath().toString(),
-      "--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile)
-      .redirectError(directory.resolve("stderr.log").toFile()).start();
+    var command = javaWorker ? JavaWorkerRuntime.command("--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile)
+      : List.of(NativePolygonRepair.defaultPython(),Path.of("scripts/water-union-worker-v1.py").toAbsolutePath().toString(),
+      "--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile);
+    process=JavaWorkerRuntime.start(new ProcessBuilder(command)
+      .redirectError(directory.resolve("stderr.log").toFile()));
     input=process.inputReader(java.nio.charset.StandardCharsets.UTF_8);
     output=process.outputWriter(java.nio.charset.StandardCharsets.UTF_8);
     try {
       var greeting=exchange(600);
+      if(javaWorker && (!greeting.path("workerBackend").asText().equals("java-ffm/v1") || !greeting.path("workerCodeSha256").asText().equals(workerCodeSha))) throw new IOException("Java water worker code differs");
       if(!greeting.path("status").asText().equals("running")||greeting.path("pid").asLong()!=process.pid()
           ||greeting.path("formatVersion").asInt()!=1||greeting.path("processMemoryLimitBytes").asLong()!=4L*1024*1024*1024
           ||greeting.path("maximumComponentVertices").asInt()!=maximumVertices||greeting.path("maximumMemberVertices").asInt()!=THRESHOLD
@@ -118,7 +123,10 @@ public final class NativeWaterUnion implements AutoCloseable {
     try{return json.readTree(future.get(seconds,TimeUnit.SECONDS));}
     catch(Exception error){future.cancel(true);abort();throw error;}
   }
-  private void verifyPins() throws IOException {for(var pin:pins.entrySet())if(!pin.getValue().equals(NativePolygonRepair.sha(pin.getKey())))throw new IOException("Water helper changed: "+pin.getKey());}
+  private void verifyPins() throws IOException {
+    if(javaWorker && !workerCodeSha.equals(JavaWorkerRuntime.codeSha())) throw new IOException("Java water worker code changed");
+    for(var pin:pins.entrySet())if(!pin.getValue().equals(NativePolygonRepair.sha(pin.getKey())))throw new IOException("Water helper changed: "+pin.getKey());
+  }
   private void abort(){failed=true;process.destroyForcibly();try{process.waitFor(15,TimeUnit.SECONDS);}catch(InterruptedException error){Thread.currentThread().interrupt();}io.shutdownNow();}
   public Map<String,Object> diagnostics(){return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),"processMemoryLimitBytes",4L*1024*1024*1024,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices);}
   @Override public void close() throws Exception {

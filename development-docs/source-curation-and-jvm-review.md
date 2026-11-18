@@ -23,11 +23,11 @@ Supported inspection, rendering, source acquisition and focused oracle entrypoin
 | NGA snapshot assembly | Streams frozen gzip JSON pages to typed TSV with source, ID, count and byte-budget checks | A reasonable bounded future Java candidate using existing Jackson and gzip APIs. First record real page-decode, hashing and write timings. Preserve exact field order, null formatting, IDs and receipts in a differential fixture. |
 | Ocean and ice-sheet spatial indexing | GDAL creates QIX and checks the original shapefile inventory | Keep producer ownership. A Java wrapper would need GDAL JNI or the same external process. Validate support for the exact shapefile variants before replacing it. |
 | Polygon repair and landcover union | Long-lived isolated Python ctypes workers call GEOS | Direct Java/native binding could remove protocol overhead. It requires measured per-call overhead and equivalent cancellation, worker memory limits, process isolation, GEOS version pins and geometry results. |
-| Geodesic area | Java/JNA already calls the qualified PROJ C API | Retain the current implementation and installed-layout configuration. |
+| Geodesic area | Java FFM calls the qualified PROJ C API; a Java GeographicLib mode also exists | Retain the recipe selection pending rounding and ordering qualification. |
 | Matched upstream reference | Imposm, PostgreSQL/PostGIS, DuckDB, GDAL and Tippecanoe do the work | Washington road SQL took about 2 hours 56 minutes. Its building shard took about 19 minutes. Those measurements justify SQL/I/O investigation before replacing Python control code. |
 
 The cleanup removes unused Python entrypoints. This review adds no new numerical port because the available timings measure native operations and do not establish a Python bottleneck. The next useful migration experiment is the bounded NGA assembly differential fixture followed by actual phase timing. Replacing geometry workers is a larger qualification project.
 
 ## Execution hold
 
-The entire global RBT workflow, including global derived-source and building preparation, awaits explicit user approval. Source integration, bounded tests and concrete read-only admission planning may continue.
+The original approval hold was superseded by the authorized global run. The 17 November performance candidate and updated Java migration investigation are recorded in [spatial preparation performance and Java migration](spatial-performance-and-java-plan.md). Preserve active distribution and source pins until that run closes.
