@@ -30,6 +30,12 @@ public final class RbtCli {
     Map.entry("control", "org.releasablebasemaptiles.rbt.RegionalRbtControl"),
     Map.entry("run", ProducerRun.class.getName()));
 
+  static void requireLeafCommand(String command) throws ReflectiveOperationException {
+    String entrypoint = COMMANDS.get(command);
+    if (entrypoint == null || command.equals("run")) throw new IllegalArgumentException("Unknown leaf producer command: " + command);
+    Class.forName(entrypoint, false, RbtCli.class.getClassLoader()).getMethod("main", String[].class);
+  }
+
   public static void main(String[] arguments) throws Exception {
     if(DistributionRuntime.bootstrap(arguments))return;
     if (arguments.length == 0 || Set.of("--help", "help").contains(arguments[0])) {

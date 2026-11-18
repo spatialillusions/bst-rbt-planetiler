@@ -49,6 +49,22 @@ class RawBuildingInputsTest {
     write(catalog,catalogState);state.withObject("pins").put("catalogSha256",sha(catalog));state.put("scope","global");state.set("processingBounds",json.valueToTree(List.of(-180,-90,180,90)));write(manifest,state);
     assertThrows(IllegalArgumentException.class,()->RawBuildingInputs.load(manifest,new Envelope(-180,180,-85,85),root));
   }
+  @Test void configuredStoreWorksWithoutLegacyAliasAcrossUpdatedReleases() throws Exception {
+    fixture();
+    Path store=root.resolve("configured-store"), member=store.resolve("2030-03-01.0/buildings/a.parquet");
+    Files.createDirectories(member.getParent());
+    Files.move(source,member);Files.move(Path.of(source+".source.json"),Path.of(member+".source.json"));
+    Files.delete(root.resolve("test-data/overture"));
+    var frozen=(ObjectNode)json.readTree(catalog.toFile());
+    frozen.put("overtureRelease","2030-03-01.0");
+    ((ObjectNode)frozen.withArray("entries").get(0)).put("path","overture/2030-03-01.0/buildings/a.parquet");
+    write(catalog,frozen);state.put("store",store.toString()).put("overtureRelease","2030-03-01.0");
+    state.withObject("pins").put("catalogSha256",sha(catalog));
+    ((ObjectNode)state.withArray("files").get(0)).put("path",member.toString());write(manifest,state);
+    var selection=RawBuildingInputs.load(manifest,new Envelope(1,2,1,2),root);
+    assertEquals(List.of(member.toRealPath()),selection.paths());
+    assertFalse(Files.exists(root.resolve("test-data/overture")));
+  }
   @Test void acceptsSharedOvertureRootAndRejectsCatalogTraversal() throws Exception {
     fixture();Path original=root.resolve("test-data/overture"),shared=root.resolve("shared/Overture");
     Files.createDirectories(shared.getParent());Files.move(original,shared);

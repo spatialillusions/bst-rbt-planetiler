@@ -13,6 +13,21 @@ class ProducerRunTest {
   @TempDir Path temporary;
   private static final ObjectMapper JSON=new ObjectMapper();
 
+  @Test void checksEveryLeafEntrypointBeforeStartingAnyStage() throws Exception {
+    Path context=Files.createDirectory(temporary.resolve("context"));
+    var plan=JSON.createObjectNode().put("schema","bst.java-producer-run/v1")
+        .put("context",context.toString()).put("work",temporary.resolve("run").toString()).put("memoryMiB",1024);
+    var steps=plan.putArray("steps");
+    for(String command:List.of("doctor","missing-command")) {
+      var step=steps.addObject().put("id",command).put("command",command).put("heapMiB",256);
+      step.putArray("arguments");step.putArray("inputs");step.putArray("outputs");
+    }
+    Path request=temporary.resolve("plan.json");Files.writeString(request,JSON.writeValueAsString(plan));
+    assertThrows(IllegalArgumentException.class,()->ProducerRun.run(request));
+    assertFalse(Files.exists(temporary.resolve("run")));
+    assertThrows(IllegalArgumentException.class,()->RbtCli.requireLeafCommand("run"));
+  }
+
   @Test void tinyInputsResumeAcrossFreshJvmInvocationsAndRejectChangedSources() throws Exception {
     Assumptions.assumeTrue(System.getProperty("os.name").startsWith("Windows"));
     Path root=temporary.toRealPath(),context=Files.createDirectory(root.resolve("context"));

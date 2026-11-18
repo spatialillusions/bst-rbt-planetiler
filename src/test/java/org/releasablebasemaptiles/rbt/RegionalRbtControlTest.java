@@ -64,6 +64,17 @@ class RegionalRbtControlTest {
     assertThrows(Exception.class, () -> RegionalRbtControl.run("bind", fixture.request));
   }
 
+  @Test void rejectsMissingBuildingStoreBeforeCreatingFamilyOrNodeDirectories() throws Exception {
+    Fixture fixture = fixture();
+    Path manifest = Path.of(fixture.request.path("overture_manifest").asText());
+    ObjectNode raw = (ObjectNode) read(manifest);
+    raw.put("store", temporary.resolve("missing-overture-store").toString());
+    checkpoint(manifest, raw);
+    assertThrows(java.nio.file.NoSuchFileException.class, () -> RegionalRbtControl.run("bind", fixture.request));
+    assertFalse(Files.exists(fixture.root.resolve("core")));
+    assertFalse(Files.exists(Path.of(fixture.request.path("node_root").asText())));
+  }
+
   @Test void frozenCanonicalRawCohortsAvoidCopiesAndRejectIdentityOrClassificationDrift() throws Exception {
     Path fresh = Files.createDirectory(temporary.resolve("fresh")), raw = temporary.resolve("canonical.csv"), stage = temporary.resolve("stage.json"), cohortPath = temporary.resolve("cohort.json"), envelopePath = temporary.resolve("fresh.json"); Files.writeString(raw, "id,name\n1,source\n");
     ObjectNode cohort = object().put("schema", "bst.java-static-cohort/v1").put("status", "complete"); ObjectNode member = cohort.putArray("files").addObject().put("id", "raw").put("path", raw.toString());
@@ -131,7 +142,23 @@ class RegionalRbtControlTest {
     ObjectNode families = recipe.putObject("family_layers"); Set<String> special = Set.of("cemetery_polygon", "cemetery_label", "landcover_polygon", "landcover_label", "landcover_small_polygon", "building_polygon"); var core = families.putArray("core"); for (JsonNode row : read(configDir.resolve("layer-contract.json")).path("layers")) if (!special.contains(row.path("id").asText())) core.add(row.path("id"));
     families.set("cemeteries", JSON.valueToTree(List.of("cemetery_polygon", "cemetery_label"))); families.set("landcover", JSON.valueToTree(List.of("landcover_polygon", "landcover_label", "landcover_small_polygon"))); families.set("buildings", JSON.valueToTree(List.of("building_polygon")));
     Path recipeFile = temporary.resolve("recipe.json"), configFile = temporary.resolve("configuration.json"); publish(recipeFile, recipe); config.put("recipe_file", recipeFile.toString()); publish(configFile, config);
-    Path raw = temporary.resolve("raw.json"); ObjectNode overture = object().put("status", "complete").put("id", "overture-raw-inputs").put("formatVersion", 1); overture.putArray("files").addObject().put("path", "fixture.parquet"); overture.putObject("pins").put("catalogSha256", sha(configDir.resolve("auxiliary-sources.json"))); publish(raw, overture);
+    Path store = temporary.resolve("canonical-overture"), building = store.resolve("2030-03-01.0/buildings/fixture.parquet");
+    Files.createDirectories(building.getParent()); Files.writeString(building, "synthetic-building-source");
+    Path download = Path.of(building + ".source.json");
+    publish(download, object().put("status", "complete").put("url", "https://example.invalid/buildings")
+        .put("bytes", Files.size(building)).put("sha256", sha(building)));
+    ObjectNode catalog = object().put("overtureRelease", "2030-03-01.0");
+    catalog.putArray("entries").addObject().put("id", "fixture").put("format", "geoparquet")
+        .put("path", "overture/2030-03-01.0/buildings/fixture.parquet").put("expectedBytes", Files.size(building))
+        .put("url", "https://example.invalid/buildings"); checkpoint(configDir.resolve("auxiliary-sources.json"), catalog);
+    Path raw = temporary.resolve("raw.json");
+    ObjectNode overture = object().put("status", "complete").put("id", "overture-raw-inputs").put("formatVersion", 1)
+        .put("store", store.toString()).put("overtureRelease", "2030-03-01.0").put("scope", "regional").put("bytes", Files.size(building));
+    overture.set("processingBounds", JSON.valueToTree(List.of(18, 59, 19, 60)));
+    overture.putArray("files").addObject().put("id", "fixture").put("path", building.toString()).put("bytes", Files.size(building))
+        .put("mtimeNs", Files.getLastModifiedTime(building).to(java.util.concurrent.TimeUnit.NANOSECONDS))
+        .put("sha256", sha(building)).put("downloadManifestSha256", sha(download));
+    overture.putObject("pins").put("catalogSha256", sha(configDir.resolve("auxiliary-sources.json"))); publish(raw, overture);
     ObjectNode request = object().put("configuration", configFile.toString()).put("recipe", recipeFile.toString()).put("context", context.toString()).put("publication_root", run.resolve("rbt").toString()).put("root", generated.resolve("rbt").toString()).put("regional_pbf", source.toString()).put("regional_sha256", sha(source)).put("parent_sha256", "a".repeat(64)).put("bounds", "18,59,19,60").put("overture_manifest", raw.toString()).put("node_root", temporary.resolve("nodes").toString()).put("verification_mode", "routine");
     RegionalRbtControl.run("context", request); return new Fixture(context, generated.resolve("rbt"), source, profile, profileSha, request);
   }

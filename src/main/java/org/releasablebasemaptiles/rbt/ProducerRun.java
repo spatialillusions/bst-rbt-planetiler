@@ -28,6 +28,7 @@ public final class ProducerRun {
     long physical=((com.sun.management.OperatingSystemMXBean)java.lang.management.ManagementFactory.getOperatingSystemMXBean()).getTotalMemorySize();
     long memoryMiB=plan.path("memoryMiB").asLong(Math.min(49152,physical/1024/1024*3/4));
     if(memoryMiB<1024||memoryMiB>physical/1024/1024)throw new IOException("Producer memory ceiling exceeds available system capacity");
+    validateSteps(plan.path("steps"), memoryMiB);
     var kernel=org.releasablebasemaptiles.rbt.geometry.JavaWorkerRuntime.limitCurrentProcess(Math.multiplyExact(memoryMiB,1024*1024));
     Path context = Path.of(plan.path("context").asText()).toRealPath();
     Path work = ownedDirectory(Path.of(plan.path("work").asText()));
@@ -47,7 +48,7 @@ public final class ProducerRun {
       if(Files.exists(softwareFile)) {
         if(!org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.same(JSON.valueToTree(software),JSON.readTree(softwareFile.toFile())))throw new IOException("Producer runtime changed; use fresh work directory");
       }else publish(softwareFile,software);
-      var completed = new ArrayList<String>(); var seen = new HashSet<String>();
+      var completed = new ArrayList<String>();
       var state = new LinkedHashMap<String,Object>();
       state.put("schema", "bst.java-producer-result/v1"); state.put("planSha256", binding); state.put("pid", ProcessHandle.current().pid());
       state.put("startedUtc", Instant.now().toString()); state.put("status", "running"); state.put("completed", completed);
@@ -56,9 +57,7 @@ public final class ProducerRun {
       try {
         for (var step : plan.path("steps")) {
           String id = step.path("id").asText();
-          if (!id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,95}") || !seen.add(id)) throw new IOException("Unique portable producer step IDs required");
           String command = step.path("command").asText();
-          if (command.equals("run") || !step.path("arguments").isArray()) throw new IOException("Leaf Java producer command and arguments required");
           var inputs = identities(step.path("inputs"));
           Path directory = ownedDirectory(work.resolve("steps").resolve(id));
           Path accepted = directory.resolve("accepted.json");
@@ -73,21 +72,15 @@ public final class ProducerRun {
           invocation.add(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString());
           invocation.add("--enable-native-access=ALL-UNNAMED");
           int heap = step.path("heapMiB").asInt(8192), threads = step.path("threads").asInt(8);
-          if (heap < 256 || heap>=memoryMiB || threads < 1) throw new IOException("Stage heap must fit aggregate memory ceiling and concurrency must be positive");
           invocation.add("-Xmx" + heap + "m"); invocation.add("-XX:ActiveProcessorCount=" + threads);
           for (var option : step.path("jvmArguments")) {
-            String value = option.asText();
-            if (!(value.startsWith("-D") || value.startsWith("-XX:") || value.startsWith("-Xlog:") ||
-                  value.startsWith("--enable-native-access=") || value.startsWith("--sun-misc-unsafe-memory-access=")) ||
-                value.startsWith("-XX:ActiveProcessorCount=")) throw new IOException("Unsupported stage JVM option");
-            invocation.add(value);
+            invocation.add(option.asText());
           }
           for (String name : List.of("rbt.geodesic_config", "rbt.preparation_geos_config", "rbt.wagyu_config", "rbt.geos_library", "rbt.geos_version", "rbt.spatial_extension", "duckdb.native.libpath","java.library.path","rbt.profile.sha256","rbt.profile.path","org.sqlite.lib.path","org.sqlite.lib.name","java.io.tmpdir")) {
             if (System.getProperty(name) != null) invocation.add("-D" + name + "=" + System.getProperty(name));
           }
           invocation.add("-cp"); invocation.add(absoluteClasspath()); invocation.add(RbtCli.class.getName()); invocation.add(command);
           for (var argument : step.path("arguments")) {
-            if (!argument.isTextual()) throw new IOException("Producer arguments must be strings");
             invocation.add(argument.asText());
           }
           System.out.println("START " + id + " " + Instant.now());
@@ -120,6 +113,27 @@ public final class ProducerRun {
         state.put("status", "complete");
       } catch (Exception error) { state.put("status", "failed"); state.put("error", error.toString()); throw error; }
       finally { state.put("finishedUtc", Instant.now().toString()); publish(work.resolve("result.json"), state); }
+    }
+  }
+
+  static void validateSteps(JsonNode steps, long memoryMiB) throws ReflectiveOperationException, IOException {
+    var seen = new HashSet<String>();
+    for (var step : steps) {
+      String id = step.path("id").asText();
+      if (!id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,95}") || !seen.add(id)) throw new IOException("Unique portable producer step IDs required");
+      RbtCli.requireLeafCommand(step.path("command").asText());
+      for (String key : List.of("arguments", "inputs", "outputs")) {
+        if (!step.path(key).isArray()) throw new IOException("Producer stage requires an explicit " + key + " array: " + id);
+        for (var value : step.path(key)) if (!value.isTextual()) throw new IOException("Producer " + key + " must contain strings: " + id);
+      }
+      int heap = step.path("heapMiB").asInt(8192), threads = step.path("threads").asInt(8);
+      if (heap < 256 || heap >= memoryMiB || threads < 1) throw new IOException("Stage heap must fit aggregate memory ceiling and concurrency must be positive");
+      for (var option : step.path("jvmArguments")) {
+        String value = option.asText();
+        if (!(value.startsWith("-D") || value.startsWith("-XX:") || value.startsWith("-Xlog:") ||
+              value.startsWith("--enable-native-access=") || value.startsWith("--sun-misc-unsafe-memory-access=")) ||
+            value.startsWith("-XX:ActiveProcessorCount=")) throw new IOException("Unsupported stage JVM option");
+      }
     }
   }
 

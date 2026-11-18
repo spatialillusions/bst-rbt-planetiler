@@ -120,8 +120,8 @@ Source requirements follow the selected layers. The complete release uses the fo
 | OpenStreetMap | Local `.osm.pbf` through `--osm-path`. Use a planet or a relation-complete regional extract covering the requested bounds. |
 | Overture `buildings/building` | Versioned GeoParquet shards and download sidecars. Raw mode uses `--buildings-mode=raw --buildings-manifest=<manifest.json>`. The verified manifest lists the shard files, release and coverage. |
 | Prepared Overture buildings | Alternative mode uses `--buildings-mode=prepared --buildings-path=<buildings.parquet>`, with a completed `overture-buildings.source.json` beside the data. |
-| Overture `base/land_cover` | Separate versioned GeoParquet download. Run `scripts/prepare-overture-landcover.py` with its acquisition plan, store, sync receipt and runtime lock, then the ABT auxiliary preparation step. Pass the resulting combined receipt through `--abt220-auxiliary-manifest`. |
-| ABT built-up and bathymetry geometry | `scripts/prepare-abt220-auxiliary.py` produces the combined prepared receipt containing `builtup_polygon`, `landcover_small_polygon` and `bathymetry_polygon`. Its request binds the source data and preparation configuration. |
+| Overture `base/land_cover` | Versioned GeoParquet download. The Java `prepare-landcover` command consumes its acquisition plan, store, sync receipt and runtime lock. Follow with ABT auxiliary preparation and pass its combined receipt through `--abt220-auxiliary-manifest`. |
+| ABT built-up and bathymetry geometry | Java `prepare-auxiliary` produces the combined prepared receipt containing `builtup_polygon`, `landcover_small_polygon` and `bathymetry_polygon`. Its request binds the source data and preparation configuration. |
 | Administrative boundaries | Prepared administrative GeoParquet and `admin.source.json` through `--admin-path=<directory>`. Sources include FieldMaps boundaries, LSIB and NGA administrative names. |
 | Place names | NGA records and source receipt through `--nga-places-path` and `--nga-places-manifest`. Use `--nga-places-index` for the prepared disk-backed index. Domestic names also use the selected USGS source. |
 | Hydrographic labels | Prepared GeoParquet through `--hydrographic-path`, with `labels.source.json` beside it. |
@@ -131,35 +131,29 @@ Source requirements follow the selected layers. The complete release uses the fo
 
 ### Overture acquisition and building manifests
 
-`sync-overture.py check` discovers releases and writes a separate `plan.json` and `catalog.json`. Both required products are selected by default. `sync` uses that immutable plan to reuse verified files and download missing objects. Specify the store explicitly. Downloads require a positive transfer budget, and the free-space reserve applies to the selected store's volume.
+The standalone JAR owns discovery, download, source preparation and tile processing. Java acquisition discovers a release and writes separate `plan.json` and `catalog.json` files. Both required Overture products are selected by default. Sync uses that immutable plan to reuse verified files and download missing objects. Specify the store explicitly. Downloads require `allowDownloads=true`, a positive transfer budget and sufficient free-space reserve.
 
 ```powershell
-$store = Join-Path $data 'Overture'
-$discovery = Join-Path $run 'overture-discovery'
-python -B scripts/sync-overture.py check `
-  --store "$store" --output "$discovery" --release latest
-# Choose transfer and reserve budgets for your storage capacity.
-$downloadBudgetGiB = 300
-$reserveGiB = 100
-python -B scripts/sync-overture.py sync `
-  --plan "$discovery/plan.json" --store "$store" `
-  --max-download-gib $downloadBudgetGiB --reserve-free-gib $reserveGiB
+$jar = (Resolve-Path 'dist/standalone/planetiler-rbt.jar').Path
+java -jar $jar acquire overture --request "$run/overture-check-request.json" `
+  --result "$run/overture-discovery-result.json"
+java -jar $jar acquire overture --request "$run/overture-sync-request.json" `
+  --result "$run/overture-sync-result.json"
 ```
 
-Use `--offline` on `sync` to require locally completed objects. Discovery accesses the provider's metadata. A saved plan permits subsequent offline reuse. Discovery leaves the build's pinned catalog intact. Before preparing a new build, adopt the selected catalog in its fresh source context and qualify the release against the intended ABT version.
+Create the request JSON files with `operation=check` or `operation=sync` and the store, catalog and output paths described in the acquisition guide. `maxAgeSeconds` controls when a new run checks for updated data, and `sourceMaxAgeSeconds` overrides individual sources. `offline=true` requires local inputs. A published run cohort keeps its selected release fixed across retries. Request fields and transfer policies are documented in the acquisition guide. [Java source acquisition](development-docs/java-source-acquisition.md)
 
-Raw building registration resolves the catalog's `overture/...` paths beneath `<context>/test-data`. Expose your selected store as `<context>/test-data/overture`, using a directory link or a staged layout, so the catalog and downloaded `.source.json` sidecars resolve consistently. This layout is required by the current reader. Regenerate preparation manifests in that context so their resolved paths and identities match.
+Java `prepare-building-inputs` receives the canonical `store` explicitly and writes its resolved path into the raw manifest. Building registration reads the selected release and member paths from that manifest and its matching catalog. Directory links are supported for older manifests. Regenerate preparation manifests after relocating the store. The Java `control bind` step registers the complete building cohort before starting any family, checking file metadata and download sidecars without rereading every payload.
 
-The current global raw-building reader expects every GeoParquet member in its context catalog to be a building shard. Use a building-only GeoParquet inventory there, preserving the other auxiliary entries. A product-specific discovery with `--products buildings/building` produces that catalog. Land-cover preparation uses its separate acquisition plan and receipt. A combined two-product download catalog needs this separation when materializing the building context.
+Building registration selects `buildings/building` members from the catalog, including catalogs that also contain land-cover products. Land-cover preparation retains its own selected plan and receipt. Keep each manifest bound to the catalog and release used to prepare it.
 
-From a source context containing its matching `config/auxiliary-sources.json`, helpers and downloaded inputs, prepare the raw building manifest with the following command.
+From a source context containing its matching `config/auxiliary-sources.json`, prepare a building request with `context`, `store`, `output`, `scope` (`global` or `regional`) and four-coordinate `processingBounds`, then run the following command.
 
 ```powershell
-python -B scripts/prepare-overture-inputs.py --region global `
-  --output "$run/overture-buildings-manifest.json"
+java -jar $jar prepare-building-inputs --request "$run/building-inputs-request.json"
 ```
 
-For regional selection, `--region` names an entry in `config/osm-extracts.json`, whose `processingBounds` selects candidate shards. The renderer's `--bounds` further limits building processing. A managed regional recipe also supplies `--building-selection-file` to retain the required source rectangles before preprocessing. Keep building and land-cover releases consistent with their respective catalogs and prepared receipts.
+The renderer's `--bounds` limits regional processing. A managed regional recipe also supplies `--building-selection-file` to retain the required source rectangles before preprocessing. Keep building and land-cover releases consistent with their respective catalogs and prepared receipts. The standalone `run --request PLAN.json` checks every planned command, argument array and stage memory setting before launching work, then reuses accepted steps whose plan, runtime and file identities still match. Failed attempts retain separate logs and command receipts.
 
 ### Auxiliary source context
 

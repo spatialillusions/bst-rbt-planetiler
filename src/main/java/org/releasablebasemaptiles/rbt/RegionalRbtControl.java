@@ -189,6 +189,10 @@ public final class RegionalRbtControl {
     require(Files.size(source) > 0 && Files.size(source) <= (planet ? 128L : 16L) * 1024 * MIB, "OSM input exceeds explicit scope ceiling");
     Path overture = path(request, "overture_manifest"); JsonNode raw = metadata(overture);
     require(raw.path("status").asText().equals("complete") && raw.path("id").asText().equals("overture-raw-inputs") && raw.path("formatVersion").asInt() == 1 && raw.path("files").isArray() && !raw.path("files").isEmpty(), "Complete raw Overture input manifest required");
+    JsonNode bounds = requestedBounds(request, planet);
+    var buildings = RawBuildingInputs.load(overture, new org.locationtech.jts.geom.Envelope(
+        bounds.get(0).asDouble(), bounds.get(2).asDouble(), bounds.get(1).asDouble(), bounds.get(3).asDouble()), context);
+    System.out.println("READY building inputs files=" + buildings.paths().size() + " release=" + raw.path("overtureRelease").asText());
     ArrayNode dependencies = JSON.createArrayNode();
     for (JsonNode pin : recipe.path("pins")) dependencies.add(verifyPin(normalizedPin(pin), mode));
     dependencies.add(hashed(configuration)); dependencies.add(hashed(recipePath(request, config)));
