@@ -27,6 +27,34 @@ class GdalVectorIoTest {
     return Path.of(value);
   }
 
+  @Test void curvedSamplesAreReadableWithoutChangingRawGeometryOrFingerprints() throws Exception {
+    // ISO MultiSurface containing a CurvePolygon with a circular ring (the raw FileGDB case).
+    var encoded = java.nio.ByteBuffer.allocate(9 + 9 + 9 + 5 * 16).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+    encoded.put((byte) 1).putInt(12).putInt(1);
+    encoded.put((byte) 1).putInt(10).putInt(1);
+    encoded.put((byte) 1).putInt(8).putInt(5);
+    for (double[] point : new double[][]{{19, 59}, {18, 60}, {17, 59}, {18, 58}, {19, 59}})
+      encoded.putDouble(point[0]).putDouble(point[1]);
+    try (var gdal = new GdalVectorIo(configuration())) {
+      Path source = root.resolve("curves.gpkg");
+      try (var writer = gdal.create(source, "curves", List.of(new GdalVectorIo.Field("name", 4)), 12)) {
+        writer.write(new GdalVectorIo.Feature(java.util.Map.of("name", "curved area"), encoded.array(), 27));
+      }
+      List<GdalVectorIo.Feature> raw = new ArrayList<>(); gdal.read(source, "curves", raw::add);
+      assertThrows(org.locationtech.jts.io.ParseException.class, () -> new WKBReader().read(raw.getFirst().wkb()));
+      JsonNode fingerprint = gdal.fingerprint(source, "curves", false);
+      List<GdalVectorIo.Feature> sampled = new ArrayList<>(); gdal.sample(source, "curves", 1, sampled::add);
+      assertEquals(1, sampled.size()); assertEquals(27, sampled.getFirst().fid());
+      assertEquals(raw.getFirst().properties(), sampled.getFirst().properties());
+      var geometry = new WKBReader().read(sampled.getFirst().wkb());
+      assertEquals("MultiPolygon", geometry.getGeometryType()); assertFalse(geometry.isEmpty());
+      assertTrue(geometry.getNumPoints() > 5);
+      assertTrue(same(fingerprint, gdal.fingerprint(source, "curves", false)));
+      raw.clear(); gdal.read(source, "curves", raw::add);
+      assertArrayEquals(encoded.array(), raw.getFirst().wkb());
+    }
+  }
+
   @Test void streamingPreservesFidTypedNullFieldsWkbAndTranslation() throws Exception {
     try (var gdal = new GdalVectorIo(configuration())) {
       Path source = root.resolve("source.gpkg");

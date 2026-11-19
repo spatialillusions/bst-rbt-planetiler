@@ -143,16 +143,17 @@ public final class GdalVectorIo implements AutoCloseable {
 
   /** Read scalar attributes, nulls, FIDs and ISO little-endian WKB in source order. */
   public void read(Path source, String layerName, Consumer<Feature> consumer) throws Exception {
-    stream(source, layerName, Long.MAX_VALUE, true, consumer, false, false);
+    stream(source, layerName, Long.MAX_VALUE, true, consumer, false, false, false);
   }
 
+  /** Sample JTS-readable geometry using temporary linear copies; source geometry stays unchanged. */
   public void sample(Path source, String layerName, long maximum, Consumer<Feature> consumer) throws Exception {
     require(maximum >= 0, "Nonnegative feature sample limit required");
-    stream(source, layerName, maximum, false, consumer, false, false);
+    stream(source, layerName, maximum, false, consumer, false, false, true);
   }
 
   private void stream(Path source, String layerName, long maximum, boolean geographic, Consumer<Feature> consumer,
-      boolean typedFlags, boolean normalize) throws Exception {
+      boolean typedFlags, boolean normalize, boolean linearSample) throws Exception {
     try (var arena = Arena.ofConfined()) {
       MemorySegment dataset = open(source, arena), expected = crs(arena);
       try {
@@ -194,13 +195,15 @@ public final class GdalVectorIo implements AutoCloseable {
             byte[] wkb = null;
             if (geometry.address() != 0) {
               if (normalize) geometry = pointer("OGR_G_Normalize", POINTER, geometry);
+              else if (linearSample) geometry = pointer("OGR_G_GetLinearGeometry",
+                new MemoryLayout[]{ADDRESS, JAVA_DOUBLE, ADDRESS}, geometry, 4.0, MemorySegment.NULL);
               try {
               int bytes = (int) call("OGR_G_WkbSize", JAVA_INT, POINTER, geometry);
               require(bytes > 0 && bytes <= 64 * MIB, "Geometry WKB byte limit exceeded");
               MemorySegment raw = frame.allocate(bytes);
               require((int) call("OGR_G_ExportToIsoWkb", JAVA_INT, new MemoryLayout[]{ADDRESS, JAVA_INT, ADDRESS}, geometry, 1, raw) == 0, "Cannot export geometry WKB");
               wkb = raw.toArray(JAVA_BYTE);
-              } finally { if (normalize) call("OGR_G_DestroyGeometry", null, POINTER, geometry); }
+              } finally { if (normalize || linearSample) call("OGR_G_DestroyGeometry", null, POINTER, geometry); }
             }
             consumer.accept(new Feature(values, wkb, (long) call("OGR_F_GetFID", JAVA_LONG, POINTER, feature), status));
             observed++;
@@ -232,7 +235,7 @@ public final class GdalVectorIo implements AutoCloseable {
         digest.update(java.nio.ByteBuffer.allocate(16).putLong(encoded.length).putLong(geometry.length).array());
         digest.update(encoded); digest.update(geometry); count[0]++;
       } catch (Exception error) { throw new IllegalStateException("Cannot fingerprint vector feature", error); }
-    }, true, normalize);
+    }, true, normalize, false);
     ObjectNode result = object().put("features", count[0]).put("orderedFeatureSha256", java.util.HexFormat.of().formatHex(digest.digest()));
     result.set("schema", metadata.path("schema")); return result;
   }
