@@ -47,17 +47,28 @@ public final class OvertureAcquisition {
     Path store = Path.of(text(request, "store")).toAbsolutePath().normalize();
     Path output = Path.of(text(request, "output")).toAbsolutePath().normalize();
     Path catalogPath = Path.of(text(request, "catalog"));
+    String releaseSelector = request.has("release") ? text(request, "release") : "latest";
+    require(releaseSelector.equals("latest") || releaseSelector.matches("\\d{4}-\\d{2}-\\d{2}\\.\\d+"), "Invalid Overture release selector");
+    String checksumPolicy = request.has("checksumPolicy") ? text(request, "checksumPolicy") : "full-object";
+    require(Set.of("full-object", "listing").contains(checksumPolicy), "Use listing or full-object checksum policy");
+    List<String> products = requestedProducts(request);
+    byte[] baseBytes = readBytes(catalogPath, 256 * MIB);
+    ObjectNode binding = object().put("catalogSha256", sha(baseBytes)).put("release", releaseSelector)
+      .put("checksumPolicy", checksumPolicy);
+    binding.set("products", JSON.valueToTree(products));
+    // A completed plan is published last. Checking immutable metadata first also avoids
+    // creating a store or lock for an incompatible retry.
+    ObjectNode reusable = verifyDiscovery(output, binding);
+    if (reusable != null) return reusable;
     Files.createDirectories(store); Files.createDirectories(output);
     try (var lock = new Locked(store.resolve(".update.lock"))) {
       Path planPath = output.resolve("plan.json");
-      if (Files.exists(planPath)) return loadPlan(planPath);
-      JsonNode base = read(catalogPath);
-      ObjectNode binding = object().put("catalogSha256", sha(catalogPath)).put("release", request.path("release").asText("latest"));
-      binding.set("products", request.path("products").isMissingNode() ? JSON.valueToTree(List.of("base/land_cover", "buildings/building")) : request.path("products"));
+      reusable = verifyDiscovery(output, binding);
+      if (reusable != null) return reusable;
+      JsonNode base = JSON.readTree(baseBytes);
       Path bindingPath = output.resolve("discovery.json");
-      if (Files.exists(bindingPath)) require(same(read(bindingPath), binding), "Interrupted discovery belongs to different inputs");
-      else publish(bindingPath, binding);
-      String release = request.path("release").asText("latest");
+      if (!Files.exists(bindingPath)) publish(bindingPath, binding);
+      String release = releaseSelector;
       Path releasePath = output.resolve("release.json");
       if (Files.exists(releasePath)) release = text(read(releasePath), "release");
       if (release.equals("latest")) {
@@ -72,12 +83,6 @@ public final class OvertureAcquisition {
       }
       require(release.matches("\\d{4}-\\d{2}-\\d{2}\\.\\d+"), "Explicit Overture release required");
       if (!Files.exists(releasePath)) publish(releasePath, object().put("release", release));
-      List<String> products = new ArrayList<>();
-      if (request.path("products").isArray()) for (JsonNode value : request.path("products")) products.add(value.asText());
-      else products.addAll(List.of("base/land_cover", "buildings/building"));
-      products.sort(String::compareTo);
-      require(new HashSet<>(products).size() == products.size() && !products.isEmpty()
-        && Set.of("base/land_cover", "buildings/building").containsAll(products), "Complete unique supported Overture products required");
       var entries = new ArrayList<ObjectNode>();
       ArrayNode listings = JSON.createArrayNode();
       for (String product : products) {
@@ -111,8 +116,6 @@ public final class OvertureAcquisition {
             ObjectNode entry = object().put("id", "overture/" + product + "/" + name).put("url", objectUrl)
               .put("path", "overture/" + release + "/products/" + product + "/" + name).put("format", "geoparquet")
               .put("zipped", false).put("expectedBytes", size).put("etag", etag).put("lastModified", elementText(item, "LastModified")).put("product", product);
-            String checksumPolicy = request.path("checksumPolicy").asText("full-object");
-            require(Set.of("full-object", "listing").contains(checksumPolicy), "Use listing or full-object checksum policy");
             if (checksumPolicy.equals("full-object")) {
               ObjectNode identity = transfer.inspect(objectUrl);
               require(identity.path("bytes").asLong() == size && identity.path("etag").asText().equals(etag), "Object changed during listing discovery");
@@ -137,8 +140,8 @@ public final class OvertureAcquisition {
       entries.forEach(catalogEntries::add);
       catalog.put("createdUtc", Instant.now().toString()).put("overtureRelease", release);
       ObjectNode plan = object().put("kind", "overture-update-plan-v2").put("createdUtc", Instant.now().toString())
-        .put("release", release).put("observedStore", store.toString()).put("baseCatalogSha256", sha(catalogPath))
-        .put("catalogSha256", SourceAcquisitionSupport.fingerprint(catalog)).put("checksumPolicy", request.path("checksumPolicy").asText("full-object"));
+        .put("release", release).put("observedStore", store.toString()).put("baseCatalogSha256", binding.path("catalogSha256").asText())
+        .put("catalogSha256", SourceAcquisitionSupport.fingerprint(catalog)).put("checksumPolicy", checksumPolicy);
       plan.set("products", JSON.valueToTree(products)); plan.set("listings", listings);
       ArrayNode files = plan.putArray("files");
       long bytes = 0;
@@ -293,6 +296,49 @@ public final class OvertureAcquisition {
     if (same != null && !same.isEmpty()) return same.getFirst();
     List<Path> content = entry.hasNonNull("expectedSha256") ? available.digest.get(new DigestKey(product, entry.path("expectedSha256").asText(), bytes)) : null;
     return content == null || content.isEmpty() ? null : content.getFirst();
+  }
+
+  private static List<String> requestedProducts(JsonNode node) throws Exception {
+    if (!node.has("products")) return List.of("base/land_cover", "buildings/building");
+    var values = node.get("products");
+    require(values.isArray() && !values.isEmpty(), "Complete unique supported Overture products required");
+    var products = new java.util.TreeSet<String>();
+    for (var value : values) {
+      require(value.isTextual() && Set.of("base/land_cover", "buildings/building").contains(value.textValue())
+        && products.add(value.textValue()), "Complete unique supported Overture products required");
+    }
+    return List.copyOf(products);
+  }
+
+  private static ObjectNode verifyDiscovery(Path output, ObjectNode binding) throws Exception {
+    final String mismatch = "Overture discovery belongs to different or unbound inputs; use a fresh output directory";
+    Path path = output.resolve("plan.json"), savedPath = output.resolve("discovery.json");
+    boolean complete = Files.exists(path);
+    String selector = text(binding, "release");
+    if (Files.exists(savedPath)) {
+      JsonNode saved = read(savedPath);
+      require(saved.path("catalogSha256").equals(binding.path("catalogSha256"))
+        && saved.path("release").equals(binding.path("release"))
+        && saved.has("products") && JSON.valueToTree(requestedProducts(saved)).equals(binding.path("products")), mismatch);
+      if (saved.has("checksumPolicy")) require(saved.path("checksumPolicy").equals(binding.path("checksumPolicy")), mismatch);
+      else require(complete, "Interrupted legacy discovery has no checksum policy; use a fresh output directory");
+    } else {
+      // Older standalone plans can prove an explicit release, but cannot prove they were requested as latest.
+      require(!complete || !selector.equals("latest"), mismatch);
+      require(complete || !Files.exists(output.resolve("release.json")), mismatch);
+    }
+    Path releasePath = output.resolve("release.json");
+    String frozen = Files.exists(releasePath) ? text(read(releasePath), "release") : null;
+    if (frozen != null) require(frozen.matches("\\d{4}-\\d{2}-\\d{2}\\.\\d+")
+      && (selector.equals("latest") || selector.equals(frozen)), mismatch);
+    if (!complete) return null;
+    ObjectNode plan = loadPlan(path);
+    require(plan.path("baseCatalogSha256").equals(binding.path("catalogSha256"))
+      && plan.path("checksumPolicy").equals(binding.path("checksumPolicy"))
+      && plan.path("products").equals(binding.path("products"))
+      && (selector.equals("latest") || selector.equals(text(plan, "release")))
+      && (frozen == null || frozen.equals(text(plan, "release"))), mismatch);
+    return plan;
   }
 
   public static ObjectNode loadPlan(Path path) throws Exception {

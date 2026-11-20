@@ -287,6 +287,87 @@ class AcquisitionTest {
     }
   }
 
+  @Test void completedDiscoveryRequiresMatchingRequestAndFreezesLatest() throws Exception {
+    Path output = root.resolve("discovery"), catalog = root.resolve("base.json");
+    ObjectNode base = object();
+    base.putArray("entries");
+    publish(catalog, base);
+    String release = "2026-11-17.0";
+    var calls = new AtomicInteger();
+    try (var server = new Fixture(exchange -> {
+      calls.incrementAndGet();
+      String query = exchange.getRequestURI().getRawQuery();
+      String response;
+      if (query == null) {
+        response = "{\"latest\":\"" + release + "\"}";
+      } else {
+        String productPath = query.contains("land_cover") ? "theme=base/type=land_cover/" : "theme=buildings/type=building/";
+        String prefix = "release/" + release + "/" + productPath;
+        response = "<ListBucketResult><Prefix>" + prefix + "</Prefix><Contents><Key>" + prefix
+          + "part.parquet</Key><Size>16</Size><ETag>opaque</ETag><LastModified>2026-11-17</LastModified>"
+          + "</Contents><IsTruncated>false</IsTruncated></ListBucketResult>";
+      }
+      byte[] body = response.getBytes(StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(200, body.length);
+      exchange.getResponseBody().write(body);
+      exchange.close();
+    })) {
+      ObjectNode request = policy(0).put("checksumPolicy", "listing").put("catalog", catalog.toString())
+        .put("store", root.resolve("store").toString()).put("output", output.toString());
+      request.putArray("products").add("buildings/building").add("base/land_cover");
+      var policy = new AcquisitionPolicy(request);
+      var transfer = new SourceTransfer(policy, uri -> URI.create(server.url() + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery())));
+      var plan = OvertureAcquisition.discover(request, policy, transfer);
+      assertEquals(3, calls.get());
+      var retry = request.deepCopy();
+      retry.putArray("products").add("base/land_cover").add("buildings/building");
+      assertTrue(same(plan, OvertureAcquisition.discover(retry, policy, transfer)));
+
+      Path otherCatalog = root.resolve("other.json");
+      publish(otherCatalog, object().put("changed", true));
+      var subset = retry.deepCopy();
+      subset.putArray("products").add("base/land_cover");
+      var unchanged = discoveryFiles(output);
+      Path untouchedStore = root.resolve("never-opened-store");
+      for (var changed : List.of(retry.deepCopy().put("release", release), retry.deepCopy().put("release", "2026-12-01.0"),
+          retry.deepCopy().put("catalog", otherCatalog.toString()), retry.deepCopy().put("checksumPolicy", "full-object"), subset)) {
+        changed.put("store", untouchedStore.toString());
+        var error = assertThrows(java.io.IOException.class, () -> OvertureAcquisition.discover(changed, policy, transfer));
+        assertTrue(error.getMessage().contains("fresh output directory"));
+      }
+      assertFalse(Files.exists(untouchedStore));
+      assertEquals(unchanged, discoveryFiles(output));
+
+      Path binding = output.resolve("discovery.json");
+      ObjectNode legacy = (ObjectNode)read(binding);
+      legacy.remove("checksumPolicy");
+      legacy.putArray("products").add("buildings/building").add("base/land_cover");
+      checkpoint(binding, legacy);
+      assertTrue(same(plan, OvertureAcquisition.discover(retry, policy, transfer)));
+      assertThrows(java.io.IOException.class, () -> OvertureAcquisition.discover(retry.deepCopy().put("checksumPolicy", "full-object"), policy, transfer));
+      Files.delete(binding);
+      var standalone = discoveryFiles(output);
+      assertTrue(same(plan, OvertureAcquisition.discover(retry.deepCopy().put("release", release), policy, transfer)));
+      assertThrows(java.io.IOException.class, () -> OvertureAcquisition.discover(retry, policy, transfer));
+      assertEquals(standalone, discoveryFiles(output));
+      checkpoint(binding, legacy);
+      Files.delete(output.resolve("plan.json"));
+      var interrupted = discoveryFiles(output);
+      assertThrows(java.io.IOException.class, () -> OvertureAcquisition.discover(retry, policy, transfer));
+      assertEquals(interrupted, discoveryFiles(output));
+      assertEquals(3, calls.get());
+    }
+  }
+
+  private static java.util.Map<String, List<Object>> discoveryFiles(Path directory) throws Exception {
+    var result = new java.util.TreeMap<String, List<Object>>();
+    try (var files = Files.list(directory)) {
+      for (Path file : files.toList())
+        result.put(file.getFileName().toString(), List.of(sha(file), Files.getLastModifiedTime(file)));
+    }
+    return result;
+  }
+
   @Test void overtureWorkersStayBoundedKeepPlanOrderAndResumeCompletedObjectsAfterFailure() throws Exception {
     Path parquet = root.resolve("payload.parquet");
     String geo = "{\"version\":\"1.0.0\",\"primary_column\":\"geometry\",\"columns\":{\"geometry\":{\"encoding\":\"WKB\",\"geometry_types\":[\"Point\"]}}}";
