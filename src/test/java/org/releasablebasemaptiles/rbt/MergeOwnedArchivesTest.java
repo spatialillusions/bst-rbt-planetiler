@@ -40,7 +40,7 @@ class MergeOwnedArchivesTest {
       var result=MergeOwnedArchives.merge(plan);assertEquals(1L,result.get("tiles"));assertEquals(3,result.get("completedSources"));
       assertEquals("pass",result.get("status"));assertTrue(Files.size(root.resolve(mode+".mbtiles"))>0);
       assertEquals("pass",MergeOwnedArchives.merge(plan).get("status"));
-      Path recovery=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(plan));
+      Path recovery=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(MergeOwnedArchives.materializedPlan(plan)));
       Files.move(root.resolve(mode+".json"),recovery.resolve("report.json"));
       assertEquals("pass",MergeOwnedArchives.merge(plan).get("status"));
       assertTrue(Files.exists(root.resolve(mode+".json")));
@@ -62,7 +62,7 @@ class MergeOwnedArchivesTest {
     assertNotEquals(SourceAcquisitionSupport.codeIdentity(MergeOwnedArchives.class),MergeOwnedArchives.implementationIdentity());
     Path a=source("bound-a","alpha",false),b=source("bound-b","beta",false);
     var request=plan("bound",a,b);MergeOwnedArchives.merge(request);
-    Path binding=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(request)).resolve("binding.json");
+    Path binding=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(MergeOwnedArchives.materializedPlan(request))).resolve("binding.json");
     var stale=(com.fasterxml.jackson.databind.node.ObjectNode)JSON.readTree(binding.toFile());
     stale.put("code",SourceAcquisitionSupport.codeIdentity(MergeOwnedArchives.class));
     JSON.writeValue(binding.toFile(),stale);
@@ -89,7 +89,7 @@ class MergeOwnedArchivesTest {
     Map<?,?> reference=null;
     for(int rows:List.of(500,2000,8000)) {
       var plan=plan("rows"+rows,a,b);
-      plan.putObject("mergeQualification").put("enabled",true).put("transactionRows",rows).put("transactionBytes",128*1024*1024);
+      plan.putObject("mergeQualification").put("enabled",true).put("transactionRows",rows).put("transactionBytes",128*1024*1024).put("compressionWorkers",1);
       var result=MergeOwnedArchives.merge(plan);var metric=(Map<?,?>)result.get("mergeQualification");
       assertEquals(1001L,result.get("tiles"));assertEquals(1000L,result.get("copiedTiles"));assertEquals(1L,result.get("combinedTiles"));
       assertEquals(rows==500?3L:1L,metric.get("commits"));assertEquals("FULL",metric.get("durability"));
@@ -99,7 +99,7 @@ class MergeOwnedArchivesTest {
         assertTrue(data.next());assertArrayEquals(tile("alpha"),data.getBytes(1));
       }
     }
-    var bounded=plan("byte-bound",a,b);bounded.putObject("mergeQualification").put("enabled",true).put("transactionRows",8000).put("transactionBytes",50);
+    var bounded=plan("byte-bound",a,b);bounded.putObject("mergeQualification").put("enabled",true).put("transactionRows",8000).put("transactionBytes",50).put("compressionWorkers",1);
     var metric=(Map<?,?>)MergeOwnedArchives.merge(bounded).get("mergeQualification");
     assertTrue(((Number)metric.get("commits")).longValue()>100);
     assertTrue(((Number)metric.get("maxTransactionPayloadBytes")).longValue()<=50);
@@ -107,7 +107,7 @@ class MergeOwnedArchivesTest {
 
   @Test void unfinishedCommittedDatabaseIsRetiredAndPublicationIsIdempotent() throws Exception {
     Path a=source("a","alpha",false),b=source("b","beta",false);var plan=plan("restart",a,b);
-    Path recovery=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(plan));Files.createDirectories(recovery);
+    Path recovery=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(MergeOwnedArchives.materializedPlan(plan)));Files.createDirectories(recovery);
     Path partial=recovery.resolve("output.mbtiles");
     try(var db=DriverManager.getConnection("jdbc:sqlite:"+partial);var sql=db.createStatement()) {
       sql.execute("CREATE TABLE incomplete(value INTEGER)");sql.execute("INSERT INTO incomplete VALUES(1)");

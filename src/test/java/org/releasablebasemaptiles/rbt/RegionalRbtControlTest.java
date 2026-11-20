@@ -21,7 +21,7 @@ class RegionalRbtControlTest {
   @org.junit.jupiter.api.BeforeEach void canonicalTemporaryRoot() throws Exception { temporary = temporary.toRealPath(); }
 
   @Test void bindsAuditsMergesAndPublishesRoutineCandidateWithOriginalContracts() throws Exception {
-    Fixture fixture = fixture();
+    Fixture fixture = fixture(object().put("transactionRows",500).put("compressionWorkers",1));
     assertEquals("regional-inputs-bound-no-producer-launched", RegionalRbtControl.run("bind", fixture.request).path("status").asText());
     assertThrows(Exception.class, () -> RegionalRbtControl.run("bind", fixture.request));
     JsonNode state = read(fixture.root.resolve("source-bindings.json"));
@@ -41,7 +41,7 @@ class RegionalRbtControlTest {
       assertEquals("family-source-and-routine-archive-checks-pass", RegionalRbtControl.run("audit", request).path("status").asText());
     }
     assertEquals(4, RegionalRbtControl.run("merge-plan", fixture.request).path("sources").asInt());
-    JsonNode plan = read(fixture.root.resolve("merge-plan.json")); assertEquals("routine", plan.path("verificationMode").asText()); assertEquals(4, plan.path("sources").size()); assertFalse(plan.path("sources").get(0).has("expectedTiles"));
+    JsonNode plan = read(fixture.root.resolve("merge-plan.json")); assertEquals(500,plan.path("mergeOptions").path("transactionRows").intValue()); assertEquals(1,plan.path("mergeOptions").path("compressionWorkers").intValue()); assertEquals(64L<<20,plan.path("mergeOptions").path("transactionBytes").longValue()); assertEquals("routine", plan.path("verificationMode").asText()); assertEquals(4, plan.path("sources").size()); assertFalse(plan.path("sources").get(0).has("expectedTiles"));
     Path merged = fixture.root.resolve("output.mbtiles"); Files.copy(fixture.root.resolve("core/output.mbtiles"), merged);
     publish(fixture.root.resolve("archive.validation.json"), qa(merged));
     publish(fixture.root.resolve("merge-report.json"), object().put("status", "pass").put("verificationMode", "routine").put("tiles", 0).put("sourceCount", 4).put("completedSources", 4));
@@ -54,6 +54,21 @@ class RegionalRbtControlTest {
     assertFalse(published.path("verification_coverage").path("publicationReadback").asBoolean());
     assertEquals(sha(merged), published.path("archive").path("sha256").asText()); assertTrue(same(published, RegionalRbtControl.run("publish", fixture.request)));
     Files.writeString(fixture.source, "changed-source"); assertThrows(Exception.class, () -> RegionalRbtControl.run("finish", fixture.request));
+  }
+
+  @Test void bindsResolvedDefaultMergePolicyBeforeAnyFamilyRuns() throws Exception {
+    Fixture fixture=fixture();RegionalRbtControl.run("bind",fixture.request);
+    JsonNode selected=read(fixture.root.resolve("source-bindings.json")).path("merge_options");
+    assertEquals(8000,selected.path("transactionRows").intValue());assertEquals(64L<<20,selected.path("transactionBytes").longValue());
+    assertEquals(MergeOwnedArchives.defaultCompressionWorkers(Runtime.getRuntime().availableProcessors()),selected.path("compressionWorkers").intValue());
+    assertEquals(selected,read(fixture.root.getParent().resolve("namespace-binding.json")).path("merge_options"));
+  }
+  @Test void invalidMergeConfigurationRejectsBeforeContextOrRecipeMaterialization() throws Exception {
+    Path context=Files.createDirectory(temporary.resolve("early-context")),configuration=temporary.resolve("invalid-config.json");
+    ObjectNode config=object();config.putObject("merge_options").put("compressionWorkers",3);publish(configuration,config);
+    ObjectNode request=object().put("context",context.toString()).put("configuration",configuration.toString()).put("publication_root",temporary.resolve("rbt").toString());
+    var failure=assertThrows(java.io.IOException.class,()->RegionalRbtControl.run("context",request));
+    assertTrue(failure.getMessage().contains("compressionWorkers"));assertFalse(Files.exists(context.resolve("test-output")));assertFalse(Files.exists(temporary.resolve("rbt")));
   }
 
   @Test void rejectsNonemptyAliasAndReplacedNamespace() throws Exception {
@@ -125,7 +140,8 @@ class RegionalRbtControlTest {
 
   private record Fixture(Path context, Path root, Path source, Path profile, String profileSha, ObjectNode request) {}
 
-  private Fixture fixture() throws Exception {
+  private Fixture fixture() throws Exception {return fixture(null);}
+  private Fixture fixture(ObjectNode mergeOptions) throws Exception {
     Path run = Files.createDirectory(temporary.resolve("run")), context = Files.createDirectory(run.resolve("context")), configDir = Files.createDirectory(context.resolve("config")), generated = temporary.resolve("generated"), source = temporary.resolve("source.pbf"), profile = temporary.resolve("profile.jar");
     Files.createDirectory(context.resolve("test-output")); Files.copy(Path.of("config/layer-contract.json"), configDir.resolve("layer-contract.json")); Files.writeString(configDir.resolve("auxiliary-sources.json"), "{}"); Files.writeString(configDir.resolve("source-credits.json"), "{}"); Files.writeString(source, "pbf");
     try (var zip = new ZipOutputStream(Files.newOutputStream(profile))) { zip.putNextEntry(new ZipEntry("org/releasablebasemaptiles/rbt/RbtMain.class")); zip.write(new byte[]{1, 2, 3}); zip.closeEntry(); }
@@ -141,7 +157,7 @@ class RegionalRbtControlTest {
     ObjectNode recipe = object().put("physical_generated_root", generated.toString()).put("node_root", temporary.resolve("nodes").toString()); recipe.set("limits", config.path("limits")); recipe.putArray("pins"); recipe.putArray("integration_requirements"); recipe.putObject("native_support").putArray("sources");
     ObjectNode families = recipe.putObject("family_layers"); Set<String> special = Set.of("cemetery_polygon", "cemetery_label", "landcover_polygon", "landcover_label", "landcover_small_polygon", "building_polygon"); var core = families.putArray("core"); for (JsonNode row : read(configDir.resolve("layer-contract.json")).path("layers")) if (!special.contains(row.path("id").asText())) core.add(row.path("id"));
     families.set("cemeteries", JSON.valueToTree(List.of("cemetery_polygon", "cemetery_label"))); families.set("landcover", JSON.valueToTree(List.of("landcover_polygon", "landcover_label", "landcover_small_polygon"))); families.set("buildings", JSON.valueToTree(List.of("building_polygon")));
-    Path recipeFile = temporary.resolve("recipe.json"), configFile = temporary.resolve("configuration.json"); publish(recipeFile, recipe); config.put("recipe_file", recipeFile.toString()); publish(configFile, config);
+    Path recipeFile = temporary.resolve("recipe.json"), configFile = temporary.resolve("configuration.json"); publish(recipeFile, recipe); config.put("recipe_file", recipeFile.toString()); if(mergeOptions!=null)config.set("merge_options",mergeOptions); publish(configFile, config);
     Path store = temporary.resolve("canonical-overture"), building = store.resolve("2030-03-01.0/buildings/fixture.parquet");
     Files.createDirectories(building.getParent()); Files.writeString(building, "synthetic-building-source");
     Path download = Path.of(building + ".source.json");

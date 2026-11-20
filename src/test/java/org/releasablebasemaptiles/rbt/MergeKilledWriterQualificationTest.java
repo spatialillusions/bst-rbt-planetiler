@@ -43,14 +43,15 @@ public class MergeKilledWriterQualificationTest {
     }
     return path;
   }
-  private ObjectNode request(Path a,Path b,String phase) {
+  private ObjectNode request(Path a,Path b,String phase) throws Exception {
     var request=JSON.createObjectNode().put("schema","bst.rbt.owned-layer-merge/v1").put("ownedRoot",root.toString())
       .put("output",root.resolve(phase+".mbtiles").toString()).put("report",root.resolve(phase+".json").toString())
       .put("maximumOutputBytes",16*1024*1024).put("verificationMode","deep");
     var sources=request.putArray("sources");
     sources.addObject().put("archive",a.toString()).put("expectedTiles",1001).putArray("layers").add("alpha");
     sources.addObject().put("archive",b.toString()).put("expectedTiles",1).putArray("layers").add("beta");
-    request.putObject("metadata").put("format","pbf");return request;
+    request.putObject("metadata").put("format","pbf");
+    request.set("mergeOptions",MergeOwnedArchives.productionOptions(JSON.createObjectNode().put("transactionRows",500).put("compressionWorkers",1)));return request;
   }
   @Test void forceKilledBeforeAndAfterCommitRetriesFromImmutableInputsExactlyOnce() throws Exception {
     Path a=source("a","alpha",1001),b=source("b","beta",1);
@@ -58,7 +59,7 @@ public class MergeKilledWriterQualificationTest {
     String originalB=org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.sha(b);
     for(String phase:List.of("before","after")) {
       var request=request(a,b,phase);Path requestFile=root.resolve(phase+"-request.json");JSON.writeValue(requestFile.toFile(),request);
-      Path recovery=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(request));
+      Path recovery=root.resolve("merge-recovery").resolve(SourceAcquisitionSupport.fingerprint(MergeOwnedArchives.materializedPlan(request)));
       Path staged=recovery.resolve("output.mbtiles"),marker=root.resolve(phase+"-latch.json");
       Path childLog=root.resolve(phase+"-child.log");
       String java=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString();

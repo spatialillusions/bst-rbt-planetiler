@@ -25,11 +25,39 @@ public final class MergeOwnedArchives {
     for(int index=0;index<classes.size();index++)classes.addAll(List.of(classes.get(index).getDeclaredClasses()));
     return SourceAcquisitionSupport.codeIdentity(classes.toArray(Class<?>[]::new));
   }
-  /** Transaction tuning is deliberately qualification-only until a representative replay wins. */
+  static int defaultCompressionWorkers(int processors) {
+    return Integer.highestOneBit(Math.max(1,Math.min(8,processors)));
+  }
+  /** Resolve strict production policy before creating outputs or binding recovery. */
+  static com.fasterxml.jackson.databind.node.ObjectNode productionOptions(JsonNode options) throws IOException {
+    if(!options.isMissingNode() && !options.isObject())throw new IOException("mergeOptions must be an object");
+    var allowed=Set.of("transactionRows","transactionBytes","compressionWorkers","compressionQueueBytes");
+    var names=options.fieldNames();while(names.hasNext())if(!allowed.contains(names.next()))throw new IOException("Unknown mergeOptions field");
+    long rows=optionInteger(options,"transactionRows",8000,Integer.MAX_VALUE);
+    long bytes=optionInteger(options,"transactionBytes",64L<<20,MAX_BYTES);
+    long workers=optionInteger(options,"compressionWorkers",defaultCompressionWorkers(Runtime.getRuntime().availableProcessors()),8);
+    long queue=optionInteger(options,"compressionQueueBytes",64L<<20,MAX_BYTES);
+    if(!Set.of(1L,2L,4L,8L).contains(workers))throw new IOException("compressionWorkers must be 1/2/4/8");
+    return JSON.createObjectNode().put("transactionRows",(int)rows).put("transactionBytes",bytes).put("compressionWorkers",(int)workers).put("compressionQueueBytes",queue);
+  }
+  private static long optionInteger(JsonNode options,String name,long fallback,long maximum) throws IOException {
+    var value=options.path(name);if(value.isMissingNode())return fallback;
+    if(!value.isIntegralNumber()||!value.canConvertToLong()||value.longValue()<1||value.longValue()>maximum)
+      throw new IOException("Invalid mergeOptions "+name+": positive integral value <= "+maximum+" required");
+    return value.longValue();
+  }
+  static com.fasterxml.jackson.databind.node.ObjectNode materializedPlan(JsonNode plan) throws IOException {
+    if(!plan.isObject())throw new IOException("Owned merge plan must be an object");
+    if(plan.has("mergeOptions")&&plan.has("mergeQualification"))throw new IOException("mergeOptions and mergeQualification cannot be combined");
+    var resolved=((com.fasterxml.jackson.databind.node.ObjectNode)plan).deepCopy();
+    if(!plan.has("mergeQualification"))resolved.set("mergeOptions",productionOptions(plan.path("mergeOptions")));
+    return resolved;
+  }
+  /** Qualification retains its explicit replay policy and optional phase timers. */
   private record Transactions(boolean qualification,int rows,long bytes) {
     static Transactions from(JsonNode plan) throws IOException {
       JsonNode option=plan.path("mergeQualification");
-      if(option.isMissingNode())return new Transactions(false,500,Long.MAX_VALUE);
+      if(option.isMissingNode()){var selected=productionOptions(plan.path("mergeOptions"));return new Transactions(false,selected.path("transactionRows").intValue(),selected.path("transactionBytes").longValue());}
       int rows=option.path("transactionRows").asInt();long bytes=option.path("transactionBytes").asLong();
       if(!option.isObject()||!option.path("enabled").asBoolean()||!Set.of(500,2000,8000).contains(rows)||bytes<1||bytes>MAX_BYTES)
         throw new IOException("Qualification requires enabled=true, 500/2000/8000 rows and 1..128 MiB transactionBytes");
@@ -100,6 +128,9 @@ public final class MergeOwnedArchives {
 
   private record Compression(int workers, long budget) {
     static Compression from(JsonNode plan) throws IOException {
+      if(!plan.has("mergeQualification")) {
+        var selected=productionOptions(plan.path("mergeOptions"));return new Compression(selected.path("compressionWorkers").intValue(),selected.path("compressionQueueBytes").longValue());
+      }
       var options = plan.path("mergeQualification");
       var workers = options.path("compressionWorkers");
       var bytes = options.path("compressionQueueBytes");
@@ -189,9 +220,9 @@ public final class MergeOwnedArchives {
       else {
         scheduled++;
         result=pool.submit(() -> {
-          long begin=System.nanoTime();
+          long begin=writer.timing==null?0:System.nanoTime();
           try { return compressor.gzip(input); }
-          finally { workerNanos.add(System.nanoTime()-begin); }
+          finally { if(writer.timing!=null)workerNanos.add(System.nanoTime()-begin); }
         });
       }
       pending.addLast(new Pending(tile.z(),tile.x(),tile.y(),reserve,result));
@@ -199,7 +230,7 @@ public final class MergeOwnedArchives {
     }
     private void flushFirst() throws Exception {
       Pending next=pending.getFirst();
-      long begin=System.nanoTime();
+      long begin=writer.timing==null?0:System.nanoTime();
       byte[] data;
       try { data=next.result().get(); }
       catch (ExecutionException failure) {
@@ -207,7 +238,7 @@ public final class MergeOwnedArchives {
         if (failure.getCause() instanceof Error cause) throw cause;
         throw failure;
       }
-      waitNanos+=System.nanoTime()-begin;
+      if(writer.timing!=null)waitNanos+=System.nanoTime()-begin;
       writer.write(next.z(),next.x(),next.y(),data);
       pending.removeFirst(); retained-=next.reserve();
     }
@@ -272,6 +303,7 @@ public final class MergeOwnedArchives {
 
   static Map<String,Object> merge(JsonNode plan, Compressor compressor) throws Exception {
     Compression.from(plan);
+    plan=materializedPlan(plan);
     Transactions.from(plan); // Reject invalid tuning before recovery bindings or output creation.
     if(!plan.path("schema").asText().equals("bst.rbt.owned-layer-merge/v1"))throw new IOException("Owned merge plan required");
     if(!plan.path("sources").isArray() || plan.path("sources").size()<2 || plan.path("sources").size()>64 ||
@@ -383,7 +415,9 @@ public final class MergeOwnedArchives {
           }
         }
       }
-      var result=new LinkedHashMap<String,Object>();result.put("status","pass");result.put("verificationMode",mode);result.put("parityAccepted",false);result.put("tiles",tiles);result.put("copiedTiles",copied);result.put("combinedTiles",combined);
+      var result=new LinkedHashMap<String,Object>();
+      if(!transactions.qualification())result.put("mergeOptions",JSON.convertValue(plan.path("mergeOptions"),Map.class));
+      result.put("status","pass");result.put("verificationMode",mode);result.put("parityAccepted",false);result.put("tiles",tiles);result.put("copiedTiles",copied);result.put("combinedTiles",combined);
       var layerCounts=new TreeMap<String,Object>();for(var entry:counts.entrySet())layerCounts.put(entry.getKey(),Map.of("tiles",entry.getValue()[0],"features",entry.getValue()[1]));result.put("layerCounts",layerCounts);
       result.put("sourceCount",sources.size());result.put("completedSources",sources.size());result.put("sources",sources.stream().map(source->Map.of("archive",source.path.toString(),"tiles",source.count,"complete",true)).toList());
       result.put("coverage",Map.of("inlineSourcePayloadValidation",true,"mergeCounters",true,"fullStoredPayloadConservation",deep,"wholeDatabaseIntegrity",deep));

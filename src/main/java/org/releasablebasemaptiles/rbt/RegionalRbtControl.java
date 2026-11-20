@@ -134,7 +134,9 @@ public final class RegionalRbtControl {
   private static Set<String> strings(JsonNode node) throws Exception { require(node.isArray(), "Layer list required"); Set<String> result = new HashSet<>(); for (JsonNode value : node) require(value.isTextual() && result.add(value.textValue()), "Duplicate/nontext layer"); return result; }
 
   private static ObjectNode context(JsonNode request) throws Exception {
-    Path context = cwd(request), configuration = path(request, "configuration"); JsonNode config = metadata(configuration), recipe = recipe(request, config, context);
+    Path context = cwd(request), configuration = path(request, "configuration"); JsonNode config = metadata(configuration);
+    ObjectNode mergeOptions=MergeOwnedArchives.productionOptions(config.path("merge_options"));
+    JsonNode recipe=recipe(request, config, context);
     Path generated = path(recipe, "physical_generated_root"), published = path(request, "publication_root"), alias = context.resolve("test-output");
     require(published.equals(context.getParent().resolve("rbt")), "Publication must be declared run_dir/rbt sibling");
     RegionalNamespace.physical(generated); RegionalNamespace.physical(published);
@@ -148,7 +150,7 @@ public final class RegionalRbtControl {
     ObjectNode state = object().put("schema", "bst.rbt.owned-generated-namespace/v1").put("context", context.toString()).put("alias", alias.toString())
       .put("alias_file_id", RegionalNamespace.linkId(alias)).put("physical_generated_root", generated.toString()).put("publication_root", published.toString())
       .put("run_id", text(config, "run_id")).put("cleanup", "Only declared physical owned roots; remove this exact namespace link separately after terminal proof; never recurse through it");
-    state.set("configuration", hashed(configuration));
+    state.set("configuration", hashed(configuration));state.set("merge_options",mergeOptions);
     publish(generated.resolve("namespace-binding.json"), state); publish(published.resolve("ownership.json"), state);
     ObjectNode result = state.deepCopy(); result.put("status", "fresh-physical-generated-namespace-bound"); return result;
   }
@@ -228,6 +230,7 @@ public final class RegionalRbtControl {
     result.set("source", sourcePin); result.set("bounds", requestedBounds(request, planet)); result.set("overture_manifest", hashed(overture)); result.set("catalog", catalog);
     result.set("contract", hashed(context.resolve("config/layer-contract.json"))); result.set("credits", hashed(context.resolve("config/source-credits.json")));
     result.set("profiles", profiles); result.set("dependencies", dependencies); result.set("family_layers", recipe.path("family_layers")); result.set("prepared_inputs", prepared);
+    result.set("merge_options", metadata(root.getParent().resolve("namespace-binding.json")).path("merge_options"));
     result.set("namespace_binding", hashed(root.getParent().resolve("namespace-binding.json"))); result.set("limits", recipe.path("limits")); result.set("external_requirements", recipe.path("integration_requirements"));
     if (planet) { result.put("source_geometry_policy", "repair").put("source_verification", mode.equals("routine") ? "qualified-parent-receipt-and-held-readonly-lease" : "full-sha256").put("regional_selection", false); result.set("parent_planet_receipt", verifyPin(normalizedPin(config.path("parent_planet_receipt")), mode)); }
     require(recipe.path("native_support").path("sources").isMissingNode() || recipe.path("native_support").path("sources").isEmpty(), "Java workflow requires native worker support through the packaged runtime"); result.putArray("native_support");
@@ -446,7 +449,7 @@ public final class RegionalRbtControl {
     try (var connection = DriverManager.getConnection("jdbc:sqlite:" + root.resolve("core/output.mbtiles").toUri() + "?mode=ro"); var statement = connection.createStatement(); var rows = statement.executeQuery("SELECT name,value FROM metadata")) { while (rows.next()) metadata.put(rows.getString(1), rows.getString(2)); }
     List<String> boundStrings = new ArrayList<>(); for (JsonNode value : state.path("bounds")) boundStrings.add(value.asText());
     metadata.put("name", "Fresh " + scope(state) + " RBT candidate").put("bounds", String.join(",", boundStrings)).put("rbt:implemented_layers", String.join(",", new TreeSet<>(strings(allLayers(state))))).put("rbt:source_scope", text(state, "scope"));
-    ObjectNode plan = object().put("schema", "bst.rbt.owned-layer-merge/v1").put("ownedRoot", root.toString()).put("verificationMode", mode).put("output", root.resolve("output.mbtiles").toString()).put("report", root.resolve("merge-report.json").toString()).put("maximumOutputBytes", state.path("limits").path("maximum_output_bytes").asLong()); plan.set("sources", sources); plan.set("metadata", metadata); publish(root.resolve("merge-plan.json"), plan); return object().put("status", "merge-plan-prepared").put("sources", sources.size());
+    ObjectNode plan = object().put("schema", "bst.rbt.owned-layer-merge/v1").put("ownedRoot", root.toString()).put("verificationMode", mode).put("output", root.resolve("output.mbtiles").toString()).put("report", root.resolve("merge-report.json").toString()).put("maximumOutputBytes", state.path("limits").path("maximum_output_bytes").asLong()); plan.set("sources", sources); plan.set("metadata", metadata); plan.set("mergeOptions",MergeOwnedArchives.productionOptions(state.path("merge_options"))); publish(root.resolve("merge-plan.json"), plan); return object().put("status", "merge-plan-prepared").put("sources", sources.size());
   }
 
   private static ObjectNode finish(JsonNode request) throws Exception {

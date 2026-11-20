@@ -169,6 +169,19 @@ Seasonal sea-ice science is maintained in the sibling `bst-sea-ice` repository. 
 
 The bounded Stockholm and Washington comparison against upstream ABT 2.2.0 passed with 30 matched main views and eight targeted pairs. Six centre-tile schema checks and the grain-storage, airport, bathymetry and military cases passed. The review records equal-priority NGA name ties and subpixel tiling differences. [Comparison evidence](development-docs/evidence/abt220-migration-qualification-20261115.json)
 
+Managed merges use an 8,000-row / 64 MiB compressed-data transaction threshold, a 64 MiB compression queue, and up to eight compression workers. The default worker count is the largest of 1, 2, 4 or 8 allowed by the controller JVM's available processor count. SQLite retains `synchronous=FULL`, and ordered writes preserve exact tile bytes. Selected settings are materialized in the owned merge plan and its recovery binding. An individual tile exceeding the transaction threshold commits alone under the existing 128 MiB tile limit; compression items exceeding the queue allowance use the existing serial fallback.
+
+Set optional `merge_options` in the managed configuration to override individual fields. Direct owned merge plans use the same fields under `mergeOptions`. All values must be JSON integers; rows must be positive and fit a Java integer, byte budgets must be 1–134,217,728, and workers must be 1, 2, 4 or 8. Unknown fields are rejected during context admission before producer generation. For example, this rolls back to serial compression and 500-row transactions while retaining the bounded byte defaults:
+
+```json
+"merge_options": {
+  "transactionRows": 500,
+  "compressionWorkers": 1
+}
+```
+
+`transactionBytes` and `compressionQueueBytes` can also be set explicitly. Existing experimental `mergeQualification` plans remain supported, including their opt-in metrics and historical default of one compression worker. Specify `compressionWorkers` explicitly when comparing transaction policies. A plan cannot combine `mergeOptions` and `mergeQualification`; routine production does not enable qualification timers.
+
 Qualify changes on representative regional inputs before a planet build, then retain the completed run's required checks and release evidence with its published output.
 
 Current release contracts and family ownership are listed in the [layer register](development-docs/layer-porting-register.md). Setup details are in [dependencies](development-docs/dependencies.md). Historical experiment retention is described in the [curation review](development-docs/source-curation-and-jvm-review.md).
