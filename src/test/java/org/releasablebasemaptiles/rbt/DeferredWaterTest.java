@@ -25,14 +25,54 @@ class DeferredWaterTest {
     assertTrue((int) diagnostics.get("peakQueuedClusters") <= 4);
     assertTrue((long) diagnostics.get("peakBufferedInputVertices") <= 80);
   }
-  private Map<String,Object> finishOrderedWater(int threads) throws Exception {
-    try (var store = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("ordered-"+threads+".sqlite"))) {
-      var water = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store, 100, 40, threads);
+  @Test void connectivityOverridePreservesUnionWorkersQueuesAndOrderedMultipartEmission() throws Exception {
+    var baseline = finishOrderedWater(4);
+    for (int[] pair : new int[][]{{4,8},{4,1},{1,8}}) {
+      var result = finishOrderedWater(pair[0],pair[1]);
+      assertEquals(baseline.get("features"),result.get("features"));
+      var diagnostics = (Map<?,?>)result.get("diagnostics");
+      assertEquals(pair[1],diagnostics.get("effectiveConnectivityThreads"));
+      assertEquals(pair[0],diagnostics.get("effectiveUnionThreads"));
+      assertEquals(pair[1],((Map<?,?>)diagnostics.get("connectivity")).get("threads"));
+      assertEquals(pair[0],((Map<?,?>)diagnostics.get("union")).get("threads"));
+      assertTrue((int)diagnostics.get("peakQueuedClusters") <= pair[0]);
+      assertEquals(12L,diagnostics.get("clusters"));
+    }
+    for(int workers : new int[]{1,4}) {
+      var diagnostics=(Map<?,?>)finishOrderedWater(workers).get("diagnostics");
+      assertEquals(workers,diagnostics.get("effectiveConnectivityThreads"));
+      assertEquals(workers,diagnostics.get("effectiveUnionThreads"));
+    }
+  }
+  @Test void rejectsInvalidConnectivityWithoutOpeningOrMutatingStore() throws Exception {
+    try(var store=new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("invalid.sqlite"))) {
+      for(int workers : new int[]{0,65}) assertThrows(IllegalArgumentException.class,
+        () -> new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store,100,40,4,workers));
+    }
+  }
+  @Test void failedEmissionClosesUnionWorkersAndStoreCanClose() throws Exception {
+    try(var store=new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("failure.sqlite"))) {
+      var water=new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store,100,40,4,8);
+      var reader=new WKTReader();
+      water.add(1,reader.read("POLYGON((18 59,18.01 59,18.01 59.01,18 59.01,18 59))"),10);
+      water.add(2,reader.read("POLYGON((18.01 59,18.02 59,18.02 59.01,18.01 59.01,18.01 59))"),10);
+      var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("water_polygon"));
+      var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
+      assertThrows(IllegalStateException.class,()->water.finish(profile,factory,feature->{
+        if(feature.getMinZoom()==12)throw new IllegalStateException("fixture consumer failure");
+      }));
+    }
+  }
+  private Map<String,Object> finishOrderedWater(int threads) throws Exception { return finishOrderedWater(threads,null); }
+  private Map<String,Object> finishOrderedWater(int threads,Integer connectivity) throws Exception {
+    try (var store = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("ordered-"+threads+"-"+connectivity+"-"+java.util.UUID.randomUUID()+".sqlite"))) {
+      var water = connectivity==null ? new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store, 100, 40, threads) : new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store,100,40,threads,connectivity);
       var reader = new WKTReader();
       for (int group=0; group<12; group++) for (int member=0; member<4; member++) {
         double x=18+group*.1+member*.01;
         water.add(group*4+member, reader.read("POLYGON(("+x+" 59,"+(x+.01)+" 59,"+(x+.01)+" 59.01,"+x+" 59.01,"+x+" 59))"), 10);
       }
+      water.add(1000,reader.read("MULTIPOLYGON(((20 59,20.01 59,20.01 59.01,20 59.01,20 59)),((21 59,21.01 59,21.01 59.01,21 59.01,21 59)))"),10);
       var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")), new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("water_polygon"));
       var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory());
       var features = new ArrayList<String>(); var writer = new org.locationtech.jts.io.WKBWriter();

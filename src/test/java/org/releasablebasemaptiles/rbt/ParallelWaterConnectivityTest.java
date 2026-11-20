@@ -45,6 +45,10 @@ class ParallelWaterConnectivityTest {
         () -> ParallelWaterConnectivity.compute(store.path,6,components,4,6,1));
     }
   }
+  @Test void rejectsExistingWorkerBoundsBeforeOpeningDatabase() {
+    for(int workers:new int[]{0,65}) assertThrows(IllegalArgumentException.class,
+      ()->ParallelWaterConnectivity.compute(temporary.resolve("invalid.sqlite"),0,new IntComponents(0),workers));
+  }
   @Test void missingSourceIsNotCreatedByReadOnlyWorkers() {
     var missing = temporary.resolve("missing.sqlite");
     var components = new IntComponents(1); components.add(1);
@@ -83,7 +87,8 @@ class ParallelWaterConnectivityTest {
         "POLYGON((1.2 1.2,2 1.2,2 2,1.2 2,1.2 1.2))", // inside hole: separate
         "POLYGON((4.0000004 0,5 0,5 1,4.0000004 1,4.0000004 0))", // snaps to shell
         "POLYGON((5 1,6 1,6 2,5 2,5 1))", // point touch
-        "POLYGON((6.0000016 1,7 1,7 2,6.0000016 2,6.0000016 1))" // remains separated
+        "POLYGON((6.0000016 1,7 1,7 2,6.0000016 2,6.0000016 1))", // remains separated
+        "MULTIPOLYGON(((10 0,11 0,11 1,10 1,10 0)),((12 0,13 0,13 1,12 1,12 0)))"
       };
       for (int i=0;i<geometries.length;i++) store.add("water",i,Map.of(),reader.read(geometries[i]));
       try (var sql=store.connection().createStatement()) {
@@ -93,13 +98,13 @@ class ParallelWaterConnectivityTest {
       store.flush();
       for (boolean eager : new boolean[]{true,false}) try (var worker=new WorkerProbe(store.path,1_000_000,eager)) {
         var read=worker.worker.getClass().getDeclaredMethod("read",int.class,int.class); read.setAccessible(true);
-        assertArrayEquals(new int[]{1,3,3,4},(int[])read.invoke(worker.worker,1,5),"Exact owned edges must match both variants");
+        assertArrayEquals(new int[]{1,3,3,4},(int[])read.invoke(worker.worker,1,6),"Exact owned edges must match both variants");
       }
-      for (int threads : new int[]{1,4}) for (boolean eager : new boolean[]{true,false}) {
-        var components = new IntComponents(5); for (int i=1;i<=5;i++) components.add(i);
-        var report=ParallelWaterConnectivity.computeForQualification(store.path,5,components,threads,2,100,eager);
+      for (int threads : new int[]{1,4,8}) for (boolean eager : new boolean[]{true,false}) {
+        var components = new IntComponents(6); for (int i=1;i<=6;i++) components.add(i);
+        var report=ParallelWaterConnectivity.computeForQualification(store.path,6,components,threads,2,100,eager);
         assertEquals(2L,report.get("adjacencyPairs"));
-        assertArrayEquals(new int[]{1,2,1,1,5},java.util.stream.IntStream.rangeClosed(1,5).map(components::root).toArray());
+        assertArrayEquals(new int[]{1,2,1,1,5,6},java.util.stream.IntStream.rangeClosed(1,6).map(components::root).toArray());
         var cache=(Map<?,?>)report.get("geometryCache");
         long misses=(long)cache.get("misses"), hits=(long)cache.get("hits");
         assertEquals(misses+(eager ? hits : 0),(long)cache.get("wkbMaterializations"));

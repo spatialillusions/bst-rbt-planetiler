@@ -22,13 +22,19 @@ public final class DeferredWater {
   private final int maximumRecords;
   private final int maximumClusterVertices;
   private final int unionThreads;
+  private final int connectivityThreads;
   public DeferredWater(SpatialStore store, int maximumRecords, int maximumClusterVertices) {
     this(store, maximumRecords, maximumClusterVertices, 1);
   }
   public DeferredWater(SpatialStore store, int maximumRecords, int maximumClusterVertices, int unionThreads) {
+    this(store, maximumRecords, maximumClusterVertices, unionThreads, unionThreads);
+  }
+  public DeferredWater(SpatialStore store, int maximumRecords, int maximumClusterVertices, int unionThreads, int connectivityThreads) {
+    if (connectivityThreads < 1 || connectivityThreads > 64) throw new IllegalArgumentException("Water connectivity threads must be 1..64");
     if (unionThreads < 1 || unionThreads > 64) throw new IllegalArgumentException("Water union threads must be 1..64");
     this.store = store; this.maximumRecords = maximumRecords; this.maximumClusterVertices = maximumClusterVertices;
     this.unionThreads = unionThreads;
+    this.connectivityThreads = connectivityThreads;
   }
   public void add(long id, Geometry geometry, int zoom) { store.add("water", id, Map.of("subclass", "water", "z_level", zoom), geometry); }
   public Map<String,Object> finish(RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) throws Exception {
@@ -50,7 +56,7 @@ public final class DeferredWater {
     var reader = new WKBReader(); var precision = new PrecisionModel(1_000_000);
     // Make the completed source/compact-ID tables visible to read-only workers.
     connection.commit();
-    var connectivity = PerformanceTrace.measure("water-connectivity",()->ParallelWaterConnectivity.compute(store.path, waterRecords, components, unionThreads));
+    var connectivity = PerformanceTrace.measure("water-connectivity",()->ParallelWaterConnectivity.compute(store.path, waterRecords, components, connectivityThreads));
     long adjacencyPairs = (long) connectivity.get("adjacencyPairs");
     try (var sql = connection.createStatement()) {
       sql.execute("CREATE TABLE water_clusters(cluster INTEGER, fid INTEGER PRIMARY KEY)");
@@ -133,8 +139,11 @@ public final class DeferredWater {
       } finally { if (!succeeded) unions.cancel(); }
     }
     PerformanceTrace.event("water-unions","complete",(System.nanoTime()-unionStart)/1e9);
-    return Map.of("adjacencyPairs", adjacencyPairs, "touchingMembers", members, "clusters", clusters, "componentRecords",waterRecords,"componentIndexBytes", components.bytes(), "database", store.path.toString(),
-      "union", unionDiagnostics, "connectivity", connectivity, "peakQueuedClusters", peakQueuedClusters, "peakBufferedInputVertices", peakBufferedVertices);
+    var result = new java.util.LinkedHashMap<String,Object>(Map.of("adjacencyPairs", adjacencyPairs, "touchingMembers", members, "clusters", clusters, "componentRecords",waterRecords,"componentIndexBytes", components.bytes(), "database", store.path.toString(),
+      "union", unionDiagnostics, "connectivity", connectivity, "peakQueuedClusters", peakQueuedClusters, "peakBufferedInputVertices", peakBufferedVertices));
+    result.put("effectiveConnectivityThreads", connectivityThreads);
+    result.put("effectiveUnionThreads", unionThreads);
+    return result;
   }
   private static void emitParts(Geometry geometry, long id, Map<String,Object> attrs, RbtProfile profile, FeatureCollector.Factory collectors, Consumer<FeatureCollector.Feature> next) {
     if (geometry.isEmpty()) return;

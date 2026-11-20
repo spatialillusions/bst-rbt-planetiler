@@ -4,6 +4,7 @@ The integration controller owns admission, immutable bindings, actual process
 receipts and terminal cleanup. A recipe is not runtime or release acceptance.
 """
 import re
+import zipfile
 from pathlib import Path
 from lib.rbt_scope_v1 import scope as recipe_scope,REGIONAL_LIMITS,PLANET_LIMITS,WORLD_ARGUMENT
 
@@ -125,6 +126,19 @@ def create(configuration, contract):
         if java_mode else [tools['python']['path'], '-X', 'utf8', '-B', script])
     workers=configuration.get('worker_threads',20 if planet else 8)
     if type(workers)is not int or not 1<=workers<=20:raise ValueError('Finite producer worker count required')
+    connectivity = configuration.get('water_connectivity_threads')
+    if 'water_connectivity_threads' in configuration:
+        if type(connectivity) is not int or not 1 <= connectivity <= min(workers, 64):
+            raise ValueError('Water connectivity threads must be an integer in 1..min(worker_threads,64)')
+        # Legacy distributions silently ignore unknown Planetiler options. Check the
+        # selected, already pinned core entrypoint before composing the override.
+        try:
+            with zipfile.ZipFile(profiles['core']['path']) as jar:
+                supported = b'water_connectivity_threads' in jar.read('org/releasablebasemaptiles/rbt/RbtMain.class')
+        except (OSError, KeyError, zipfile.BadZipFile) as error:
+            raise ValueError('Core profile does not support water_connectivity_threads') from error
+        if not supported:
+            raise ValueError('Core profile does not support water_connectivity_threads')
     heap_mib=configuration.get('heap_mib',28672 if planet else 8192)
     native_workers=configuration.get('geometry_native_workers',2)
     if type(heap_mib)is not int or not 512<=heap_mib<limits['memory_mib']:
@@ -145,7 +159,8 @@ def create(configuration, contract):
     native_options = {
         'core': ['--minzoom=0', '--tag-compatibility=upstream',
                  '--multipolygon-segments=imposm-recovery', '--water-union=geos-oversized',
-                 '--water-union-threads='+str(min(workers,4)), '--max-cluster-vertices=10000000',
+                 '--water-union-threads='+str(min(workers,4)),
+                 *([] if connectivity is None else ['--water-connectivity-threads='+str(connectivity)]), '--max-cluster-vertices=10000000',
                  '--geometry-native-max-vertices=2000000', '--max-join-records=500000000' if planet else '--max-join-records=100000000',
                  '--max-dam-dependency-records=20000000' if planet else '--max-dam-dependency-records=5000000', '--military-grid=tippecanoe',
                  '--military-labels=tippecanoe', '--military-cleaner=wagyu',

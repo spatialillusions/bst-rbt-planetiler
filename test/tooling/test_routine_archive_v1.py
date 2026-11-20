@@ -101,6 +101,41 @@ class RoutineArchiveTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         recipe.create(config, contract)
 
+    def test_optional_connectivity_is_core_only_legacy_omission_and_profile_support(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); config=self.configuration(root)
+            contract=json.loads((ROOT/'config/layer-contract.json').read_text())
+            for workers in (1,4):
+                config['worker_threads']=workers
+                result=recipe.create(config,contract)
+                for step in result['steps']:
+                    self.assertFalse(any(arg.startswith('--water-connectivity-threads=') for arg in step['argv']))
+            config['worker_threads']=8
+            for invalid in (0,65,True,9,None):
+                config['water_connectivity_threads']=invalid
+                with self.subTest(invalid=invalid),self.assertRaises(ValueError): recipe.create(config,contract)
+            config['water_connectivity_threads']=8
+            with self.assertRaisesRegex(ValueError,'does not support'):recipe.create(config,contract)
+            core=Path(config['profiles']['core']['path'])
+            with zipfile.ZipFile(core,'w') as jar:jar.writestr('org/releasablebasemaptiles/rbt/RbtMain.class',b'old class')
+            with self.assertRaisesRegex(ValueError,'does not support'):recipe.create(config,contract)
+            with zipfile.ZipFile(core,'w') as jar:jar.writestr('org/releasablebasemaptiles/rbt/RbtMain.class',b'water_connectivity_threads')
+            for value in (1,8):
+                config['water_connectivity_threads']=value
+                result=recipe.create(config,contract)
+                for step in result['steps']:
+                    overrides=[arg for arg in step['argv'] if arg.startswith('--water-connectivity-threads=')]
+                    self.assertEqual(overrides,['--water-connectivity-threads='+str(value)] if step['id']=='rbt-core-generate' else [])
+                argv=next(step['argv'] for step in result['steps'] if step['id']=='rbt-core-generate')
+                self.assertIn('--water-union-threads=4',argv)
+            # Exercise the maintained plan CLI, not a separate recipe generator.
+            config['processing_backend']='java';config['recipe_file']=str(root/'producer-recipe.json')
+            source=root/'config.json';source.write_text(json.dumps(config))
+            subprocess.run([sys.executable,'-B',str(ROOT/'scripts/regional-rbt-v2.py'),'plan','--configuration',str(source),'--output',config['recipe_file']],check=True,capture_output=True)
+            generated=json.loads(Path(config['recipe_file']).read_text())
+            self.assertIn('--water-connectivity-threads=8',next(step['argv'] for step in generated['steps'] if step['id']=='rbt-core-generate'))
+
     def configuration(self,root):
         def pin(name,sha='a'*64):return dict(path=str(root/name),size=10,sha256=sha)
         profiles={name:pin(name+'.jar') for name in recipe.FAMILIES}

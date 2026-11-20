@@ -151,7 +151,8 @@ public final class RbtMain {
     String waterUnion=args.getString("water_union","Water union kernel: jts or whole GEOS for components above 2M raw vertices","jts");
     if(!Set.of("jts","geos-oversized").contains(waterUnion))throw new IllegalArgumentException("Unknown water kernel");
     System.setProperty("rbt.water_union",waterUnion);
-    int waterUnionThreads=args.getInteger("water_union_threads","Bounded water connectivity and union workers; 1 selects the serial SDK union",Math.min(8,Runtime.getRuntime().availableProcessors()));
+    int waterUnionThreads=args.getInteger("water_union_threads","Bounded water union workers; 1 selects the serial SDK union",Math.min(8,Runtime.getRuntime().availableProcessors()));
+    int waterConnectivityThreads=args.getInteger("water_connectivity_threads","Bounded water connectivity workers (1..64); defaults to water union workers",waterUnionThreads);
     int joinThreads=args.getInteger("join_threads","Bounded deferred geometry compute workers",Math.min(8,Runtime.getRuntime().availableProcessors()));
     if(joinThreads<1||joinThreads>64)throw new IllegalArgumentException("Join workers must be 1..64");
     int finishRenderThreads=args.getInteger("finish_render_threads","Parallel clipping/simplification after source joins",joinThreads);
@@ -166,7 +167,7 @@ public final class RbtMain {
       if(Runtime.getRuntime().maxMemory()+nativeAllowance+2L*1024*1024*1024>allowance)
         throw new IllegalArgumentException("Heap plus shared native-worker reservations exceed geometry job planning budget");
     }
-    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads);
+    profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads,waterConnectivityThreads);
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
     String damContext=args.getString("dam_context","Optional verified complete dam-target dependency index","");
     if(!damContext.isEmpty()) {

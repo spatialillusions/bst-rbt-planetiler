@@ -93,4 +93,39 @@ Build this repository with its pinned SDK and Maven dependencies. Pass the compl
 
 Publish a fresh destination. Packaging checks the SDK/native pins, creates a staged distribution and atomically publishes it with `distribution.json` file identities. Compiled artifacts remain under this producer's own `dist`. GDAL and PROJ data directories come from the supplied GIS configuration. Preparation uses its separately pinned GEOS version to preserve the existing ABT preparation operations.
 
-The active production planet run retains its earlier immutable artifact. The Java distribution requires a fresh complete Nordic/Baltic run before the next full mapbundle run uses it. Focused source, recovery, geometry and package checks provide the prerequisite qualification evidence.
+Preserve each active run's immutable artifact. Runtime changes require representative qualification before a full mapbundle build; retain source, recovery, geometry and package evidence with the selected distribution. The optional water connectivity override below uses the existing completed Nordic kernel trials plus focused wiring and artifact qualification.
+
+### Optional water connectivity workers
+
+The producer recipe accepts optional `water_connectivity_threads`, an integer in
+`1..min(worker_threads,64)`. It affects only core's read-only water adjacency
+workers. Omission emits no flag and inherits the resolved water union count,
+including serial union (`1`). Existing public Java overloads retain that behavior.
+Explicit configuration requires a selected core JAR whose `RbtMain` supports the
+option; the recipe rejects legacy JARs that would silently ignore it. The recipe
+continues to resolve downstream water union workers to `min(worker_threads,4)`.
+The direct Java option is `--water-connectivity-threads=8`; downstream workers,
+pending component count and oversized native-union draining remain controlled by
+`--water-union-threads`.
+
+Water diagnostics retain `connectivity.threads` and add
+`effectiveConnectivityThreads` and `effectiveUnionThreads`. Configuration, generated
+`producer-recipe.json`, admitted argv and selected distribution must be frozen
+together for resume: `RegionalRbtControl` hashes configuration/recipe and verifies
+profile pins; the persistent runner binds planned argv and runtime identity.
+Rollback by omitting the option and restoring the verified configuration/recipe
+and distribution pins.
+
+Eight connectivity workers require explicit host/profile admission. Matched
+Nordic store trials reduced median isolated connectivity wall time from 1124.38
+to 753.23 seconds while CPU increased from 5329 to 6850 seconds and observed
+commit rose from about 4.6–4.8 to 7.1 GB. Eight workers double the four-worker
+geometry-cache and pending-batch budgets (1M vertices and 8 MiB SQLite cache per
+worker; up to 1M returned pairs per batch). These are budget relationships, not
+a fixed production memory claim. Whole-producer peaks occur in different stages
+and must not simply be added; SDK/main DB, mapped nodes, fanout, geometry and OS
+headroom still need admission. Outer workers, heap and job ceilings are unchanged.
+Focused qualification uses `DeferredWaterTest`, `ParallelWaterConnectivityTest`,
+`ParallelWaterUnionTest`, `WaterConnectivityOptionTest` and the maintained recipe
+CLI tests in `test/tooling/test_routine_archive_v1.py`; full Nordic kernel trials
+are retained under the 2026-11-20 performance history.

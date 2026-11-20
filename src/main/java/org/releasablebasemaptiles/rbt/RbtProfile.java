@@ -172,13 +172,17 @@ public final class RbtProfile implements Profile {
     enableGeometryJoins(path,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,waterUnionThreads,1);
   }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition, String landcoverUnion, int waterUnionThreads,int joinThreads) throws Exception {
+    enableGeometryJoins(path,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads,waterUnionThreads);
+  }
+  public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition, String landcoverUnion, int waterUnionThreads,int joinThreads,int waterConnectivityThreads) throws Exception {
+    if (waterConnectivityThreads < 1 || waterConnectivityThreads > 64) throw new IllegalArgumentException("Water connectivity threads must be 1..64");
     if (waterUnionThreads < 1 || waterUnionThreads > 64) throw new IllegalArgumentException("Water union threads must be 1..64");
     if (joinThreads < 1 || joinThreads > 64) throw new IllegalArgumentException("Join threads must be 1..64");
     if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
     maximumTileRepairVertices=maxClusterVertices;
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
-      if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices, waterUnionThreads);
+      if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices, waterUnionThreads, waterConnectivityThreads);
       if (enabled.contains("cemetery_polygon") || enabled.contains("cemetery_label")) deferredCemeteries = new org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries(geometryStore,joinThreads);
       if (enabled.contains("port_polygon") || enabled.contains("port_label")) deferredPorts = new org.releasablebasemaptiles.rbt.geometry.DeferredPorts(geometryStore,joinThreads);
       if (enabled.contains("place_labels")) deferredIslands = new org.releasablebasemaptiles.rbt.geometry.DeferredIslands(geometryStore,joinThreads);
