@@ -41,6 +41,9 @@ public final class NativeLandcoverUnion implements AutoCloseable {
   private final DataInputStream input;
   private final DataOutputStream output;
   private final Process process;
+  private final boolean qualificationTiming=Boolean.getBoolean("rbt.landcover_join_qualification");
+  private long helperVerificationNanos,helperVerificationCalls,framedExchangeAndValidationNanos,requests,requestWkbBytes,requestFrameBytes;
+  private long nativeReportedRequestNanos,nativeProcessCpuNanos=-1;
   private long completedCalls;
   private volatile boolean failed;
   private boolean closed;
@@ -120,14 +123,16 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     long expectedVertices = vertices;
     try {
       verifyHelpers();
-      Geometry result = exchange(() -> {
+      Geometry result = requestExchange(() -> {
         var digest = MessageDigest.getInstance("SHA-256"); var writer = new WKBWriter(); long bytes = 0;
         if(operation.equals("mixed"))output.writeInt(switch(requestedOperation){case "union"->1;case "make-valid"->2;default->3;});
         output.writeInt(shapes.size());
+        if(qualificationTiming)requestFrameBytes+=operation.equals("mixed")?8:4;
         for (var shape : shapes) {
           byte[] raw = writer.write(shape); bytes += raw.length;
           if (bytes > MAX_BYTES) throw new IOException("Native union input exceeds the byte budget");
           output.writeInt(raw.length); output.write(raw);
+          if(qualificationTiming){requestWkbBytes+=raw.length;requestFrameBytes+=4L+raw.length;}
           digest.update(ByteBuffer.allocate(4).putInt(raw.length).array()); digest.update(raw);
         }
         output.flush();
@@ -143,6 +148,8 @@ public final class NativeLandcoverUnion implements AutoCloseable {
           double distance = Math.abs(value-GRID.makePrecise(value)); maximumGridDistance = Math.max(maximumGridDistance,distance);
           if (distance>2*Math.ulp(value)) nonGridValues++;
         }
+        if(qualificationTiming && receipt.get("seconds") instanceof Number seconds && Double.isFinite(seconds.doubleValue()) && seconds.doubleValue()>=0)
+          nativeReportedRequestNanos+=(long)(seconds.doubleValue()*1e9);
         var record = new LinkedHashMap<>(receipt); record.put("context",context);
         // GEOS's single/disjoint-input fast paths may preserve original vertices.
         // Record this rather than adding a precision-reduction operation absent from ABT SQL.
@@ -176,7 +183,19 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     catch (ExecutionException error) { if (error.getCause() instanceof Exception cause) throw cause; throw error; }
     catch (TimeoutException | InterruptedException error) { process.destroyForcibly(); future.cancel(true); throw error; }
   }
+  /** Includes framing, IPC/native waiting, receipt checks, geometry validation and call evidence writes. */
+  private <T> T requestExchange(Callable<T> operation,int seconds) throws Exception {
+    if(!qualificationTiming)return exchange(operation,seconds);
+    long started=System.nanoTime();requests++;
+    try{return exchange(operation,seconds);}
+    finally{framedExchangeAndValidationNanos+=System.nanoTime()-started;}
+  }
   private void verifyHelpers() throws IOException {
+    if(!qualificationTiming){verifyHelpersChecked();return;}
+    long started=System.nanoTime();helperVerificationCalls++;
+    try{verifyHelpersChecked();}finally{helperVerificationNanos+=System.nanoTime()-started;}
+  }
+  private void verifyHelpersChecked() throws IOException {
     if (javaWorker) {
       if (!helperSha.equals(JavaWorkerRuntime.codeSha())) throw new IOException("Java native worker code changed");
       return;
@@ -209,11 +228,19 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     failed=true;process.destroyForcibly();io.shutdownNow();
   }
   public Map<String,Object> summary() throws IOException {
-    return Map.of("directory",directory.toString(),"completedCalls",completedCalls,"helperSha256",helperSha,"memoryHelperSha256",memoryHelperSha,
+    var result=Map.<String,Object>of("directory",directory.toString(),"completedCalls",completedCalls,"helperSha256",helperSha,"memoryHelperSha256",memoryHelperSha,
       "callsSha256",NativePolygonRepair.sha(directory.resolve("calls.jsonl")),"worker",json.readTree(directory.resolve("worker.json").toFile()),"pid",process.pid(),"processAlive",process.isAlive(),"requestTimeoutSeconds",requestTimeoutSeconds);
+    if(!qualificationTiming)return result;
+    var measured=new LinkedHashMap<>(result);
+    measured.put("qualificationTiming",Map.of("helperVerificationNanos",helperVerificationNanos,"helperVerificationCalls",helperVerificationCalls,
+      "framedExchangeAndValidationNanos",framedExchangeAndValidationNanos,"requests",requests,"requestWkbBytes",requestWkbBytes,"requestFrameBytes",requestFrameBytes,
+      "nativeReportedRequestNanos",nativeReportedRequestNanos,"nativeProcessCpuNanos",nativeProcessCpuNanos,
+      "scope","Per-worker sums. Helper verification times verifyHelpers checks during startup, both checks around every request, and healthy shutdown; initial pin acquisition and greeting identity checks are excluded; full current Java codeSha checks remain intact. Exchange includes WKB serialization, framed IPC, native waiting, receipt/output verification and evidence writes. Native reported wall time overlaps exchange and includes request reading/kernel work, not CPU. Native process CPU is sampled before terminal shutdown when available and excludes shutdown; -1 means unavailable. Failed/cancelled snapshots may be partial; attribute costs from successful terminal sessions."));
+    return measured;
   }
   @Override public synchronized void close() throws Exception {
     if (closed) return; closed = true;
+    if(qualificationTiming)nativeProcessCpuNanos=process.info().totalCpuDuration().map(java.time.Duration::toNanos).orElse(-1L);
     if (failed) {fail(firstFailure.get());return;}
     try {
       exchange(() -> { output.writeInt(0); output.flush(); return true; },86400);

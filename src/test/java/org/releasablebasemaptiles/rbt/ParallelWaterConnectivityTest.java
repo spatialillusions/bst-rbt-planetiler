@@ -51,4 +51,88 @@ class ParallelWaterConnectivityTest {
     assertThrows(Exception.class, () -> ParallelWaterConnectivity.compute(missing,1,components,4));
     assertFalse(Files.exists(missing));
   }
+  @Test void cacheHitsNeverMaterializeJdbcWkbAndEmptyOrOversizedGeometriesStayUncached() throws Exception {
+    var reader = new WKTReader();
+    var square = reader.read("POLYGON((0 0,1 0,1 1,0 1,0 0))");
+    try (var store = new SpatialStore(temporary.resolve("cache.sqlite"))) {
+      store.flush();
+      try (var worker = new WorkerProbe(store.path,10)) {
+        var first = worker.snap(1,square);
+        assertSame(first,worker.snap(1,square));
+        assertEquals(1,worker.fetches,"A forced hit must make zero JDBC getBytes calls");
+        worker.snap(2,square); worker.snap(1,square); worker.snap(3,square);
+        assertSame(first,worker.snap(1,square),"Cache access must refresh LRU ownership");
+        worker.snap(2,square);
+        assertEquals(4,worker.fetches,"Least recently used geometry must be evicted at the vertex budget");
+        var empty = reader.read("POLYGON EMPTY");
+        worker.snap(4,empty); worker.snap(4,empty);
+        assertEquals(6,worker.fetches,"Empty geometries must not accumulate cache entries");
+      }
+      try (var worker = new WorkerProbe(store.path,4)) {
+        worker.snap(1,square); worker.snap(1,square);
+        assertEquals(2,worker.fetches,"An oversized geometry remains uncached");
+      }
+    }
+  }
+
+  @Test void lazyAndEagerReadsPreserveTouchingHolesAndSnappedBoundaryRoots() throws Exception {
+    try (var store = new SpatialStore(temporary.resolve("precision.sqlite"))) {
+      var reader = new WKTReader();
+      String[] geometries = {
+        "POLYGON((0 0,4 0,4 4,0 4,0 0),(1 1,1 3,3 3,3 1,1 1))",
+        "POLYGON((1.2 1.2,2 1.2,2 2,1.2 2,1.2 1.2))", // inside hole: separate
+        "POLYGON((4.0000004 0,5 0,5 1,4.0000004 1,4.0000004 0))", // snaps to shell
+        "POLYGON((5 1,6 1,6 2,5 2,5 1))", // point touch
+        "POLYGON((6.0000016 1,7 1,7 2,6.0000016 2,6.0000016 1))" // remains separated
+      };
+      for (int i=0;i<geometries.length;i++) store.add("water",i,Map.of(),reader.read(geometries[i]));
+      try (var sql=store.connection().createStatement()) {
+        sql.execute("CREATE TABLE water_component_ids(fid INTEGER PRIMARY KEY,cid INTEGER UNIQUE)");
+        sql.execute("INSERT INTO water_component_ids SELECT fid,row_number() OVER(ORDER BY fid) FROM features");
+      }
+      store.flush();
+      for (boolean eager : new boolean[]{true,false}) try (var worker=new WorkerProbe(store.path,1_000_000,eager)) {
+        var read=worker.worker.getClass().getDeclaredMethod("read",int.class,int.class); read.setAccessible(true);
+        assertArrayEquals(new int[]{1,3,3,4},(int[])read.invoke(worker.worker,1,5),"Exact owned edges must match both variants");
+      }
+      for (int threads : new int[]{1,4}) for (boolean eager : new boolean[]{true,false}) {
+        var components = new IntComponents(5); for (int i=1;i<=5;i++) components.add(i);
+        var report=ParallelWaterConnectivity.computeForQualification(store.path,5,components,threads,2,100,eager);
+        assertEquals(2L,report.get("adjacencyPairs"));
+        assertArrayEquals(new int[]{1,2,1,1,5},java.util.stream.IntStream.rangeClosed(1,5).map(components::root).toArray());
+        var cache=(Map<?,?>)report.get("geometryCache");
+        long misses=(long)cache.get("misses"), hits=(long)cache.get("hits");
+        assertEquals(misses+(eager ? hits : 0),(long)cache.get("wkbMaterializations"));
+        assertTrue((long)cache.get("wkbBytes")>0);
+        if (threads==1) assertTrue(hits>0);
+      }
+    }
+  }
+
+  /** Observe the real private cache with a JDBC proxy that counts every BLOB access. */
+  private static final class WorkerProbe implements AutoCloseable {
+    private final Object worker;
+    private final java.lang.reflect.Method snapped;
+    private final java.sql.Connection connection;
+    private int fetches;
+    WorkerProbe(Path database,int vertices) throws Exception { this(database,vertices,false); }
+    WorkerProbe(Path database,int vertices,boolean eager) throws Exception {
+      var type=Class.forName(ParallelWaterConnectivity.class.getName()+"$Worker");
+      var constructor=type.getDeclaredConstructor(Path.class,int.class,int.class,boolean.class,boolean.class);
+      constructor.setAccessible(true); worker=constructor.newInstance(database,vertices,100,true,eager);
+      snapped=type.getDeclaredMethod("snapped",int.class,java.sql.ResultSet.class,int.class); snapped.setAccessible(true);
+      var field=type.getDeclaredField("connection"); field.setAccessible(true); connection=(java.sql.Connection)field.get(worker);
+    }
+    org.locationtech.jts.geom.Geometry snap(int id,org.locationtech.jts.geom.Geometry geometry) throws Exception {
+      byte[] bytes=new org.locationtech.jts.io.WKBWriter().write(geometry);
+      var rows=(java.sql.ResultSet)java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+        new Class<?>[]{java.sql.ResultSet.class},(proxy,method,args) -> {
+          if (!method.getName().equals("getBytes") || !args[0].equals(3)) throw new AssertionError("Unexpected JDBC access: "+method);
+          fetches++; return bytes;
+        });
+      return (org.locationtech.jts.geom.Geometry)snapped.invoke(worker,id,rows,3);
+    }
+    @Override public void close() throws Exception { connection.close(); }
+  }
+
 }

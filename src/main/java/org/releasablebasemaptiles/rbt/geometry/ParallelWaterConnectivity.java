@@ -3,6 +3,7 @@ package org.releasablebasemaptiles.rbt.geometry;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.HashSet;
@@ -27,6 +28,17 @@ public final class ParallelWaterConnectivity {
 
   public static Map<String,Object> compute(Path database, int records, IntComponents components,
       int threads, int batchRecords, int maximumBatchPairs) throws Exception {
+    return compute(database, records, components, threads, batchRecords, maximumBatchPairs, false, false);
+  }
+
+  /** Qualification only: compare eager JDBC materialization with lazy reads under identical budgets. */
+  public static Map<String,Object> computeForQualification(Path database, int records, IntComponents components,
+      int threads, int batchRecords, int maximumBatchPairs, boolean eagerWkb) throws Exception {
+    return compute(database, records, components, threads, batchRecords, maximumBatchPairs, true, eagerWkb);
+  }
+
+  private static Map<String,Object> compute(Path database, int records, IntComponents components,
+      int threads, int batchRecords, int maximumBatchPairs, boolean qualification, boolean eagerWkb) throws Exception {
     if (threads < 1 || threads > 64 || records < 0 || batchRecords < 1 ||
         maximumBatchPairs < 1 || maximumBatchPairs > 1_000_000)
       throw new IllegalArgumentException("Invalid water connectivity worker/batch budget");
@@ -35,7 +47,7 @@ public final class ParallelWaterConnectivity {
       try {
         // Preserve the serial cache's ability to retain an individual large lake.
         // Splitting one cache among workers caused repeated expensive snapping.
-        var worker = new Worker(database, 1_000_000, maximumBatchPairs);
+        var worker = new Worker(database, 1_000_000, maximumBatchPairs, qualification, eagerWkb);
         workers.add(worker); return worker;
       } catch (Exception error) { throw new IllegalStateException("Cannot open read-only water reader", error); }
     });
@@ -79,12 +91,19 @@ public final class ParallelWaterConnectivity {
       catch (Exception error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
       if (failure != null) throw failure;
     }
-    long hits = 0, misses = 0, decodedVertices = 0;
-    for (var worker : workers) { hits += worker.hits; misses += worker.misses; decodedVertices += worker.decodedVertices; }
+    long hits = 0, misses = 0, decodedVertices = 0, wkbMaterializations = 0, wkbBytes = 0;
+    for (var worker : workers) { hits += worker.hits; misses += worker.misses; decodedVertices += worker.decodedVertices;
+      wkbMaterializations += worker.wkbMaterializations; wkbBytes += worker.wkbBytes; }
+    var geometryCache = new java.util.LinkedHashMap<String,Object>();
+    geometryCache.put("hits", hits); geometryCache.put("misses", misses); geometryCache.put("decodedVertices", decodedVertices);
+    if (qualification) {
+      geometryCache.put("wkbMaterializations", wkbMaterializations); geometryCache.put("wkbBytes", wkbBytes);
+      geometryCache.put("eagerWkb", eagerWkb);
+    }
     return Map.of("adjacencyPairs", pairs, "threads", threads, "batchRecords", batchRecords,
       "maximumBatchPairs", maximumBatchPairs, "peakBatchPairs", peakBufferedPairs,
       "maximumPendingBatches", threads, "totalGeometryCacheVertexBudget", (long) threads * 1_000_000,
-      "sqliteCacheKiBPerWorker", 8192, "geometryCache", Map.of("hits", hits, "misses", misses, "decodedVertices", decodedVertices));
+      "sqliteCacheKiBPerWorker", 8192, "geometryCache", geometryCache);
   }
 
   private static final class Worker {
@@ -95,8 +114,10 @@ public final class ParallelWaterConnectivity {
     private final int cacheVertices;
     private final int maximumBatchPairs;
     private int coordinates;
-    private long hits, misses, decodedVertices;
-    private Worker(Path database, int cacheVertices, int maximumBatchPairs) throws Exception {
+    private long hits, misses, decodedVertices, wkbMaterializations, wkbBytes;
+    private final boolean qualification, eagerWkb;
+    private Worker(Path database, int cacheVertices, int maximumBatchPairs, boolean qualification, boolean eagerWkb) throws Exception {
+      this.qualification = qualification; this.eagerWkb = eagerWkb;
       this.cacheVertices = cacheVertices; this.maximumBatchPairs = maximumBatchPairs;
       // URI read-only mode prevents accidental source changes in replay and production.
       connection = DriverManager.getConnection("jdbc:sqlite:" + database.toAbsolutePath().toUri() + "?mode=ro");
@@ -104,11 +125,18 @@ public final class ParallelWaterConnectivity {
         sql.execute("PRAGMA query_only=ON"); sql.execute("PRAGMA cache_size=-8192"); sql.execute("PRAGMA temp_store=FILE");
       } catch (Exception error) { connection.close(); throw error; }
     }
-    private Geometry snapped(int id, byte[] bytes) throws Exception {
+    private byte[] materialize(ResultSet rows, int column) throws Exception {
+      byte[] bytes = rows.getBytes(column);
+      if (qualification) { wkbMaterializations++; wkbBytes += bytes.length; }
+      return bytes;
+    }
+    private Geometry snapped(int id, ResultSet rows, int column) throws Exception {
+      // Baseline is available only through the explicit qualification entry point.
+      byte[] bytes = eagerWkb ? materialize(rows, column) : null;
       var result = cache.get(id);
       if (result != null) { hits++; return result; }
       misses++;
-      result = GeometryPrecisionReducer.reduce(reader.read(bytes), precision);
+      result = GeometryPrecisionReducer.reduce(reader.read(bytes == null ? materialize(rows, column) : bytes), precision);
       decodedVertices += result.getNumPoints();
       while (!cache.isEmpty() && coordinates + result.getNumPoints() > cacheVertices) {
         var iterator = cache.entrySet().iterator(); coordinates -= iterator.next().getValue().getNumPoints(); iterator.remove();
@@ -126,14 +154,14 @@ public final class ParallelWaterConnectivity {
           while (rows.next()) {
             if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Water connectivity cancelled");
             long fid = rows.getLong(1); int id = rows.getInt(2);
-            Geometry a = snapped(id, rows.getBytes(3));
+            Geometry a = snapped(id, rows, 3);
             var box = a.getEnvelopeInternal(); var prepared = PreparedGeometryFactory.prepare(a);
             neighbors.setLong(1, fid); neighbors.setDouble(2, box.getMaxX()+.000001); neighbors.setDouble(3, box.getMinX()-.000001);
             neighbors.setDouble(4, box.getMaxY()+.000001); neighbors.setDouble(5, box.getMinY()-.000001);
             try (var candidates = neighbors.executeQuery()) {
               while (candidates.next()) {
                 if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Water connectivity cancelled");
-                int other = candidates.getInt(1); Geometry b = snapped(other, candidates.getBytes(2));
+                int other = candidates.getInt(1); Geometry b = snapped(other, candidates, 2);
                 if (!a.isEmpty() && !b.isEmpty() && prepared.intersects(b)) {
                   if (size / 2 >= maximumBatchPairs) throw new IllegalStateException("Water adjacency batch exceeds bounded pair budget; reduce batch size before retrying");
                   if (size + 2 > edges.length) edges = Arrays.copyOf(edges, Math.min(maximumBatchPairs * 2, edges.length * 2));

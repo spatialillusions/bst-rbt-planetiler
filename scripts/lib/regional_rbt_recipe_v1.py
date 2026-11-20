@@ -42,6 +42,28 @@ def layer_owners(contract):
     return {'core': set(layers) - excluded, **OWNERS}
 
 
+def landcover_qualification(configuration, work):
+    """Explicit replay controls; ordinary recipes keep the qualified defaults."""
+    option = configuration.get('landcover_adjacency_qualification')
+    if option is None:
+        return []
+    if (not isinstance(option, dict) or set(option) - {'source_mode', 'capture_zoom', 'join_timing'}
+            or option.get('source_mode', 'eager') not in ('eager', 'lazy')
+            or type(option.get('join_timing', False)) is not bool):
+        raise ValueError('Explicit eager/lazy landcover adjacency qualification required')
+    result = ['-Drbt.landcover_adjacency_source_mode=' + option.get('source_mode', 'eager'),
+              '-Drbt.landcover_adjacency_qualification=true']
+    if option.get('join_timing', False):
+        result.append('-Drbt.landcover_join_qualification=true')
+    if 'capture_zoom' in option:
+        zoom = option['capture_zoom']
+        if type(zoom) is not int or not 4 <= zoom <= 13:
+            raise ValueError('Landcover qualification capture zoom must be 4..13')
+        result.extend(['-Drbt.landcover_adjacency_snapshot_zoom=' + str(zoom),
+                       '-Drbt.landcover_adjacency_snapshot_path=' + work + '/adjacency-snapshot.sqlite'])
+    return result
+
+
 def create(configuration, contract):
     """Return a complete command graph; do not read/hash source payloads."""
     scope=recipe_scope(configuration);planet=scope=='planet'
@@ -177,6 +199,7 @@ def create(configuration, contract):
                 '-Drbt.lc_mutation_timing_v1=false','-Drbt.lc_cost_attribution_v1=false',
                 '-Drbt.native_boundary_accounting_v1=false','-Drbt.tile_failure_directory='+work+'/tile-failures',
                 '-Drbt.tile_failure_overlay_sha256='+profile['sha256'],'-Drbt.geometry_native_timeout_seconds=86400']
+            jvm[1:1] = landcover_qualification(configuration, work)
         if family == 'landcover' and not java_mode:
             jvm[1:1] = [
                 '-Drbt.lc_omit_source_rtree_v1=true',

@@ -10,6 +10,8 @@ import java.security.*;
 import java.sql.*;
 import java.util.*;
 import java.util.zip.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.LongAdder;
 
 /** Streaming disjoint-layer merge. Feature messages are retained byte-for-byte. */
 public final class MergeOwnedArchives {
@@ -17,6 +19,32 @@ public final class MergeOwnedArchives {
   private static final int MAX_BYTES=128*1024*1024;
   private static final String QUERY="SELECT zoom_level,tile_column,tile_row,tile_data FROM tiles ORDER BY zoom_level,tile_column,tile_row";
   private MergeOwnedArchives() {}
+  static String implementationIdentity() throws Exception {
+    // Nested policy/reader implementations are separate class resources too.
+    var classes=new ArrayList<Class<?>>();classes.add(MergeOwnedArchives.class);
+    for(int index=0;index<classes.size();index++)classes.addAll(List.of(classes.get(index).getDeclaredClasses()));
+    return SourceAcquisitionSupport.codeIdentity(classes.toArray(Class<?>[]::new));
+  }
+  /** Transaction tuning is deliberately qualification-only until a representative replay wins. */
+  private record Transactions(boolean qualification,int rows,long bytes) {
+    static Transactions from(JsonNode plan) throws IOException {
+      JsonNode option=plan.path("mergeQualification");
+      if(option.isMissingNode())return new Transactions(false,500,Long.MAX_VALUE);
+      int rows=option.path("transactionRows").asInt();long bytes=option.path("transactionBytes").asLong();
+      if(!option.isObject()||!option.path("enabled").asBoolean()||!Set.of(500,2000,8000).contains(rows)||bytes<1||bytes>MAX_BYTES)
+        throw new IOException("Qualification requires enabled=true, 500/2000/8000 rows and 1..128 MiB transactionBytes");
+      return new Transactions(true,rows,bytes);
+    }
+  }
+  private static final class Timings {
+    long commits,commitNanos,parseNanos,combineNanos,writeNanos,advanceNanos,payloadBytes,maxJournalBytes,maxTransactionBytes,maxTransactionRows;
+    void commit(Connection db,Path output,long rows,long bytes) throws Exception {
+      Path journal=Path.of(output+"-journal");
+      if(Files.exists(journal))maxJournalBytes=Math.max(maxJournalBytes,Files.size(journal));
+      long started=System.nanoTime();db.commit();commitNanos+=System.nanoTime()-started;commits++;
+      maxTransactionBytes=Math.max(maxTransactionBytes,bytes);maxTransactionRows=Math.max(maxTransactionRows,rows);
+    }
+  }
   private record Layer(String name,byte[] payload,int features) {}
   private record Tile(int z,int x,int y,byte[] data) implements Comparable<Tile> {
     public int compareTo(Tile other){int value=Integer.compare(z,other.z);if(value==0)value=Integer.compare(x,other.x);return value==0?Integer.compare(y,other.y):value;}
@@ -52,7 +80,7 @@ public final class MergeOwnedArchives {
     return result;
   }
 
-  private static byte[] combine(List<Layer> layers) throws IOException {
+  private static byte[] assemble(List<Layer> layers) throws IOException {
     layers.sort(Comparator.comparing(Layer::name));var names=new HashSet<String>();
     var raw=new ByteArrayOutputStream();
     for(var layer:layers) {
@@ -61,8 +89,141 @@ public final class MergeOwnedArchives {
       do{int low=size&127;size>>>=7;raw.write(low|(size==0?0:128));}while(size!=0);
       raw.write(layer.payload());if(raw.size()>MAX_BYTES)throw new IOException("Merged tile exceeds byte budget");
     }
-    var stored=new ByteArrayOutputStream();try(var gzip=new GZIPOutputStream(stored)){gzip.write(raw.toByteArray());}
+    return raw.toByteArray();
+  }
+
+  @FunctionalInterface interface Compressor { byte[] gzip(byte[] raw) throws IOException; }
+  private static byte[] compress(byte[] raw) throws IOException {
+    var stored=new ByteArrayOutputStream();try(var gzip=new GZIPOutputStream(stored)){gzip.write(raw);}
     if(stored.size()>MAX_BYTES)throw new IOException("Merged gzip tile exceeds byte budget");return stored.toByteArray();
+  }
+
+  private record Compression(int workers, long budget) {
+    static Compression from(JsonNode plan) throws IOException {
+      var options = plan.path("mergeQualification");
+      var workers = options.path("compressionWorkers");
+      var bytes = options.path("compressionQueueBytes");
+      int count = workers.isMissingNode() ? 1 : workers.intValue();
+      long budget = bytes.isMissingNode() ? 64L << 20 : bytes.longValue();
+      if ((!workers.isMissingNode() && (!workers.isIntegralNumber() || !workers.canConvertToInt()))
+          || !Set.of(1, 2, 4, 8).contains(count)
+          || (!bytes.isMissingNode() && (!bytes.isIntegralNumber() || !bytes.canConvertToLong()))
+          || budget < 1 || budget > MAX_BYTES)
+        throw new IOException("Compression requires 1/2/4/8 workers and 1..128 MiB compressionQueueBytes");
+      return new Compression(count, budget);
+    }
+  }
+
+  private record Pending(int z, int x, int y, long reserve, Future<byte[]> result) {}
+
+  /** The caller owns every SQLite operation and consumes results in source-coordinate order. */
+  private static final class TileWriter {
+    final Connection db;
+    final PreparedStatement insert;
+    final Path output;
+    final Transactions transactions;
+    final Timings timing;
+    long tiles, transactionRows, transactionBytes;
+
+    TileWriter(Connection db, PreparedStatement insert, Path output, Transactions transactions, Timings timing) {
+      this.db=db; this.insert=insert; this.output=output; this.transactions=transactions; this.timing=timing;
+    }
+    void commit() throws Exception {
+      if (timing == null) db.commit(); else timing.commit(db, output, transactionRows, transactionBytes);
+      transactionRows=0; transactionBytes=0;
+    }
+    void write(int z, int x, int y, byte[] data) throws Exception {
+      if (transactionRows > 0 && data.length > transactions.bytes() - transactionBytes) commit();
+      long phase = timing == null ? 0 : System.nanoTime();
+      insert.setInt(1,z); insert.setInt(2,x); insert.setInt(3,y); insert.setBytes(4,data); insert.executeUpdate();
+      tiles++; transactionRows++; transactionBytes+=data.length;
+      if (timing != null) { timing.writeNanos+=System.nanoTime()-phase; timing.payloadBytes+=data.length; }
+      if (transactionRows>=transactions.rows() || transactionBytes>=transactions.bytes()) commit();
+      if (tiles%10000==0) System.out.println("Merged tiles="+tiles);
+    }
+  }
+
+  private static final class CompressionQueue implements AutoCloseable {
+    final Compression policy;
+    final Compressor compressor;
+    final TileWriter writer;
+    final ExecutorService pool;
+    final Deque<Pending> pending = new ArrayDeque<>();
+    final LongAdder workerNanos = new LongAdder();
+    long retained, peakBytes, scheduled, serialFallbacks, waitNanos;
+    int peakItems;
+    CompressionQueue(Compression policy, Compressor compressor, TileWriter writer) {
+      this.policy=policy; this.compressor=compressor; this.writer=writer;
+      pool=policy.workers()>1 ? Executors.newFixedThreadPool(policy.workers()) : null;
+    }
+    void submit(Tile tile, boolean singleton, List<Layer> layers) throws Exception {
+      long reserve = singleton ? tile.data().length : 0;
+      if (!singleton && pool != null) {
+        long rawLength = 0;
+        for (Layer layer : layers) {
+          int bytes = layer.payload().length;
+          int lengthPrefix = Math.max(1, (32 - Integer.numberOfLeadingZeros(bytes) + 6) / 7);
+          rawLength += 1L + lengthPrefix + bytes;
+        }
+        if (rawLength > MAX_BYTES) throw new IOException("Merged tile exceeds byte budget");
+        // Reserve immutable input, growing gzip buffer and its final result copy.
+        long gzipBound = rawLength + (rawLength + 7) / 8 + 1024;
+        reserve = rawLength + 3 * gzipBound;
+      }
+      boolean fallback = pool != null && reserve > policy.budget();
+      if (fallback) { drain(); serialFallbacks++; }
+      else if (pool != null) {
+        while (pending.size() >= policy.workers()*2 || reserve > policy.budget()-retained) flushFirst();
+      }
+      long started = writer.timing == null ? 0 : System.nanoTime();
+      byte[] input = singleton ? tile.data() : assemble(layers);
+      if (pool == null || fallback || singleton && pending.isEmpty()) {
+        byte[] data = singleton ? input : compressor.gzip(input);
+        if (writer.timing != null) writer.timing.combineNanos += System.nanoTime()-started;
+        writer.write(tile.z(),tile.x(),tile.y(),data);
+        return;
+      }
+      if (writer.timing != null) writer.timing.combineNanos += System.nanoTime()-started;
+      Future<byte[]> result;
+      if (singleton) result=CompletableFuture.completedFuture(input);
+      else {
+        scheduled++;
+        result=pool.submit(() -> {
+          long begin=System.nanoTime();
+          try { return compressor.gzip(input); }
+          finally { workerNanos.add(System.nanoTime()-begin); }
+        });
+      }
+      pending.addLast(new Pending(tile.z(),tile.x(),tile.y(),reserve,result));
+      retained+=reserve; peakBytes=Math.max(peakBytes,retained); peakItems=Math.max(peakItems,pending.size());
+    }
+    private void flushFirst() throws Exception {
+      Pending next=pending.getFirst();
+      long begin=System.nanoTime();
+      byte[] data;
+      try { data=next.result().get(); }
+      catch (ExecutionException failure) {
+        if (failure.getCause() instanceof Exception cause) throw cause;
+        if (failure.getCause() instanceof Error cause) throw cause;
+        throw failure;
+      }
+      waitNanos+=System.nanoTime()-begin;
+      writer.write(next.z(),next.x(),next.y(),data);
+      pending.removeFirst(); retained-=next.reserve();
+    }
+    void drain() throws Exception { while (!pending.isEmpty()) flushFirst(); }
+    Map<String,Object> diagnostics() {
+      return Map.of("workers",policy.workers(),"byteBudget",policy.budget(),"peakReservedBytes",peakBytes,
+        "peakPending",peakItems,"maxPending",policy.workers()*2,"submittedCombined",scheduled,
+        "serialFallbacks",serialFallbacks,"overlappingWorkerNanos",workerNanos.sum(),"orderedResultWaitNanos",waitNanos);
+    }
+    @Override public void close() {
+      if (pool!=null) {
+        for (Pending item : pending) item.result().cancel(true);
+        pool.shutdownNow();
+        pool.close();
+      }
+    }
   }
 
   private static final class Source implements AutoCloseable {
@@ -106,6 +267,12 @@ public final class MergeOwnedArchives {
   }
 
   public static Map<String,Object> merge(JsonNode plan) throws Exception {
+    return merge(plan, MergeOwnedArchives::compress);
+  }
+
+  static Map<String,Object> merge(JsonNode plan, Compressor compressor) throws Exception {
+    Compression.from(plan);
+    Transactions.from(plan); // Reject invalid tuning before recovery bindings or output creation.
     if(!plan.path("schema").asText().equals("bst.rbt.owned-layer-merge/v1"))throw new IOException("Owned merge plan required");
     if(!plan.path("sources").isArray() || plan.path("sources").size()<2 || plan.path("sources").size()>64 ||
        !Set.of("routine","deep").contains(plan.path("verificationMode").asText("routine")) ||
@@ -122,7 +289,7 @@ public final class MergeOwnedArchives {
     Files.createDirectories(recovery);
     var sources=new ArrayList<Map<String,Object>>();
     for(var source:plan.path("sources")){Path path=owned(root,Path.of(source.path("archive").asText()),true);sources.add(Map.of("path",path.toString(),"identity",SourceAcquisitionSupport.identity(path)));}
-    var binding=JSON.valueToTree(Map.of("plan",plan,"inputs",sources,"code",SourceAcquisitionSupport.codeIdentity(MergeOwnedArchives.class)));
+    var binding=JSON.valueToTree(Map.of("plan",plan,"inputs",sources,"code",implementationIdentity()));
     try(var lock=new org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.Locked(Path.of(output+".merge.lock"))) {
       Path bound=recovery.resolve("binding.json"),pending=recovery.resolve("pending.json");
       if(Files.exists(bound)) {
@@ -142,7 +309,7 @@ public final class MergeOwnedArchives {
         }
         var staged=((com.fasterxml.jackson.databind.node.ObjectNode)plan).deepCopy();
         staged.put("output",stagedOutput.toString());staged.put("report",stagedReport.toString());
-        Map<String,Object> result=execute(staged);
+        Map<String,Object> result=execute(staged, compressor);
         for(int i=0;i<sources.size();i++)if(!org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.same(JSON.valueToTree(sources.get(i).get("identity")),JSON.valueToTree(SourceAcquisitionSupport.identity(Path.of(sources.get(i).get("path").toString())))))throw new IOException("Merge source changed");
         accepted=JSON.valueToTree(Map.of("result",result,"outputIdentity",SourceAcquisitionSupport.identity(stagedOutput),"reportIdentity",SourceAcquisitionSupport.identity(stagedReport)));
         org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.publish(pending,accepted);
@@ -159,7 +326,9 @@ public final class MergeOwnedArchives {
     if(!actual.equals(destination)){Files.createDirectories(destination.getParent());Files.move(staging,destination,StandardCopyOption.ATOMIC_MOVE);}
   }
 
-  private static Map<String,Object> execute(JsonNode plan) throws Exception {
+  private static Map<String,Object> execute(JsonNode plan, Compressor compressor) throws Exception {
+    Transactions transactions=Transactions.from(plan);Timings timing=transactions.qualification()?new Timings():null;
+    long started=timing==null?0:System.nanoTime();
     if(!plan.path("schema").asText().equals("bst.rbt.owned-layer-merge/v1"))throw new IOException("Owned merge plan required");
     Path root=Path.of(plan.path("ownedRoot").asText()).toRealPath();Path output=owned(root,Path.of(plan.path("output").asText()),false),report=owned(root,Path.of(plan.path("report").asText()),false);
     int sourceCount=plan.path("sources").size();long maximum=plan.path("maximumOutputBytes").asLong();
@@ -170,28 +339,38 @@ public final class MergeOwnedArchives {
     var counts=new TreeMap<String,long[]>();Map<String,MessageDigest> hashes=deep?new TreeMap<>():null;
     var conserved=new TreeMap<String,String>();
     long tiles=0,copied=0,combined=0;
+    Map<String,Object> compressionStats=Map.of();
     Class.forName("org.sqlite.JDBC");
     try {
       for(var source:plan.path("sources")){var selected=new Source(source,root);sources.add(selected);if(selected.allowed.isEmpty())throw new IOException("Declared layer owners required");for(String name:selected.allowed)if(name.equals("contours")||!owners.add(name))throw new IOException("Overlapping/excluded layer owner");}
       try(var db=DriverManager.getConnection("jdbc:sqlite:"+output);var sql=db.createStatement()) {
         sql.execute("PRAGMA page_size=4096");sql.execute("PRAGMA journal_mode=DELETE");sql.execute("PRAGMA synchronous=FULL");sql.execute("PRAGMA cache_size=-8192");sql.execute("PRAGMA max_page_count="+maximum/4096);
         sql.execute("CREATE TABLE metadata(name TEXT PRIMARY KEY,value TEXT NOT NULL)");sql.execute("CREATE TABLE tiles(zoom_level INTEGER NOT NULL,tile_column INTEGER NOT NULL,tile_row INTEGER NOT NULL,tile_data BLOB NOT NULL,PRIMARY KEY(zoom_level,tile_column,tile_row)) WITHOUT ROWID");db.setAutoCommit(false);
+        TileWriter writer;
         try(var insert=db.prepareStatement("INSERT INTO tiles VALUES(?,?,?,?)")) {
-          while(true) {
-            Tile first=null;for(var source:sources)if(source.tile!=null&&(first==null||source.tile.compareTo(first)<0))first=source.tile;if(first==null)break;
-            var group=new ArrayList<Source>();var layers=new ArrayList<Layer>();
-            for(var source:sources)if(source.tile!=null&&source.tile.compareTo(first)==0){var parsed=layers(source.tile.data(),first.z(),source.allowed);count(parsed,first,counts,hashes);layers.addAll(parsed);group.add(source);source.count++;}
-            byte[] data=group.size()==1?group.getFirst().tile.data():combine(layers);
-            insert.setInt(1,first.z());insert.setInt(2,first.x());insert.setInt(3,first.y());insert.setBytes(4,data);insert.executeUpdate();tiles++;
-            if(group.size()==1)copied++;else combined++;
-            for(var source:group)source.next();
-            if(tiles%500==0){db.commit();if(tiles%10000==0)System.out.println("Merged tiles="+tiles);}
+          writer=new TileWriter(db,insert,output,transactions,timing);
+          try(var queue=new CompressionQueue(Compression.from(plan),compressor,writer)) {
+            while(true) {
+              Tile first=null;for(var source:sources)if(source.tile!=null&&(first==null||source.tile.compareTo(first)<0))first=source.tile;if(first==null)break;
+              var group=new ArrayList<Source>();var layers=new ArrayList<Layer>();
+              long phase=timing==null?0:System.nanoTime();
+              for(var source:sources)if(source.tile!=null&&source.tile.compareTo(first)==0){var parsed=layers(source.tile.data(),first.z(),source.allowed);count(parsed,first,counts,hashes);layers.addAll(parsed);group.add(source);source.count++;}
+              if(timing!=null){timing.parseNanos+=System.nanoTime()-phase;phase=System.nanoTime();}
+              queue.submit(first,group.size()==1,layers);
+              if(group.size()==1)copied++;else combined++;
+              phase=timing==null?0:System.nanoTime();
+              for(var source:group)source.next();
+              if(timing!=null)timing.advanceNanos+=System.nanoTime()-phase;
+            }
+            queue.drain();
+            if(timing!=null)compressionStats=queue.diagnostics();
           }
+          tiles=writer.tiles;
         }
         if(tiles==0)throw new IOException("No source tiles to merge");
         for(var source:sources)if(source.expected>=0&&source.count!=source.expected)throw new IOException("Source tile count differs from family QA");
         try(var insert=db.prepareStatement("INSERT INTO metadata VALUES(?,?)")){var fields=plan.path("metadata").fields();while(fields.hasNext()){var field=fields.next();insert.setString(1,field.getKey());insert.setString(2,field.getValue().isTextual()?field.getValue().asText():JSON.writeValueAsString(field.getValue()));insert.executeUpdate();}}
-        db.commit();
+        writer.commit();
         if(deep) {
           try(var check=sql.executeQuery("PRAGMA quick_check")){if(!check.next()||!check.getString(1).equals("ok"))throw new IOException("Merged database integrity failed");}
           var actual=new TreeMap<String,MessageDigest>();var actualCounts=new TreeMap<String,long[]>();long checked=0;
@@ -209,6 +388,19 @@ public final class MergeOwnedArchives {
       result.put("sourceCount",sources.size());result.put("completedSources",sources.size());result.put("sources",sources.stream().map(source->Map.of("archive",source.path.toString(),"tiles",source.count,"complete",true)).toList());
       result.put("coverage",Map.of("inlineSourcePayloadValidation",true,"mergeCounters",true,"fullStoredPayloadConservation",deep,"wholeDatabaseIntegrity",deep));
       if(deep)result.put("layerPayloadSha256",conserved);
+      if(timing!=null) {
+        var metrics=new LinkedHashMap<String,Object>();
+        metrics.put("compression",compressionStats);
+        metrics.put("transactionRows",transactions.rows());metrics.put("transactionBytes",transactions.bytes());
+        metrics.put("commits",timing.commits);metrics.put("commitNanos",timing.commitNanos);
+        metrics.put("parseCountNanos",timing.parseNanos);metrics.put("combineNanos",timing.combineNanos);
+        metrics.put("writeNanos",timing.writeNanos);metrics.put("sourceAdvanceNanos",timing.advanceNanos);
+        metrics.put("executeNanos",System.nanoTime()-started);metrics.put("payloadBytes",timing.payloadBytes);
+        metrics.put("maxRollbackJournalBytes",timing.maxJournalBytes);metrics.put("maxTransactionPayloadBytes",timing.maxTransactionBytes);
+        metrics.put("maxTransactionRows",timing.maxTransactionRows);metrics.put("durability","FULL");
+        metrics.put("journalMode","DELETE");metrics.put("partialDatabaseResumable",false);
+        result.put("mergeQualification",metrics);
+      }
       Files.writeString(report,JSON.writeValueAsString(result)+"\n",StandardOpenOption.CREATE_NEW);return result;
     } finally {for(var source:sources)source.close();}
   }

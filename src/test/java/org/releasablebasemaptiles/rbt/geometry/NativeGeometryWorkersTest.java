@@ -57,11 +57,11 @@ class NativeGeometryWorkersTest {
   System.setProperty("rbt.geometry_native_workers","2");System.setProperty("rbt.geometry_repair_directory",root.toString());NativeGeometryWorkers.reset();
   try {
    var point=new WKTReader().read("POINT(0 0)");
-   assertThrows(IllegalArgumentException.class,()->NativeGeometryWorkers.apply("union",List.of(point),"invalid union input",2_000_000));
+   var original=assertThrows(IllegalArgumentException.class,()->NativeGeometryWorkers.apply("union",List.of(point),"invalid union input",2_000_000));
    assertThrows(IllegalStateException.class,()->NativeGeometryWorkers.apply("make-valid",List.of(point),"poisoned pool",2_000_000));
    var failure=assertThrows(java.io.IOException.class,NativeGeometryWorkers::close);
    assertTrue(failure.getMessage().contains("first worker failure retained"));
-   assertInstanceOf(IllegalArgumentException.class,failure.getCause());
+   assertInstanceOf(IllegalArgumentException.class,failure.getCause());assertSame(original,failure.getCause());
    var summary=NativeGeometryWorkers.diagnostics();assertEquals(true,summary.get("failed"));var sessions=(List<?>)summary.get("closedSessions");assertEquals(1,sessions.size());
    for(var item:sessions){var session=(Map<?,?>)item;assertEquals(false,session.get("processAlive"));assertFalse(ProcessHandle.of(((Number)session.get("pid")).longValue()).map(ProcessHandle::isAlive).orElse(false));}
   }finally {
@@ -69,4 +69,98 @@ class NativeGeometryWorkersTest {
    if(directory==null)System.clearProperty("rbt.geometry_repair_directory");else System.setProperty("rbt.geometry_repair_directory",directory);
   }
  }
+ @org.junit.jupiter.api.RepeatedTest(3) void staleCallerCannotRestartADetachedClosedPool() throws Exception {
+  try(var fixture=new LifecycleFixture()) {
+   var stale=NativeGeometryWorkers.pool();
+   var lookedUp=new CountDownLatch(1);var proceed=new CountDownLatch(1);
+   try(var executor=Executors.newSingleThreadExecutor()) {
+    var caller=executor.submit(()->{lookedUp.countDown();await(proceed);return stale.apply("union",List.of(fixture.shape),"stale lookup",2_000_000);});
+    try {
+     assertTrue(lookedUp.await(5,TimeUnit.SECONDS));NativeGeometryWorkers.close();proceed.countDown();
+     var failure=assertThrows(ExecutionException.class,()->caller.get(10,TimeUnit.SECONDS));
+     assertInstanceOf(IllegalStateException.class,failure.getCause());
+     assertEquals(0L,stale.summary().get("completedCalls"));
+     assertTrue(((List<?>)stale.summary().get("closedSessions")).isEmpty(),"No worker may start after idle close");
+    } finally {proceed.countDown();try{caller.get(10,TimeUnit.SECONDS);}catch(ExecutionException expected){}stale.close();}
+   }
+   fixture.assertFreshReset();
+  }
+ }
+ @org.junit.jupiter.api.RepeatedTest(3) void closeWakesQueuedCallerBeforeTheLeasedCallerReturns() throws Exception {
+  try(var fixture=new LifecycleFixture()) {
+   // Start the packaged worker before pausing the real leased-call path.
+   NativeGeometryWorkers.apply("union",List.of(fixture.shape),"warm before close",2_000_000);
+   var pool=NativeGeometryWorkers.pool();var leased=new CountDownLatch(1);var release=new CountDownLatch(1);var queued=new CountDownLatch(1);
+   pool.lifecycleObserver=event->{if(event.equals("leased")){leased.countDown();await(release);}else if(leased.getCount()==0)queued.countDown();};
+   try(var executor=Executors.newFixedThreadPool(3)) {
+    var first=executor.submit(()->pool.apply("union",List.of(fixture.shape),"leased during close",2_000_000));
+    assertTrue(leased.await(5,TimeUnit.SECONDS));
+    var second=executor.submit(()->pool.apply("union",List.of(fixture.shape),"queued during close",2_000_000));
+    assertTrue(queued.await(5,TimeUnit.SECONDS));
+    var closing=executor.submit(()->{NativeGeometryWorkers.close();return null;});
+    try {
+     var failure=assertThrows(ExecutionException.class,()->second.get(2,TimeUnit.SECONDS));
+     assertInstanceOf(IllegalStateException.class,failure.getCause());
+     assertEquals(1L,pool.summary().get("completedCalls"),"Queued call must never exchange with a worker");
+    } finally {
+     release.countDown();pool.lifecycleObserver=null;
+     assertThrows(ExecutionException.class,()->first.get(10,TimeUnit.SECONDS));
+     assertThrows(ExecutionException.class,()->closing.get(10,TimeUnit.SECONDS));
+     assertTerminal(pool.summary());
+    }
+   }
+   fixture.assertFreshReset();
+  }
+ }
+ @org.junit.jupiter.api.RepeatedTest(3) void interruptedCloseRetainsPoolUntilCallersAndWorkersRetire() throws Exception {
+  try(var fixture=new LifecycleFixture()) {
+   NativeGeometryWorkers.apply("union",List.of(fixture.shape),"warm interrupted close",2_000_000);
+   var pool=NativeGeometryWorkers.pool();var leased=new CountDownLatch(1);var release=new CountDownLatch(1);
+   pool.lifecycleObserver=event->{if(event.equals("leased")){leased.countDown();await(release);}};
+   try(var executor=Executors.newFixedThreadPool(2)) {
+    var caller=executor.submit(()->pool.apply("union",List.of(fixture.shape),"held through interrupted close",2_000_000));
+    try {
+     assertTrue(leased.await(5,TimeUnit.SECONDS));
+     var closer=executor.submit(()->{Thread.currentThread().interrupt();NativeGeometryWorkers.close();return null;});
+     assertInstanceOf(InterruptedException.class,assertThrows(ExecutionException.class,()->closer.get(5,TimeUnit.SECONDS)).getCause());
+     assertThrows(IllegalStateException.class,()->NativeGeometryWorkers.apply("union",List.of(fixture.shape),"rejected while unretired",2_000_000));
+     // A reset must retry the retained pool; it cannot admit a replacement while
+     // the prior leased caller and worker are still owned by interrupted close.
+     var reset=executor.submit(()->{Thread.currentThread().interrupt();NativeGeometryWorkers.reset();return null;});
+     assertInstanceOf(InterruptedException.class,assertThrows(ExecutionException.class,()->reset.get(5,TimeUnit.SECONDS)).getCause());
+     assertThrows(IllegalStateException.class,()->NativeGeometryWorkers.apply("union",List.of(fixture.shape),"still rejected after interrupted reset",2_000_000));
+    } finally {
+     release.countDown();pool.lifecycleObserver=null;
+     assertThrows(ExecutionException.class,()->caller.get(10,TimeUnit.SECONDS));
+     // Direct retry also cleans up the intentionally failing pre-fix fixture.
+     try{pool.close();}catch(java.io.IOException expected){}
+     try{NativeGeometryWorkers.close();}catch(java.io.IOException expected){}
+     assertTerminal(pool.summary());
+    }
+   }
+   fixture.assertFreshReset();
+  }
+ }
+ private static void await(CountDownLatch latch) {
+  try {if(!latch.await(10,TimeUnit.SECONDS))throw new AssertionError("Lifecycle fixture latch timed out");}
+  catch(InterruptedException error){Thread.currentThread().interrupt();throw new AssertionError(error);}
+ }
+ private static void assertTerminal(Map<String,Object> summary) {
+  var sessions=(List<?>)summary.get("closedSessions");assertFalse(sessions.isEmpty());
+  for(var item:sessions){var session=(Map<?,?>)item;assertEquals(false,session.get("processAlive"));assertFalse(ProcessHandle.of(((Number)session.get("pid")).longValue()).map(ProcessHandle::isAlive).orElse(false));}
+ }
+ private static final class LifecycleFixture implements AutoCloseable {
+  final Map<String,String> saved=new HashMap<>();
+  final Geometry shape;
+  LifecycleFixture() throws Exception {
+   for(String key:List.of("rbt.geometry_native_workers","rbt.geometry_repair_directory"))saved.put(key,System.getProperty(key));
+   System.setProperty("rbt.geometry_native_workers","1");System.setProperty("rbt.geometry_repair_directory","test-output/native-shared-pool-lifecycle-tests/"+UUID.randomUUID());
+   NativeGeometryWorkers.reset();shape=new WKTReader().read("POLYGON((0 0,1 0,1 1,0 1,0 0))");
+  }
+  void assertFreshReset() throws Exception {
+   NativeGeometryWorkers.reset();assertTrue(shape.equalsTopo(NativeGeometryWorkers.apply("union",List.of(shape),"fresh reset",2_000_000)));NativeGeometryWorkers.close();assertTerminal(NativeGeometryWorkers.diagnostics());
+  }
+  @Override public void close() throws Exception {try{NativeGeometryWorkers.close();}finally{saved.forEach((key,value)->{if(value==null)System.clearProperty(key);else System.setProperty(key,value);});}}
+ }
+
 }

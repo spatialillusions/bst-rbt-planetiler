@@ -22,6 +22,31 @@ class LandcoverDissolveTest {
   @TempDir Path temporary;
   private static final double CIRC = OsmMappings.EARTH_CIRCUMFERENCE;
   private static final GeometryFactory FACTORY = new GeometryFactory();
+  @Test void experimentalLazyAdjacencyPreservesOrderedDissolveTopologyAndAttributes() throws Exception {
+    var inputs=List.of(rectangle(-200000,-1000,200000,1000),rectangle(199000,-1000,600000,1000),
+      rectangle(1000000,0,1001000,1000),rectangle(99000,0,100000.0003,1000),
+      rectangle(100000.0004,0,101000,1000));
+    List<FeatureCollector.Feature> reference=null;
+    for(var mode:org.releasablebasemaptiles.rbt.geometry.DeferredLandcover.AdjacencySourceMode.values()) {
+      var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon"));
+      var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
+      var output=new ArrayList<FeatureCollector.Feature>();
+      try(var store=new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("lazy-parity-"+mode+".sqlite"))) {
+        var dissolve=new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(store,10000,100000,false,"jts",4,mode);
+        for(int id=0;id<inputs.size();id++)dissolve.addMetres(id+1,inputs.get(id),Map.of("subclass","wood","leaf_type","broadleaved"),13,13,4);
+        var report=dissolve.finish(profile,factory,output::add);
+        assertEquals(mode.name().toLowerCase(java.util.Locale.ROOT),((Map<?,?>)((Map<?,?>)((List<?>)report.get("levels")).getFirst()).get("adjacencyQualification")).get("sourceMode"));
+      }
+      if(reference==null){reference=output;continue;}
+      assertEquals(reference.size(),output.size());
+      for(int i=0;i<output.size();i++) {
+        var expected=reference.get(i);var actual=output.get(i);
+        assertEquals(expected.getLayer(),actual.getLayer());assertEquals(expected.getGeometry(),actual.getGeometry());
+        assertEquals(expected.getMinZoom(),actual.getMinZoom());assertEquals(expected.getMaxZoom(),actual.getMaxZoom());
+        for(int z=0;z<=13;z++)assertEquals(expected.getAttrsAtZoom(z),actual.getAttrsAtZoom(z));
+      }
+    }
+  }
   @Test void publishedPostgisVwExampleUsesAnAreaTolerance() throws Exception {
     // Independent example: https://postgis.net/docs/ST_SimplifyVW.html
     var input = new org.locationtech.jts.io.WKTReader().read("LINESTRING(5 2,3 8,6 20,7 25,10 10)");
