@@ -177,14 +177,15 @@ public final class MergeOwnedArchives {
   private static final class CompressionQueue implements AutoCloseable {
     final Compression policy;
     final Compressor compressor;
-    final TileWriter writer;
+    final BoundedPmtiles.TileSink sink;
+    final Timings timing;
     final ExecutorService pool;
     final Deque<Pending> pending = new ArrayDeque<>();
     final LongAdder workerNanos = new LongAdder();
     long retained, peakBytes, scheduled, serialFallbacks, waitNanos;
     int peakItems;
-    CompressionQueue(Compression policy, Compressor compressor, TileWriter writer) {
-      this.policy=policy; this.compressor=compressor; this.writer=writer;
+    CompressionQueue(Compression policy, Compressor compressor, BoundedPmtiles.TileSink sink, Timings timing) {
+      this.policy=policy; this.compressor=compressor; this.sink=sink; this.timing=timing;
       pool=policy.workers()>1 ? Executors.newFixedThreadPool(policy.workers()) : null;
     }
     void submit(Tile tile, boolean singleton, List<Layer> layers) throws Exception {
@@ -206,23 +207,23 @@ public final class MergeOwnedArchives {
       else if (pool != null) {
         while (pending.size() >= policy.workers()*2 || reserve > policy.budget()-retained) flushFirst();
       }
-      long started = writer.timing == null ? 0 : System.nanoTime();
+      long started = timing == null ? 0 : System.nanoTime();
       byte[] input = singleton ? tile.data() : assemble(layers);
       if (pool == null || fallback || singleton && pending.isEmpty()) {
         byte[] data = singleton ? input : compressor.gzip(input);
-        if (writer.timing != null) writer.timing.combineNanos += System.nanoTime()-started;
-        writer.write(tile.z(),tile.x(),tile.y(),data);
+        if (timing != null) timing.combineNanos += System.nanoTime()-started;
+        sink.put(tile.z(),tile.x(),tile.y(),data);
         return;
       }
-      if (writer.timing != null) writer.timing.combineNanos += System.nanoTime()-started;
+      if (timing != null) timing.combineNanos += System.nanoTime()-started;
       Future<byte[]> result;
       if (singleton) result=CompletableFuture.completedFuture(input);
       else {
         scheduled++;
         result=pool.submit(() -> {
-          long begin=writer.timing==null?0:System.nanoTime();
+          long begin=timing==null?0:System.nanoTime();
           try { return compressor.gzip(input); }
-          finally { if(writer.timing!=null)workerNanos.add(System.nanoTime()-begin); }
+          finally { if(timing!=null)workerNanos.add(System.nanoTime()-begin); }
         });
       }
       pending.addLast(new Pending(tile.z(),tile.x(),tile.y(),reserve,result));
@@ -230,7 +231,7 @@ public final class MergeOwnedArchives {
     }
     private void flushFirst() throws Exception {
       Pending next=pending.getFirst();
-      long begin=writer.timing==null?0:System.nanoTime();
+      long begin=timing==null?0:System.nanoTime();
       byte[] data;
       try { data=next.result().get(); }
       catch (ExecutionException failure) {
@@ -238,8 +239,8 @@ public final class MergeOwnedArchives {
         if (failure.getCause() instanceof Error cause) throw cause;
         throw failure;
       }
-      if(writer.timing!=null)waitNanos+=System.nanoTime()-begin;
-      writer.write(next.z(),next.x(),next.y(),data);
+      if(timing!=null)waitNanos+=System.nanoTime()-begin;
+      sink.put(next.z(),next.x(),next.y(),data);
       pending.removeFirst(); retained-=next.reserve();
     }
     void drain() throws Exception { while (!pending.isEmpty()) flushFirst(); }
@@ -302,6 +303,7 @@ public final class MergeOwnedArchives {
   }
 
   static Map<String,Object> merge(JsonNode plan, Compressor compressor) throws Exception {
+    String format=archiveFormat(plan.path("archiveFormat"));
     Compression.from(plan);
     plan=materializedPlan(plan);
     Transactions.from(plan); // Reject invalid tuning before recovery bindings or output creation.
@@ -322,12 +324,13 @@ public final class MergeOwnedArchives {
     var sources=new ArrayList<Map<String,Object>>();
     for(var source:plan.path("sources")){Path path=owned(root,Path.of(source.path("archive").asText()),true);sources.add(Map.of("path",path.toString(),"identity",SourceAcquisitionSupport.identity(path)));}
     var binding=JSON.valueToTree(Map.of("plan",plan,"inputs",sources,"code",implementationIdentity()));
+    if(format.equals("pmtiles"))((com.fasterxml.jackson.databind.node.ObjectNode)binding).put("writerCode",BoundedPmtiles.implementationIdentity());
     try(var lock=new org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.Locked(Path.of(output+".merge.lock"))) {
       Path bound=recovery.resolve("binding.json"),pending=recovery.resolve("pending.json");
       if(Files.exists(bound)) {
         if(!org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.same(binding,JSON.readTree(bound.toFile())))throw new IOException("Merge inputs/runtime changed; use fresh merge output");
       }else org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.publish(bound,binding);
-      Path stagedOutput=recovery.resolve("output.mbtiles"),stagedReport=recovery.resolve("report.json");
+      Path stagedOutput=recovery.resolve("output."+format),stagedReport=recovery.resolve("report.json");
       JsonNode accepted;
       if(Files.exists(pending))accepted=JSON.readTree(pending.toFile());
       else {
@@ -339,6 +342,7 @@ public final class MergeOwnedArchives {
             Files.delete(file);
           }
         }
+        if(format.equals("pmtiles"))BoundedPmtiles.retireInterrupted(recovery);
         var staged=((com.fasterxml.jackson.databind.node.ObjectNode)plan).deepCopy();
         staged.put("output",stagedOutput.toString());staged.put("report",stagedReport.toString());
         Map<String,Object> result=execute(staged, compressor);
@@ -352,10 +356,68 @@ public final class MergeOwnedArchives {
     }
   }
 
-  private static void promote(Path staging,Path destination,JsonNode identity) throws Exception {
-    Path actual=Files.exists(destination)?destination:staging;
-    if(!org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.same(identity,JSON.valueToTree(SourceAcquisitionSupport.identity(actual))))throw new IOException("Merge publication identity differs");
-    if(!actual.equals(destination)){Files.createDirectories(destination.getParent());Files.move(staging,destination,StandardCopyOption.ATOMIC_MOVE);}
+  private static void promote(Path staging,Path destination,JsonNode expected) throws Exception {
+    promote(staging,destination,expected,()->{});
+  }
+
+  @FunctionalInterface interface BeforeClaim { void run() throws Exception; }
+
+  /** The recovery lock owns staging. Creating the final name is atomic and never replaces a competing file. */
+  static void promote(Path staging,Path destination,JsonNode expected,BeforeClaim beforeClaim) throws Exception {
+    Files.createDirectories(destination.getParent());
+    if (!Files.exists(destination,LinkOption.NOFOLLOW_LINKS)) {
+      checkPromotionIdentity(staging,expected);
+      if (!Files.getFileStore(staging).equals(Files.getFileStore(destination.getParent())))
+        throw new IOException("Merge promotion must remain on one volume");
+      beforeClaim.run();
+      try { Files.createLink(destination,staging); }
+      catch (FileAlreadyExistsException collision) {
+        // Only a name bound to the pending identity can be accepted below.
+      }
+    }
+    checkPromotionIdentity(destination,expected);
+    if (Files.exists(staging,LinkOption.NOFOLLOW_LINKS)) {
+      checkPromotionIdentity(staging,expected);
+      if (!Files.isSameFile(staging,destination))throw new IOException("Merge staging and destination differ");
+      Files.delete(staging);
+    }
+  }
+
+  private static void checkPromotionIdentity(Path file,JsonNode expected) throws Exception {
+    if (!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS)
+        || !SourceAcquisitionSupport.matchesIdentity(file,expected))
+      throw new IOException("Merge publication identity differs: "+file);
+  }
+
+  static String archiveFormat(JsonNode value) throws IOException {
+    if(value.isMissingNode())return "mbtiles";
+    if(!value.isTextual()||!Set.of("mbtiles","pmtiles").contains(value.textValue()))throw new IOException("Use archive format mbtiles or pmtiles");
+    return value.textValue();
+  }
+  private static final class Pass {
+    long copied,combined;
+    Map<String,Object> compressionStats=Map.of();
+  }
+  private static void stream(JsonNode plan,Compressor compressor,Timings timing,List<Source> sources,
+      Map<String,long[]> counts,Map<String,MessageDigest> hashes,Pass pass,BoundedPmtiles.TileSink sink) throws Exception {
+    try(var queue=new CompressionQueue(Compression.from(plan),compressor,sink,timing)) {
+      while(true) {
+        Tile first=null;for(var source:sources)if(source.tile!=null&&(first==null||source.tile.compareTo(first)<0))first=source.tile;if(first==null)break;
+        var group=new ArrayList<Source>();var layers=new ArrayList<Layer>();
+        long phase=timing==null?0:System.nanoTime();
+        for(var source:sources)if(source.tile!=null&&source.tile.compareTo(first)==0){var parsed=layers(source.tile.data(),first.z(),source.allowed);count(parsed,first,counts,hashes);layers.addAll(parsed);group.add(source);source.count++;}
+        if(timing!=null){timing.parseNanos+=System.nanoTime()-phase;phase=System.nanoTime();}
+        queue.submit(first,group.size()==1,layers);
+        if(group.size()==1)pass.copied++;else pass.combined++;
+        phase=timing==null?0:System.nanoTime();
+        for(var source:group)source.next();
+        if(timing!=null)timing.advanceNanos+=System.nanoTime()-phase;
+      }
+      queue.drain();
+      pass.compressionStats=queue.diagnostics();
+    }
+    if(pass.copied+pass.combined==0)throw new IOException("No source tiles to merge");
+    for(var source:sources)if(source.expected>=0&&source.count!=source.expected)throw new IOException("Source tile count differs from family QA");
   }
 
   private static Map<String,Object> execute(JsonNode plan, Compressor compressor) throws Exception {
@@ -370,37 +432,30 @@ public final class MergeOwnedArchives {
     var sources=new ArrayList<Source>();var owners=new HashSet<String>();
     var counts=new TreeMap<String,long[]>();Map<String,MessageDigest> hashes=deep?new TreeMap<>():null;
     var conserved=new TreeMap<String,String>();
-    long tiles=0,copied=0,combined=0;
-    Map<String,Object> compressionStats=Map.of();
+    long tiles;
+    var pass=new Pass();
+    String format=archiveFormat(plan.path("archiveFormat"));
+    Map<String,Object> direct=null;
     Class.forName("org.sqlite.JDBC");
     try {
       for(var source:plan.path("sources")){var selected=new Source(source,root);sources.add(selected);if(selected.allowed.isEmpty())throw new IOException("Declared layer owners required");for(String name:selected.allowed)if(name.equals("contours")||!owners.add(name))throw new IOException("Overlapping/excluded layer owner");}
+      if(format.equals("pmtiles")){
+        JsonNode reserve=plan.path("minimumFreeBytes");
+        if(!reserve.isIntegralNumber()||!reserve.canConvertToLong()||reserve.longValue()<0)throw new IOException("Direct PMTiles requires minimumFreeBytes");
+        direct=BoundedPmtiles.write(output,output.resolveSibling("direct-scratch"),plan.path("metadata"),reserve.longValue(),deep,
+          sink->stream(plan,compressor,timing,sources,counts,hashes,pass,sink));
+        tiles=pass.copied+pass.combined;
+        if(deep)for(var hash:hashes.entrySet())conserved.put(hash.getKey(),HexFormat.of().formatHex(hash.getValue().digest()));
+      }else
       try(var db=DriverManager.getConnection("jdbc:sqlite:"+output);var sql=db.createStatement()) {
         sql.execute("PRAGMA page_size=4096");sql.execute("PRAGMA journal_mode=DELETE");sql.execute("PRAGMA synchronous=FULL");sql.execute("PRAGMA cache_size=-8192");sql.execute("PRAGMA max_page_count="+maximum/4096);
         sql.execute("CREATE TABLE metadata(name TEXT PRIMARY KEY,value TEXT NOT NULL)");sql.execute("CREATE TABLE tiles(zoom_level INTEGER NOT NULL,tile_column INTEGER NOT NULL,tile_row INTEGER NOT NULL,tile_data BLOB NOT NULL,PRIMARY KEY(zoom_level,tile_column,tile_row)) WITHOUT ROWID");db.setAutoCommit(false);
         TileWriter writer;
         try(var insert=db.prepareStatement("INSERT INTO tiles VALUES(?,?,?,?)")) {
           writer=new TileWriter(db,insert,output,transactions,timing);
-          try(var queue=new CompressionQueue(Compression.from(plan),compressor,writer)) {
-            while(true) {
-              Tile first=null;for(var source:sources)if(source.tile!=null&&(first==null||source.tile.compareTo(first)<0))first=source.tile;if(first==null)break;
-              var group=new ArrayList<Source>();var layers=new ArrayList<Layer>();
-              long phase=timing==null?0:System.nanoTime();
-              for(var source:sources)if(source.tile!=null&&source.tile.compareTo(first)==0){var parsed=layers(source.tile.data(),first.z(),source.allowed);count(parsed,first,counts,hashes);layers.addAll(parsed);group.add(source);source.count++;}
-              if(timing!=null){timing.parseNanos+=System.nanoTime()-phase;phase=System.nanoTime();}
-              queue.submit(first,group.size()==1,layers);
-              if(group.size()==1)copied++;else combined++;
-              phase=timing==null?0:System.nanoTime();
-              for(var source:group)source.next();
-              if(timing!=null)timing.advanceNanos+=System.nanoTime()-phase;
-            }
-            queue.drain();
-            if(timing!=null)compressionStats=queue.diagnostics();
-          }
+          stream(plan,compressor,timing,sources,counts,hashes,pass,writer::write);
           tiles=writer.tiles;
         }
-        if(tiles==0)throw new IOException("No source tiles to merge");
-        for(var source:sources)if(source.expected>=0&&source.count!=source.expected)throw new IOException("Source tile count differs from family QA");
         try(var insert=db.prepareStatement("INSERT INTO metadata VALUES(?,?)")){var fields=plan.path("metadata").fields();while(fields.hasNext()){var field=fields.next();insert.setString(1,field.getKey());insert.setString(2,field.getValue().isTextual()?field.getValue().asText():JSON.writeValueAsString(field.getValue()));insert.executeUpdate();}}
         writer.commit();
         if(deep) {
@@ -417,14 +472,16 @@ public final class MergeOwnedArchives {
       }
       var result=new LinkedHashMap<String,Object>();
       if(!transactions.qualification())result.put("mergeOptions",JSON.convertValue(plan.path("mergeOptions"),Map.class));
-      result.put("status","pass");result.put("verificationMode",mode);result.put("parityAccepted",false);result.put("tiles",tiles);result.put("copiedTiles",copied);result.put("combinedTiles",combined);
+      result.put("archiveFormat",format);
+      if(direct!=null)result.put("directPmtiles",direct);
+      result.put("status","pass");result.put("verificationMode",mode);result.put("parityAccepted",false);result.put("tiles",tiles);result.put("copiedTiles",pass.copied);result.put("combinedTiles",pass.combined);
       var layerCounts=new TreeMap<String,Object>();for(var entry:counts.entrySet())layerCounts.put(entry.getKey(),Map.of("tiles",entry.getValue()[0],"features",entry.getValue()[1]));result.put("layerCounts",layerCounts);
       result.put("sourceCount",sources.size());result.put("completedSources",sources.size());result.put("sources",sources.stream().map(source->Map.of("archive",source.path.toString(),"tiles",source.count,"complete",true)).toList());
-      result.put("coverage",Map.of("inlineSourcePayloadValidation",true,"mergeCounters",true,"fullStoredPayloadConservation",deep,"wholeDatabaseIntegrity",deep));
+      result.put("coverage",Map.of("inlineSourcePayloadValidation",true,"mergeCounters",true,"fullStoredPayloadConservation",deep,"wholeDatabaseIntegrity",deep && direct==null));
       if(deep)result.put("layerPayloadSha256",conserved);
       if(timing!=null) {
         var metrics=new LinkedHashMap<String,Object>();
-        metrics.put("compression",compressionStats);
+        metrics.put("compression",pass.compressionStats);
         metrics.put("transactionRows",transactions.rows());metrics.put("transactionBytes",transactions.bytes());
         metrics.put("commits",timing.commits);metrics.put("commitNanos",timing.commitNanos);
         metrics.put("parseCountNanos",timing.parseNanos);metrics.put("combineNanos",timing.combineNanos);

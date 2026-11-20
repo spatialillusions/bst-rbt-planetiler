@@ -241,8 +241,9 @@ public final class ValidateArchive {
     if(!Set.of("routine","deep").contains(mode))throw new IllegalArgumentException("Unknown validation mode");
     if(mode.equals("routine")&&(completion==null||allowed==null||allowEmpty))throw new IllegalArgumentException("Routine validation requires layer ownership and a producer/merge completion receipt");
     var contract=new LayerContract(Path.of("config/layer-contract.json"));
-    var report=mode.equals("deep")?scan(Path.of(args[0]),contract,allowEmpty,threads,scanOrder):routine(Path.of(args[0]),contract,allowed,completion,scope,merged);
-    if(mode.equals("deep")){report.put("verificationMode","deep");report.put("coverage",Map.of("fullTileDecode",true,"fullArchiveHash",false));}
+    boolean pmtiles=args[0].toLowerCase(java.util.Locale.ROOT).endsWith(".pmtiles");
+    var report=pmtiles?DirectPmtilesValidation.verify(Path.of(args[0]),completion,allowed,scope,mode,contract):mode.equals("deep")?scan(Path.of(args[0]),contract,allowEmpty,threads,scanOrder):routine(Path.of(args[0]),contract,allowed,completion,scope,merged);
+    if(!pmtiles && mode.equals("deep")){report.put("verificationMode","deep");report.put("coverage",Map.of("fullTileDecode",true,"fullArchiveHash",false));}
     new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.toFile(),report);
     System.out.println("Archive validation "+report.get("status")+" ("+mode+") "+
         (mode.equals("routine")?report.get("sampledTiles")+" sampled tiles, "+report.get("sampledFeatures")+" sampled features":report.get("tiles")+" tiles, "+report.get("features")+" features")+

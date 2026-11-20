@@ -87,6 +87,13 @@ def create(configuration, contract):
     auxiliary_baseline = pin(configuration['prepared_auxiliary_baseline'])
     parent_receipt=pin(configuration['parent_planet_receipt']) if planet else None
     preparation=pin(configuration['fresh_preparation']) if planet else None
+    archive_format = configuration.get('archive_format', 'mbtiles')
+    if archive_format not in ('mbtiles', 'pmtiles') or (archive_format == 'pmtiles' and not java_mode):
+        raise ValueError('Direct PMTiles requires the Java producer')
+    if archive_format == 'pmtiles':
+        reserve = configuration.get('direct_pmtiles_minimum_free_bytes')
+        if type(reserve) is not int or reserve < 0:
+            raise ValueError('Direct PMTiles requires the staging-volume reserve in bytes')
     limits = configuration['limits']
     expected_limits = PLANET_LIMITS if planet else REGIONAL_LIMITS
     if set(limits)!=set(expected_limits) or any(type(v) is not int or v<=0 for v in limits.values()):
@@ -251,7 +258,7 @@ def create(configuration, contract):
     step('rbt-all63-qa', [tools['java']['path'], '-Xmx2g',
         '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow',
         '-cp', core['path'] + ';' + tools['sdk']['path'],
-        'org.releasablebasemaptiles.rbt.ValidateArchive', root + '/output.mbtiles',
+        'org.releasablebasemaptiles.rbt.ValidateArchive', root + '/output.' + archive_format,
         root + '/archive.validation.json','--mode',mode,'--scope',scope,
         '--layers',','.join(sorted(set().union(*owners.values()))),'--merge-report',root+'/merge-report.json']+([] if planet else ['--threads', '4']))
     step('rbt-finish', source_guard + ['finish', '--root', root])
@@ -265,7 +272,8 @@ def create(configuration, contract):
             raise ValueError('Contradictory dependency pins')
         unique[item['path']] = item
     return dict(schema_version=1, steps=steps, pins=list(unique.values()),processing_backend='java' if java_mode else 'legacy',
-        outputs=(['{run_dir}/rbt/output.mbtiles'] if mode=='deep' else [])+['{run_dir}/rbt/result.json'],
+        archive_format=archive_format,
+        outputs=(['{run_dir}/rbt/output.' + archive_format] if mode=='deep' else [])+['{run_dir}/rbt/result.json'],
         verification_mode=mode,
         scope=scope,source_scope='Full verified planet input and full global auxiliary/ranking context; no regional selection' if planet else 'Reference-complete buffered regional input; regional ranks are not global ranks',
         family_layers={name: sorted(value) for name, value in owners.items()},

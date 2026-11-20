@@ -39,6 +39,7 @@ public final class PlanProducerRun {
     for (String name : List.of("planet_pbf", "regional_pbf", "overture_manifest", "overture_catalog")) {
       if (bindings.hasNonNull(name)) commonInputs.add(text(bindings, name));
     }
+    String mergedArchive="output."+MergeOwnedArchives.archiveFormat(recipe.path("archive_format"));
     String previous = null;
     for (JsonNode source : recipe.path("steps")) {
       var argv = new ArrayList<String>();
@@ -90,12 +91,12 @@ public final class PlanProducerRun {
         previous = Path.of(root, "merge-plan.json").toString();
       } else if (id.equals("rbt-merge")) {
         previous = Path.of(root, "merge-report.json").toString();
-        outputs.add(Path.of(root, "output.mbtiles").toString());
+        outputs.add(Path.of(root, mergedArchive).toString());
       } else if (id.equals("rbt-finish")) {
         previous = Path.of(root, "result.json").toString();
       } else if (id.equals("rbt-publish")) {
         previous = Path.of(publication, "result.json").toString();
-        outputs.add(Path.of(publication, "output.mbtiles").toString());
+        outputs.add(Path.of(publication, mergedArchive).toString());
       } else if (id.endsWith("-generate")) {
         String family = id.substring(4, id.length() - "-generate".length());
         previous = Path.of(root, family, "output.mbtiles.build.json").toString();
