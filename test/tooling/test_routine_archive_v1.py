@@ -101,6 +101,32 @@ class RoutineArchiveTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         recipe.create(config, contract)
 
+    def test_landcover_worker_caps_apply_only_to_landcover_generation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.configuration(Path(directory))
+            config.update(worker_threads=16, heap_mib=20480)
+            contract = json.loads((ROOT / 'config/layer-contract.json').read_text())
+            baseline = recipe.create(config, contract)
+            config.update(landcover_join_threads=8, landcover_native_workers=4)
+            tuned = recipe.create(config, contract)
+            for before, after in zip(baseline['steps'], tuned['steps'], strict=True):
+                with self.subTest(step=after['id']):
+                    if after['id'] == 'rbt-landcover-generate':
+                        expected = before['argv'].copy()
+                        expected[expected.index('--join-threads=4')] = '--join-threads=8'
+                        expected[expected.index('--geometry-native-workers=2')] = '--geometry-native-workers=4'
+                        self.assertEqual(after, dict(before, argv=expected))
+                    else:
+                        self.assertEqual(after, before)
+            config['worker_threads'] = 2
+            limited = recipe.create(config, contract)
+            landcover = next(s for s in limited['steps'] if s['id'] == 'rbt-landcover-generate')
+            self.assertIn('--join-threads=2', landcover['argv'])
+            for changes in (dict(landcover_join_threads=True), dict(landcover_join_threads=65),
+                            dict(landcover_native_workers=0), dict(heap_mib=24576)):
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    recipe.create(dict(config, **changes), contract)
+
     def test_optional_connectivity_is_core_only_legacy_omission_and_profile_support(self):
         import zipfile
         with tempfile.TemporaryDirectory() as directory:

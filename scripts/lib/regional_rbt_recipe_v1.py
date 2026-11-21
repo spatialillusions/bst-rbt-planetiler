@@ -145,17 +145,32 @@ def create(configuration, contract):
         raise ValueError('Finite heap below aggregate memory ceiling required')
     if type(native_workers)is not int or not 1<=native_workers<=8:
         raise ValueError('Native geometry workers must be 1..8')
-    common = [
-        '--osm-path={planet_pbf}' if planet else '--osm-path={regional_pbf}',
-        '--bounds='+WORLD_ARGUMENT if planet else '--bounds={region_bounds}', '--maxzoom=13',
-        '--threads='+str(workers), '--join-threads='+str(min(workers,8 if planet else 4)),
-        '--finish-render-threads='+str(min(workers,8 if planet else 4)),
-        '--geometry-native-workers='+str(native_workers), '--geometry-job-memory-mib='+str(limits['memory_mib']),
-        '--nodemap-type=sparsearray', '--nodemap-storage=mmap',
-        '--free-osm-after-read=false', '--node-coordinates=imposm',
-        '--jts-graph-keys=uniform', '--line-order=tippecanoe', '--point-order=tippecanoe',
-        *([] if java_mode else ['--geometry-python=' + configuration['geometry_python']]),
-    ]
+    join_threads = min(workers, 8 if planet else 4)
+    landcover_join_cap = configuration.get('landcover_join_threads', join_threads)
+    landcover_native_workers = configuration.get('landcover_native_workers', native_workers)
+    if type(landcover_join_cap) is not int or not 1 <= landcover_join_cap <= 64:
+        raise ValueError('Landcover join threads must be 1..64')
+    if type(landcover_native_workers) is not int or not 1 <= landcover_native_workers <= 8:
+        raise ValueError('Landcover native geometry workers must be 1..8')
+    if 'landcover_native_workers' in configuration:
+        native_memory_mib = max(2, landcover_native_workers) * 2048
+        if heap_mib + native_memory_mib + 2048 > limits['memory_mib']:
+            raise ValueError('Landcover heap, native workers and overhead exceed the geometry job budget')
+
+    def family_options(family):
+        family_join_threads = min(workers, landcover_join_cap) if family == 'landcover' else join_threads
+        family_native_workers = landcover_native_workers if family == 'landcover' else native_workers
+        return [
+            '--osm-path={planet_pbf}' if planet else '--osm-path={regional_pbf}',
+            '--bounds='+WORLD_ARGUMENT if planet else '--bounds={region_bounds}', '--maxzoom=13',
+            '--threads='+str(workers), '--join-threads='+str(family_join_threads),
+            '--finish-render-threads='+str(join_threads),
+            '--geometry-native-workers='+str(family_native_workers), '--geometry-job-memory-mib='+str(limits['memory_mib']),
+            '--nodemap-type=sparsearray', '--nodemap-storage=mmap',
+            '--free-osm-after-read=false', '--node-coordinates=imposm',
+            '--jts-graph-keys=uniform', '--line-order=tippecanoe', '--point-order=tippecanoe',
+            *([] if java_mode else ['--geometry-python=' + configuration['geometry_python']]),
+        ]
     native_options = {
         'core': ['--minzoom=0', '--tag-compatibility=upstream',
                  '--multipolygon-segments=imposm-recovery', '--water-union=geos-oversized',
@@ -236,7 +251,7 @@ def create(configuration, contract):
                 '-Drbt.tile_failure_overlay_sha256=' + profile['sha256'],
                 '-Drbt.geometry_native_timeout_seconds=86400',
             ]
-        args = common + native_options[family] + [
+        args = family_options(family) + native_options[family] + [
             '--layers=' + ','.join(sorted(owners[family])), '--region=' + run_id,
             '--output=' + work + '/output.mbtiles', '--tmpdir=' + work + '/sdk',
             '--geometry-repair-directory=' + work + '/native',
