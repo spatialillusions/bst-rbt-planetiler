@@ -35,4 +35,8 @@ artifacts/
 !test/fixtures/**
 !src/test/resources/**
 
+# Generated Windows file identities for checkout-local inputs.
+/config/*.json.identity.json
+/scripts/**/*.identity.json
+
 /dist/
