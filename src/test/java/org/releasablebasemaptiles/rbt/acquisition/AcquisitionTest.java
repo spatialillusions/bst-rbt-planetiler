@@ -92,6 +92,38 @@ class AcquisitionTest {
     }
   }
 
+  @Test void payloadHttpFailuresKeepStatusForInitialAndRangeRequests() throws Exception {
+    for (int status : List.of(404, 503)) {
+      try (var server = new Fixture(exchange -> {
+        if ("HEAD".equals(exchange.getRequestMethod())) {
+          exchange.getResponseHeaders().set("Content-Length", "12");
+          exchange.getResponseHeaders().set("ETag", "\"v1\"");
+          exchange.sendResponseHeaders(200, -1);
+        } else {
+          exchange.sendResponseHeaders(status, -1);
+        }
+        exchange.close();
+      })) {
+        var transfer = new SourceTransfer(new AcquisitionPolicy(policy(1000)));
+        var remote = transfer.inspect(server.url());
+        for (boolean resume : List.of(false, true)) {
+          Path target = root.resolve(status + "-" + resume + ".txt");
+          Path part = Path.of(target + ".part");
+          if (resume) {
+            Files.writeString(part, "test");
+            var saved = object().put("committedBytes", 4).put("prefixSha256", sha(part));
+            saved.set("identity", object().put("url", server.url()).put("etag", "v1").put("bytes", 12));
+            checkpoint(Path.of(part + ".json"), saved);
+          }
+          var failure = assertThrows(java.io.IOException.class,
+            () -> transfer.acquire(entry(server.url(), "txt"), remote, target, object()));
+          assertEquals("BST_SOURCE_HTTP_UNAVAILABLE method=GET status=" + status, failure.getMessage());
+          assertFalse(Files.exists(target));
+        }
+      }
+    }
+  }
+
   @Test void zeroByteTransferIntentRecoversMissingOrUncommittedPartial() throws Exception {
     byte[] payload = "fresh source".getBytes(StandardCharsets.UTF_8);
     try (var server = new Fixture(exchange -> {

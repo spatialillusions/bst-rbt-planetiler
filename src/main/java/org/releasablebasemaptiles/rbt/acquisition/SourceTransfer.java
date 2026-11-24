@@ -154,7 +154,12 @@ public final class SourceTransfer {
       if (committed > 0) headers.put("Range", "bytes=" + committed + "-");
       HttpURLConnection connection = connection(url, "GET", headers);
       try {
-        require(connection.getResponseCode() == (committed > 0 ? 206 : 200), "Server did not honor exact source transfer mode");
+        int status = connection.getResponseCode();
+        switch (status) {
+          case 403, 404, 408, 410, 429, 500, 502, 503, 504 ->
+            throw new IOException("BST_SOURCE_HTTP_UNAVAILABLE method=GET status=" + status);
+          default -> require(status == (committed > 0 ? 206 : 200), "Server did not honor exact source transfer mode");
+        }
         require(validator.isEmpty() || etag(connection.getHeaderField("ETag")).equals(validator), "Source ETag changed");
         require(connection.getContentLengthLong() == expected - committed, "Source response length differs");
         if (committed > 0) require(("bytes " + committed + "-" + (expected - 1) + "/" + expected)
