@@ -81,6 +81,24 @@ public final class AcquireSources {
         String url = text(entry, "url");
         Path canonical = child(request.has("existingRoot") ? Path.of(text(request, "existingRoot")) : store, text(entry, "path"));
         JsonNode accepted = Files.exists(canonical) && Files.exists(Path.of(canonical + ".source.json")) ? read(Path.of(canonical + ".source.json")) : object();
+        Path verified = child(store, "metadata/" + key + ".verified.json");
+        if (policy.offline && Files.exists(verified)) {
+          JsonNode pointer = read(verified);
+          Path previous = child(store, text(pointer, "relativePath"));
+          require(previous.startsWith(child(store, "versions/" + key)), "Static source pointer escapes its owner");
+          JsonNode previousRemote = pointer.path("remote");
+          if (previousRemote.path("url").asText().equals(url)) {
+            ObjectNode state = transfer.acquire(entry, previousRemote, previous, object());
+            files.addObject().put("id", id).put("path", previous.toString()).set("source", state);
+            continue;
+          }
+        }
+        if (policy.offline && accepted.path("status").asText().equals("complete")
+            && accepted.path("url").asText().equals(url)) {
+          SourceAcquisitionSupport.verifiedDigest(canonical, accepted);
+          remote = object().put("url", url).put("bytes", accepted.path("bytes").asLong()).put("etag", acceptedEtag(accepted))
+            .put("checkedUtc", accepted.path("completedUtc").asText("1970-01-01T00:00:00Z"));
+        }
         if (!remote.has("url") && accepted.path("status").asText().equals("complete") && accepted.path("url").asText().equals(url)) {
           SourceAcquisitionSupport.verifiedDigest(canonical, accepted);
           remote = object().put("url", url).put("bytes", accepted.path("bytes").asLong()).put("etag", acceptedEtag(accepted))
@@ -103,9 +121,14 @@ public final class AcquireSources {
           && accepted.path("bytes").asLong() == remote.path("bytes").asLong()
           && ((!validator.isEmpty() && !validator.startsWith("W/") && validator.equals(acceptedEtag(accepted)))
             || entry.hasNonNull("expectedSha256") && entry.path("expectedSha256").equals(accepted.path("sha256"))
-            || policy.offline);
+            || policy.offline && validator.equals(acceptedEtag(accepted)));
         ObjectNode state = reusable ? transfer.reuse(entry, (ObjectNode) remote, target, canonical, additional)
           : transfer.acquire(entry, remote, target, additional);
+        if (!policy.offline) {
+          ObjectNode pointer = object().put("relativePath", store.relativize(target).toString().replace('\\', '/'));
+          pointer.set("remote", remote);
+          checkpoint(verified, pointer);
+        }
         files.addObject().put("id", id).put("path", target.toString()).set("source", state);
       }
       require(!files.isEmpty(), "No static sources selected");
