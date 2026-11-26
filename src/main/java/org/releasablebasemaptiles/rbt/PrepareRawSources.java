@@ -86,9 +86,7 @@ public final class PrepareRawSources {
               if (List.of("txt", "csv").contains(entry.path("format").asText())) validation = inspectText(entry, load, source);
               else {
                 String selector = load.path("aux_source_name").asText(load.path("aux_layer_name").asText("*"));
-                List<String> selected = gdal.layers(source).stream().filter(name -> matches(selector, name)).toList();
-                require(selected.size() == 1, "Expected exactly one GDAL layer " + selector + " in " + source);
-                String selectedLayer = selected.getFirst();
+                String selectedLayer = selectLayer(id, load.path("aux_layer_name").asText(), selector, gdal.layers(source), source);
                 validation = gdal.inspect(source, selectedLayer);
                 var unique = new HashSet<String>();
                 for (JsonNode field : validation.path("fields")) require(unique.add(field.path("name").asText().toLowerCase(Locale.ROOT)), "Case-folded source fields ambiguous");
@@ -133,6 +131,17 @@ public final class PrepareRawSources {
   static boolean matches(String pattern, String value) {
     String expression = Pattern.quote(pattern).replace("*", "\\E.*\\Q").replace("?", "\\E.\\Q");
     return Pattern.compile(expression, Pattern.CASE_INSENSITIVE).matcher(value).matches();
+  }
+
+  static String selectLayer(String sourceId, String logicalLayer, String selector, List<String> available, Path source) throws Exception {
+    // The publisher added a point suffix in FY25. Preserve the logical ABT
+    // layer name and reject ambiguous archives that contain both versions.
+    boolean disdiPoints = sourceId.equals("disdi") && logicalLayer.equals("MirtaLocations");
+    List<String> selected = available.stream()
+      .filter(name -> matches(selector, name) || disdiPoints && matches("*MirtaLocations_P", name)).toList();
+    require(selected.size() == 1, "Expected exactly one GDAL layer " + logicalLayer + " (" + selector + ") in " + source
+      + "; matched " + selected + " from " + available);
+    return selected.getFirst();
   }
 
   private static Path member(JsonNode entry, JsonNode load, Path extracted, Path raw) throws Exception {

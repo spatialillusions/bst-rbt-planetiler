@@ -84,7 +84,10 @@ def inspect_vector(path: Path, load, deep: bool):
     selector = load.get("aux_source_name") or load.get("aux_layer_name")
     available = [dataset.GetLayerByIndex(i).GetName() for i in range(dataset.GetLayerCount())]
     if selector:
-        selected = [name for name in available if fnmatch.fnmatchcase(name.casefold(), selector.casefold())]
+        selectors = [selector.casefold()]
+        if load.get("aux_folder_name") == "disdi" and load.get("aux_layer_name") == "MirtaLocations":
+            selectors.append("*mirtalocations_p")
+        selected = [name for name in available if any(fnmatch.fnmatchcase(name.casefold(), pattern) for pattern in selectors)]
     else:
         selected = available
     if len(selected) != 1:
