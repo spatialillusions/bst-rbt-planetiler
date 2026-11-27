@@ -101,7 +101,9 @@ public final class NativeWaterUnion implements AutoCloseable {
       // JTS holes-in-shell check here can take many minutes on the same valid result.
       var boundary=WaterGridBoundary.fingerprint(geometry);
       try(var log=Files.newBufferedWriter(directory.resolve("verified-calls.jsonl"),StandardOpenOption.CREATE,StandardOpenOption.APPEND)) {
-        log.write(json.writeValueAsString(Map.of("cluster",cluster,"inputVertices",vertices,"inputGeometries",shapes.size(),"outputSha256",reply.path("outputSha256").asText(),"boundary",boundary)));log.newLine();
+        log.write(json.writeValueAsString(Map.of("cluster",cluster,"inputVertices",vertices,"inputGeometries",shapes.size(),
+            "outputSha256",reply.path("outputSha256").asText(),"boundary",boundary,
+            "waterUnionKernel",reply.path("waterUnionKernel").asText("geos-fixed-grid"))));log.newLine();
       }
       verifyPins();calls++;
       try(var log=Files.newBufferedWriter(directory.resolve("cleanup.jsonl"),StandardOpenOption.CREATE,StandardOpenOption.APPEND)) {
@@ -111,7 +113,19 @@ public final class NativeWaterUnion implements AutoCloseable {
         }
       }
       return geometry;
-    }catch(Exception error){abort();throw new IOException("Whole-water union failed for cluster "+cluster+"; retained transfer: "+directory,error);}
+    }catch(Exception error){
+      abort();
+      String detail="";
+      Path terminal=directory.resolve("worker.json");
+      try {
+        if(Files.isRegularFile(terminal,LinkOption.NOFOLLOW_LINKS)&&Files.size(terminal)<=65536) {
+          var worker=json.readTree(terminal.toFile());
+          if(worker.path("status").asText().equals("failed"))
+            detail=" ("+worker.path("error").asText("worker failed")+")";
+        }
+      }catch(IOException receiptError){error.addSuppressed(receiptError);}
+      throw new IOException("Whole-water union failed for cluster "+cluster+detail+"; retained transfer: "+directory,error);
+    }
   }
 
   private com.fasterxml.jackson.databind.JsonNode exchange(int seconds) throws Exception {

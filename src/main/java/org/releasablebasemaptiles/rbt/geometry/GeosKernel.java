@@ -6,11 +6,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.lang.foreign.*;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.*;
 import java.util.*;
 
 /** Direct bindings to the qualified GEOS C kernel. Input order is preserved. */
 final class GeosKernel {
+  static final double WATER_GRID = .000001d;
+  private static final ThreadLocal<String> ERROR = new ThreadLocal<>();
+  private static final MemorySegment ERROR_HANDLER = errorHandler();
   private final Map<String,MethodHandle> functions = new HashMap<>();
   private final SymbolLookup symbols;
   final Map<String,Object> identity;
@@ -48,12 +53,53 @@ final class GeosKernel {
   }
 
   MemorySegment pointer(String name, MemoryLayout[] types, Object... values) throws Exception {
+    ERROR.remove();
     MemorySegment result = (MemorySegment) invoke(name, ADDRESS, types, values);
-    if (result.address() == 0) throw new IOException("GEOS operation failed: " + name);
+    if (result.address() == 0) {
+      String detail = ERROR.get();
+      ERROR.remove();
+      throw new OperationFailure(name, detail);
+    }
     return result;
   }
 
-  MemorySegment context() throws Exception { return pointer("GEOS_init_r", new MemoryLayout[0]); }
+  static final class OperationFailure extends IOException {
+    private final String operation;
+    private final String detail;
+
+    OperationFailure(String operation, String detail) {
+      super("GEOS operation failed: " + operation + (detail == null ? "" : ": " + detail));
+      this.operation = operation;
+      this.detail = detail;
+    }
+
+    boolean recoverableFixedWaterUnion() {
+      return operation.equals("GEOSUnaryUnionPrec_r") && detail != null &&
+        (detail.startsWith("TopologyException:") || detail.equals("bad allocation") || detail.equals("std::bad_alloc"));
+    }
+  }
+
+  private static MemorySegment errorHandler() {
+    try {
+      var method = MethodHandles.lookup().findStatic(GeosKernel.class, "recordError",
+        MethodType.methodType(void.class, MemorySegment.class, MemorySegment.class));
+      return Linker.nativeLinker().upcallStub(method, FunctionDescriptor.ofVoid(ADDRESS, ADDRESS), Arena.global());
+    } catch (ReflectiveOperationException error) {
+      throw new ExceptionInInitializerError(error);
+    }
+  }
+
+  private static void recordError(MemorySegment message, MemorySegment ignored) {
+    try { ERROR.set(message.reinterpret(4096).getString(0)); }
+    catch (RuntimeException error) { ERROR.set("Native error message could not be read"); }
+  }
+
+  MemorySegment context() throws Exception {
+    var ctx = pointer("GEOS_init_r", new MemoryLayout[0]);
+    invoke("GEOSContext_setErrorMessageHandler_r", ADDRESS, new MemoryLayout[]{ADDRESS, ADDRESS, ADDRESS},
+      ctx, ERROR_HANDLER, MemorySegment.NULL);
+    return ctx;
+  }
 
   void destroy(MemorySegment ctx, MemorySegment geometry) throws Exception {
     if (geometry.address() != 0) invoke("GEOSGeom_destroy_r", null, new MemoryLayout[]{ADDRESS, ADDRESS}, ctx, geometry);
@@ -97,7 +143,19 @@ final class GeosKernel {
 
   MemorySegment apply(MemorySegment ctx, MemorySegment geometry, String operation) throws Exception {
     return operation.equals("make-valid") ? pointer("GEOSMakeValid_r", new MemoryLayout[]{ADDRESS, ADDRESS}, ctx, geometry)
-      : pointer("GEOSUnaryUnionPrec_r", new MemoryLayout[]{ADDRESS, ADDRESS, JAVA_DOUBLE}, ctx, geometry, operation.equals("water") ? .000001d : .001d);
+      : pointer("GEOSUnaryUnionPrec_r", new MemoryLayout[]{ADDRESS, ADDRESS, JAVA_DOUBLE}, ctx, geometry, operation.equals("water") ? WATER_GRID : .001d);
+  }
+
+  MemorySegment robustWaterUnion(MemorySegment ctx, MemorySegment geometry) throws Exception {
+    // Reset the precision metadata without changing the already reduced input coordinates.
+    // The ordinary unary union can then use GEOS's robust overlay strategy before we restore the water grid.
+    var floating = (double) invoke("GEOSGeom_getPrecision_r", JAVA_DOUBLE, new MemoryLayout[]{ADDRESS, ADDRESS},
+      ctx, geometry) == 0 ? geometry : precision(ctx, geometry, 0);
+    try {
+      var merged = pointer("GEOSUnaryUnion_r", new MemoryLayout[]{ADDRESS, ADDRESS}, ctx, floating);
+      try { return precision(ctx, merged, WATER_GRID); }
+      finally { destroy(ctx, merged); }
+    } finally { if (floating != geometry) destroy(ctx, floating); }
   }
 
   byte[] write(MemorySegment ctx, MemorySegment geometry, int maximum) throws Exception {

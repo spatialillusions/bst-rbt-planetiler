@@ -117,6 +117,7 @@ public final class JavaGeometryWorker {
     if (count < 1 || count > maximum || !operation.equals("union") && count != 1) throw new IOException("Native geometry count exceeds operation budget");
     var digest = MessageDigest.getInstance("SHA-256");
     long bytes = 0, vertices = 0, reducedVertices = 0;
+    String fixedWaterFailure = null;
     MemorySegment ctx = geos.context(), group = MemorySegment.NULL, result = MemorySegment.NULL;
     var members = new ArrayList<MemorySegment>();
     try {
@@ -140,7 +141,7 @@ public final class JavaGeometryWorker {
         vertices += points;
         if (vertices > maximum) throw new IOException("Native component vertex budget exceeded");
         if (water) {
-          MemorySegment reduced = geos.precision(ctx, geometry, .000001);
+          MemorySegment reduced = geos.precision(ctx, geometry, GeosKernel.WATER_GRID);
           members.set(members.size() - 1, reduced);
           geos.destroy(ctx, geometry);
           reducedVertices += geos.points(ctx, reduced);
@@ -155,7 +156,15 @@ public final class JavaGeometryWorker {
       } else {
         group = operation.equals("make-valid") ? members.getFirst() : geos.collection(ctx, members);
         members.clear();
-        result = geos.apply(ctx, group, water ? "water" : operation);
+        try {
+          result = geos.apply(ctx, group, water ? "water" : operation);
+        } catch (GeosKernel.OperationFailure error) {
+          if (!water || !error.recoverableFixedWaterUnion()) throw error;
+          fixedWaterFailure = error.getMessage();
+          System.err.println("Water fixed-grid union will retry with the robust cascaded kernel: " + fixedWaterFailure);
+          try { result = geos.robustWaterUnion(ctx, group); }
+          catch (Exception recoveryFailure) { recoveryFailure.addSuppressed(error); throw recoveryFailure; }
+        }
         outputVertices = geos.points(ctx, result);
         if (outputVertices < 0 || outputVertices > maximum || !geos.flag("GEOSisValid_r", ctx, result) ||
             operation.equals("union") && !geos.flag("GEOSisEmpty_r", ctx, result) && geos.kind(ctx, result) != 3 && geos.kind(ctx, result) != 6) throw new IOException("Native output validity/type/vertex budget failed");
@@ -165,7 +174,11 @@ public final class JavaGeometryWorker {
       receipt.put("operation", operation); receipt.put("inputGeometries", count); receipt.put("inputVertices", vertices);
       receipt.put("inputBytes", bytes); receipt.put("inputSha256", HexFormat.of().formatHex(digest.digest()));
       receipt.put("outputVertices", outputVertices); receipt.put("outputBytes", raw.length); receipt.put("outputSha256", digest(raw));
-      if (water) receipt.put("reducedVertices", reducedVertices);
+      if (water) {
+        receipt.put("reducedVertices", reducedVertices);
+        receipt.put("waterUnionKernel", fixedWaterFailure == null ? "geos-fixed-grid" : "geos-robust-union-resnapped");
+        if (fixedWaterFailure != null) receipt.put("fixedUnionFailure", fixedWaterFailure);
+      }
       return new Response(raw, receipt);
     } finally {
       geos.destroy(ctx, result); geos.destroy(ctx, group);
@@ -237,7 +250,10 @@ public final class JavaGeometryWorker {
       }
       state.put("status", "complete"); publish(receipt, state);
     } catch (Exception error) {
-      state.put("status", "failed"); state.put("error", error.toString()); publish(receipt, state); throw error;
+      state.put("status", "failed"); state.put("error", error.toString());
+      try { state.put("kernel", memory.snapshot()); }
+      catch (Exception diagnostic) { error.addSuppressed(diagnostic); }
+      publish(receipt, state); throw error;
     }
   }
 }
