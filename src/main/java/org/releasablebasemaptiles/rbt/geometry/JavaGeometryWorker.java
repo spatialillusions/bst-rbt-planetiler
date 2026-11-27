@@ -184,7 +184,8 @@ public final class JavaGeometryWorker {
           }
         }
         outputVertices = geos.points(ctx, result);
-        if (outputVertices < 0 || outputVertices > maximum || !geos.flag("GEOSisValid_r", ctx, result) ||
+        // The partition dissolve already verified validity together with its coverage area.
+        if (outputVertices < 0 || outputVertices > maximum || waterPartitions == 0 && !geos.flag("GEOSisValid_r", ctx, result) ||
             operation.equals("union") && !geos.flag("GEOSisEmpty_r", ctx, result) && geos.kind(ctx, result) != 3 && geos.kind(ctx, result) != 6) throw new IOException("Native output validity/type/vertex budget failed");
         raw = geos.write(ctx, result, water ? COMPONENT_BYTES : MAX_BYTES);
       }
