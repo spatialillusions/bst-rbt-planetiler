@@ -40,6 +40,7 @@ class GeosWaterUnionTest {
         assertTrue(result.isValid());
         assertTrue(result.equalsTopo(baseline));
         assertEquals(19, result.getArea());
+        assertSeamDissolve(kernel,context,reader,writer);
         var parse = assertThrows(IOException.class, () -> kernel.read(context, new byte[]{0}));
         assertTrue(parse.getMessage().contains("ParseException"), parse::getMessage);
       } finally {
@@ -51,6 +52,31 @@ class GeosWaterUnionTest {
     } finally {
       if (prior == null) System.clearProperty("rbt.geodesic_config");
       else System.setProperty("rbt.geodesic_config", prior);
+    }
+  }
+
+  private static void assertSeamDissolve(GeosKernel kernel, MemorySegment context, WKTReader reader, WKBWriter writer)
+      throws Exception {
+    var parts = new java.util.ArrayList<MemorySegment>();
+    MemorySegment coverage = MemorySegment.NULL, dissolved = MemorySegment.NULL;
+    try {
+      parts.add(kernel.read(context,writer.write(reader.read("POLYGON((0 0,1 0,1 4,0 4,0 0))"))));
+      parts.add(kernel.read(context,writer.write(reader.read("POLYGON((1 1,2 1,2 2,1 2,1 1))"))));
+      var seams = new WaterPartitionSeams();
+      seams.cut(true,1);
+      seams.node(kernel,context,parts);
+      coverage=kernel.collection(context,parts);
+      parts.clear();
+      dissolved=kernel.pointer("GEOSCoverageUnion_r",new java.lang.foreign.MemoryLayout[]{
+        java.lang.foreign.ValueLayout.ADDRESS,java.lang.foreign.ValueLayout.ADDRESS},context,coverage);
+      var result=new WKBReader().read(kernel.write(context,dissolved,1024));
+      assertTrue(result.isValid());
+      assertEquals(5,result.getArea());
+      assertEquals(1,result.getNumGeometries());
+    } finally {
+      kernel.destroy(context,dissolved);
+      kernel.destroy(context,coverage);
+      for (var part : parts) kernel.destroy(context,part);
     }
   }
 

@@ -17,6 +17,7 @@ final class PartitionedWaterUnion {
   private final GeosKernel geos;
   private final MemorySegment context;
   private final int targetVertices;
+  private final WaterPartitionSeams seams = new WaterPartitionSeams();
   private int leaves;
 
   PartitionedWaterUnion(GeosKernel geos, MemorySegment context) {
@@ -51,6 +52,7 @@ final class PartitionedWaterUnion {
         }
         split(members, pieces);
       } finally { geos.destroy(context, group); }
+      seams.node(geos,context,pieces);
       // Adjacent rectangles can meet at a T-junction. The robust overlay nodes
       // those edges if the fast coverage dissolve cannot form a valid polygon.
       double pieceArea = 0;
@@ -108,6 +110,7 @@ final class PartitionedWaterUnion {
     double low = vertical ? area.west : area.south, high = vertical ? area.east : area.north;
     double cut = Math.rint((low+(high-low)*.5)/GRID)*GRID;
     if (!(cut > low && cut < high)) throw new IOException("Water overlay cannot subdivide beyond its fixed grid");
+    seams.cut(vertical,cut);
     Box first = vertical ? new Box(area.west,area.south,cut,area.north) : new Box(area.west,area.south,area.east,cut);
     Box second = vertical ? new Box(cut,area.south,area.east,area.north) : new Box(area.west,cut,area.east,area.north);
     part(members, first, vertical, cut, true, pieces);

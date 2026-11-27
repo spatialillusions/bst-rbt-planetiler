@@ -12,6 +12,8 @@ import java.util.*;
 public final class JavaGeometryWorker {
   static final int MAX_BYTES = 64 * 1024 * 1024;
   private static final int COMPONENT_BYTES = 256 * 1024 * 1024;
+  // The isolated 4 GiB worker exhausted commit at 8.8M vertices on an actual planet component.
+  private static final int WATER_PARTITION_VERTICES = 8_000_000;
   private static final ObjectMapper JSON = new ObjectMapper();
   private JavaGeometryWorker() {}
 
@@ -157,12 +159,18 @@ public final class JavaGeometryWorker {
       } else {
         group = operation.equals("make-valid") ? members.getFirst() : geos.collection(ctx, members);
         members.clear();
-        try {
-          result = geos.apply(ctx, group, water ? "water" : operation);
-        } catch (GeosKernel.OperationFailure error) {
-          if (!water || !error.recoverableFixedWaterUnion()) throw error;
-          fixedWaterFailure = error.getMessage();
-          System.err.println("Water fixed-grid union will retry with bounded spatial partitions: " + fixedWaterFailure);
+        GeosKernel.OperationFailure primaryUnionFailure = null;
+        if (!water || reducedVertices < WATER_PARTITION_VERTICES) {
+          try { result = geos.apply(ctx, group, water ? "water" : operation); }
+          catch (GeosKernel.OperationFailure error) {
+            if (!water || !error.recoverableFixedWaterUnion()) throw error;
+            primaryUnionFailure = error;
+            fixedWaterFailure = error.getMessage();
+          }
+        }
+        if (result.address() == 0) {
+          System.err.println("Water fixed-grid union using bounded spatial partitions (" + reducedVertices + " vertices)"
+            + (fixedWaterFailure == null ? "" : ": " + fixedWaterFailure));
           try {
             var reducedGroup = group;
             group = MemorySegment.NULL;
@@ -170,7 +178,10 @@ public final class JavaGeometryWorker {
             result = recovery.geometry();
             waterPartitions = recovery.leaves();
           }
-          catch (Exception recoveryFailure) { recoveryFailure.addSuppressed(error); throw recoveryFailure; }
+          catch (Exception recoveryFailure) {
+            if (primaryUnionFailure != null) recoveryFailure.addSuppressed(primaryUnionFailure);
+            throw recoveryFailure;
+          }
         }
         outputVertices = geos.points(ctx, result);
         if (outputVertices < 0 || outputVertices > maximum || !geos.flag("GEOSisValid_r", ctx, result) ||
@@ -183,11 +194,9 @@ public final class JavaGeometryWorker {
       receipt.put("outputVertices", outputVertices); receipt.put("outputBytes", raw.length); receipt.put("outputSha256", digest(raw));
       if (water) {
         receipt.put("reducedVertices", reducedVertices);
-        receipt.put("waterUnionKernel", fixedWaterFailure == null ? "geos-fixed-grid" : "geos-spatial-partitions");
-        if (fixedWaterFailure != null) {
-          receipt.put("fixedUnionFailure", fixedWaterFailure);
-          receipt.put("waterPartitions", waterPartitions);
-        }
+        receipt.put("waterUnionKernel", waterPartitions == 0 ? "geos-fixed-grid" : "geos-spatial-partitions");
+        if (waterPartitions != 0) receipt.put("waterPartitions", waterPartitions);
+        if (fixedWaterFailure != null) receipt.put("fixedUnionFailure", fixedWaterFailure);
       }
       return new Response(raw, receipt);
     } finally {
