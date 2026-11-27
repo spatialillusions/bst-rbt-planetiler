@@ -11,9 +11,12 @@ import org.locationtech.jts.io.WKBReader;
 import org.locationtech.jts.io.WKBWriter;
 import org.releasablebasemaptiles.rbt.GeneratedPaths;
 
-/** Whole-component original water kernel. One persistent, separately capped 4 GiB worker. */
+/** Water union in one persistent worker with its own admitted memory reservation. */
 public final class NativeWaterUnion implements AutoCloseable {
   public static final int THRESHOLD = 2_000_000;
+  public static final String MEMORY_PROPERTY = "rbt.water_worker_memory_bytes";
+  static final long DEFAULT_MEMORY_BYTES = 4L * 1024 * 1024 * 1024;
+  private static final long MINIMUM_JAVA_MEMORY_BYTES = 2L * 1024 * 1024 * 1024;
   private static final long MAX_BYTES = 256L * 1024 * 1024;
   private final ObjectMapper json = new ObjectMapper();
   private final ExecutorService io = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("water-geos-io").factory());
@@ -23,14 +26,26 @@ public final class NativeWaterUnion implements AutoCloseable {
   private final BufferedReader input;
   private final BufferedWriter output;
   private final int maximumVertices;
+  private final long memoryLimit;
   private long calls;
   private boolean failed, closed;
   private final boolean javaWorker = JavaWorkerRuntime.enabled();
   private final String workerCodeSha = JavaWorkerRuntime.codeSha();
 
+  public static long memoryBudget(long available, boolean javaWorker) {
+    long minimum = javaWorker ? MINIMUM_JAVA_MEMORY_BYTES : DEFAULT_MEMORY_BYTES;
+    if (available < minimum) {
+      throw new IllegalArgumentException("Water worker needs at least " + minimum +
+        " bytes after heap, other workers and overhead are reserved. Available: " + available);
+    }
+    return javaWorker ? available : DEFAULT_MEMORY_BYTES;
+  }
+
   public NativeWaterUnion(Path root, int maximumVertices) throws Exception {
     if(maximumVertices<1 || maximumVertices>10_000_000)throw new IllegalArgumentException("Water component budget must be 1..10000000");
     this.maximumVertices=maximumVertices;
+    memoryLimit = javaWorker ? memoryBudget(Long.parseLong(System.getProperty(MEMORY_PROPERTY,
+      Long.toString(DEFAULT_MEMORY_BYTES))), true) : DEFAULT_MEMORY_BYTES;
     Path generated=GeneratedPaths.canonical(Path.of("test-output"));
     root=GeneratedPaths.canonical(root);
     if(!root.startsWith(generated)||root.equals(generated))throw new IOException("Water evidence needs a private generated root");
@@ -42,7 +57,7 @@ public final class NativeWaterUnion implements AutoCloseable {
     }
     String profile=System.getProperty("rbt.profile.sha256","");
     if(!profile.matches("[0-9a-f]{64}"))throw new IOException("Water worker requires a frozen profile identity");
-    var command = javaWorker ? JavaWorkerRuntime.command("--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile)
+    var command = javaWorker ? JavaWorkerRuntime.command("--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile,"--memory-bytes",Long.toString(memoryLimit))
       : List.of(NativePolygonRepair.defaultPython(),Path.of("scripts/water-union-worker-v1.py").toAbsolutePath().toString(),
       "--directory",directory.toString(),"--maximum-vertices",Integer.toString(maximumVertices),"--profile-sha256",profile);
     process=JavaWorkerRuntime.start(new ProcessBuilder(command)
@@ -53,7 +68,7 @@ public final class NativeWaterUnion implements AutoCloseable {
       var greeting=exchange(600);
       if(javaWorker && (!greeting.path("workerBackend").asText().equals("java-ffm/v1") || !greeting.path("workerCodeSha256").asText().equals(workerCodeSha))) throw new IOException("Java water worker code differs");
       if(!greeting.path("status").asText().equals("running")||greeting.path("pid").asLong()!=process.pid()
-          ||greeting.path("formatVersion").asInt()!=1||greeting.path("processMemoryLimitBytes").asLong()!=4L*1024*1024*1024
+          ||greeting.path("formatVersion").asInt()!=1||greeting.path("processMemoryLimitBytes").asLong()!=memoryLimit
           ||greeting.path("maximumComponentVertices").asInt()!=maximumVertices||greeting.path("maximumMemberVertices").asInt()!=THRESHOLD
           ||greeting.path("maximumGeometryBytes").asLong()!=64L*1024*1024||greeting.path("maximumComponentBytes").asLong()!=MAX_BYTES
           ||!profile.equals(greeting.path("profileArtifactSha256").asText()))throw new IOException("Water worker greeting differs from requested limits/identity");
@@ -142,7 +157,7 @@ public final class NativeWaterUnion implements AutoCloseable {
     for(var pin:pins.entrySet())if(!pin.getValue().equals(NativePolygonRepair.sha(pin.getKey())))throw new IOException("Water helper changed: "+pin.getKey());
   }
   private void abort(){failed=true;process.destroyForcibly();try{process.waitFor(15,TimeUnit.SECONDS);}catch(InterruptedException error){Thread.currentThread().interrupt();}io.shutdownNow();}
-  public Map<String,Object> diagnostics(){return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),"processMemoryLimitBytes",4L*1024*1024*1024,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices);}
+  public Map<String,Object> diagnostics(){return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),"processMemoryLimitBytes",memoryLimit,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices);}
   @Override public void close() throws Exception {
     if(closed)return;closed=true;
     try {

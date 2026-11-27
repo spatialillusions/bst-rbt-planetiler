@@ -5,9 +5,18 @@ import java.nio.file.Path;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.releasablebasemaptiles.rbt.geometry.NativeWaterUnion;
 
 class WaterConnectivityOptionTest {
   @TempDir Path temporary;
+  @Test void javaWaterWorkerUsesTheAdmittedHeadroom() {
+    long gib = 1L << 30;
+    assertEquals(6 * gib, NativeWaterUnion.memoryBudget((36 - 24 - 4 - 2) * gib, true));
+    assertEquals(3 * gib, NativeWaterUnion.memoryBudget(3 * gib, true));
+    assertEquals(4 * gib, NativeWaterUnion.memoryBudget(6 * gib, false));
+    assertThrows(IllegalArgumentException.class, () -> NativeWaterUnion.memoryBudget(gib, true));
+  }
+
   @Test void normalEntrypointPreservesTilesWithLegacyAndIndependentWaterWorkers() throws Exception {
     var features=new ArrayList<Object>();
     for(int group=0;group<6;group++)for(int member=0;member<2;member++) {

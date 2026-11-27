@@ -222,8 +222,10 @@ public final class JavaGeometryWorker {
     int maximum = Integer.parseInt(options.get("maximum-vertices"));
     String profile = options.get("profile-sha256");
     if (maximum < 1 || maximum > 10_000_000 || profile == null || !profile.matches("[0-9a-f]{64}")) throw new IOException("Invalid water worker binding");
-    var memory = new WorkerMemoryLimit(4L * 1024 * 1024 * 1024, true);
-    var state = state(1, maximum, "water", 4L * 1024 * 1024 * 1024);
+    long memoryLimit = NativeWaterUnion.memoryBudget(Long.parseLong(options.getOrDefault("memory-bytes",
+      Long.toString(NativeWaterUnion.DEFAULT_MEMORY_BYTES))), true);
+    var memory = new WorkerMemoryLimit(memoryLimit, true);
+    var state = state(1, maximum, "water", memoryLimit);
     state.put("maximumComponentVertices", maximum); state.put("maximumMemberVertices", 2_000_000);
     state.put("maximumGeometryBytes", MAX_BYTES); state.put("maximumComponentBytes", COMPONENT_BYTES);
     state.put("profileArtifactSha256", profile); state.put("helperPins", Map.of()); state.put("transport", "owned-file-v1");

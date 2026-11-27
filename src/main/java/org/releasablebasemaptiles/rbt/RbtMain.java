@@ -157,15 +157,23 @@ public final class RbtMain {
     if(joinThreads<1||joinThreads>64)throw new IllegalArgumentException("Join workers must be 1..64");
     int finishRenderThreads=args.getInteger("finish_render_threads","Parallel clipping/simplification after source joins",joinThreads);
     profile.setFinishRenderThreads(finishRenderThreads);
+    System.clearProperty(org.releasablebasemaptiles.rbt.geometry.NativeWaterUnion.MEMORY_PROPERTY);
     if(enabled.contains("landcover_polygon")&&(landcoverUnion.equals("geos")||landcoverSimplifier.equals("postgis"))||militaryCleaner.equals("wagyu")||waterUnion.equals("geos-oversized")) {
-      long allowance=args.getLong("geometry_job_memory_mib","Aggregate job planning limit; heap plus native workers and 2-GiB overhead must fit",32768)*1024*1024;
+      long allowance=Math.multiplyExact(args.getLong("geometry_job_memory_mib","Aggregate job planning limit; heap plus native workers and 2-GiB overhead must fit",32768),1024L*1024);
       long nativeAllowance=militaryCleaner.equals("wagyu")?nativeWorkers*2L*1024*1024*1024:0;
       // GEOS's serial reference may retain separate processes; reserve those
       // in addition when it is combined with a Wagyu pool in one build.
       nativeAllowance+=militaryCleaner.equals("wagyu")&&nativeWorkers>1?0:nativeGeometryReservation(nativeWorkers,landcoverUnion.equals("geos"),landcoverSimplifier.equals("postgis"));
-      nativeAllowance += waterUnion.equals("geos-oversized") ? 4L*1024*1024*1024 : 0;
-      if(Runtime.getRuntime().maxMemory()+nativeAllowance+2L*1024*1024*1024>allowance)
+      long reserved=Runtime.getRuntime().maxMemory()+nativeAllowance+2L*1024*1024*1024;
+      if(reserved>allowance)
         throw new IllegalArgumentException("Heap plus shared native-worker reservations exceed geometry job planning budget");
+      if (waterUnion.equals("geos-oversized")) {
+        var operatingSystem = (com.sun.management.OperatingSystemMXBean)
+          java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        long available = Math.min(allowance, operatingSystem.getTotalMemorySize()) - reserved;
+        long waterMemory = org.releasablebasemaptiles.rbt.geometry.NativeWaterUnion.memoryBudget(available, javaWorkers);
+        System.setProperty(org.releasablebasemaptiles.rbt.geometry.NativeWaterUnion.MEMORY_PROPERTY, Long.toString(waterMemory));
+      }
     }
     profile.enableGeometryJoins(joinDatabase, args.getInteger("max_join_records", "Geometry join record budget (connectivity uses 4 bytes per ID)", 100_000_000), args.getInteger("max_cluster_vertices", "Maximum vertices in a water, river or land-cover union before partitioning is required", 2_000_000),landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads,waterConnectivityThreads);
     profile.setDamDependencyBudget(args.getLong("max_dam_dependency_records","Regional dam dependency record budget; planet requires selective dependency preparation",5_000_000));
