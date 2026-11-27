@@ -29,7 +29,11 @@ class GeosWaterUnionTest {
         group = kernel.collection(context, List.of(kernel.read(context, writer.write(first)),
           kernel.read(context, writer.write(second))));
         fixed = kernel.apply(context, group, "water");
-        recovered = kernel.robustWaterUnion(context, group);
+        var copy = kernel.pointer("GEOSGeom_clone_r", new java.lang.foreign.MemoryLayout[]{
+          java.lang.foreign.ValueLayout.ADDRESS, java.lang.foreign.ValueLayout.ADDRESS}, context, group);
+        var partitioned = new PartitionedWaterUnion(kernel, context, 10).run(copy);
+        recovered = partitioned.geometry();
+        assertTrue(partitioned.leaves() > 1);
         var result = new WKBReader().read(kernel.write(context, recovered, 1024));
         var baseline = new WKBReader().read(kernel.write(context, fixed, 1024));
         assertInstanceOf(Polygonal.class, result);

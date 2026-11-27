@@ -118,6 +118,7 @@ public final class JavaGeometryWorker {
     var digest = MessageDigest.getInstance("SHA-256");
     long bytes = 0, vertices = 0, reducedVertices = 0;
     String fixedWaterFailure = null;
+    int waterPartitions = 0;
     MemorySegment ctx = geos.context(), group = MemorySegment.NULL, result = MemorySegment.NULL;
     var members = new ArrayList<MemorySegment>();
     try {
@@ -161,8 +162,14 @@ public final class JavaGeometryWorker {
         } catch (GeosKernel.OperationFailure error) {
           if (!water || !error.recoverableFixedWaterUnion()) throw error;
           fixedWaterFailure = error.getMessage();
-          System.err.println("Water fixed-grid union will retry with the robust cascaded kernel: " + fixedWaterFailure);
-          try { result = geos.robustWaterUnion(ctx, group); }
+          System.err.println("Water fixed-grid union will retry with bounded spatial partitions: " + fixedWaterFailure);
+          try {
+            var reducedGroup = group;
+            group = MemorySegment.NULL;
+            var recovery = new PartitionedWaterUnion(geos, ctx).run(reducedGroup);
+            result = recovery.geometry();
+            waterPartitions = recovery.leaves();
+          }
           catch (Exception recoveryFailure) { recoveryFailure.addSuppressed(error); throw recoveryFailure; }
         }
         outputVertices = geos.points(ctx, result);
@@ -176,8 +183,11 @@ public final class JavaGeometryWorker {
       receipt.put("outputVertices", outputVertices); receipt.put("outputBytes", raw.length); receipt.put("outputSha256", digest(raw));
       if (water) {
         receipt.put("reducedVertices", reducedVertices);
-        receipt.put("waterUnionKernel", fixedWaterFailure == null ? "geos-fixed-grid" : "geos-robust-union-resnapped");
-        if (fixedWaterFailure != null) receipt.put("fixedUnionFailure", fixedWaterFailure);
+        receipt.put("waterUnionKernel", fixedWaterFailure == null ? "geos-fixed-grid" : "geos-spatial-partitions");
+        if (fixedWaterFailure != null) {
+          receipt.put("fixedUnionFailure", fixedWaterFailure);
+          receipt.put("waterPartitions", waterPartitions);
+        }
       }
       return new Response(raw, receipt);
     } finally {
