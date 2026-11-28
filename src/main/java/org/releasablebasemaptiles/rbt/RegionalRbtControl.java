@@ -239,12 +239,28 @@ public final class RegionalRbtControl {
     result.put("archive_format",MergeOwnedArchives.archiveFormat(namespace.path("archive_format")));
     if(namespace.has("direct_pmtiles_minimum_free_bytes"))result.set("direct_pmtiles_minimum_free_bytes",namespace.get("direct_pmtiles_minimum_free_bytes"));
     result.set("namespace_binding", hashed(root.getParent().resolve("namespace-binding.json"))); result.set("limits", recipe.path("limits")); result.set("external_requirements", recipe.path("integration_requirements"));
+    if (planet) {
+      Path policy = path(config, "repository").resolve("scripts/lib/source_geometry_policy_v1.py").toRealPath();
+      result.set("source_policy", sourcePolicyDependency(policy, dependencies));
+    }
     if (planet) { result.put("source_geometry_policy", "repair").put("source_verification", mode.equals("routine") ? "qualified-parent-receipt-and-held-readonly-lease" : "full-sha256").put("regional_selection", false); result.set("parent_planet_receipt", verifyPin(normalizedPin(config.path("parent_planet_receipt")), mode)); }
     require(recipe.path("native_support").path("sources").isMissingNode() || recipe.path("native_support").path("sources").isEmpty(), "Java workflow requires native worker support through the packaged runtime"); result.putArray("native_support");
     Files.createDirectories(root); Files.createDirectories(node);
     for (String name : FAMILIES) { Files.createDirectory(root.resolve(name)); Files.createDirectories(node.resolve(name).resolve("runtime")); Files.createDirectory(root.resolve(name).resolve("native-receipts")); Files.createDirectory(root.resolve(name).resolve("tile-failures")); }
     publish(root.resolve("source-bindings.json"), result); publish(root.resolve("prepared-input-inventory.json"), inventory);
     return object().put("status", (planet ? "planet" : "regional") + "-inputs-bound-no-producer-launched").put("root", root.toString());
+  }
+
+  static JsonNode sourcePolicyDependency(Path policy, ArrayNode dependencies) throws IOException {
+    JsonNode selected = null;
+    for (JsonNode dependency : dependencies) {
+      if (dependency.path("path").asText().equals(policy.toString())) {
+        require(selected == null, "Duplicate global source-policy dependency");
+        selected = dependency;
+      }
+    }
+    require(selected != null, "Verified global source-policy dependency required before generation");
+    return selected;
   }
 
   private static ObjectNode verifyParent(JsonNode config, Path source, String digest, String mode) throws Exception {

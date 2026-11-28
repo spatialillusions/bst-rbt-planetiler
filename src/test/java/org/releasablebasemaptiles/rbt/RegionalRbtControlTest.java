@@ -17,6 +17,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class RegionalRbtControlTest {
+  @Test void sourcePolicyMustBeAnExplicitUniqueDependency() throws Exception {
+    Path policy = temporary.resolve("source_geometry_policy_v1.py");
+    Files.writeString(policy, "verifier");
+    var dependencies = JSON.createArrayNode();
+    assertThrows(java.io.IOException.class, () -> RegionalRbtControl.sourcePolicyDependency(policy, dependencies));
+    var pin = RegionalRbtControl.hashed(policy);
+    dependencies.add(pin);
+    assertEquals(pin, RegionalRbtControl.sourcePolicyDependency(policy, dependencies));
+    dependencies.add(pin);
+    assertThrows(java.io.IOException.class, () -> RegionalRbtControl.sourcePolicyDependency(policy, dependencies));
+  }
+
   @TempDir Path temporary;
   @org.junit.jupiter.api.BeforeEach void canonicalTemporaryRoot() throws Exception { temporary = temporary.toRealPath(); }
 
