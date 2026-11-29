@@ -157,7 +157,11 @@ public final class NativeWaterUnion implements AutoCloseable {
     for(var pin:pins.entrySet())if(!pin.getValue().equals(NativePolygonRepair.sha(pin.getKey())))throw new IOException("Water helper changed: "+pin.getKey());
   }
   private void abort(){failed=true;process.destroyForcibly();try{process.waitFor(15,TimeUnit.SECONDS);}catch(InterruptedException error){Thread.currentThread().interrupt();}io.shutdownNow();}
-  public Map<String,Object> diagnostics(){return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),"processMemoryLimitBytes",memoryLimit,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices);}
+  public Map<String,Object> diagnostics(){
+    return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),
+      "processMemoryLimitBytes",memoryLimit,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices,
+      "pid",process.pid(),"processAlive",process.isAlive(),"failed",failed,"closed",closed);
+  }
   @Override public void close() throws Exception {
     if(closed)return;closed=true;
     try {
