@@ -82,7 +82,8 @@ public final class DeferredWater {
     var pending = new ArrayDeque<Pending>();
     Map<String,Object> unionDiagnostics;
     boolean wholeOversized = "geos-oversized".equals(System.getProperty("rbt.water_union", "jts"));
-    try (var nativeWater = wholeOversized ? new NativeWaterUnion(java.nio.file.Path.of(System.getProperty("rbt.geometry_repair_directory", "test-output/geometry-repairs")).resolve("water"), maximumClusterVertices) : null;
+    var nativeWater = wholeOversized ? new NativeWaterUnion(java.nio.file.Path.of(System.getProperty("rbt.geometry_repair_directory", "test-output/geometry-repairs")).resolve("water"), maximumClusterVertices) : null;
+    try (nativeWater;
          var unions = new ParallelWaterUnion(unionThreads);
          var sql = connection.createStatement(); var roots = sql.executeQuery("SELECT DISTINCT cluster FROM water_clusters ORDER BY cluster");
          var shapes = connection.prepareStatement("SELECT f.geom FROM water_clusters c JOIN features f USING(fid) WHERE c.cluster=? ORDER BY fid")) {
@@ -134,10 +135,10 @@ public final class DeferredWater {
         emitParts(first.result.get(), first.root, Map.of("subclass", "water", "z_level", 12, "capped", false), profile, collectors, next); clusters++;
       }
       unionDiagnostics = new java.util.LinkedHashMap<>(unions.diagnostics());
-      if (nativeWater != null) unionDiagnostics.put("oversizedNative", nativeWater.diagnostics());
       succeeded = true;
       } finally { if (!succeeded) unions.cancel(); }
     }
+    if (nativeWater != null) unionDiagnostics.put("oversizedNative", nativeWater.diagnostics());
     PerformanceTrace.event("water-unions","complete",(System.nanoTime()-unionStart)/1e9);
     var result = new java.util.LinkedHashMap<String,Object>(Map.of("adjacencyPairs", adjacencyPairs, "touchingMembers", members, "clusters", clusters, "componentRecords",waterRecords,"componentIndexBytes", components.bytes(), "database", store.path.toString(),
       "union", unionDiagnostics, "connectivity", connectivity, "peakQueuedClusters", peakQueuedClusters, "peakBufferedInputVertices", peakBufferedVertices));

@@ -103,6 +103,39 @@ class DeferredWaterTest {
     assertEquals(2, capped.size()); assertTrue(capped.stream().allMatch(f -> f.getMaxZoom() == 11));
     assertEquals(4, output.size());
   }
+  @Test void nativeWaterDiagnosticsDescribeTheClosedWorkerAndPassAudit() throws Exception {
+    String gis = System.getProperty("rbt.test.gdalConfiguration");
+    String root = System.getProperty("rbt.test.nativeWaterRoot");
+    org.junit.jupiter.api.Assumptions.assumeTrue(gis != null && root != null && System.getProperty("os.name").startsWith("Windows"),
+      "Requires the pinned Windows GIS configuration and owned fixture workspace");
+    Path evidence = Path.of(root);
+    var properties = Map.of("rbt.geodesic_config", gis, "rbt.geometry_worker_backend", "java",
+      "rbt.water_union", "geos-oversized", "rbt.geometry_repair_directory", evidence.toString(),
+      "rbt.profile.sha256", "a".repeat(64));
+    var previous = new java.util.HashMap<String,String>();
+    properties.forEach((key, value) -> previous.put(key, System.setProperty(key, value)));
+    try (var store = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(temporary.resolve("native-water.sqlite"))) {
+      var water = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store, 100, 1000);
+      var reader = new WKTReader();
+      water.add(1, reader.read("POLYGON((18 59,18.01 59,18.01 59.01,18 59.01,18 59))"), 10);
+      water.add(2, reader.read("POLYGON((18.01 59,18.02 59,18.02 59.01,18.01 59.01,18.01 59))"), 10);
+      var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),
+        new OsmMappings(Path.of("vendor/rbt-schema/import/osm")), Set.of("water_polygon"));
+      var factory = new FeatureCollector.Factory(PlanetilerConfig.defaults(), Stats.inMemory());
+      var diagnostics = water.finish(profile, factory, feature -> {});
+      var json = new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(diagnostics);
+      var nativeWorker = json.path("union").path("oversizedNative");
+      assertTrue(nativeWorker.path("closed").asBoolean());
+      assertFalse(nativeWorker.path("processAlive").asBoolean(true));
+      RegionalRbtControl.verifyNativeWorkers(json, evidence.toRealPath(), new java.util.HashSet<>());
+    } finally {
+      previous.forEach((key, value) -> {
+        if (value == null) System.clearProperty(key);
+        else System.setProperty(key, value);
+      });
+    }
+  }
+
   @Test void compactComponentsReconcileChainsAndRetainTheirSizes() {
     var graph = new IntComponents(5); for (int i = 1; i <= 5; i++) graph.add(i);
     graph.union(3,4); graph.union(1,2); graph.union(2,3);
