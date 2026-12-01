@@ -31,6 +31,16 @@ export function addSeaIce(style,options={}){
  }else{
   label.layout['text-field']=extremaText;
  }
+ // Bathymetry can follow the ocean anchor in the base style. Keep all ice
+ // fills, limits and labels above it without changing the base layer order.
+ const isIce=layer=>layer.id.startsWith('sea-ice--');
+ const isBathymetry=layer=>layer['source-layer']==='bathymetry_polygon';
+ if(out.layers.findLastIndex(isBathymetry)>out.layers.findIndex(isIce)){
+  const iceLayers=out.layers.filter(isIce);
+  const baseLayers=out.layers.filter(layer=>!isIce(layer));
+  baseLayers.splice(baseLayers.findLastIndex(isBathymetry)+1,0,...iceLayers);
+  out.layers=baseLayers;
+ }
  out.metadata['rbt:sea-ice']={...out.metadata['rbt:sea-ice'],displayVersion:6,
   extremaMonths:structuredClone(extremaMonths),extremaScope:'Hemisphere-wide monthly extent; not a local maximum or minimum date.',
   monthlyVisibility:'No lines below z4; Jan/Apr/Jul/Oct and hemisphere minimum/maximum months from z4; all months from z6; collision-aware labels.',
