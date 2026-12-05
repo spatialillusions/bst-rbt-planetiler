@@ -40,3 +40,6 @@ artifacts/
 /scripts/**/*.identity.json
 
 /dist/
+
+# Context-local native configuration and extracted JVM runtime scratch.
+/.rbt-runtime/
