@@ -18,6 +18,17 @@ import org.junit.jupiter.api.io.TempDir;
 import vector_tile.VectorTileProto.Tile;
 
 class DeepPmtilesValidationTest {
+  @Test void verifyRequestsTwoWorkersOnlyForDeepPmtilesWithExplicitPlanetScope() {
+    assertEquals(Math.min(2,Runtime.getRuntime().availableProcessors()),
+      ValidateArchive.verificationThreads(true,"planet","deep",null));
+    assertEquals(1,ValidateArchive.verificationThreads(true,"planet","routine",null));
+    assertEquals(1,ValidateArchive.verificationThreads(true,"regional","deep",null));
+    assertEquals(1,ValidateArchive.verificationThreads(true,"planet","deep",1));
+    assertEquals(4,ValidateArchive.verificationThreads(true,"regional","deep",4));
+    assertEquals(Math.min(8,Runtime.getRuntime().availableProcessors()),
+      ValidateArchive.verificationThreads(false,"planet","deep",null));
+  }
+
   static final String LAYER = "adm0_label";
   static final Set<String> LAYERS = Set.of(LAYER);
   static final Path CONTRACT = Path.of("config/layer-contract.json");

@@ -15,6 +15,11 @@ final class DirectPmtilesValidation {
   private static final long DEEP_SHARED_HEAP_ALLOWANCE=DEEP_COMPRESSED_BUDGET+64*MIB;
   // Inflation can simultaneously hold chunks and the result. Leave another tile's worth for parsing.
   private static final long DEEP_WORKER_HEAP_ALLOWANCE=3L*DirectPmtilesFormat.MAX_TILE;
+
+  static int defaultWorkers(String scope, String mode) {
+    return scope.equals("planet") && mode.equals("deep") && Runtime.getRuntime().availableProcessors()>1 ? 2 : 1;
+  }
+
   private static boolean directProducer(JsonNode metadata) {
     return metadata.path("rbt:direct_pmtiles").asText().equals("producer-v1");
   }

@@ -143,13 +143,20 @@ samples. Use `"verificationMode": "deep"` in the reviewed qualification request,
 or `--verification-mode deep` on the country shortcut. Deep mode checks every
 addressed tile and hashes the entire archive before acceptance. The validation
 receipt identifies the source scope, OSM receipt, build manifest and render plan.
-Deep PMTiles verification defaults to one worker. Set `"verificationWorkers": 2`
-in a deep PMTiles request to audit directory runs in parallel. The reviewed plan
-records an explicit maximum from 1 to 4. The validator uses fewer lanes when
-its available JVM heap is below 960 MiB for two workers, 1,344 MiB for three,
-or 1,728 MiB for four. Allow for JVM heap alignment when setting `-Xmx`. Every
-worker count checks the same tiles and retains the same directory order for
-reported errors.
+Deep planet PMTiles renders request two verification workers by default when
+Java has at least two logical processors available. A one-processor JVM and
+country renders request one, and routine verification still takes bounded samples.
+Set `"verificationWorkers"` to an integer from 1 to 4 in a deep PMTiles request
+to override the worker count. An explicit setting is bound to the reviewed plan.
+Omitting the setting preserves the serialized plan shape and the existing
+distribution identity checks.
+
+The verifier runs in the installed Java command JVM. For two workers, start
+`java -Xmx1200m -jar $jar render --request $request` to allow for JVM heap alignment.
+The render request's `heapMiB` sets the producer subprocess heap. The validator
+reduces its worker count when the command JVM's maximum heap is below 960 MiB
+for two workers, 1,344 MiB for three, or 1,728 MiB for four. Every worker count
+checks the same tiles and reports errors in the same directory order.
 Repeating an accepted request checks these pins without decoding the archive again.
 
 Planet PMTiles plans retain the sorted feature database until archive acceptance.
@@ -162,7 +169,12 @@ points to the bounded trace under the context's `test-output` directory.
 The separate `verify` command can audit an existing archive. For a producer-bound
 PMTiles audit, provide the build manifest, layer IDs and source scope. An owned
 multi-source merge uses `--merge-report` with its frozen layer selection and scope.
-Use `--threads 2` to opt into parallel deep PMTiles validation with this command.
+With `--mode deep --scope planet`, `verify` requests two PMTiles workers by default
+on a JVM with at least two logical processors. Omitted or regional scope requests
+one. Use `--threads N` to override the count
+and apply the same JVM heap sizing as for `render`. Deep producer-bound verification
+independently checks the whole-file hash. An archive-only deep scan checks the
+tile payloads without a producer hash to compare.
 
 To add buildings from your own regional Overture GeoParquet, run `import-overture-buildings`, add `building_polygon` alongside your OSM layers, and set `auxiliary.buildingsManifest` to the new receipt. The manifest's `processingBounds` must cover the render bounds. [Import regional Overture GeoParquet](build-with-your-own-sources.md#use-regional-overture-geoparquet)
 

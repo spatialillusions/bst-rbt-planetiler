@@ -313,7 +313,7 @@ public final class ValidateArchive {
     if(pmtiles && allowEmpty)throw new IllegalArgumentException("Empty building shard validation requires MBTiles");
     if(pmtiles && completion!=null && allowed==null)throw new IllegalArgumentException("PMTiles completion validation requires explicit layer ownership");
     Path archive=Path.of(args[0]);
-    int threads=requestedThreads==null?(pmtiles?1:Math.min(8,Runtime.getRuntime().availableProcessors())):requestedThreads;
+    int threads=verificationThreads(pmtiles,scope,mode,requestedThreads);
     var report=pmtiles
       ? completion==null ? DirectPmtilesValidation.scanStandalone(archive,allowed,contract,threads)
         : merged ? DirectPmtilesValidation.verify(archive,completion,allowed,scope,mode,contract,threads)
@@ -326,5 +326,10 @@ public final class ValidateArchive {
         (mode.equals("routine")?report.get("sampledTiles")+" sampled tiles, "+report.get("sampledFeatures")+" sampled features":report.get("tiles")+" tiles, "+report.get("features")+" features")+
         ", "+report.get("errors")+" errors; "+output);
     if(!report.get("status").equals("pass") && !report.get("status").equals("pass-empty-owned-building-shard"))throw new IllegalStateException("Archive validation failed; inspect "+output);
+  }
+
+  static int verificationThreads(boolean pmtiles,String scope,String mode,Integer requestedThreads) {
+    if(requestedThreads!=null)return requestedThreads;
+    return pmtiles?DirectPmtilesValidation.defaultWorkers(scope,mode):Math.min(8,Runtime.getRuntime().availableProcessors());
   }
 }

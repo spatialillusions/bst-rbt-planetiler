@@ -318,10 +318,26 @@ class PublicRenderTest {
     runArchivedQaInChild("accept-partial");
   }
 
+  @Test @EnabledOnOs(OS.WINDOWS)
+  void existingPlanetProducerRunsDefaultDeepQaAndReusesAcceptedEvidence() throws Exception {
+    runArchivedQaInChild("accept-planet");
+  }
+
+  @Test @EnabledOnOs(OS.WINDOWS)
+  void freshPlanetScopedFixtureRunsDeepQaThroughPublicCli() throws Exception {
+    runArchivedQaInChild("render-planet");
+  }
+
+  @Test @EnabledOnOs(OS.WINDOWS)
+  void oneProcessorJvmUsesSerialPlanetDefaultAndPreservesExplicitOverride() throws Exception {
+    runArchivedQaInChild("single-cpu-planet");
+  }
+
   @Test void verificationWorkersAreOnlyBoundWhenExplicitlyRequestedForDeepPmtiles() throws Exception {
     var request=request();
     var deep=request.deepCopy().put("verificationMode","deep");
     var implicit=PublicRender.plan(deep);
+    assertEquals(1,implicit.verificationWorkers());
     assertFalse(implicit.document().path("render").has("verificationWorkers"));
     var explicit=PublicRender.plan(deep.deepCopy().put("verificationWorkers",2));
     assertEquals(2,explicit.document().path("render").path("verificationWorkers").asInt());
@@ -333,6 +349,69 @@ class PublicRenderTest {
       deep.deepCopy().put("verificationWorkers","2"),deep.deepCopy().putNull("verificationWorkers"))) {
       assertTrue(assertThrows(IOException.class,()->PublicRender.plan(invalid)).getMessage().contains("verificationWorkers"));
     }
+  }
+
+  @Test void planetWorkerDefaultPreservesModeAndPlanShape() throws Exception {
+    var request=planetRequest(request());
+    var routine=PublicRender.plan(request);
+    assertEquals("routine",routine.verificationMode());
+    assertEquals(1,routine.verificationWorkers());
+
+    var deep=request.put("verificationMode","deep");
+    var implicit=PublicRender.plan(deep);
+    int expected=Runtime.getRuntime().availableProcessors()>1?2:1;
+    assertEquals(expected,implicit.verificationWorkers());
+    assertFalse(implicit.document().path("render").has("verificationWorkers"));
+    var explicit=PublicRender.plan(deep.deepCopy().put("verificationWorkers",2));
+    assertEquals(2,explicit.verificationWorkers());
+    assertEquals(2,explicit.document().path("render").path("verificationWorkers").asInt());
+    assertNotEquals(implicit.planSha(),explicit.planSha());
+    assertEquals(1,PublicRender.plan(deep.deepCopy().put("format","mbtiles")).verificationWorkers());
+  }
+
+  private void checkAcceptedArchivedPlanetRender() throws Exception {
+    var request=archivedProducer(false,false,null,true);
+    Path work=Path.of(text(request,"workDirectory")),archive=work.resolve("output.pmtiles");
+    var plan=(ObjectNode)read(work.resolve("render-plan.json"));
+    assertFalse(plan.path("render").has("verificationWorkers"));
+    assertFalse(Files.exists(work.resolve("archive-validation.json")));
+    var result=PublicRender.run(request);
+    var qa=read(work.resolve("archive-validation.json"));
+    assertEquals("pass",qa.path("status").asText());
+    assertEquals("planet",qa.path("coverage").path("sourceScope").asText());
+    assertEquals(2,qa.path("tiles").asInt());
+    assertTrue(qa.path("coverage").path("fullTileDecode").asBoolean());
+    assertTrue(qa.path("coverage").path("fullArchiveHash").asBoolean());
+    assertEquals(sha(archive),qa.path("archiveSha256").asText());
+    assertTrue(same(plan,read(work.resolve("render-plan.json"))));
+    assertTrue(same(result,PublicRender.run(request)));
+    assertTrue(same(qa,read(work.resolve("archive-validation.json"))));
+    assertThrows(IOException.class,()->PublicRender.run(request.deepCopy().put("verificationWorkers",2)));
+  }
+
+  private void checkFreshPlanetRender() throws Exception {
+    Path input=Files.copy(Path.of("src/test/resources/fixtures/complete-reserve.osm.pbf"),
+      temporary.resolve("complete-reserve.osm.pbf"));
+    var request=planetRequest(request(input)).put("planOnly",false).put("verificationMode","deep")
+      .put("memoryMiB",2048).put("scratchBytes",64*MIB).put("maximumArchiveBytes",16*MIB);
+    request.putArray("layers").add("park_polygon");
+    try (var mappings=Files.newDirectoryStream(Path.of("vendor/rbt-schema/import/osm"),"*.yml")) {
+      for (Path mapping : mappings) {
+        Path destination=Path.of(text(request,"context")).resolve(mapping);
+        if (!Files.exists(destination)) Files.copy(mapping,destination);
+      }
+    }
+    Path requestPath=temporary.resolve("planet-render.json"),work=Path.of(text(request,"workDirectory"));
+    publish(requestPath,request);
+    RbtCli.main(new String[]{"render","--request",requestPath.toString()});
+    var qa=read(work.resolve("archive-validation.json"));
+    assertEquals("pass",qa.path("status").asText());
+    assertEquals("planet",qa.path("coverage").path("sourceScope").asText());
+    assertTrue(qa.path("tiles").asInt()>0);
+    assertTrue(qa.path("coverage").path("fullTileDecode").asBoolean());
+    assertTrue(qa.path("coverage").path("fullArchiveHash").asBoolean());
+    assertEquals(sha(work.resolve("output.pmtiles")),qa.path("archiveSha256").asText());
+    assertFalse(read(work.resolve("render-plan.json")).path("render").has("verificationWorkers"));
   }
 
   private void checkAcceptedArchivedPartialRender() throws Exception {
@@ -358,9 +437,10 @@ class PublicRenderTest {
   private void runArchivedQaInChild(String fixture) throws Exception {
     Path log=temporary.resolve("archived-qa.log");
     var command=List.of(Path.of(System.getProperty("java.home"),"bin/java.exe").toString(),
-        fixture.equals("accept-partial")?"-Xmx1200m":"-Xmx512m",
+        fixture.equals("reject-deep")?"-Xmx512m":"-Xmx1200m",
         "-XX:ErrorFile="+temporary.resolve("hs_err_pid%p.log"),
-        "-XX:ActiveProcessorCount=2","--enable-native-access=ALL-UNNAMED",
+        fixture.equals("single-cpu-planet")?"-XX:ActiveProcessorCount=1":"-XX:ActiveProcessorCount=2",
+        "--enable-native-access=ALL-UNNAMED",
         "-cp",System.getProperty("java.class.path"),PublicRenderTest.class.getName(),fixture,temporary.toString());
     // Producer supervision assigns the current Windows process to a job for its lifetime.
     Process child=new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
@@ -385,6 +465,14 @@ class PublicRenderTest {
     switch (args[0]) {
       case "reject-deep" -> test.checkRejectedDeepAudit();
       case "accept-partial" -> test.checkAcceptedArchivedPartialRender();
+      case "accept-planet" -> test.checkAcceptedArchivedPlanetRender();
+      case "render-planet" -> test.checkFreshPlanetRender();
+      case "single-cpu-planet" -> {
+        assertEquals(1,Runtime.getRuntime().availableProcessors());
+        test.planetWorkerDefaultPreservesModeAndPlanShape();
+        assertEquals(1,ValidateArchive.verificationThreads(true,"planet","deep",null));
+        assertEquals(2,ValidateArchive.verificationThreads(true,"planet","deep",2));
+      }
       default -> throw new IllegalArgumentException("Unknown archived QA test case " + args[0]);
     }
   }
@@ -397,7 +485,12 @@ class PublicRenderTest {
   }
 
   private ObjectNode archivedProducer(boolean invalidExtent,boolean partial,Integer workers) throws Exception {
+    return archivedProducer(invalidExtent,partial,workers,false);
+  }
+
+  private ObjectNode archivedProducer(boolean invalidExtent,boolean partial,Integer workers,boolean planet) throws Exception {
     var request=request().put("planOnly",false).put("verificationMode","deep");
+    if (planet) planetRequest(request).put("renderCheckpoint",false).put("memoryMiB",2048);
     if (workers!=null) request.put("verificationWorkers",workers).put("memoryMiB",2048);
     String layer="barrier_line";
     if (partial) {
@@ -407,10 +500,10 @@ class PublicRenderTest {
     var plan=PublicRender.plan(request);
     Path work=Files.createDirectory(plan.work()),planFile=work.resolve("render-plan.json");
     publish(planFile,plan.document());
-    String bounds=String.join(",",JSON.convertValue(request.path("bounds"),String[].class));
+    var render=plan.document().path("render");
+    String bounds=String.join(",",JSON.convertValue(render.path("coverage").path("bounds"),String[].class));
     var changes=object().put("bounds",bounds).put("rbt:public_render_plan_sha256",plan.planSha())
       .put("rbt:implemented_layers",String.join(",",new java.util.TreeSet<>(plan.layers())));
-    var render=plan.document().path("render");
     changes.put("rbt:tag_compatibility",render.path("tagCompatibility").asText());
     changes.put("json",object().set("vector_layers",JSON.createArrayNode().add(object().put("id",layer))).toString());
     var affected=object().put("adm0_label","fixture outage");
@@ -838,6 +931,15 @@ class PublicRenderTest {
     Path input=temporary.toRealPath().resolve("candidate.osm.pbf");
     Files.writeString(input,"planning identity fixture");
     return request(input);
+  }
+
+  private static ObjectNode planetRequest(ObjectNode request) throws Exception {
+    Path receipt=Path.of(text(request,"osmReceipt"));
+    var osm=(ObjectNode)read(receipt);
+    osm.put("status","verified-planet-source").putObject("import").put("scope","planet");
+    checkpoint(receipt,osm);
+    request.remove("bounds");
+    return request.put("scope","planet");
   }
 
   private ObjectNode request(Path input) throws Exception {

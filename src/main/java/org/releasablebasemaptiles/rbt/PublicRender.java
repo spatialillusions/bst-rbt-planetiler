@@ -104,7 +104,7 @@ public final class PublicRender {
       var qa = JSON.<ObjectNode>valueToTree(pmtiles
           ? DirectPmtilesValidation.verifyProducer(archive,buildPath,selection.layers(),scope,mode,selection.contract(),
               selection.allowNgaPartial(),selection.planSha(),render.path("coverage").path("bounds"),tagCompatibility,
-              render.path("verificationWorkers").asInt(1))
+              selection.verificationWorkers())
           : verifyMbtiles(archive,buildPath,selection,scope,step.path("threads").asInt(1)));
       String receiptSha=selection.document().path("render").path("osmReceiptSha256").asText();
       String buildSha=sha(buildPath);
@@ -197,7 +197,8 @@ public final class PublicRender {
   }
 
   record Plan(ObjectNode document, Path work, String osmSha, String planSha,
-              String scope, String format, String verificationMode, LayerContract contract, Set<String> layers, boolean planOnly,
+              String scope, String format, String verificationMode, int verificationWorkers,
+              LayerContract contract, Set<String> layers, boolean planOnly,
               boolean allowNgaPartial, long maximumArchiveBytes) {}
 
   private record SourceGuards(SourceAcquisitionSupport.SourceGuard osm, SourceAcquisitionSupport.SourceGuard receipt) {
@@ -245,7 +246,9 @@ public final class PublicRender {
     boolean explicitVerificationWorkers=request.has("verificationWorkers");
     require(!explicitVerificationWorkers || format.equals("pmtiles") && verificationMode.equals("deep"),
       "Render verificationWorkers requires deep PMTiles verification");
-    int verificationWorkers=(int)integer(request,"verificationWorkers",1,1,DirectPmtilesValidation.MAX_DEEP_WORKERS);
+    int verificationWorkers=(int)integer(request,"verificationWorkers",
+      format.equals("pmtiles") ? DirectPmtilesValidation.defaultWorkers(scope,verificationMode) : 1,
+      1,DirectPmtilesValidation.MAX_DEEP_WORKERS);
     String tagCompatibility=request.has("tagCompatibility") ? request.path("tagCompatibility").textValue() : OsmMappings.UPSTREAM_TAGS;
     require(OsmMappings.supportsTagCompatibility(tagCompatibility),
         "Render tagCompatibility must be upstream or reference-2026-09");
@@ -417,7 +420,7 @@ public final class PublicRender {
     Path planOutput = request.has("planOutput") ? destination(request, "planOutput") : null;
     require(planOutput == null || !inputs.contains(planOutput) && !planOutput.startsWith(context.resolve("test-data")),
         "Plan output overlaps a source input");
-    return new Plan(output, work, osmSha, sha(JSON.writeValueAsBytes(output)), scope, format, verificationMode,
+    return new Plan(output, work, osmSha, sha(JSON.writeValueAsBytes(output)), scope, format, verificationMode, verificationWorkers,
         contract, Set.copyOf(layers), planOnly, nga.equals("allow-partial"), maximumArchive);
   }
 
