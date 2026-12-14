@@ -110,7 +110,7 @@ class ReferencePlanTest(unittest.TestCase):
 
     def test_reexport_reuses_exact_completed_building_archive(self):
         plan,output=self.building_reuse_fixture()
-        self.assertEqual(output,runner.completed_building_export(plan))
+        self.assertEqual(output.resolve(strict=True),runner.completed_building_export(plan))
 
     def test_reexport_rejects_incomplete_reference_and_changed_buildings(self):
         plan,output=self.building_reuse_fixture(passed=False)
@@ -194,7 +194,7 @@ class ReferencePlanTest(unittest.TestCase):
     def test_workspace_outside_metadata_mount_rejects(self):
         plan = self.root / 'plan.json'
         plan.write_text(json.dumps(dict(schema=runner.SCHEMA, upstream_commit=runner.COMMIT,
-                                        bounds=[0, 0, 1, 1], workspace='/home/blackmoon/reference')))
+                                        bounds=[0, 0, 1, 1], workspace='/home/example/reference')))
         with self.assertRaisesRegex(ValueError, 'D Temp workspace'):
             runner.load_plan(plan)
 
