@@ -64,6 +64,22 @@ foreach ($file in $manifest.files) {
         }
 '@
         $text = Replace-ExactlyOnce $text 'new VectorGeometry(Ints.toArray(feature.getGeometryList()), GeometryType.valueOf(feature.getType()), 0)' 'new VectorGeometry(Ints.toArray(feature.getGeometryList()), GeometryType.valueOf(feature.getType()), layerScale)'
+        $decode = [regex]::Match($text, '(?s)  public static List<Feature> decode\(byte\[\] encoded\) \{\n    try \{\n      VectorTileProto\.Tile tile = VectorTileProto\.Tile\.parseFrom\(encoded\);\n(.*?)    \} catch \(InvalidProtocolBufferException e\) \{\n      throw new IllegalStateException\(e\);\n    \}\n  \}')
+        if (!$decode.Success) { throw 'Pinned VectorTile.decode body not found' }
+        $decodeBody = [regex]::Replace($decode.Groups[1].Value, '(?m)^  ', '')
+        $decodeStart = @"
+  public static List<Feature> decode(byte[] encoded) {
+    try {
+      return decodeParsed(VectorTileProto.Tile.parseFrom(encoded));
+    } catch (InvalidProtocolBufferException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /** Decodes features from an already parsed vector tile protobuf. */
+  public static List<Feature> decodeParsed(VectorTileProto.Tile tile) {
+"@
+        $text = Replace-ExactlyOnce $text $decode.Value ($decodeStart + [char]10 + $decodeBody + '  }')
         $text = Replace-ExactlyOnce $text '        VectorTileProto.Tile.Feature.Builder featureBuilder = VectorTileProto.Tile.Feature.newBuilder()' @'
         if (feature.geometry().scale() != outputScale) {
           throw new IllegalStateException("Geometry scale differs from layer extent");
@@ -104,6 +120,18 @@ foreach ($file in $manifest.files) {
 '@
         $text = Replace-ExactlyOnce $text '      var commands = vectorGeometry.unscale().commands();' '      var commands = vectorGeometry.rescale(mergeScale).commands();'
         $text = Replace-ExactlyOnce $text '      return new VectorGeometry(result.toArray(), geometryType, 0);' '      return new VectorGeometry(result.toArray(), geometryType, mergeScale);'
+    } elseif ($file.path -like '*/TileArchives.java') {
+        $text = Replace-ExactlyOnce $text '      case PMTILES -> WriteablePmtiles.newWriteToFile(archive.getLocalPath());' @'
+      case PMTILES -> {
+        var direct = org.releasablebasemaptiles.rbt.DirectTileArchive.openIfBound(archive.getLocalPath(), config);
+        yield direct == null ? WriteablePmtiles.newWriteToFile(archive.getLocalPath()) : direct;
+      }
+'@
+    } elseif ($file.path -like '*/TileArchiveWriter.java') {
+        $text = Replace-ExactlyOnce $text '    var timer = stats.startStage("archive");' @'
+    org.releasablebasemaptiles.rbt.DirectTileArchive.sealBeforeEncoding(output);
+    var timer = stats.startStage("archive");
+'@
     } elseif ($file.path -like '*/FeatureRenderer.java') {
         $text = Replace-ExactlyOnce $text 'VectorTile.encodeGeometry(geom, scale),' 'VectorTile.encodeGeometry(geom, Math.max(scale, RbtPrecision.outputScale(tile.z()))),'
     }
@@ -112,8 +140,8 @@ foreach ($file in $manifest.files) {
         $text = Replace-ExactlyOnce $text 'import com.onthegomap.planetiler.VectorTile;' "import com.onthegomap.planetiler.VectorTile;`nimport com.onthegomap.planetiler.RbtPrecision;"
         $text = Replace-ExactlyOnce $text '          geom = GeoUtils.snapAndFixPolygon(geom, stats, "render");' @'
           if (org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(feature.getLayer(),zoom)) {
-            geom = militaryClipper == null ? org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.intermediateGeometry(geom,zoom,feature.getLayer()) :
-              militaryClipper.clip(tile,feature.getBufferPixelsAtZoom(zoom));
+            geom = org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.clipOrFallback(
+              militaryClipper,geom,tile,feature.getBufferPixelsAtZoom(zoom),feature.getLayer());
             scale = org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.scale(zoom);
           } else {
             if (org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled(feature.getLayer()))
@@ -128,13 +156,14 @@ foreach ($file in $manifest.files) {
     for (var entry : sliced.getTileData().entrySet()) {
 '@ @'
     var militaryClipper = org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.enabled(feature.getLayer()) ?
-      org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.fromSource(feature.source(),zoom) : null;
+      org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.fromSourceOrNull(feature.source(),zoom) : null;
     int emitted = 0;
     for (var entry : sliced.getTileData().entrySet()) {
 '@
         $text = Replace-ExactlyOnce $text '    GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);' @'
     GeometryPipeline pipeline = feature.getScaledGeometryTransformAtZoom(zoom);
-    if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled(feature.getLayer()))
+    if (feature.isPolygon() && org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.enabled(feature.getLayer()) &&
+      !org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.skipGridImport(feature.getLayer(),geom))
       geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonGrid.sourceGeometry(geom,zoom);
     if (geom instanceof org.locationtech.jts.geom.Puntal && org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled(feature.getLayer()))
       geom = org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.sourceGeometry(geom,zoom);

@@ -4,7 +4,7 @@
   "sourceSha256": "54c547bb59ba70fae8eb57b7e7938452f6f388f7a51bad7c43f50206eb41965f",
   "sourceBytes": 12445,
   "parent": {
-    "path": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf",
+    "path": "<checkout>/test-data/extracts/stockholm-landcover-v1.osm.pbf",
     "sha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
     "bytes": 13636782
   },
@@ -374,7 +374,7 @@
     "wayNodeReferences": 876,
     "missingReferences": 0
   },
-  "auditPath": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\real-landcover-selection-v2\\audit\\audit.json",
+  "auditPath": "<checkout>/test-output/abt-oracle/real-landcover-selection-v2/audit/audit.json",
   "auditSha256": "2a18eacfe730cb6d8eae9547478a99cf296aef98369ef26114bbcb0ff90f02ac",
   "license": "Derived OpenStreetMap data, ODbL 1.0; attribution: OpenStreetMap contributors. Preserve source and extraction provenance.",
   "fullRegionalContext": false,

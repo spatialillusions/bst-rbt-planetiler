@@ -47,6 +47,11 @@ java -Xmx4g '-XX:ActiveProcessorCount=4' -jar $jar build `
 A GEBCO-only build skips OSM. A broader regional or world build still needs
 the PBF and prepared inputs for its other layers. In particular, GEBCO
 supplies depth bands while the ocean layers use their own inputs.
+Omit `ne_bathymetry` from `acquire static` for a GEBCO build and use
+`prepare-auxiliary --bathymetry-source gebco` if the build also needs the
+Overture land layers. The `natural_earth_10m` vector package still supplies
+other cartographic layers and the overview ocean mask when preparing GEBCO
+from the grid.
 Profile-aware regional builds carry the GEBCO provenance from the core
 `.build.json` through the regional result. The legacy shared registration
 entrypoint requires explicit Natural Earth selection when it would otherwise

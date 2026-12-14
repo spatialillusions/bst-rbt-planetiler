@@ -2,7 +2,7 @@
   "kind": "installed-runtime-disdi-semantic-qualification/v1",
   "sourceArchiveSha256": "c8f15d5de307528ec4f7d2648181e5182c89ecd33d337a0e1a128817ce084e83",
   "baseline": {
-    "path": "D:\\geodata\\Planetiler\\inputs\\prepared\\adapters\\disdi-raw-linear-v1\\selected.gpkg",
+    "path": "<geodata-root>/Planetiler/inputs/prepared/adapters/disdi-raw-linear-v1/selected.gpkg",
     "sha256": "7cad44cd776e39b5868a861ee3b0d459aecb2ddc2f757d06029712c15f64f242"
   },
   "candidateSha256": "267d85b7f8c2fb1585643f684f7221d67dddd0169b9a432d23f29b98f06d892b",

@@ -34,7 +34,7 @@
       "exit_code": 1,
       "status": "failed",
       "changed_pixels": [],
-      "error": "Error: ENOENT: no such file or directory, scandir 'D:\\geodata\\Temp\\bst-rbt-planetiler\\node24-renderer-controls\\missing-fonts'"
+      "error": "Error: ENOENT: no such file or directory, scandir '<geodata-root>/Temp/bst-rbt-planetiler/node24-renderer-controls/missing-fonts'"
     }
   ],
   "renderer": {

@@ -27,9 +27,10 @@ public final class NativeWaterUnion implements AutoCloseable {
   private final BufferedWriter output;
   private final int maximumVertices;
   private final long memoryLimit;
-  private long calls;
+  private long calls, vertexBudgetRejections;
   private boolean failed, closed;
   private final boolean javaWorker = JavaWorkerRuntime.enabled();
+  private final String memoryCeilingField = javaWorker ? JavaWorkerRuntime.memoryCeilingField() : "processMemoryLimitBytes";
   private final String workerCodeSha = JavaWorkerRuntime.codeSha();
 
   public static long memoryBudget(long available, boolean javaWorker) {
@@ -68,13 +69,19 @@ public final class NativeWaterUnion implements AutoCloseable {
       var greeting=exchange(600);
       if(javaWorker && (!greeting.path("workerBackend").asText().equals("java-ffm/v1") || !greeting.path("workerCodeSha256").asText().equals(workerCodeSha))) throw new IOException("Java water worker code differs");
       if(!greeting.path("status").asText().equals("running")||greeting.path("pid").asLong()!=process.pid()
-          ||greeting.path("formatVersion").asInt()!=1||greeting.path("processMemoryLimitBytes").asLong()!=memoryLimit
+          ||greeting.path("formatVersion").asInt()!=1||greeting.path(memoryCeilingField).asLong()!=memoryLimit
           ||greeting.path("maximumComponentVertices").asInt()!=maximumVertices||greeting.path("maximumMemberVertices").asInt()!=THRESHOLD
           ||greeting.path("maximumGeometryBytes").asLong()!=64L*1024*1024||greeting.path("maximumComponentBytes").asLong()!=MAX_BYTES
           ||!profile.equals(greeting.path("profileArtifactSha256").asText()))throw new IOException("Water worker greeting differs from requested limits/identity");
       for(var pin:pins.entrySet())if(!pin.getValue().equals(greeting.path("helperPins").path(pin.getKey().toString()).asText()))throw new IOException("Water helper identity differs");
       verifyPins();
     } catch(Exception error){abort();throw error;}
+  }
+
+  static final class VertexBudgetExceeded extends IOException {
+    VertexBudgetExceeded(String stage, long observed, int maximum) {
+      super("Water " + stage + " has " + observed + " vertices (limit " + maximum + ")");
+    }
   }
 
   public Geometry union(List<Geometry> shapes,long cluster) throws Exception {
@@ -102,9 +109,24 @@ public final class NativeWaterUnion implements AutoCloseable {
       output.write(json.writeValueAsString(Map.of("operation","union","input",source.getFileName().toString(),"inputBytes",Files.size(source),
         "inputSha256",sha,"inputVertices",vertices,"inputGeometries",shapes.size())));output.newLine();output.flush();
       var reply=exchange(86400);
-      if(!reply.path("status").asText().equals("complete")||!reply.path("valid").asBoolean()
+      if(!reply.path("input").asText().equals(source.getFileName().toString())
           ||!reply.path("inputSha256").asText().equals(sha)||reply.path("inputBytes").asLong()!=Files.size(source)
-          ||reply.path("inputVertices").asLong()!=vertices||reply.path("inputGeometries").asInt()!=shapes.size()
+          ||reply.path("inputVertices").asLong()!=vertices||reply.path("inputGeometries").asInt()!=shapes.size())
+        throw new IOException("Water response input accounting/identity differs");
+      if(reply.path("status").asText().equals("vertex-budget-exceeded")) {
+        String stage=reply.path("budgetStage").asText();
+        var observed=reply.path("observedVertices");
+        if(!(stage.equals("precision")||stage.equals("output"))||!observed.isIntegralNumber()
+            ||!observed.canConvertToLong()||observed.longValue()<=maximumVertices||reply.has("output")
+            ||Files.exists(result,LinkOption.NOFOLLOW_LINKS))
+          throw new IOException("Invalid water vertex budget response");
+        verifyPins();
+        recordCleanup(cluster,List.of(source),"verified water vertex budget rejection");
+        calls++;
+        vertexBudgetRejections++;
+        throw new VertexBudgetExceeded(stage,observed.longValue(),maximumVertices);
+      }
+      if(!reply.path("status").asText().equals("complete")||!reply.path("valid").asBoolean()
           ||!reply.path("output").asText().equals(result.getFileName().toString())
           ||Files.isSymbolicLink(result)||!result.toRealPath().getParent().equals(directory)
           ||Files.size(result)>MAX_BYTES||reply.path("outputBytes").asLong()!=Files.size(result)
@@ -121,13 +143,10 @@ public final class NativeWaterUnion implements AutoCloseable {
             "waterUnionKernel",reply.path("waterUnionKernel").asText("geos-fixed-grid"))));log.newLine();
       }
       verifyPins();calls++;
-      try(var log=Files.newBufferedWriter(directory.resolve("cleanup.jsonl"),StandardOpenOption.CREATE,StandardOpenOption.APPEND)) {
-        for(Path path:List.of(source,result)) {
-          long bytes=Files.size(path);String hash=NativePolygonRepair.sha(path);Files.delete(path);
-          log.write(json.writeValueAsString(Map.of("cluster",cluster,"path",path.toString(),"bytes",bytes,"sha256",hash,"reason","verified water transfer consumed")));log.newLine();
-        }
-      }
+      recordCleanup(cluster,List.of(source,result),"verified water transfer consumed");
       return geometry;
+    } catch (VertexBudgetExceeded budget) {
+      throw budget;
     }catch(Exception error){
       abort();
       String detail="";
@@ -140,6 +159,16 @@ public final class NativeWaterUnion implements AutoCloseable {
         }
       }catch(IOException receiptError){error.addSuppressed(receiptError);}
       throw new IOException("Whole-water union failed for cluster "+cluster+detail+"; retained transfer: "+directory,error);
+    }
+  }
+
+  private void recordCleanup(long cluster,List<Path> paths,String reason) throws IOException {
+    try(var log=Files.newBufferedWriter(directory.resolve("cleanup.jsonl"),StandardOpenOption.CREATE,StandardOpenOption.APPEND)) {
+      for(Path path:paths) {
+        long bytes=Files.size(path);String hash=NativePolygonRepair.sha(path);Files.delete(path);
+        log.write(json.writeValueAsString(Map.of("cluster",cluster,"path",path.toString(),"bytes",bytes,"sha256",hash,"reason",reason)));
+        log.newLine();
+      }
     }
   }
 
@@ -158,9 +187,11 @@ public final class NativeWaterUnion implements AutoCloseable {
   }
   private void abort(){failed=true;process.destroyForcibly();try{process.waitFor(15,TimeUnit.SECONDS);}catch(InterruptedException error){Thread.currentThread().interrupt();}io.shutdownNow();}
   public Map<String,Object> diagnostics(){
-    return Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),
-      "processMemoryLimitBytes",memoryLimit,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices,
-      "pid",process.pid(),"processAlive",process.isAlive(),"failed",failed,"closed",closed);
+    var result = new LinkedHashMap<String,Object>(Map.of("kernel","whole-geos-oversized-v1","calls",calls,"directory",directory.toString(),
+      memoryCeilingField,memoryLimit,"thresholdVertices",THRESHOLD,"maximumComponentVertices",maximumVertices,
+      "pid",process.pid(),"processAlive",process.isAlive(),"failed",failed,"closed",closed));
+    result.put("vertexBudgetRejections",vertexBudgetRejections);
+    return result;
   }
   @Override public void close() throws Exception {
     if(closed)return;closed=true;

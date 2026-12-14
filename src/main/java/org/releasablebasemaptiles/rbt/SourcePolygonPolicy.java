@@ -9,6 +9,7 @@ import com.onthegomap.planetiler.reader.osm.RbtSourcePolygonRecovery;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.HashSet;
@@ -18,6 +19,10 @@ import java.util.Set;
 
 /** Bounded, explicit source outcomes. Unexpected failures never become omissions. */
 public final class SourcePolygonPolicy implements AutoCloseable {
+  static final String MANAGED_ATTEMPT_PROPERTY = "rbt.internal.source_geometry_attempt";
+  static final String EVIDENCE_DIRECTORY = "source-geometry";
+  static final String JOURNAL_FILE = "source-geometry.jsonl";
+  static final String SUMMARY_FILE = "source-geometry.json";
   private static boolean modeBound;
   public static final class Mode implements AutoCloseable {
     private final String previousPolicy=System.getProperty("rbt.source_geometry_policy");
@@ -63,13 +68,79 @@ public final class SourcePolygonPolicy implements AutoCloseable {
     synchronized(SourcePolygonPolicy.class) {
       if(active!=null)throw new IllegalStateException("A source-outcome producer is already active");
       this.maximumUnusable=maximumUnusable;this.maximumPartial=maximumPartial;this.maximumBytes=maximumBytes;
-      journal=Path.of(output+".source-geometry.jsonl").toAbsolutePath();summary=Path.of(output+".source-geometry.json").toAbsolutePath();
-      Files.createDirectories(journal.getParent());
-      if(Files.exists(summary))throw new IllegalArgumentException("Fresh source-outcome summary required");
+      String attempt=System.getProperty(MANAGED_ATTEMPT_PROPERTY);
+      if(attempt==null) {
+        journal=Path.of(output+"."+JOURNAL_FILE).toAbsolutePath();
+        summary=Path.of(output+"."+SUMMARY_FILE).toAbsolutePath();
+        Files.createDirectories(journal.getParent());
+      } else {
+        Path evidence=managedEvidence(output,Path.of(attempt));
+        journal=evidence.resolve(JOURNAL_FILE);
+        summary=evidence.resolve(SUMMARY_FILE);
+      }
+      if(Files.exists(summary,LinkOption.NOFOLLOW_LINKS))throw new IllegalArgumentException("Fresh source-outcome summary required");
       writer=Files.newBufferedWriter(journal,java.nio.charset.StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE);
       active=this;
     }
   }
+
+  static Path managedEvidence(Path output,Path attempt) throws IOException {
+    Path archive=output.toAbsolutePath().normalize();
+    Path steps=archive.resolveSibling("supervision").resolve("steps").resolve("render-pmtiles");
+    Path evidence=attempt.resolve(EVIDENCE_DIRECTORY);
+    if(!archive.getFileName().toString().equals("output.pmtiles")||!attempt.isAbsolute()||
+       !steps.equals(attempt.getParent())||
+       !attempt.getFileName().toString().matches("attempt-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")||
+       !Files.isDirectory(evidence,LinkOption.NOFOLLOW_LINKS)||!evidence.toRealPath().equals(evidence))
+      throw new IOException("Physical source evidence directory owned by the managed render attempt required");
+    return evidence;
+  }
+  static com.fasterxml.jackson.databind.JsonNode restoreCheckpointEvidence(Path output,
+      com.fasterxml.jackson.databind.JsonNode policy,Path sealedJournal,Path sealedSummary) throws Exception {
+    var mapper=new ObjectMapper();
+    var audit=org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.read(sealedSummary);
+    if (!"complete-source-stage".equals(audit.path("status").asText()) ||
+        !audit.path("processingFailures").isIntegralNumber() || audit.path("processingFailures").longValue()!=0 ||
+        !audit.path("unclassifiedPartialCount").isIntegralNumber() || audit.path("unclassifiedPartialCount").longValue()!=0 ||
+        !audit.path("unexpectedSdkLosses").isObject() || !audit.path("unexpectedSdkLosses").isEmpty())
+      throw new IOException("Cannot restore an unqualified checkpoint source audit");
+    for (var field : policy.properties()) {
+      if (!org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.same(field.getValue(),audit.path(field.getKey())))
+        throw new IOException("Checkpoint source audit summary differs for "+field.getKey());
+    }
+    long expectedBytes=policy.path("journalBytes").asLong(-1);
+    String expectedSha=policy.path("journalSha256").asText();
+    if (expectedBytes<0 || expectedBytes>1024L*1024*1024 || Files.size(sealedJournal)!=expectedBytes ||
+        !expectedSha.matches("[0-9a-f]{64}") || !expectedSha.equals(RenderCheckpoint.hash(sealedJournal)))
+      throw new IOException("Cannot restore an inconsistent checkpoint source journal");
+    String attempt=System.getProperty(MANAGED_ATTEMPT_PROPERTY);
+    Path journal,summary;
+    if (attempt==null) {
+      journal=Path.of(output+"."+JOURNAL_FILE).toAbsolutePath().normalize();
+      summary=Path.of(output+"."+SUMMARY_FILE).toAbsolutePath().normalize();
+      // An ordinary retry can keep its own original, still verified audit.
+      Path originalJournal=Path.of(policy.path("journal").asText()).toAbsolutePath().normalize();
+      Path originalSummary=Path.of(policy.path("summary").asText()).toAbsolutePath().normalize();
+      if (journal.equals(originalJournal) && summary.equals(originalSummary) &&
+          Files.isRegularFile(journal,LinkOption.NOFOLLOW_LINKS) && Files.isRegularFile(summary,LinkOption.NOFOLLOW_LINKS) &&
+          expectedSha.equals(RenderCheckpoint.hash(journal)) &&
+          RenderCheckpoint.hash(summary).equals(RenderCheckpoint.hash(sealedSummary))) return policy;
+    } else {
+      Path evidence=managedEvidence(output,Path.of(attempt));
+      journal=evidence.resolve(JOURNAL_FILE);
+      summary=evidence.resolve(SUMMARY_FILE);
+    }
+    if (Files.exists(summary,LinkOption.NOFOLLOW_LINKS)) throw new IOException("Fresh source-outcome summary required");
+    var relocatedPolicy=((com.fasterxml.jackson.databind.node.ObjectNode)policy).deepCopy()
+      .put("journal",journal.toString()).put("summary",summary.toString());
+    var relocatedAudit=((com.fasterxml.jackson.databind.node.ObjectNode)audit).deepCopy()
+      .put("journal",journal.toString()).put("summary",summary.toString());
+    Files.copy(sealedJournal,journal);
+    if (!expectedSha.equals(RenderCheckpoint.hash(journal))) throw new IOException("Copied checkpoint source journal differs");
+    Files.writeString(summary,mapper.writerWithDefaultPrettyPrinter().writeValueAsString(relocatedAudit),StandardOpenOption.CREATE_NEW);
+    return relocatedPolicy;
+  }
+
   public static void recordPartial(long id,int unclosed,int retained) {
     var selected=active;if(selected!=null)selected.partial(id,unclosed,retained);
   }

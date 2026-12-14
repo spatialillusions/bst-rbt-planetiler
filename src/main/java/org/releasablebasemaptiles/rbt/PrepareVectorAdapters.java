@@ -26,7 +26,7 @@ public final class PrepareVectorAdapters {
 
   public static ObjectNode prepare(JsonNode request) throws Exception {
     Path context = Path.of(text(request, "context")).toRealPath();
-    Path configuration = Path.of(text(request, "gdalConfiguration")).toRealPath();
+    Path configuration = GdalVectorIo.requestConfiguration(request).toRealPath();
     List<String> sources = new ArrayList<>();
     if (request.path("sources").isArray()) for (JsonNode source : request.path("sources")) sources.add(source.asText());
     else sources.addAll(List.of("natural_earth_10m", "ne_physical_centerlines"));

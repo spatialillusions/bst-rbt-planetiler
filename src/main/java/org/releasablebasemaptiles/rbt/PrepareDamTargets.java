@@ -45,17 +45,20 @@ public final class PrepareDamTargets {
         }
       }
       Path parentReceipt = Path.of(source + ".source.json");
-      ObjectNode parent;
+      String parentDigest;
       if (Files.exists(parentReceipt)) {
-        parent = (ObjectNode) read(parentReceipt);
+        ObjectNode parent = (ObjectNode) read(parentReceipt);
         if (parent.path("status").asText().equals("verified-planet-source")) {
           require(parent.path("validation").path("full_parse").asBoolean() && parent.path("size").asLong() == Files.size(source)
             && Path.of(parent.path("path").asText()).toRealPath().equals(source)
             && SourceAcquisitionSupport.matchesIdentity(source, parent.path("source_stamp")), "Parent planet provenance differs");
           parent.put("bytes", parent.path("size").asLong()); parent.set("fileIdentity", parent.path("source_stamp"));
         } else require(parent.path("status").asText().equals("complete"), "Parent source lacks complete provenance");
-      } else parent = object().put("bytes", Files.size(source)).put("sha256", sha(source));
-      String parentDigest = SourceAcquisitionSupport.verifiedDigest(source, parent);
+        parentDigest = SourceAcquisitionSupport.verifiedDigest(source, parent);
+      } else {
+        parentDigest = sha(source);
+      }
+      guard.recheck();
       ObjectNode signature = object().put("parentSourceSha256", parentDigest).put("parentBytes", Files.size(source))
         .put("filterSha256", sha(filterPath)).put("areaRulesSha256", sha(areaPath)).put("riverRulesSha256", sha(riverPath))
         .put("osmiumSha256", sha(osmium)).put("implementationSha256", SourceAcquisitionSupport.codeIdentity(PrepareDamTargets.class, DamReferenceCheck.class));

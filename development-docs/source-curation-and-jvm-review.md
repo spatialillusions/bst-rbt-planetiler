@@ -1,12 +1,12 @@
 # Source curation and JVM migration review
 
-The ABT 2.2.0 integration passed the matched Stockholm and Washington qualification before this cleanup began. Its accepted inputs, outputs, software snapshot and visual review are retained under `D:/geodata/Planetiler/history/abt220-comparison-20261114-v1`.
+The ABT 2.2.0 integration passed the matched Stockholm and Washington qualification before this cleanup began. Its accepted inputs, outputs, software snapshot and visual review are retained under `<history-root>/abt220-comparison-20261114-v1`.
 
 ## Reviewed source retention
 
 The current implementation uses `RbtMain`, the 63-layer contract, installed GIS workers, producer-owned source preparation, regional recipes, bounded archive validation and matched upstream-reference tools. The WSL import, SQL, export, workspace and supervision scripts remain maintained. Their original upstream configuration and tool locks remain available for future release verification.
 
-The reviewed retirement moved 53 additional orphaned or superseded scripts into `D:/geodata/Planetiler/history/planetiler-repository-curation-20261115-v1/retired-source`. The admission manifest records their internal, test and mapbundle-pipeline callers. Each move preserved the file identity and SHA-256. Three historical complete-input oracle PBFs above the repository fixture ceiling and their case configurations were also moved into the curation history. The compact Java regression geometries remain self-contained. Historical full-input reproduction requires staging those external pinned inputs. Earlier experimental water routes, completed run controllers and historical sea-ice wrappers were already archived under `D:/geodata/Planetiler/history/abt220-source-integration-20261114`.
+The reviewed retirement moved 53 additional orphaned or superseded scripts into `<history-root>/planetiler-repository-curation-20261115-v1/retired-source`. The admission manifest records their internal, test and mapbundle-pipeline callers. Each move preserved the file identity and SHA-256. Three historical complete-input oracle PBFs above the repository fixture ceiling and their case configurations were also moved into the curation history. The compact Java regression geometries remain self-contained. Historical full-input reproduction requires staging those external pinned inputs. Earlier experimental water routes, completed run controllers and historical sea-ice wrappers were already archived under `<history-root>/abt220-source-integration-20261114`.
 
 Supported inspection, rendering, source acquisition and focused oracle entrypoints remain available. Versioned archive merge helpers, native geometry regression fixtures and sea-ice style compatibility helpers have actual callers or tests. The Wagyu DLL and its configuration remain required by the qualified geometry worker. Producer distributions and the accepted 59-layer baseline remain under `dist`.
 

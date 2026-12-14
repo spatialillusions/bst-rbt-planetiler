@@ -13,24 +13,36 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Polygon;
+import org.releasablebasemaptiles.rbt.layers.BuildingRules;
+import org.slf4j.LoggerFactory;
 
 /** Small pinned PROJ C binding, used only for optional raw-building source areas. */
 public final class NativeGeodesicArea implements AutoCloseable {
+  private static final int MAXIMUM_VERTICES = 2_000_000;
+  private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(NativeGeodesicArea.class);
+  private final AtomicLong oversizedFallbacks = new AtomicLong();
   private final Arena libraryArena=Arena.ofShared();
   private final MemorySegment geodesic;
   private final MethodHandle polygonArea;
   private final Path config=Path.of(System.getProperty("rbt.geodesic_config",System.getenv().getOrDefault("RBT_GEODESIC_CONFIG","dist/native/native-geodesic-windows.json")));
   private final Path library,header;
-  private final String configSha,librarySha,headerSha;
+  private final String platform,configSha,librarySha,headerSha;
   public NativeGeodesicArea() throws Exception {
     try {
-      if(!System.getProperty("os.name").startsWith("Windows") || !java.util.Set.of("amd64","x86_64").contains(System.getProperty("os.arch")))throw new IllegalArgumentException("Native building area currently requires the pinned Windows x86_64 PROJ environment");
+      String system = System.getProperty("os.name");
+      if(!java.util.Set.of("amd64","x86_64").contains(System.getProperty("os.arch"))) throw new IllegalArgumentException("Native geodesic area requires a qualified x86-64 PROJ environment");
+      if(system.startsWith("Windows")) platform = "windows-x86_64";
+      else if(system.equals("Linux")) platform = "linux-x86_64";
+      else throw new IllegalArgumentException("Native geodesic area has no qualified PROJ environment for " + system);
       var pin=new ObjectMapper().readTree(config.toFile());
-      if(!pin.path("platform").asText().equals("windows-x86_64")||pin.path("geodGeodesicBytes").asInt()!=408)throw new IllegalArgumentException("Unsupported geodesic ABI pin");
-      library=Path.of(pin.path("library").asText()).toAbsolutePath();header=Path.of(pin.path("header").asText()).toAbsolutePath();
+      if(!pin.path("platform").asText().equals(platform)||pin.path("geodGeodesicBytes").asInt()!=408)throw new IllegalArgumentException("Unsupported geodesic ABI pin");
+      library=Path.of(pin.path("library").asText()).toAbsolutePath();
+      Path configuredHeader = Path.of(pin.path("header").asText());
+      header = platform.equals("linux-x86_64") ? config.toAbsolutePath().resolveSibling(configuredHeader).normalize() : configuredHeader.toAbsolutePath();
       configSha=sha(config);librarySha=pin.path("librarySha256").asText();headerSha=pin.path("headerSha256").asText();
       verifyUnchanged();
       var symbols=SymbolLookup.libraryLookup(library,libraryArena);var linker=Linker.nativeLinker();
@@ -51,9 +63,19 @@ public final class NativeGeodesicArea implements AutoCloseable {
   public void verifyUnchanged() throws Exception {
     if(!sha(config).equals(configSha)||!sha(library).equals(librarySha)||!sha(header).equals(headerSha))throw new IllegalArgumentException("Pinned native geodesic code/header changed");
   }
-  public Map<String,Object> provenance(){return Map.of("mode","proj","platform","windows-x86_64","library",library.toString(),"librarySha256",librarySha,"headerSha256",headerSha,"pinSha256",configSha,"maximumGeometryVertices",2_000_000);}
+  public Map<String,Object> provenance(){return Map.of("mode","proj","platform",platform,"library",library.toString(),"librarySha256",librarySha,"headerSha256",headerSha,"pinSha256",configSha,"maximumGeometryVertices",MAXIMUM_VERTICES,"oversizedJavaFallbacks",oversizedFallbacks.get());}
   public double area(Geometry geometry) {
-    if(geometry.getNumPoints()>2_000_000)throw new IllegalArgumentException("Native building area exceeds two-million-vertex budget");
+    int vertices = geometry.getNumPoints();
+    if (vertices > MAXIMUM_VERTICES) {
+      long count = oversizedFallbacks.incrementAndGet();
+      if (count <= 20 || Long.bitCount(count) == 1) {
+        LOGGER.warn("Building footprint has {} vertices above the {}-vertex PROJ limit. Using Java geodesic area (warning {}).",
+          vertices, MAXIMUM_VERTICES, count);
+      }
+      double result = BuildingRules.groundArea(geometry);
+      if (!Double.isFinite(result)) throw new IllegalArgumentException("Java building area is nonfinite");
+      return result;
+    }
     try(var arena=Arena.ofConfined()) {
       double result=area(geometry,arena);
       if(!Double.isFinite(result))throw new IllegalArgumentException("Native building area is nonfinite");

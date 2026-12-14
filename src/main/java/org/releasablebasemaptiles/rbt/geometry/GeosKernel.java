@@ -23,23 +23,46 @@ final class GeosKernel {
   GeosKernel() throws Exception { this(false); }
 
   GeosKernel(boolean preparation) throws Exception {
-    Path config = Path.of(preparation ? System.getProperty("rbt.preparation_geos_config", "dist/native/abt-geos.json") : System.getProperty("rbt.geodesic_config",
-      System.getenv().getOrDefault("RBT_GEODESIC_CONFIG", "dist/native/native-geodesic-windows.json")));
-    String configured = preparation ? null : System.getProperty("rbt.geos_library", System.getenv("RBT_GEOS_LIBRARY"));
-    var json = new ObjectMapper();
-    var configuration = json.readTree(config.toFile());
-    Path library = preparation ? Path.of(configuration.path("library").asText()) : configured == null ? Path.of(configuration.path("library").asText()).getParent().resolve("geos_c.dll") : Path.of(configured);
-    library = library.toRealPath();
-    Path core = (preparation ? Path.of(configuration.path("coreLibrary").asText()) : library.resolveSibling("geos.dll")).toRealPath();
-    if (preparation && (!NativePolygonRepair.sha(library).equals(configuration.path("librarySha256").asText()) ||
-        !NativePolygonRepair.sha(core).equals(configuration.path("coreLibrarySha256").asText()))) throw new IOException("Preparation GEOS libraries differ from configured identity");
+    boolean linuxWorker = !preparation && JavaWorkerRuntime.isLinux();
+    Path config;
+    if (linuxWorker) {
+      String binding = System.getProperty("rbt.geometry_geos_config");
+      if (binding == null || binding.isBlank()) throw new IOException("Set rbt.geometry_geos_config to a pinned Linux GEOS worker lock");
+      config = Path.of(binding).toRealPath();
+    } else config = Path.of(preparation ? System.getProperty("rbt.preparation_geos_config", "dist/native/abt-geos.json") :
+      System.getProperty("rbt.geodesic_config", System.getenv().getOrDefault("RBT_GEODESIC_CONFIG", "dist/native/native-geodesic-windows.json")));
+    var configuration = new ObjectMapper().readTree(config.toFile());
+    Path library;
+    Path core;
+    if (linuxWorker) {
+      var cpu = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+      if (!Set.of("amd64", "x86_64").contains(cpu) ||
+          !"bst.rbt.native-geos/v1".equals(configuration.path("schema").asText()) ||
+          !"linux-x86_64".equals(configuration.path("platform").asText()) ||
+          !configuration.path("version").asText().matches("[0-9]+\\.[0-9]+\\.[0-9]+") ||
+          configuration.path("library").asText().isBlank() || configuration.path("coreLibrary").asText().isBlank()) {
+        throw new IOException("A versioned Linux x64 GEOS worker lock is required");
+      }
+      library = config.getParent().resolve(configuration.path("library").asText()).toRealPath();
+      core = config.getParent().resolve(configuration.path("coreLibrary").asText()).toRealPath();
+    } else {
+      String configured = preparation ? null : System.getProperty("rbt.geos_library", System.getenv("RBT_GEOS_LIBRARY"));
+      library = (preparation ? Path.of(configuration.path("library").asText()) : configured == null ?
+        Path.of(configuration.path("library").asText()).getParent().resolve("geos_c.dll") : Path.of(configured)).toRealPath();
+      core = (preparation ? Path.of(configuration.path("coreLibrary").asText()) : library.resolveSibling("geos.dll")).toRealPath();
+    }
+    String librarySha = NativePolygonRepair.sha(library);
+    String coreSha = NativePolygonRepair.sha(core);
+    if ((preparation || linuxWorker) && (!librarySha.equals(configuration.path("librarySha256").asText()) ||
+        !coreSha.equals(configuration.path("coreLibrarySha256").asText()))) throw new IOException("GEOS libraries differ from configured identity");
     System.load(core.toString());
     symbols = SymbolLookup.libraryLookup(library, Arena.global());
     String version = pointer("GEOSversion", new MemoryLayout[0]).reinterpret(1024).getString(0);
-    String expected = preparation ? configuration.path("version").asText() : System.getProperty("rbt.geos_version", System.getenv().getOrDefault("RBT_GEOS_VERSION", "3.15.0"));
+    String expected = preparation || linuxWorker ? configuration.path("version").asText() :
+      System.getProperty("rbt.geos_version", System.getenv().getOrDefault("RBT_GEOS_VERSION", "3.15.0"));
     if (!version.startsWith(expected + "-")) throw new IOException("GEOS version differs from configured kernel: " + version);
-    identity = Map.of("geosVersion", version, "geosLibrarySha256", NativePolygonRepair.sha(library),
-      "geosCoreLibrarySha256", NativePolygonRepair.sha(core), "environmentLockSha256", NativePolygonRepair.sha(config));
+    identity = Map.of("geosVersion", version, "geosLibrarySha256", librarySha,
+      "geosCoreLibrarySha256", coreSha, "environmentLockSha256", NativePolygonRepair.sha(config));
   }
 
   private MethodHandle function(String name, MemoryLayout result, MemoryLayout... arguments) {
@@ -158,13 +181,19 @@ final class GeosKernel {
     } finally { if (floating != geometry) destroy(ctx, floating); }
   }
 
+  static final class OutputBytesExceeded extends IOException {
+    final long bytes;
+    OutputBytesExceeded(long bytes) { super("Native geometry output exceeds byte limit"); this.bytes=bytes; }
+  }
+
   byte[] write(MemorySegment ctx, MemorySegment geometry, int maximum) throws Exception {
     try (var arena = Arena.ofConfined()) {
       var length = arena.allocate(JAVA_LONG);
       var buffer = pointer("GEOSGeomToWKB_buf_r", new MemoryLayout[]{ADDRESS, ADDRESS, ADDRESS}, ctx, geometry, length);
       try {
         long size = length.get(JAVA_LONG, 0);
-        if (size < 1 || size > maximum) throw new IOException("Native geometry output exceeds byte limit");
+        if (size < 1) throw new IOException("Native geometry output has invalid byte length");
+        if (size > maximum) throw new OutputBytesExceeded(size);
         return buffer.reinterpret(size).toArray(JAVA_BYTE);
       } finally { invoke("GEOSFree_r", null, new MemoryLayout[]{ADDRESS, ADDRESS}, ctx, buffer); }
     }

@@ -150,7 +150,8 @@ class DirectPmtilesIndependentTest {
       tiles.add(new Tile(13, x, 511 + 2 * (i / 4096), i % 3 == 0 ? gzA : i % 3 == 1 ? a : b));
     }
     tiles.addAll(List.of(new Tile(0, 0, 0, new byte[0]), new Tile(1, 0, 1, a),
-      new Tile(1, 0, 0, a), new Tile(1, 1, 1, gzEmpty), new Tile(8, 255, 128, b)));
+      new Tile(1, 0, 0, a), new Tile(1, 1, 1, gzEmpty), new Tile(8, 255, 128, b),
+      new Tile(3, 7, 7, gzA), new Tile(4, 0, 15, gzA))); // IDs 84 and 85 share one payload
     Path source = root.resolve("reference.mbtiles");
     writeMbtiles(source, tiles, metadata);
     byte[] original = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(source));

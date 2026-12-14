@@ -144,6 +144,28 @@ public final class RegionalRbtControl {
     Path generated = path(recipe, "physical_generated_root"), published = path(request, "publication_root"), alias = context.resolve("test-output");
     require(published.equals(context.getParent().resolve("rbt")), "Publication must be declared run_dir/rbt sibling");
     RegionalNamespace.physical(generated); RegionalNamespace.physical(published);
+    if (Files.exists(generated, LinkOption.NOFOLLOW_LINKS) || Files.exists(published, LinkOption.NOFOLLOW_LINKS)) {
+      Path namespace = generated.resolve("namespace-binding.json"), ownership = published.resolve("ownership.json");
+      require(Files.isRegularFile(namespace) && Files.isRegularFile(ownership) && Files.isDirectory(alias),
+          "Incomplete or foreign generated/publication namespace");
+      ObjectNode previous = (ObjectNode) metadata(namespace);
+      require(same(previous, metadata(ownership)) && alias.toRealPath().equals(generated.toRealPath())
+          && previous.path("alias_file_id").bigIntegerValue().equals(RegionalNamespace.linkId(alias))
+          && previous.path("context").asText().equals(context.toString())
+          && previous.path("physical_generated_root").asText().equals(generated.toString())
+          && previous.path("publication_root").asText().equals(published.toString())
+          && previous.path("run_id").asText().equals(text(config,"run_id"))
+          && same(previous.path("configuration"),hashed(configuration)) &&
+          same(previous.path("merge_options"),mergeOptions) && previous.path("archive_format").asText().equals(format),
+          "Existing generated namespace is bound to another request");
+      if (!Files.isRegularFile(generated.resolve("rbt/source-bindings.json"))) {
+        try (var generatedEntries = Files.list(generated); var publishedEntries = Files.list(published)) {
+          require(generatedEntries.allMatch(namespace::equals) && publishedEntries.allMatch(ownership::equals),
+              "Existing generated or publication namespace contains unowned files");
+        }
+      }
+      return previous.put("status","fresh-physical-generated-namespace-bound");
+    }
     require(!Files.exists(generated, LinkOption.NOFOLLOW_LINKS) && !Files.exists(published, LinkOption.NOFOLLOW_LINKS), "Fresh physical/publication roots required");
     if (Files.exists(alias, LinkOption.NOFOLLOW_LINKS)) {
       RegionalNamespace.physical(alias); require(Files.isDirectory(alias), "Existing generated alias is not an empty physical directory");
@@ -186,17 +208,40 @@ public final class RegionalRbtControl {
   }
 
   private static ObjectNode bind(JsonNode request) throws Exception {
-    Path context = cwd(request), root = ownedRoot(request, true), configuration = path(request, "configuration"); JsonNode config = metadata(configuration), recipe = recipe(request, config, context);
+    boolean retry = Files.isRegularFile(path(request,"root").resolve("source-bindings.json"),LinkOption.NOFOLLOW_LINKS);
+    Path context = cwd(request), root = ownedRoot(request, !retry), configuration = path(request, "configuration"); JsonNode config = metadata(configuration), recipe = recipe(request, config, context);
     boolean planet = scope(config).equals("planet"); String mode = mode(request), sourceKey = planet ? "planet_pbf" : "regional_pbf", shaKey = planet ? "planet_sha256" : "regional_sha256";
     require(!request.has(planet ? "regional_pbf" : "planet_pbf") && !request.has(planet ? "regional_sha256" : "planet_sha256"), "Explicit scope-specific source arguments required");
     Path source = path(request, sourceKey), node = path(request, "node_root"); String sourceSha = text(request, shaKey), parentSha = text(request, "parent_sha256");
     require(sourceSha.matches("[a-f0-9]{64}") && parentSha.matches("[a-f0-9]{64}") && (!planet || sourceSha.equals(parentSha)), "Frozen source/full-parent SHA required");
-    require(node.equals(path(recipe, "node_root")) && !Files.exists(node, LinkOption.NOFOLLOW_LINKS) && node.getParent() != null && !node.startsWith(root) && !root.startsWith(node), "Fresh disjoint recipe node root required"); RegionalNamespace.physical(node);
+    require(node.equals(path(recipe, "node_root")) && (retry || !Files.exists(node, LinkOption.NOFOLLOW_LINKS)) && node.getParent() != null && !node.startsWith(root) && !root.startsWith(node), "Fresh disjoint recipe node root required"); RegionalNamespace.physical(node);
     for (String key : List.of("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH")) require(System.getenv(key) == null || System.getenv(key).isEmpty(), "Remove inherited JVM injection before admission");
     require(Files.size(source) > 0 && Files.size(source) <= (planet ? 128L : 16L) * 1024 * MIB, "OSM input exceeds explicit scope ceiling");
     Path overture = path(request, "overture_manifest"); JsonNode raw = metadata(overture);
     require(raw.path("status").asText().equals("complete") && raw.path("id").asText().equals("overture-raw-inputs") && raw.path("formatVersion").asInt() == 1 && raw.path("files").isArray() && !raw.path("files").isEmpty(), "Complete raw Overture input manifest required");
     JsonNode bounds = requestedBounds(request, planet);
+    if (retry) {
+      JsonNode prior = state(root);
+      require(scope(prior).equals(scope(config)) && mode(prior).equals(mode)
+          && prior.path("full_parent_sha256").asText().equals(parentSha) && same(prior.path("bounds"),bounds)
+          && prior.path("node_root").asText().equals(node.toString()) &&
+          path(prior.path("source"),"path").equals(source) && prior.path("source").path("sha256").asText().equals(sourceSha)
+          && Files.isSameFile(overture,path(prior.path("overture_manifest"),"path")),
+          "Existing source binding differs from the requested sources or scope");
+      require(Files.isDirectory(node) && Files.isRegularFile(root.resolve("prepared-input-inventory.json")), "Incomplete prior source binding");
+      verifyPin(prior.path("source"),mode); verifyPin(prior.path("overture_manifest"),mode);
+      verifyPin(prior.path("namespace_binding"),mode);
+      require(same(describePrepared(context,config),metadata(root.resolve("prepared-input-inventory.json"))),
+          "Existing prepared source inventory changed");
+      for(Path prerequisite:List.of(configuration,recipePath(request,config))){
+        JsonNode matched=null;
+        for(JsonNode dependency:prior.path("dependencies"))
+          if(path(dependency,"path").equals(prerequisite))matched=dependency;
+        require(matched!=null,"Configuration or recipe differs from the existing binding");
+        verifyPin(matched,mode);
+      }
+      return object().put("status", (planet ? "planet" : "regional") + "-inputs-bound-no-producer-launched").put("root", root.toString());
+    }
     var buildings = RawBuildingInputs.load(overture, new org.locationtech.jts.geom.Envelope(
         bounds.get(0).asDouble(), bounds.get(2).asDouble(), bounds.get(1).asDouble(), bounds.get(3).asDouble()), context);
     System.out.println("READY building inputs files=" + buildings.paths().size() + " release=" + raw.path("overtureRelease").asText());
@@ -401,6 +446,7 @@ public final class RegionalRbtControl {
     String mode = mode(state); JsonNode report = qa(work.resolve("archive.validation.json"), archive, state.path("family_layers").path(name), mode);
     ObjectNode result = object().put("status", "family-source-and-" + (mode.equals("deep") ? "full-archive" : "routine-archive") + "-checks-pass").put("family", name).put("verification_mode", mode).put("native_and_process_closure", "Required separately from actual enclosing controller; receipt text alone is insufficient");
     result.set("verification_coverage", report.path("coverage").isMissingNode() ? object().put("fullTileDecode", true) : report.path("coverage")); result.set("archive", archivePin(archive, state)); result.set("build", hashed(Path.of(archive + ".build.json"))); result.set("qa", hashed(work.resolve("archive.validation.json"))); result.set("layers", state.path("family_layers").path(name)); result.set("tiles", report.path("tiles")); result.set("profile", selected); if (geometry != null) result.set("source_geometry", geometry);
+    if(name.equals("core")&&build.has("bathymetry"))result.set("bathymetry",build.path("bathymetry"));
     publish(work.resolve("result.json"), result); return result;
   }
 
@@ -415,21 +461,34 @@ public final class RegionalRbtControl {
         long calls = 0;
         for (JsonNode session : node.path("closedSessions")) {
           calls = Math.addExact(calls, RegionalSourceGeometry.integer(session.path("completedCalls"), 0, Long.MAX_VALUE));
-          if (node.has("processMemoryLimitBytesEach")) require(session.path("worker").path("processMemoryLimitBytes").asLong(-1) == node.path("processMemoryLimitBytesEach").asLong(-2), "Native pool memory admission differs");
+          if (node.has("processMemoryLimitBytesEach")) require(nativeMemoryCeiling(session.path("worker")).asLong(-1) == node.path("processMemoryLimitBytesEach").asLong(-2), "Native pool memory admission differs");
+          if (node.has("sharedCgroupMemoryCeilingBytes")) require(nativeMemoryCeiling(session.path("worker")).asLong(-1) == node.path("sharedCgroupMemoryCeilingBytes").asLong(-2), "Native pool shared memory admission differs");
         }
         require(calls == node.path("completedCalls").asLong(-1), "Native pool/session calls differ");
       }
       if (node.has("processAlive")) require(node.path("processAlive").isBoolean() && !node.path("processAlive").asBoolean(), "Native session remained live at family completion");
       if (node.path("workerBackend").asText().equals("java-ffm/v1")) {
-        long ceiling = RegionalSourceGeometry.integer(node.path("processMemoryLimitBytes"), 1, Long.MAX_VALUE);
+        long ceiling = RegionalSourceGeometry.integer(nativeMemoryCeiling(node), 1, Long.MAX_VALUE);
         JsonNode kernel = node.path("kernel");
-        boolean aggregate = node.path("operation").asText().equals("water");
-        String limit = aggregate ? "aggregateCommitLimitBytes" : "processCommitLimitBytes";
-        long flags = aggregate ? 0x2200 : 0x100;
-        require(node.path("status").asText().equals("complete") && kernel.path(limit).asLong(-1) == ceiling &&
-          (kernel.path("limitFlags").asLong() & flags) == flags, "Native kernel memory limit differs");
-        RegionalSourceGeometry.integer(kernel.path(aggregate ? "peakJobMemoryUsedBytes" : "peakProcessMemoryUsedBytes"), 0, ceiling);
-        if (node.has("peakCommittedMemoryBytes")) RegionalSourceGeometry.integer(node.path("peakCommittedMemoryBytes"), 0, ceiling);
+        require(node.path("status").asText().equals("complete"), "Completed native worker receipt required");
+        if (node.path("memoryScope").asText().equals("shared-linux-cgroup-v2")) {
+          require(!node.has("processMemoryLimitBytes") || !node.has("sharedCgroupMemoryCeilingBytes"), "Duplicate Linux worker memory ceiling");
+          RegionalSourceGeometry.integer(kernel.path("cgroupMemoryMaxBytes"), 1, ceiling);
+          RegionalSourceGeometry.integer(kernel.path("cgroupMemorySwapMaxBytes"), 0, 0);
+          // Linux can briefly exceed memory.max while reclaim is in progress.
+          long peak = RegionalSourceGeometry.integer(kernel.path("cgroupPeakMemoryBytes"), 1, Long.MAX_VALUE);
+          require(!node.has("peakCommittedMemoryBytes") && (!node.has("peakCgroupMemoryBytes") ||
+            RegionalSourceGeometry.integer(node.path("peakCgroupMemoryBytes"), 1, Long.MAX_VALUE) == peak),
+            "Native Linux cgroup memory evidence differs");
+        } else {
+          boolean aggregate = node.path("operation").asText().equals("water");
+          String limit = aggregate ? "aggregateCommitLimitBytes" : "processCommitLimitBytes";
+          long flags = aggregate ? 0x2200 : 0x100;
+          require(!node.has("memoryScope") && !node.has("sharedCgroupMemoryCeilingBytes") && kernel.path(limit).asLong(-1) == ceiling &&
+            (kernel.path("limitFlags").asLong() & flags) == flags, "Native kernel memory limit differs");
+          RegionalSourceGeometry.integer(kernel.path(aggregate ? "peakJobMemoryUsedBytes" : "peakProcessMemoryUsedBytes"), 0, ceiling);
+          if (node.has("peakCommittedMemoryBytes")) RegionalSourceGeometry.integer(node.path("peakCommittedMemoryBytes"), 0, ceiling);
+        }
       }
       if (node.path("directory").isTextual()) {
         Path directory = path(node, "directory").toRealPath(), workerFile = directory.resolve("worker.json");
@@ -441,7 +500,8 @@ public final class RegionalRbtControl {
           long calls = RegionalSourceGeometry.integer(worker.path("calls"), 0, Long.MAX_VALUE);
           if (node.has("completedCalls")) require(calls == node.path("completedCalls").asLong(-1), "Native session call conservation differs");
           if (node.has("calls")) require(calls == node.path("calls").asLong(-1), "Native water call conservation differs");
-          if (node.has("processMemoryLimitBytes")) require(node.path("processMemoryLimitBytes").asLong(-1) == worker.path("processMemoryLimitBytes").asLong(-2), "Native worker memory admission differs");
+          if (node.has("processMemoryLimitBytes") || node.has("sharedCgroupMemoryCeilingBytes"))
+            require(RegionalSourceGeometry.integer(nativeMemoryCeiling(node), 1, Long.MAX_VALUE) == nativeMemoryCeiling(worker).asLong(-2), "Native worker memory admission differs");
           if (node.has("helperSha256")) require(node.path("helperSha256").equals(worker.path("workerCodeSha256")), "Native session worker code differs");
           if (Files.exists(directory.resolve("session.json"))) {
             JsonNode session = metadata(directory.resolve("session.json")); require(session.path("status").asText().equals("complete") && session.path("pid").asLong(-1) == worker.path("pid").asLong(-2) && session.path("completedCalls").asLong(-1) == calls, "Native terminal session differs");
@@ -459,21 +519,64 @@ public final class RegionalRbtControl {
     if (node.isContainerNode()) for (JsonNode value : node) verifyNativeWorkers(value, root, visited, profileSha);
   }
 
+  private static JsonNode nativeMemoryCeiling(JsonNode receipt) {
+    return receipt.has("sharedCgroupMemoryCeilingBytes") ?
+      receipt.path("sharedCgroupMemoryCeilingBytes") : receipt.path("processMemoryLimitBytes");
+  }
+
   private static ArrayNode allLayers(JsonNode state) { ArrayNode result = JSON.createArrayNode(); for (String family : FAMILIES) result.addAll((ArrayNode) state.path("family_layers").path(family)); return result; }
 
   private static ObjectNode mergePlan(JsonNode request) throws Exception {
     Path root = ownedRoot(request, false); JsonNode state = state(root); String mode = mode(state); ArrayNode sources = JSON.createArrayNode();
+    ObjectNode metadata = object();
+    ObjectNode metadataJson = object();
+    // Planetiler reports observed layers in ID order and can omit layers with no emitted features.
+    Map<String, JsonNode> vectorLayers = new java.util.TreeMap<>();
     for (String name : FAMILIES) {
       JsonNode result = metadata(root.resolve(name).resolve("result.json")); Path archive = root.resolve(name).resolve("output.mbtiles");
       require(result.path("status").asText().startsWith("family-source-and-") && result.path("family").asText().equals(name) && result.path("verification_mode").asText("deep").equals(mode) && same(result.path("archive"), archivePin(archive, state)), "Family archive changed after audit");
-      ObjectNode source = sources.addObject().put("archive", archive.toString()); source.set("layers", state.path("family_layers").path(name)); if (mode.equals("deep")) source.set("expectedTiles", result.path("tiles"));
+      JsonNode ownedLayers = state.path("family_layers").path(name);
+      ObjectNode source = sources.addObject().put("archive", archive.toString()); source.set("layers", ownedLayers); if (mode.equals("deep")) source.set("expectedTiles", result.path("tiles"));
+      ObjectNode familyMetadata = mergeSourceMetadata(archive, name);
+      JsonNode familyJson = JSON.readTree(text(familyMetadata, "json"));
+      JsonNode familyLayers = familyJson.path("vector_layers");
+      ValidateArchive.vectorLayerIds(familyLayers, strings(ownedLayers));
+      for (JsonNode layer : familyLayers) {
+        String id = layer.path("id").textValue();
+        require(layer.path("fields").isObject() && vectorLayers.putIfAbsent(id, layer) == null, "Invalid or duplicate family vector layer metadata: " + id);
+      }
+      if (name.equals("core")) {
+        metadata.setAll(familyMetadata);
+        metadataJson.setAll((ObjectNode) familyJson);
+      } else if (familyMetadata.has("rbt:overview_landcover_grid_mvt")) {
+        metadata.set("rbt:overview_landcover_grid_mvt", familyMetadata.path("rbt:overview_landcover_grid_mvt"));
+      }
     }
-    ObjectNode metadata = object();
-    try (var connection = DriverManager.getConnection("jdbc:sqlite:" + root.resolve("core/output.mbtiles").toUri() + "?mode=ro"); var statement = connection.createStatement(); var rows = statement.executeQuery("SELECT name,value FROM metadata")) { while (rows.next()) metadata.put(rows.getString(1), rows.getString(2)); }
+    metadataJson.putArray("vector_layers").addAll(vectorLayers.values());
+    metadata.put("json", JSON.writeValueAsString(metadataJson));
     List<String> boundStrings = new ArrayList<>(); for (JsonNode value : state.path("bounds")) boundStrings.add(value.asText());
     metadata.put("name", "Fresh " + scope(state) + " RBT candidate").put("bounds", String.join(",", boundStrings)).put("rbt:implemented_layers", String.join(",", new TreeSet<>(strings(allLayers(state))))).put("rbt:source_scope", text(state, "scope"));
     String format=MergeOwnedArchives.archiveFormat(state.path("archive_format"));
     ObjectNode plan = object().put("schema", "bst.rbt.owned-layer-merge/v1").put("ownedRoot", root.toString()).put("verificationMode", mode).put("output", root.resolve("output."+format).toString()).put("report", root.resolve("merge-report.json").toString()).put("maximumOutputBytes", state.path("limits").path("maximum_output_bytes").asLong()); plan.put("archiveFormat",format); if(format.equals("pmtiles"))plan.set("minimumFreeBytes",state.path("direct_pmtiles_minimum_free_bytes")); plan.set("sources", sources); plan.set("metadata", metadata); plan.set("mergeOptions",MergeOwnedArchives.productionOptions(state.path("merge_options"))); publish(root.resolve("merge-plan.json"), plan); return object().put("status", "merge-plan-prepared").put("sources", sources.size());
+  }
+
+  private static ObjectNode mergeSourceMetadata(Path archive, String family) throws Exception {
+    String filter = switch (family) {
+      case "core" -> "";
+      case "landcover" -> " WHERE name IN ('json','rbt:overview_landcover_grid_mvt')";
+      default -> " WHERE name='json'";
+    };
+    ObjectNode metadata = object();
+    try (var connection = DriverManager.getConnection("jdbc:sqlite:" + archive.toUri() + "?mode=ro");
+         var statement = connection.createStatement();
+         var rows = statement.executeQuery("SELECT substr(name,1,257),substr(value,1,131073) FROM metadata" + filter + " LIMIT 257")) {
+      while (rows.next()) {
+        String key = rows.getString(1), value = rows.getString(2);
+        require(metadata.size() < 256 && key != null && key.length() <= 256 && value != null && value.length() <= 131072 && !metadata.has(key), "Invalid or oversized family metadata: " + family);
+        metadata.put(key, value);
+      }
+    }
+    return metadata;
   }
 
   private static ObjectNode finish(JsonNode request) throws Exception {
@@ -490,6 +593,12 @@ public final class RegionalRbtControl {
     if (mode.equals("routine")) require(merged.path("sourceCount").asInt() == FAMILIES.size() && merged.path("completedSources").asInt() == FAMILIES.size(), "Every declared family stream must complete");
     ObjectNode result = object().put("status", "fresh-" + scope(state) + "-rbt-candidate-complete").put("verification_mode", mode).put("process_native_resource_lifecycle_accepted", false).put("release_accepted", false).put("pending", "Actual enclosing process/native/resource/CPU/closure evidence, compact proof and guarded terminal cleanup");
     result.put("archiveFormat",format);
+    JsonNode coreAudit=metadata(root.resolve("core/result.json"));
+    if(coreAudit.has("bathymetry")) {
+      Path coreBuild=root.resolve("core/output.mbtiles.build.json");require(same(coreAudit.path("build"),hashed(coreBuild)),"Core build provenance changed after audit");
+      require(same(coreAudit.path("bathymetry"),metadata(coreBuild).path("bathymetry")),"Core GEBCO provenance differs from actual build");
+      result.set("bathymetry",coreAudit.path("bathymetry"));
+    }
     result.set("verification_coverage", report.path("coverage").isMissingNode() ? object().put("fullTileDecode", true) : report.path("coverage")); result.set("source", state.path("source")); result.set("full_parent_sha256", state.path("full_parent_sha256")); result.set("family_layers", state.path("family_layers")); result.set("archive", archivePin(root.resolve("output."+format), state)); result.set("qa", hashed(root.resolve("archive.validation.json"))); result.set("conservation", hashed(root.resolve("merge-report.json"))); result.set("tiles", report.path("tiles")); result.set("feature_instances", report.path("features").isMissingNode() ? JSON.nullNode() : report.path("features")); publish(root.resolve("result.json"), result); return result;
   }
 
@@ -526,7 +635,9 @@ public final class RegionalRbtControl {
       copied = copied.deepCopy(); copied.put("path", output.toRealPath().toString()); guard.recheck(); require(same(expected, stamp(source)), "Source changed during publication");
       ObjectNode coverage = original.path("verification_coverage").isObject() ? ((ObjectNode) original.path("verification_coverage")).deepCopy() : object(); coverage.put("inlinePublicationSha256", true).put("publicationReadback", mode(state).equals("deep"));
       ObjectNode result = object().put("status", "published-fresh-" + scope(state) + "-rbt-candidate").put("verification_mode", mode(state)).put("process_native_resource_lifecycle_accepted", false).put("release_accepted", false).put("temporary_duplicate_retention", "Original physical generated archive retained until enclosing closure/payload/proof permits guarded duplicate retirement");
-      result.put("archiveFormat",format); result.set("archive", copied); result.set("verification_coverage", coverage); result.set("original_result", binding.path("original_result")); ObjectNode originalArchive = ((ObjectNode) original.path("archive")).deepCopy(); originalArchive.set("sha256", copied.path("sha256")); result.set("original_archive", originalArchive); result.set("family_layers", original.path("family_layers")); result.set("tiles", original.path("tiles")); publish(destination.resolve("result.json"), result); Files.delete(pending); return result;
+      result.put("archiveFormat",format); result.set("archive", copied); result.set("verification_coverage", coverage); result.set("original_result", binding.path("original_result")); ObjectNode originalArchive = ((ObjectNode) original.path("archive")).deepCopy(); originalArchive.set("sha256", copied.path("sha256")); result.set("original_archive", originalArchive); result.set("family_layers", original.path("family_layers")); result.set("tiles", original.path("tiles"));
+      if(original.has("bathymetry"))result.set("bathymetry",original.path("bathymetry"));
+      publish(destination.resolve("result.json"), result); Files.delete(pending); return result;
     }
   }
 }

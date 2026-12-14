@@ -1,46 +1,57 @@
-param([string[]]$Only)
+# Provision the exact Planetiler SDK for the installed Windows build toolchain.
+[CmdletBinding(DefaultParameterSetName = 'Default')]
+param(
+    [ValidateSet('planetiler')][string[]]$Only,
+    [Parameter(ParameterSetName = 'Local', Mandatory)][string]$PlanetilerSdkPath,
+    [Parameter(ParameterSetName = 'Mirror', Mandatory)][uri]$PlanetilerSdkUrl
+)
 $ErrorActionPreference = 'Stop'
-$repo = [IO.Path]::GetFullPath("$PSScriptRoot/..")
-$toolsRoot = "$repo/.tools"
-$downloads = "$toolsRoot/downloads"
-New-Item -ItemType Directory -Force $downloads | Out-Null
-$config = Get-Content -LiteralPath "$repo/config/toolchain-lock.json" -Raw | ConvertFrom-Json
-. "$PSScriptRoot/Resolve-SharedJava.ps1"
 . "$PSScriptRoot/Use-Toolchain.ps1"
-$config.tools = @($config.tools | Where-Object { $_.id -notin @('jdk', 'node', 'maven', 'micromamba') })
-Write-Output 'READY installed Java, Node and Maven'
-$jobs = @()
-foreach ($tool in $config.tools) {
-    if ($Only -and $tool.id -notin $Only) { continue }
-    $archive = "$downloads/$($tool.archive)"
-    if (-not (Test-Path -LiteralPath $archive)) {
-        $arguments = @('--fail', '--location', '--silent', '--show-error', '--retry', '3', '--connect-timeout', '30', '--output', "`"$archive.part`"", "`"$($tool.url)`"")
-        $process = Start-Process curl.exe -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardError "$downloads/$($tool.id).log"
-        $null = $process.Handle
-        $jobs += [pscustomobject]@{ tool = $tool; archive = $archive; process = $process }
-    }
+
+$lock = Get-Content -LiteralPath "$rbtRepoRoot/config/toolchain-lock.json" -Raw | ConvertFrom-Json
+$sdk = $lock.tools | Where-Object id -eq planetiler
+$destination = "$rbtRepoRoot/.tools/planetiler/$($sdk.archive)"
+$cached = "$rbtRepoRoot/.tools/downloads/$($sdk.archive)"
+
+function Test-PinnedSdk([string]$Path) {
+    $item = Get-Item -LiteralPath $Path -ErrorAction SilentlyContinue
+    return ($item -is [IO.FileInfo] -and $item.Length -eq $sdk.bytes -and
+        (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $sdk.sha256)
 }
-foreach ($job in $jobs) {
-    $job.process.WaitForExit()
-    if ($job.process.ExitCode -ne 0) { throw "Download failed: $($job.tool.id); inspect .tools/downloads/$($job.tool.id).log" }
-    Move-Item -LiteralPath "$($job.archive).part" -Destination $job.archive
-    $job.process.Dispose()
-}
-foreach ($tool in $config.tools) {
-    if ($Only -and $tool.id -notin $Only) { continue }
-    $archive = "$downloads/$($tool.archive)"
-    $algorithm = if ($tool.sha512) { 'SHA512' } else { 'SHA256' }
-    $expected = if ($tool.sha512) { $tool.sha512 } else { $tool.sha256 }
-    if ((Get-FileHash -LiteralPath $archive -Algorithm $algorithm).Hash.ToLowerInvariant() -ne $expected) {
-        throw "Checksum mismatch for $($tool.id); the pinned artifact must not be silently replaced"
+
+if (-not $PlanetilerSdkPath -and -not $PlanetilerSdkUrl) {
+    if (Test-PinnedSdk $destination) {
+        Write-Output "READY planetiler $($sdk.version) $($sdk.sha256)"
+        return
     }
-    $destination = "$toolsRoot/$($tool.id)"
-    New-Item -ItemType Directory -Force $destination | Out-Null
-    if (-not (Test-Path -LiteralPath "$destination/installed.json")) {
-        if ($tool.kind -eq 'zip') { Expand-Archive -LiteralPath $archive -DestinationPath $destination -Force }
-        elseif ($tool.kind -eq 'tar') { & tar.exe -xf $archive -C $destination; if ($LASTEXITCODE) { throw 'Archive extraction failed' } }
-        else { Copy-Item -LiteralPath $archive -Destination "$destination/$($tool.archive)" -Force }
-        [ordered]@{ id = $tool.id; version = $tool.version; checksum = $expected; installedUtc = [DateTime]::UtcNow.ToString('o') } | ConvertTo-Json | Set-Content -LiteralPath "$destination/installed.json" -Encoding UTF8
-    }
-    Write-Output "READY $($tool.id) $($tool.version)"
+    if (Test-PinnedSdk $cached) { $PlanetilerSdkPath = $cached }
+    elseif ($env:RBT_PLANETILER_SDK_URL) { $PlanetilerSdkUrl = [uri]$env:RBT_PLANETILER_SDK_URL }
 }
+
+if ($PlanetilerSdkPath) {
+    $PlanetilerSdkPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PlanetilerSdkPath)
+    if (-not (Test-PinnedSdk $PlanetilerSdkPath)) { throw "Pinned Planetiler SDK must be $($sdk.bytes) bytes with SHA-256 $($sdk.sha256)." }
+} elseif ($PlanetilerSdkUrl -and (-not $PlanetilerSdkUrl.IsAbsoluteUri -or $PlanetilerSdkUrl.Scheme -ne 'https' -or $PlanetilerSdkUrl.UserInfo)) {
+    throw 'Provide an absolute HTTPS SDK URL without embedded credentials.'
+}
+
+$sdkDirectory = Split-Path -Parent $destination
+New-Item -ItemType Directory -Path $sdkDirectory -Force | Out-Null
+$staged = "$destination.partial-$([guid]::NewGuid().ToString('N'))"
+try {
+    if ($PlanetilerSdkPath) { Copy-Item -LiteralPath $PlanetilerSdkPath -Destination $staged }
+    elseif ($PlanetilerSdkUrl) {
+        & curl.exe --fail --location --silent --show-error --retry 3 --connect-timeout 30 --max-time 300 `
+            --max-filesize $sdk.bytes --proto '=https' --proto-redir '=https' --output $staged -- $PlanetilerSdkUrl.AbsoluteUri
+        if ($LASTEXITCODE) { throw 'Download of the pinned Planetiler SDK failed.' }
+    }
+    else {
+        if (-not $env:RBT_PYTHON) { throw 'Set RBT_PYTHON to the installed Python 3 executable for SDK source recovery.' }
+        & "$PSScriptRoot/Build-PlanetilerSdk.ps1" -Python $env:RBT_PYTHON -Maven $rbtMavenCmd.FullName -WorkRoot $env:TEMP -OutputPath $staged
+    }
+    if (-not (Test-PinnedSdk $staged)) { throw "Planetiler SDK checksum or size mismatch. Expected $($sdk.bytes) bytes with SHA-256 $($sdk.sha256)." }
+    if (-not (Test-PinnedSdk $destination)) { [IO.File]::Move($staged, $destination, $true) }
+} finally {
+    if ([IO.File]::Exists($staged)) { [IO.File]::Delete($staged) }
+}
+Write-Output "READY planetiler $($sdk.version) $($sdk.sha256)"

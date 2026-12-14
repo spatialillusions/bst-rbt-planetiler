@@ -57,7 +57,8 @@ public final class DamDependencyIndex implements AutoCloseable {
       throw new IndexFailure("Cannot open read-only dam index",e);
     }
   }
-  private final LongAdder kept = new LongAdder(), skipped = new LongAdder(), targets = new LongAdder();
+  private final LongAdder kept = new LongAdder(), skipped = new LongAdder(), targets = new LongAdder(), prefiltered = new LongAdder();
+  private final DamEnvelopePrefilter prefilter = new DamEnvelopePrefilter();
 
   private DamDependencyIndex(Path path, String sha256, Map<String,String> identity) {
     this.path=path; this.sha256=sha256; this.identity=Map.copyOf(identity);
@@ -78,6 +79,11 @@ public final class DamDependencyIndex implements AutoCloseable {
       try(var sql=result.local.get().connection.createStatement();var rows=sql.executeQuery("SELECT identity,status FROM state")) {
         if(!rows.next() || !rows.getString(1).equals(canonical(expected)) || !rows.getString(2).equals("complete") || rows.next())throw new IllegalArgumentException("Dam index belongs to different input, code, coordinates or mappings");
       }
+      // Read the stored float RTree envelopes: their outward rounding is part of
+      // the existing SQL candidate semantics and must survive the prefilter.
+      try(var sql=result.local.get().connection.createStatement();var rows=sql.executeQuery("SELECT q.family,b.xmin,b.xmax,b.ymin,b.ymax FROM bounds b JOIN boxes q ON q.id=b.id")) {
+        while(rows.next())result.prefilter.add(rows.getString(1),new Envelope(rows.getDouble(2),rows.getDouble(3),rows.getDouble(4),rows.getDouble(5)));
+      }
       return result;
     } catch(Exception|Error e) { result.close(); throw e; }
   }
@@ -96,6 +102,7 @@ public final class DamDependencyIndex implements AutoCloseable {
     if(!family.equals("road") && !family.equals("water"))throw new IllegalArgumentException("Unknown dam dependency family: "+family);
     if(geometry.isEmpty())return false;
     Envelope box=geometry.getEnvelopeInternal();validate(box);
+    if(!prefilter.mightAffect(family,box)){prefiltered.increment();skipped.increment();return false;}
     try {
       var sql=local.get().dependency;
       sql.setString(1,family);sql.setDouble(2,box.getMaxX());sql.setDouble(3,box.getMinX());sql.setDouble(4,box.getMaxY());sql.setDouble(5,box.getMinY());
@@ -104,7 +111,7 @@ public final class DamDependencyIndex implements AutoCloseable {
     } catch(java.sql.SQLException e) { throw new IndexFailure("Cannot query dam dependency context",e); }
   }
 
-  public Map<String,Object> diagnostics() { return Map.of("mode","prepared-target-envelopes-v1","path",path.toString(),"sha256",sha256,"verifiedTargets",targets.sum(),"retainedDependencies",kept.sum(),"skippedDependencies",skipped.sum(),"identity",identity); }
+  public Map<String,Object> diagnostics() { return Map.of("mode","prepared-target-envelopes-v1","path",path.toString(),"sha256",sha256,"verifiedTargets",targets.sum(),"retainedDependencies",kept.sum(),"skippedDependencies",skipped.sum(),"identity",identity,"prefilterSkippedDependencies",prefiltered.sum(),"sqliteDependencyQueries",kept.sum()+skipped.sum()-prefiltered.sum()); }
   public void verifyUnchanged() throws Exception { if(!sha256.equals(sha256(path)))throw new IllegalStateException("Dam dependency index changed during use"); }
   @Override public void close() throws Exception {
     SQLException failure=null;

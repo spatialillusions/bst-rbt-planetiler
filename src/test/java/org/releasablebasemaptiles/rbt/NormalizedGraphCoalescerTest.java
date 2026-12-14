@@ -129,6 +129,33 @@ class NormalizedGraphCoalescerTest {
     verify("washington-coalescing");
   }
 
+  @Test void failedPlanetBuiltupTileRetainsUniformAreaWithoutChangingTheGlobalMode() throws Exception {
+    var mapper = new ObjectMapper();
+    var capture = FIXTURES.resolve("builtup-z7-uniform-topology-retry.json.gz");
+    var features = new ArrayList<VectorTile.Feature>();
+    try (var gzip = new GZIPInputStream(Files.newInputStream(capture))) {
+      var source = mapper.readTree(gzip);
+      assertEquals(7, source.path("zoom").asInt());
+      for (var row : source.path("features")) {
+        Map<String,Object> tags = mapper.convertValue(row.path("attributes"), new com.fasterxml.jackson.core.type.TypeReference<>() {});
+        int[] commands = mapper.convertValue(row.path("commands"), int[].class);
+        var polygon = new VectorTile.VectorGeometry(commands, GeometryType.POLYGON, row.path("scale").asInt());
+        features.add(new VectorTile.Feature(row.path("layer").asText(), row.path("id").asLong(), polygon, tags));
+      }
+    }
+    var expected = PolygonCoalescer.coalesce(features, 7).getFirst().geometry().decode().norm();
+    System.setProperty("rbt.experimental_normalized_graph_keys", "false");
+    var stats = Stats.inMemory();
+    var recovered = PolygonCoalescer.coalesce(features, 7, stats, 2_000_000);
+    assertEquals(1, recovered.size());
+    assertEquals(features.getFirst().tags(), recovered.getFirst().tags());
+    var actual = recovered.getFirst().geometry().decode();
+    assertTrue(actual.isValid());
+    assertTrue(expected.equalsExact(actual.norm()));
+    assertTrue(stats.dataErrors().containsKey("coalesce_uniform_topology_retry"));
+    assertFalse(org.locationtech.jts.operation.overlayng.OverlayGraphMode.usesUniformKeys());
+  }
+
   @Test void correctedOceanZ8MatchesNativeTreeAndCapturedTile() throws Exception {
     verify("ocean-8-143-69");
   }

@@ -20,6 +20,22 @@ for (const manifestPath of ['vendor/rbt-schema-provenance.json', 'vendor/planeti
     vendoredFiles++;
   }
 }
+const windowsRuntimeLock = JSON.parse(fs.readFileSync('config/windows-runtime-lock.json', 'utf8'));
+if (!fs.readFileSync('LICENSE').equals(fs.readFileSync('vendor/planetiler/LICENSE'))) {
+  throw new Error('Project LICENSE differs from the exact vendored Planetiler license');
+}
+const runtimeNotices = [...windowsRuntimeLock.notices];
+if (windowsRuntimeLock.sourcePreparationGeos) runtimeNotices.push(windowsRuntimeLock.sourcePreparationGeos.notice);
+const linuxNotices = JSON.parse(fs.readFileSync('config/linux-gis-lock.json', 'utf8')).spatial.embeddedNotices;
+for (const [filename, sha256] of Object.entries(linuxNotices.files)) {
+  runtimeNotices.push({ path: `duckdb-spatial-${linuxNotices.revision}/linux-embedded/${filename}`, sha256 });
+}
+for (const notice of runtimeNotices) {
+  const noticePath = `vendor/windows-runtime/${notice.path}`;
+  const actual = createHash('sha256').update(fs.readFileSync(noticePath)).digest('hex');
+  if (actual !== notice.sha256) throw new Error(`Vendored bytes differ: ${noticePath}`);
+  vendoredFiles++;
+}
 let jsonCount = 0, markdownCount = 0, frozenMarkdownCount = 0;
 for (const filename of files) {
   if (!fs.existsSync(filename) || !fs.statSync(filename).isFile()) continue;

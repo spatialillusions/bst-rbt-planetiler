@@ -4,10 +4,12 @@ import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -114,6 +116,8 @@ public final class SourceTransfer {
     long expected = number(remote, "bytes", -1);
     require(expected > 0 && expected <= policy.maximumObjectBytes && url.equals(remote.path("url").asText()), "Invalid frozen remote identity");
     if (entry.has("expectedBytes")) require(entry.path("expectedBytes").asLong() == expected, "Catalog source length differs");
+    String publisherMd5 = entry.path("expectedMd5").asText();
+    require(publisherMd5.isEmpty() || publisherMd5.matches("[0-9a-f]{32}"), "Invalid publisher MD5 pin");
     Path receipt = Path.of(target + ".source.json"), pending = Path.of(target + ".pending.json");
     Path part = Path.of(target + ".part"), checkpoint = Path.of(part + ".json");
     Files.createDirectories(target.toAbsolutePath().getParent());
@@ -125,21 +129,27 @@ public final class SourceTransfer {
         && state.path("bytes").asLong() == expected && receiptEtag(state).equals(remote.path("etag").asText())
         && Files.size(target) == expected && SourceAcquisitionSupport.verifiedDigest(target, state).equals(state.path("sha256").asText()), "Existing source differs from frozen identity " + target);
       expectedDigest(entry, remote, state.path("sha256").asText());
+      if (!publisherMd5.isEmpty() && !publisherMd5.equals(state.path("verifiedProviderMd5").asText()))
+        require(publisherMd5.equals(hash(target, true).md5()), "Provider MD5 differs");
       return (ObjectNode) state;
     }
     require(!Files.exists(receipt), "Completed receipt has missing data " + target);
     require(Files.getFileStore(target.getParent()).getUsableSpace() >= Math.addExact(expected, policy.reserveBytes), "Source disk headroom insufficient");
     ObjectNode identity = object().put("url", url).put("etag", remote.path("etag").asText()).put("bytes", expected);
     long committed = 0;
+    MessageDigest verifiedPrefix = null;
     if (Files.exists(checkpoint)) {
       JsonNode saved = read(checkpoint);
       require(same(saved.path("identity"), identity), "Partial source identity differs");
       committed = number(saved, "committedBytes", -1);
       require(committed >= 0 && committed <= expected && (Files.exists(part) ? Files.size(part) >= committed : committed == 0), "Partial source/checkpoint length differs");
-      String prefix = committed == 0 ? sha(new byte[0]) : hashPrefix(part, committed);
-      require(prefix.equals(saved.path("prefixSha256").asText()), "Partial prefix SHA256 differs");
+      verifiedPrefix = prefixDigest(part, committed);
+      require(digestSnapshot(verifiedPrefix).equals(saved.path("prefixSha256").asText()), "Partial prefix SHA256 differs");
       if (Files.exists(part)) try (var channel = FileChannel.open(part, StandardOpenOption.WRITE)) { channel.truncate(committed); channel.force(true); }
-      if (remote.path("etag").asText().isEmpty() || remote.path("etag").asText().startsWith("W/")) committed = 0;
+      if (remote.path("etag").asText().isEmpty() || remote.path("etag").asText().startsWith("W/")) {
+        committed = 0;
+        verifiedPrefix = null;
+      }
     } else require(!Files.exists(part), "Unidentified partial source retained " + part);
     policy.admit(expected - committed);
     // Publish identity before creating the partial. A crash before the first
@@ -168,7 +178,9 @@ public final class SourceTransfer {
              var file = FileChannel.open(part, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
           file.truncate(committed);
           file.position(committed);
-          var digest = prefixDigest(part, committed);
+          var digest = verifiedPrefix == null ? prefixDigest(part, committed) : verifiedPrefix;
+          // A retry can roll back to the last durable checkpoint.
+          verifiedPrefix = null;
           byte[] buffer = new byte[1024 * 1024];
           long savedAt = committed;
           int count;
@@ -202,13 +214,16 @@ public final class SourceTransfer {
     }
     if (failure != null) throw failure;
     require(committed == expected, "Source transfer incomplete");
-    String digest = sha(part);
+    var hashes = hash(part, !publisherMd5.isEmpty());
+    String digest = hashes.sha256();
     expectedDigest(entry, remote, digest);
+    require(publisherMd5.isEmpty() || publisherMd5.equals(hashes.md5()), "Provider MD5 differs; rediscover the snapshot before retrying");
     validateEnvelope(part, entry.path("format").asText(), entry.path("zipped").asBoolean());
     ObjectNode state = additional.deepCopy();
     state.put("status", "complete").put("id", entry.path("id").asText()).put("path", entry.path("path").asText())
       .put("url", url).put("etag", remote.path("etag").asText()).put("bytes", expected).put("sha256", digest)
       .put("completedUtc", Instant.now().toString()).put("implementation", "java");
+    if (!publisherMd5.isEmpty()) state.put("verifiedProviderMd5", publisherMd5);
     state.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(part)));
     ObjectNode marker = object(); marker.set("state", state); marker.set("remote", stableRemote(remote));
     publish(pending, marker);
@@ -218,29 +233,114 @@ public final class SourceTransfer {
 
   /** Reuse requires a provider digest for a different release key. Caller verifies candidate eligibility. */
   public ObjectNode reuse(JsonNode entry, ObjectNode remote, Path target, Path origin, ObjectNode additional) throws Exception {
-    if (Files.exists(target) || Files.exists(Path.of(target + ".pending.json"))) return acquire(entry, remote, target, additional);
-    try (var guard = new SourceAcquisitionSupport.SourceGuard(origin)) {
-    JsonNode original = read(Path.of(origin + ".source.json"));
-    String digest = SourceAcquisitionSupport.verifiedDigest(origin, original);
-    require(original.path("status").asText().equals("complete") && original.path("sha256").asText().equals(digest)
-      && Files.size(origin) == remote.path("bytes").asLong(), "Reuse candidate changed");
-    expectedDigest(entry, remote, digest);
-    validateEnvelope(origin, entry.path("format").asText(), entry.path("zipped").asBoolean());
-    Files.createDirectories(target.getParent());
-    Path part = Path.of(target + ".part");
-    if (Files.exists(part)) require(sha(part).equals(digest), "Unfinished reuse content differs");
-    else Files.createLink(part, origin);
-    ObjectNode state = additional.deepCopy();
-    state.put("status", "complete").put("id", entry.path("id").asText()).put("path", entry.path("path").asText())
-      .put("url", entry.path("url").asText()).put("etag", remote.path("etag").asText()).put("bytes", Files.size(origin))
-      .put("sha256", digest).put("completedUtc", Instant.now().toString()).put("implementation", "java");
-    state.set("reusedFrom", object().put("path", origin.toString()).put("receiptSha256", sha(Path.of(origin + ".source.json"))));
-    state.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(origin)));
-    ObjectNode marker = object(); marker.set("state", state); marker.set("remote", stableRemote(remote));
-    publish(Path.of(target + ".pending.json"), marker);
-    guard.recheck();
+    return reuse(entry, remote, target, origin, additional, null);
+  }
+
+  ObjectNode reuse(JsonNode entry, ObjectNode remote, Path target, Path origin, ObjectNode additional,
+    String selectedDigest) throws Exception {
+    Path directory = target.toAbsolutePath().getParent();
+    String filename = target.getFileName().toString();
+    Path destination = child(directory, filename);
+    Path pending = child(directory, filename + ".pending.json");
+    if (Files.exists(destination) || Files.exists(pending)) return acquire(entry, remote, destination, additional);
+    Path part = child(directory, filename + ".part");
+    Path downloadCheckpoint = child(directory, filename + ".part.json");
+    if (Files.exists(downloadCheckpoint)) {
+      require(!policy.offline, "Offline reuse cannot replace an existing download checkpoint " + downloadCheckpoint);
+      return acquire(entry, remote, destination, additional);
     }
-    return acquire(entry, remote, target, additional);
+    require(!Files.exists(child(directory, filename + ".source.json")), "Completed receipt has missing data " + destination);
+
+    long expected = number(remote, "bytes", -1);
+    String url = text(entry, "url");
+    require(expected > 0 && expected <= policy.maximumObjectBytes && url.equals(remote.path("url").asText()), "Invalid frozen remote identity");
+    if (entry.has("expectedBytes")) require(entry.path("expectedBytes").asLong() == expected, "Catalog source length differs");
+    Path originDirectory = origin.toAbsolutePath().getParent();
+    Path originFile = child(originDirectory, origin.getFileName().toString());
+    Path originReceipt = child(originDirectory, origin.getFileName() + ".source.json");
+    try (var source = new SourceAcquisitionSupport.SourceGuard(originFile);
+         var receipt = new SourceAcquisitionSupport.SourceGuard(originReceipt)) {
+      byte[] originalBytes = readBytes(originReceipt, 256 * MIB);
+      JsonNode original = JSON.readTree(originalBytes);
+      require(original.path("status").asText().equals("complete") && original.path("bytes").asLong(-1) == expected
+        && Files.size(originFile) == expected, "Reuse candidate changed");
+      String digest = SourceAcquisitionSupport.verifiedDigestReadOnly(originFile, original);
+      require(selectedDigest == null || selectedDigest.equals(digest), "Canonical source changed after selection");
+      expectedDigest(entry, remote, digest);
+      String publisherMd5 = entry.path("expectedMd5").asText();
+      require(publisherMd5.isEmpty() || publisherMd5.matches("[0-9a-f]{32}"), "Invalid publisher MD5 pin");
+      if (!publisherMd5.isEmpty()) require(publisherMd5.equals(hash(originFile, true).md5()), "Provider MD5 differs");
+      validateEnvelope(originFile, entry.path("format").asText(), entry.path("zipped").asBoolean());
+
+      Files.createDirectories(directory);
+      boolean existing = Files.exists(part);
+      if (!existing) linkOrCopyForReuse(originFile, part, expected, digest);
+      try (var staged = new SourceAcquisitionSupport.SourceGuard(part)) {
+        require(Files.size(part) == expected && (!existing || sha(part).equals(digest)), "Unfinished reuse content differs");
+        ObjectNode state = additional.deepCopy();
+        state.put("status", "complete").put("id", entry.path("id").asText()).put("path", entry.path("path").asText())
+          .put("url", url).put("etag", remote.path("etag").asText()).put("bytes", expected)
+          .put("sha256", digest).put("completedUtc", Instant.now().toString()).put("implementation", "java");
+        if (!publisherMd5.isEmpty()) state.put("verifiedProviderMd5", publisherMd5);
+        state.set("reusedFrom", object().put("path", origin.toString()).put("receiptSha256", sha(originalBytes)));
+        state.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(part)));
+        ObjectNode marker = object(); marker.set("state", state); marker.set("remote", stableRemote(remote));
+        source.recheck();
+        receipt.recheck();
+        staged.recheck();
+        publish(pending, marker);
+      }
+    }
+    return acquire(entry, remote, destination, additional);
+  }
+
+  /** The caller guards the origin and owns the destination. A digest can be inherited from its verified inventory. */
+  void linkOrCopyForReuse(Path origin, Path part, long expected, String digest) throws Exception {
+    try {
+      Files.createLink(part, origin);
+    } catch (FileAlreadyExistsException collision) {
+      throw collision;
+    } catch (IOException | UnsupportedOperationException linkUnavailable) {
+      try {
+        copyForReuse(origin, part, expected, digest);
+      } catch (Exception failure) {
+        failure.addSuppressed(linkUnavailable);
+        throw failure;
+      }
+    }
+  }
+
+  private void copyForReuse(Path origin, Path part, long expected, String digest) throws Exception {
+    Path directory = part.getParent();
+    require(expected >= 0 && expected <= policy.maximumObjectBytes, "Source reuse length exceeds the configured object limit");
+    require(Files.getFileStore(directory).getUsableSpace() >= Math.addExact(expected, policy.reserveBytes),
+      "Source disk headroom insufficient for verified local reuse");
+    Path staging = Files.createTempFile(directory, ".rbt-source-copy-", ".part");
+    try {
+      var sourceDigest = digest == null ? MessageDigest.getInstance("SHA-256") : null;
+      try (var input = Files.newInputStream(origin);
+           var output = FileChannel.open(staging, StandardOpenOption.WRITE)) {
+        long remaining = expected;
+        byte[] buffer = new byte[1024 * 1024];
+        while (remaining > 0) {
+          if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Source reuse cancelled");
+          int count = input.read(buffer, 0, (int) Math.min(buffer.length, remaining));
+          require(count > 0, "Source reuse input became shorter");
+          ByteBuffer block = ByteBuffer.wrap(buffer, 0, count);
+          while (block.hasRemaining()) output.write(block);
+          if (sourceDigest != null) sourceDigest.update(buffer, 0, count);
+          remaining -= count;
+        }
+        require(input.read() == -1, "Source reuse input grew beyond its verified length");
+        output.force(true);
+      }
+      String expectedDigest = sourceDigest == null ? digest : HexFormat.of().formatHex(sourceDigest.digest());
+      try (var guard = new SourceAcquisitionSupport.SourceGuard(staging)) {
+        require(Files.size(staging) == expected && sha(staging).equals(expectedDigest), "Copied source length or SHA256 differs");
+      }
+      // Only a fully verified file can enter the normal pending-marker recovery path.
+      Files.move(staging, part);
+    } finally { Files.deleteIfExists(staging); }
   }
 
   private static void expectedDigest(JsonNode entry, JsonNode remote, String digest) throws Exception {
@@ -267,6 +367,7 @@ public final class SourceTransfer {
 
   private static MessageDigest prefixDigest(Path path, long length) throws Exception {
     var digest = MessageDigest.getInstance("SHA-256");
+    if (length == 0) return digest;
     try (var input = Files.newInputStream(path)) {
       byte[] buffer = new byte[1024 * 1024];
       long remaining = length;
@@ -279,10 +380,13 @@ public final class SourceTransfer {
     return digest;
   }
 
-  private static String hashPrefix(Path path, long length) throws Exception { return HexFormat.of().formatHex(prefixDigest(path, length).digest()); }
+  private static String digestSnapshot(MessageDigest digest) throws CloneNotSupportedException {
+    return HexFormat.of().formatHex(((MessageDigest) digest.clone()).digest());
+  }
+
   private static void saveCheckpoint(Path path, ObjectNode identity, long length, MessageDigest digest) throws Exception {
     ObjectNode value = object().put("committedBytes", length)
-      .put("prefixSha256", HexFormat.of().formatHex(((MessageDigest) digest.clone()).digest()));
+      .put("prefixSha256", digestSnapshot(digest));
     value.set("identity", identity); checkpoint(path, value);
   }
 

@@ -40,7 +40,7 @@ public final class PrepareRawSources {
     long maximum = number(request, "maximumExtractionBytes", 1024L * 1024 * MIB);
     int maximumEntries = Math.toIntExact(number(request, "maximumArchiveEntries", 100000));
     long reserve = number(request, "reserveBytes", 5_000_000_000L);
-    try (var gdal = new GdalVectorIo(Path.of(text(request, "gdalConfiguration")))) {
+    try (var gdal = new GdalVectorIo(GdalVectorIo.requestConfiguration(request))) {
       ObjectNode result = object().put("status", "complete").put("implementation", "java");
       var results = result.putArray("results");
       for (JsonNode entry : catalog.path("entries")) {

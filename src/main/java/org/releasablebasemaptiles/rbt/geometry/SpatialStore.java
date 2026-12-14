@@ -16,6 +16,9 @@ public final class SpatialStore implements AutoCloseable {
   private final Connection connection;
   private final PreparedStatement insert;
   private final PreparedStatement updateAttributes;
+  private final PreparedStatement updateGeometry;
+  private final PreparedStatement deleteFeature;
+  private final PreparedStatement deleteFamily;
   private final ObjectMapper json = exactNumbers();
   private static ObjectMapper exactNumbers() {
     // Float.toString's shortest decimal round-trips only when decoded as Float.
@@ -43,6 +46,9 @@ public final class SpatialStore implements AutoCloseable {
     connection.setAutoCommit(false);
     insert = connection.prepareStatement("INSERT INTO features(family,source_id,attrs,geom,xmin,xmax,ymin,ymax) VALUES(?,?,?,?,?,?,?,?)");
     updateAttributes = connection.prepareStatement("UPDATE features SET attrs=? WHERE fid=?");
+    updateGeometry = connection.prepareStatement("UPDATE features SET attrs=?,geom=?,xmin=?,xmax=?,ymin=?,ymax=? WHERE fid=?");
+    deleteFeature = connection.prepareStatement("DELETE FROM features WHERE fid=?");
+    deleteFamily = connection.prepareStatement("DELETE FROM features WHERE family=?");
   }
   public synchronized void add(String family, long id, Map<String,Object> attrs, Geometry latLonGeometry) {
     if (latLonGeometry.isEmpty()) return;
@@ -70,9 +76,14 @@ public final class SpatialStore implements AutoCloseable {
   /** Finish-stage cascade update; keeps the spatial index synchronized with the stored geometry. */
   public synchronized void update(long fid, Map<String,Object> attrs, Geometry geometry) throws Exception {
     var box = geometry.getEnvelopeInternal();
-    try (var update = connection.prepareStatement("UPDATE features SET attrs=?,geom=?,xmin=?,xmax=?,ymin=?,ymax=? WHERE fid=?")) {
-      update.setString(1,json.writeValueAsString(attrs)); update.setBytes(2,writer.write(geometry));
-      update.setDouble(3,box.getMinX()); update.setDouble(4,box.getMaxX()); update.setDouble(5,box.getMinY()); update.setDouble(6,box.getMaxY()); update.setLong(7,fid); update.executeUpdate();
+    try {
+      updateGeometry.setString(1,json.writeValueAsString(attrs)); updateGeometry.setBytes(2,writer.write(geometry));
+      updateGeometry.setDouble(3,box.getMinX()); updateGeometry.setDouble(4,box.getMaxX());
+      updateGeometry.setDouble(5,box.getMinY()); updateGeometry.setDouble(6,box.getMaxY());
+      updateGeometry.setLong(7,fid); updateGeometry.executeUpdate();
+    } finally {
+      // A prepared statement otherwise holds the last geometry bytes until its next update.
+      updateGeometry.clearParameters();
     }
     if (++pending >= 10000) flush();
   }
@@ -83,16 +94,20 @@ public final class SpatialStore implements AutoCloseable {
     if (++pending >= 10000) flush();
   }
   public synchronized void delete(long fid) throws SQLException {
-    try (var statement = connection.prepareStatement("DELETE FROM features WHERE fid=?")) { statement.setLong(1,fid); statement.executeUpdate(); }
+    deleteFeature.setLong(1,fid);
+    deleteFeature.executeUpdate();
   }
   public synchronized void deleteFamily(String family) throws SQLException {
-    try (var statement = connection.prepareStatement("DELETE FROM features WHERE family=?")) { statement.setString(1,family); statement.executeUpdate(); }
+    deleteFamily.setString(1,family);
+    deleteFamily.executeUpdate();
     flush();
   }
   /** Only the source's finish hook may read, after its writer workers have joined. */
   public Connection connection() throws SQLException { index(); flush(); return connection; }
   @Override public void close() throws Exception {
-    try { index(); flush(); }
-    finally { try { insert.close(); updateAttributes.close(); } finally { connection.close(); } }
+    try (connection; insert; updateAttributes; updateGeometry; deleteFeature; deleteFamily) {
+      index();
+      flush();
+    }
   }
 }

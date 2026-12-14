@@ -44,23 +44,23 @@ $dirty = $null
 if (Test-Path -LiteralPath (Join-Path $producerRoot '.git')) {
     $revision = & git -C $producerRoot rev-parse HEAD
     if ($LASTEXITCODE) { throw 'Cannot identify the producer source revision.' }
-    $dirty = [bool](& git -C $producerRoot status --porcelain --untracked-files=no)
+    $dirty = [bool](& git -C $producerRoot status --porcelain --untracked-files=normal)
 }
-$producerBuildMetadata = @{
+$producerBuildMetadata = [ordered]@{
     source_preparation = 'bst.java-source-preparation/v1'
     artifact = 'planetiler-rbt.jar'
     sha256 = (Get-FileHash -LiteralPath $artifactPath -Algorithm SHA256).Hash.ToLowerInvariant()
     bytes = (Get-Item -LiteralPath $artifactPath).Length
     source_revision = $revision
     source_has_uncommitted_changes = $dirty
-    dependencies = @(@{
+    dependencies = @([ordered]@{
         artifact = "lib/duckdb_jdbc-$producerDuckdbVersion-classes.jar"
         coordinates = "org.duckdb:duckdb_jdbc:$producerDuckdbVersion"
         packaging = 'unchanged-classes-with-external-native-library'
         upstream_sha256 = (Get-FileHash -LiteralPath $producerDuckdbSource -Algorithm SHA256).Hash.ToLowerInvariant()
         sha256 = (Get-FileHash -LiteralPath $producerDuckdbDestination -Algorithm SHA256).Hash.ToLowerInvariant()
         bytes = (Get-Item -LiteralPath $producerDuckdbDestination).Length
-    }, @{
+    }, [ordered]@{
         artifact = 'native/duckdb_java.dll'
         origin = "org.duckdb:duckdb_jdbc:$producerDuckdbVersion/libduckdb_java.so_windows_amd64"
         sha256 = (Get-FileHash -LiteralPath $producerDuckdbNative -Algorithm SHA256).Hash.ToLowerInvariant()

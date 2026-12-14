@@ -2,7 +2,7 @@
 
 ## Installed tools
 
-Install Eclipse Temurin 25.0.4.1+1, Node 22.13 or newer and Apache Maven 3.9.11 outside the checkout. The Windows session helper uses `JDK25_HOME`, `JAVA_HOME`, `MAVEN_HOME` and `PATH`, with account-wide installation paths as defaults. The current machine has Node 24.22.1 and Python 3.13.15. Set `RBT_PYTHON` to select another installed Python explicitly.
+Install Eclipse Temurin 25.0.4.1+1, Node 24, Apache Maven 3.9.11 and Python 3.13 outside the Windows checkout. The session helper uses `JDK25_HOME`, `JAVA_HOME`, `MAVEN_HOME` and `PATH`, with account-wide installation paths as defaults. Set `RBT_PYTHON` to the absolute path of the Python executable if it is installed elsewhere.
 
 ```powershell
 . ./scripts/Use-Toolchain.ps1
@@ -11,12 +11,49 @@ node --version
 python --version
 mvn.cmd -version
 npm ci
-./scripts/Initialize-Toolchain.ps1 -Only planetiler
+./scripts/Initialize-Toolchain.ps1
 ./scripts/Initialize-Geo.ps1
 ./scripts/Build.ps1
 ```
 
-`Initialize-Toolchain.ps1` verifies installed tools before provisioning repository-specific dependencies. The pinned Planetiler SDK remains under `.tools/planetiler`. Maven dependencies remain in `.tools/maven-repository`. `Build.ps1` publishes the profile JAR and source/checksum metadata under this repository's `dist/` after a successful default build. Node packages are specified by `package-lock.json`. Browser rendering additionally needs the Playwright browser and TileServer GL native dependencies for the selected Node version.
+### Pinned Planetiler SDK
+
+The build requires the 92,580,884-byte upstream SDK for commit `d88cf89f88b7feed75f2e5c9c87d6e7793c4e614`, SHA-256 `356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e`. On a fresh checkout, `Initialize-Toolchain.ps1` recovers the exact JAR from the pinned public Git sources using the installed Windows toolchain. It fetches the main commit and OpenMapTiles submodule `373030bce912550e426683eda60812e35048f461`, then builds with locked Temurin and Maven into private scratch. Allow 3 GiB free and network access to GitHub and the dependency repositories in upstream's Maven build. The bootstrap cleans the build scratch at closure and retains a small log. [Toolchain lock](../config/toolchain-lock.json) · [Upstream source commit](https://github.com/onthegomap/planetiler/commit/d88cf89f88b7feed75f2e5c9c87d6e7793c4e614) · [OpenMapTiles commit](https://github.com/openmaptiles/planetiler-openmaptiles/commit/373030bce912550e426683eda60812e35048f461)
+
+The original October build was a rolling snapshot. Its qualified ZIP headers, central directory, and 61 build, Maven, and service metadata members are captured in the 1.4 MB `planetiler-d88cf89-zip-layout.gz` recipe. The remaining 36,339 ZIP members come from the upstream source build in their original compressed form. They include Planetiler and OpenMapTiles classes and resources, third-party classes and natives, and embedded source and notices. This check covers the delivered runtime bytes, including dependencies resolved through Maven, such as the timestamped JTS snapshot. The final output must match the original whole-archive digest before installation at `.tools/planetiler/planetiler-d88cf89.jar`. [ZIP recipe](../config/planetiler-d88cf89-zip-layout.gz) · [Recovery code](../scripts/planetiler-sdk-archive.py) · [Upstream snapshot run](https://github.com/onthegomap/planetiler/actions/runs/39048088352)
+
+To skip the source build, import a retained original with `-PlanetilerSdkPath`, or set `RBT_PLANETILER_SDK_URL` to an HTTPS mirror of the exact JAR. Those paths require the same size and digest. Subsequent builds verify the installed SDK identity before resolving the Maven profile dependency.
+
+Maven dependencies remain in `.tools/maven-repository`. `Build.ps1` publishes the profile JAR and source/checksum metadata under this repository's `dist/` after a successful default build. Node packages are specified by `package-lock.json`. Browser rendering additionally needs the Playwright browser and TileServer GL native dependencies for the selected Node version.
+
+### Linux SDK recovery and thin build
+
+Use the native Linux x86-64 Temurin JDK 25.0.4.1+1, Maven 3.9.11, Python 3.11 or newer, Git, and PowerShell 7. Set `JAVA_HOME` to the installed JDK. The Linux launcher uses the same source commit, OpenMapTiles submodule, ZIP recipe, and final JAR digest as the Windows initializer. It builds in private scratch and publishes the SDK at `.tools/planetiler/planetiler-d88cf89.jar` after verifying the full SHA-256. It accepts `--maven` for an installed Maven outside `PATH`. [Linux recovery script](../scripts/wsl/recover-planetiler-sdk.py) · [Temurin release](https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.4.1%2B1) · [Maven release](https://maven.apache.org/docs/3.9.11/release-notes.html)
+
+Run the following from the repository root. The PowerShell script generates the checked precision overlays under `target`. Maven installs the exact SDK as a local build dependency and packages the thin Java profile at `target/planetiler-rbt-0.1.0-SNAPSHOT.jar`.
+
+```bash
+python3 -B scripts/wsl/recover-planetiler-sdk.py --work-root /var/tmp
+sdk="$PWD/.tools/planetiler/planetiler-d88cf89.jar"
+cache="$PWD/.tools/maven-repository"
+revision=d88cf89f88b7feed75f2e5c9c87d6e7793c4e614
+
+pwsh -NoLogo -NoProfile -File ./scripts/Prepare-PlanetilerPatch-v3.ps1
+mvn -B -ntp "-Dmaven.repo.local=$cache" org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
+  "-Dfile=$sdk" -DgroupId=org.releasablebasemaptiles.pinned -DartifactId=planetiler-runtime \
+  "-Dversion=$revision" -Dpackaging=jar -DgeneratePom=true
+bash ./scripts/wsl/package-thin.sh -B -ntp "-Dmaven.repo.local=$cache" -DskipTests
+```
+
+The packaging wrapper sets CRLF for Maven's generated `pom.properties`, matching the Windows archive bytes.
+
+The Linux thin launcher accepts the profile, SDK, and DuckDB JDBC JARs as explicit paths. A standalone package also needs its platform runtime inputs and the packaging checks described in the WSL guide. [Linux thin launcher](../scripts/wsl/rbt-thin.sh) · [Linux bundle and WSL verification](linux-wsl-smoke-test.md)
+
+The local Linux smoke check runs the checked-in OSM park fixture through a relocated `java -jar` package in an unprivileged systemd service with a 2 GiB cgroup memory cap and zero swap. It verifies rejection of a request with a smaller ceiling and deeply verifies the accepted archive. The system-level service and fixture passed under WSL. [Linux package qualification](linux-wsl-smoke-test.md#local-package-fixture)
+
+### Windows release qualification
+
+Run the local release candidate script against an existing Windows x64 standalone distribution. It uses the installed Temurin JDK and Python to rerun the standalone tests, then writes a deterministic ZIP and SHA-256 file under a fresh output directory. Set `-DuckDbJdbcJar` if the original JDBC dependency is outside the checkout's Maven repository. [Build and qualify the standalone package](java-standalone-runtime.md#building-the-distribution) · [Windows redistribution review](windows-runtime-redistribution.md)
 
 ## Python and native data preparation
 
@@ -36,7 +73,7 @@ The maintained raw DISDI preparer resolves native libraries, interpreter DLLs an
 
 ## Historical controller disposition
 
-Historical direct/cache controllers, orphaned launchers and completed storage-migration helpers are archived under `D:/geodata/Planetiler/history/abt220-source-integration-20261114` and `D:/geodata/Planetiler/history/planetiler-repository-curation-20261115-v1`. Their source bytes and disposition records remain available there. Historical commands may require regenerated inputs and freshly qualified runtime bindings. Current builds use this repository's `dist/` artifact and maintained mapbundle pipeline recipes.
+The historical direct and cache controllers, older launchers, and completed storage-migration helpers were retired from the source tree. Reproducing those runs requires the corresponding archive, regenerated inputs, and freshly qualified runtime bindings. Current builds use this repository's `dist/` artifact and maintained mapbundle pipeline recipes.
 
 ## Native dependency reduction
 

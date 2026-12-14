@@ -33,6 +33,10 @@ public final class NativePolygonRepair {
     try(var stream=Files.newInputStream(path)){var digest=java.security.MessageDigest.getInstance("SHA-256");byte[] bytes=new byte[65536];int n;while((n=stream.read(bytes))>=0)digest.update(bytes,0,n);return java.util.HexFormat.of().formatHex(digest.digest());}
     catch(java.security.NoSuchAlgorithmException e){throw new IllegalStateException(e);}
   }
+  private static String sha(byte[] bytes) {
+    try { return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes)); }
+    catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+  }
   public static Geometry repair(Geometry geometry,PrecisionModel precision,int maximumVertices,Stats stats) throws IOException,InterruptedException {
     if(geometry.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Native repair exceeds the vertex budget");
     WORKER.acquire();Process process=null;
@@ -52,14 +56,22 @@ public final class NativePolygonRepair {
       var record=new LinkedHashMap<String,Object>();record.put("pid",process.pid());record.put("helperSha256",helperSha);record.put("profileArtifactSha256",System.getProperty("rbt.profile.sha256","in-process-test-classpath"));record.put("command",command);record.put("startedUtc",java.time.Instant.now().toString());
       new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(directory.resolve("run.json").toFile(),record);
       if(!process.waitFor(86400,TimeUnit.SECONDS)){process.destroyForcibly();process.waitFor();throw new IOException("Native polygon repair timed out; inspect "+directory);}
-      if(process.exitValue()!=0 || !Files.isRegularFile(output))throw new IOException("Native polygon repair failed; inspect "+directory);
+      if(process.exitValue()!=0)throw new IOException("Native polygon repair failed; inspect "+directory);
       if(!(javaWorker ? JavaWorkerRuntime.codeSha() : sha(helper)).equals(helperSha))throw new IOException("Native repair helper changed during execution");
+      var workerReceipt = new ObjectMapper().readTree(directory.resolve("stdout.json").toFile());
+      if ("size-limit".equals(workerReceipt.path("status").asText()) && !Files.exists(output) &&
+          workerReceipt.path("inputSha256").asText().equals(sha(raw)) &&
+          workerReceipt.path("outputBytes").asLong() > 64*1024*1024) {
+        throw new NativeLandcoverUnion.OutputBudgetExceeded("output-bytes", workerReceipt.path("outputBytes").asLong(), 64*1024*1024);
+      }
+      if(!Files.isRegularFile(output))throw new IOException("Native polygon repair returned no output; inspect "+directory);
       byte[] bytes;try(var gzip=new GZIPInputStream(Files.newInputStream(output))){bytes=gzip.readNBytes(64*1024*1024+1);}
-      if(bytes.length>64*1024*1024)throw new IOException("Native repair returned excessive data");
+      if(bytes.length>64*1024*1024)throw new NativeLandcoverUnion.OutputBudgetExceeded("output-bytes",bytes.length,64*1024*1024);
       Geometry result;try{result=new WKBReader().read(bytes);}catch(org.locationtech.jts.io.ParseException e){throw new IOException("Native repair returned invalid WKB",e);}
-      if(!result.isValid() || !result.isEmpty() && !(result instanceof org.locationtech.jts.geom.Polygonal) || result.getNumPoints()>maximumVertices)throw new IOException("Native repair violates output geometry/budget requirements");
+      if(!result.isValid() || !result.isEmpty() && !(result instanceof org.locationtech.jts.geom.Polygonal))throw new IOException("Native repair violates output geometry requirements");
+      if(result.getNumPoints()>maximumVertices)throw new NativeLandcoverUnion.OutputBudgetExceeded("output-vertices",result.getNumPoints(),maximumVertices);
       for(var coordinate:result.getCoordinates())if(coordinate.x!=precision.makePrecise(coordinate.x)||coordinate.y!=precision.makePrecise(coordinate.y))throw new IOException("Native repair lost the target precision grid");
-      record.put("completedUtc",java.time.Instant.now().toString());record.put("status","complete");record.put("result",new ObjectMapper().readTree(directory.resolve("stdout.json").toFile()));new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(directory.resolve("run.json").toFile(),record);
+      record.put("completedUtc",java.time.Instant.now().toString());record.put("status","complete");record.put("result",workerReceipt);new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(directory.resolve("run.json").toFile(),record);
       if(RECORDS.size()<50)RECORDS.add(Map.of("directory",directory.toString(),"helperSha256",helperSha,"result",record.get("result")));
       stats.dataError("coalesce_native_geos_repair");return result;
     } finally {if(process!=null && process.isAlive()){process.destroyForcibly();process.waitFor();}WORKER.release();}

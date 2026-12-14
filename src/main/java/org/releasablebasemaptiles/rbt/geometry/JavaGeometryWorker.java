@@ -50,7 +50,8 @@ public final class JavaGeometryWorker {
     var state = new LinkedHashMap<String,Object>();
     state.put("status", "running"); state.put("formatVersion", version); state.put("pid", ProcessHandle.current().pid());
     state.put("calls", 0L); state.put("operation", operation); state.put("maximumVertices", maximum);
-    state.put("maximumBytesPerRequest", MAX_BYTES); state.put("processMemoryLimitBytes", limit);
+    state.put("maximumBytesPerRequest", MAX_BYTES);
+    JavaWorkerRuntime.describeMemoryCeiling(state, limit);
     state.put("workerBackend", "java-ffm/v1"); state.put("workerCodeSha256", JavaWorkerRuntime.codeSha());
     return state;
   }
@@ -70,19 +71,38 @@ public final class JavaGeometryWorker {
     return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
   }
 
+  @FunctionalInterface
+  interface MemoryMonitor {
+    Map<String, Long> snapshot() throws Exception;
+  }
+
+  static MemoryMonitor memoryMonitor(long limit, boolean aggregate) throws Exception {
+    return JavaWorkerRuntime.isLinux() ? new LinuxWorkerMemory(limit)::snapshot :
+      new WorkerMemoryLimit(limit, aggregate)::snapshot;
+  }
+
+  private static void recordFramedMemory(Map<String, Object> state, MemoryMonitor memory) throws Exception {
+    var snapshot = memory.snapshot();
+    state.put("kernel", snapshot);
+    if (JavaWorkerRuntime.isLinux()) {
+      state.put("peakCgroupMemoryBytes", snapshot.get("cgroupPeakMemoryBytes"));
+    } else state.put("peakCommittedMemoryBytes", snapshot.get("peakProcessMemoryUsedBytes"));
+  }
+
   private static void framed(Map<String,String> options) throws Exception {
     int maximum = Integer.parseInt(options.get("maximum-vertices"));
     String operation = options.get("operation");
     if (maximum < 1 || maximum > 100_000_000 || !Set.of("mixed", "union", "make-valid").contains(operation)) throw new IllegalArgumentException("Invalid geometry worker limits/operation");
     Path receipt = receipt(Path.of(options.get("receipt")));
-    var memory = new WorkerMemoryLimit(2L * 1024 * 1024 * 1024, false);
-    var state = state(operation.equals("mixed") ? 2 : 1, maximum, operation, 2L * 1024 * 1024 * 1024);
+    long memoryCeiling = JavaWorkerRuntime.framedWorkerMemoryCeiling();
+    var memory = memoryMonitor(memoryCeiling, false);
+    var state = state(operation.equals("mixed") ? 2 : 1, maximum, operation, memoryCeiling);
     try {
       var geos = new GeosKernel();
       WagyuKernel wagyu = options.getOrDefault("wagyu", "false").equals("true") ? new WagyuKernel() : null;
       state.putAll(geos.identity);
       if (wagyu != null) { state.putAll(wagyu.identity); state.put("operations", List.of("union", "make-valid", "wagyu-clean")); }
-      state.put("kernel", memory.snapshot()); state.put("peakCommittedMemoryBytes", memory.snapshot().get("peakProcessMemoryUsedBytes")); publish(receipt, state);
+      recordFramedMemory(state, memory); publish(receipt, state);
       var input = new DataInputStream(new BufferedInputStream(System.in));
       var output = new DataOutputStream(new BufferedOutputStream(System.out));
       frame(output, JSON.writeValueAsBytes(state)); output.flush();
@@ -100,13 +120,11 @@ public final class JavaGeometryWorker {
         var response = request(geos, wagyu, input, count, maximum, requested, false);
         response.receipt.put("call", ++calls);
         response.receipt.put("seconds", (System.nanoTime() - start) / 1e9);
-        state.put("calls", calls); state.put("lastCall", response.receipt); state.put("kernel", memory.snapshot());
-        state.put("peakCommittedMemoryBytes", memory.snapshot().get("peakProcessMemoryUsedBytes"));
+        state.put("calls", calls); state.put("lastCall", response.receipt); recordFramedMemory(state, memory);
         publish(receipt, state);
         frame(output, response.raw); frame(output, JSON.writeValueAsBytes(response.receipt)); output.flush();
       }
-      state.put("status", "complete"); state.put("kernel", memory.snapshot());
-      state.put("peakCommittedMemoryBytes", memory.snapshot().get("peakProcessMemoryUsedBytes")); publish(receipt, state);
+      state.put("status", "complete"); recordFramedMemory(state, memory); publish(receipt, state);
     } catch (Exception error) {
       state.put("status", "failed"); state.put("error", error.toString()); publish(receipt, state); throw error;
     }
@@ -143,19 +161,29 @@ public final class JavaGeometryWorker {
         if (water && (points < 1 || points > 2_000_000)) throw new IOException("Water member vertex budget exceeded");
         vertices += points;
         if (vertices > maximum) throw new IOException("Native component vertex budget exceeded");
-        if (water) {
+        if (water && reducedVertices <= maximum) {
           MemorySegment reduced = geos.precision(ctx, geometry, GeosKernel.WATER_GRID);
           members.set(members.size() - 1, reduced);
           geos.destroy(ctx, geometry);
-          reducedVertices += geos.points(ctx, reduced);
-          if (reducedVertices > maximum) throw new IOException("Reduced water vertex budget exceeded");
+          int reducedPoints = geos.points(ctx, reduced);
+          if (reducedPoints < 0) throw new IOException("Cannot count reduced water vertices");
+          reducedVertices += reducedPoints;
         }
       }
+      if (water && reducedVertices > maximum)
+        return waterBudgetResponse(count, vertices, "precision", reducedVertices);
       byte[] raw;
       int outputVertices;
+      String sizeLimit=null;
+      long observedOutputSize=0;
       if (operation.equals("wagyu-clean")) {
-        var cleaned = wagyu.apply(wagyuRaw, Math.min(maximum, 2_000_000));
-        raw = cleaned.wkb(); outputVertices = cleaned.vertices();
+        try {
+          var cleaned = wagyu.apply(wagyuRaw, Math.min(maximum, 2_000_000));
+          raw = cleaned.wkb(); outputVertices = cleaned.vertices();
+        } catch (WagyuKernel.OutputVerticesExceeded excess) {
+          outputVertices = Math.toIntExact(excess.minimumVertices);
+          sizeLimit = "output-vertices"; observedOutputSize = outputVertices; raw = new byte[0];
+        }
       } else {
         group = operation.equals("make-valid") ? members.getFirst() : geos.collection(ctx, members);
         members.clear();
@@ -185,14 +213,26 @@ public final class JavaGeometryWorker {
         }
         outputVertices = geos.points(ctx, result);
         // The partition dissolve already verified validity together with its coverage area.
-        if (outputVertices < 0 || outputVertices > maximum || waterPartitions == 0 && !geos.flag("GEOSisValid_r", ctx, result) ||
+        if (outputVertices < 0 || waterPartitions == 0 && !geos.flag("GEOSisValid_r", ctx, result) ||
             operation.equals("union") && !geos.flag("GEOSisEmpty_r", ctx, result) && geos.kind(ctx, result) != 3 && geos.kind(ctx, result) != 6) throw new IOException("Native output validity/type/vertex budget failed");
-        raw = geos.write(ctx, result, water ? COMPONENT_BYTES : MAX_BYTES);
+        if (outputVertices > maximum) {
+          if (water) return waterBudgetResponse(count, vertices, "output", outputVertices);
+          sizeLimit="output-vertices"; observedOutputSize=outputVertices; raw=new byte[0];
+        } else {
+          try { raw=geos.write(ctx,result,water?COMPONENT_BYTES:MAX_BYTES); }
+          catch (GeosKernel.OutputBytesExceeded error) {
+            if (water) throw error;
+            sizeLimit="output-bytes"; observedOutputSize=error.bytes; raw=new byte[0];
+          }
+        }
       }
       var receipt = new LinkedHashMap<String,Object>();
       receipt.put("operation", operation); receipt.put("inputGeometries", count); receipt.put("inputVertices", vertices);
       receipt.put("inputBytes", bytes); receipt.put("inputSha256", HexFormat.of().formatHex(digest.digest()));
       receipt.put("outputVertices", outputVertices); receipt.put("outputBytes", raw.length); receipt.put("outputSha256", digest(raw));
+      if (sizeLimit!=null) {
+        receipt.put("sizeLimit",sizeLimit); receipt.put("observedOutputSize",observedOutputSize);
+      }
       if (water) {
         receipt.put("reducedVertices", reducedVertices);
         receipt.put("waterUnionKernel", waterPartitions == 0 ? "geos-fixed-grid" : "geos-spatial-partitions");
@@ -205,6 +245,13 @@ public final class JavaGeometryWorker {
       for (var member : members) geos.destroy(ctx, member);
       geos.finish(ctx);
     }
+  }
+
+  private static Response waterBudgetResponse(int count, long vertices, String stage, long observedVertices) {
+    var receipt = new LinkedHashMap<String,Object>();
+    receipt.put("inputGeometries", count); receipt.put("inputVertices", vertices);
+    receipt.put("budgetStage", stage); receipt.put("observedVertices", observedVertices);
+    return new Response(null, receipt);
   }
 
   private static String control(BufferedReader input) throws IOException {
@@ -225,7 +272,7 @@ public final class JavaGeometryWorker {
     if (maximum < 1 || maximum > 10_000_000 || profile == null || !profile.matches("[0-9a-f]{64}")) throw new IOException("Invalid water worker binding");
     long memoryLimit = NativeWaterUnion.memoryBudget(Long.parseLong(options.getOrDefault("memory-bytes",
       Long.toString(NativeWaterUnion.DEFAULT_MEMORY_BYTES))), true);
-    var memory = new WorkerMemoryLimit(memoryLimit, true);
+    var memory = memoryMonitor(memoryLimit, true);
     var state = state(1, maximum, "water", memoryLimit);
     state.put("maximumComponentVertices", maximum); state.put("maximumMemberVertices", 2_000_000);
     state.put("maximumGeometryBytes", MAX_BYTES); state.put("maximumComponentBytes", COMPONENT_BYTES);
@@ -261,9 +308,14 @@ public final class JavaGeometryWorker {
         Path target = root.resolve(name.replace(".bin", ".wkb"));
         Path partial = target.resolveSibling(target.getFileName() + ".partial");
         if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Fresh water output required");
-        Files.write(partial, response.raw, StandardOpenOption.CREATE_NEW); Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
-        response.receipt.put("status", "complete"); response.receipt.put("valid", true);
-        response.receipt.put("input", name); response.receipt.put("output", target.getFileName().toString());
+        if (response.raw == null) {
+          response.receipt.put("status", "vertex-budget-exceeded");
+        } else {
+          Files.write(partial, response.raw, StandardOpenOption.CREATE_NEW); Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
+          response.receipt.put("status", "complete"); response.receipt.put("valid", true);
+          response.receipt.put("output", target.getFileName().toString());
+        }
+        response.receipt.put("input", name);
         response.receipt.put("inputBytes", before.size()); response.receipt.put("inputSha256", hash);
         response.receipt.put("seconds", (System.nanoTime() - start) / 1e9); response.receipt.put("kernel", memory.snapshot());
         state.put("calls", ++calls); state.put("kernel", memory.snapshot());

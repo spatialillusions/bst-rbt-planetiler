@@ -20,6 +20,9 @@ final class GdalRepairWorker {
     var config = new ObjectMapper().readTree(configuration.toFile());
     Path library = config.hasNonNull("gdalLibrary") ? Path.of(config.path("gdalLibrary").asText())
       : Path.of(config.path("library").asText()).getParent().resolve("gdal.dll");
+    if (config.hasNonNull("gdalLibrarySha256") && !NativePolygonRepair.sha(library).equals(config.path("gdalLibrarySha256").asText())) {
+      throw new IOException("GDAL repair library differs from the configured pin");
+    }
     symbols = SymbolLookup.libraryLookup(library.toRealPath(), Arena.global());
   }
 
@@ -52,15 +55,17 @@ final class GdalRepairWorker {
     Path generated = Path.of("test-output").toRealPath();
     if (!source.startsWith(generated) || !output.getParent().toRealPath().startsWith(generated) || source.equals(output) ||
         Files.exists(output, LinkOption.NOFOLLOW_LINKS) || Files.size(source) > JavaGeometryWorker.MAX_BYTES) throw new IOException("Fresh owned repair files required");
-    var memory = new WorkerMemoryLimit(2L * 1024 * 1024 * 1024, false);
+    long memoryCeiling = JavaWorkerRuntime.framedWorkerMemoryCeiling();
+    var memory = JavaGeometryWorker.memoryMonitor(memoryCeiling, false);
     byte[] raw;
     try (var input = new GZIPInputStream(Files.newInputStream(source))) { raw = input.readNBytes(JavaGeometryWorker.MAX_BYTES + 1); }
     if (raw.length > JavaGeometryWorker.MAX_BYTES) throw new IOException("Decoded repair byte budget exceeded");
     var kernel = new GdalRepairWorker();
-    kernel.repair(raw, output, grid, memory);
+    kernel.repair(raw, output, grid, memoryCeiling, memory);
   }
 
-  private void repair(byte[] raw, Path output, double grid, WorkerMemoryLimit memory) throws Exception {
+  private void repair(byte[] raw, Path output, double grid, long memoryCeiling,
+                      JavaGeometryWorker.MemoryMonitor memory) throws Exception {
     MemorySegment input = MemorySegment.NULL, collection = MemorySegment.NULL, normalized = MemorySegment.NULL,
       united = MemorySegment.NULL, fixed = MemorySegment.NULL;
     try (var arena = Arena.ofConfined()) {
@@ -82,7 +87,13 @@ final class GdalRepairWorker {
       fixed = pointer("OGR_G_SetPrecision", new MemoryLayout[]{ADDRESS, JAVA_DOUBLE, JAVA_INT}, united, grid, 0);
       if (integer("OGR_G_IsValid", fixed) != 1 || integer("OGR_G_IsEmpty", fixed) != 1 && integer("OGR_G_GetDimension", fixed) != 2) throw new IOException("OGR repair did not produce valid area output");
       int size = integer("OGR_G_WkbSize", fixed);
-      if (size < 1 || size > JavaGeometryWorker.MAX_BYTES) throw new IOException("OGR repair output exceeds byte budget");
+      if (size < 1) throw new IOException("Invalid OGR repair output size");
+      if (size > JavaGeometryWorker.MAX_BYTES) {
+        System.out.println(new ObjectMapper().writeValueAsString(Map.of("status", "size-limit",
+          "inputSha256", HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(raw)),
+          "outputBytes", size)));
+        return;
+      }
       var bytes = arena.allocate(size);
       if ((int) call("OGR_G_ExportToWkb", JAVA_INT, new MemoryLayout[]{ADDRESS, JAVA_INT, ADDRESS}, fixed, 1, bytes) != 0) throw new IOException("OGR cannot serialize repair output");
       byte[] result = bytes.toArray(JAVA_BYTE);
@@ -94,7 +105,8 @@ final class GdalRepairWorker {
       receipt.put("outputParts", integer("OGR_G_GetGeometryCount", fixed));
       receipt.put("inputSha256", HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(raw)));
       receipt.put("outputSha256", HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(result)));
-      receipt.put("workerBackend", "java-ffm/v1"); receipt.put("processMemoryLimitBytes", 2L * 1024 * 1024 * 1024);
+      receipt.put("workerBackend", "java-ffm/v1");
+      JavaWorkerRuntime.describeMemoryCeiling(receipt, memoryCeiling);
       receipt.put("kernel", memory.snapshot());
       System.out.println(new ObjectMapper().writeValueAsString(receipt));
     } finally {

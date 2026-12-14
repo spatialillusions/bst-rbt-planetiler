@@ -6,8 +6,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.onthegomap.planetiler.reader.osm.OsmElement;
 import com.onthegomap.planetiler.reader.osm.OsmInputFile;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.sql.DriverManager;
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +33,8 @@ class PrepareMatchedInputsTest {
     JsonNode west = read(Path.of(result.path("regions").get(0).path("path").asText()));
     JsonNode east = read(Path.of(result.path("regions").get(1).path("path").asText()));
     assertEquals(3, west.path("osm").size()); assertEquals(west.path("landcover"), east.path("landcover"));
+    Path sourceReceipt = Path.of(west.path("osm").path("path").asText() + ".source.json");
+    assertFalse(read(sourceReceipt).has("fileIdentity"));
     Set<Long> ways = new HashSet<>();
     try (var blocks = OsmInputFile.readFrom(Path.of(west.path("osm").path("path").asText()))) {
       blocks.forEachBlock(block -> { for (OsmElement item : block) if (item instanceof OsmElement.Way way) ways.add(way.id()); });
@@ -55,6 +59,8 @@ class PrepareMatchedInputsTest {
     Path request = root.resolve("polygon-plan.json"); publish(request, plan);
     JsonNode result = PrepareMatchedInputs.stage(request), matched = read(Path.of(result.path("regions").get(0).path("path").asText()));
     assertTrue(matched.has("graph_osm")); assertTrue(matched.path("osm").has("source_stamp"));
+    Path sourceReceipt = Path.of(matched.path("osm").path("path").asText() + ".source.json");
+    assertTrue(same(matched.path("osm").path("source_stamp"), read(sourceReceipt).path("fileIdentity")));
     assertTrue(SourceAcquisitionSupport.matchesIdentity(Path.of(matched.path("graph_osm").path("path").asText()), matched.path("graph_osm").path("source_stamp")));
     assertTrue(same(geometry, matched.path("geometry")));
     try (var db = database(); var sql = db.createStatement(); var rows = sql.executeQuery("SELECT count(*) FROM read_parquet(" + literal(matched.path("buildings").path("path").asText()) + ")")) {
@@ -72,6 +78,68 @@ class PrepareMatchedInputsTest {
     JsonNode matched = read(Path.of(result.path("regions").get(0).path("path").asText()));
     assertFalse(NativeInputStages.hasObjects(Path.of(matched.path("osm").path("path").asText())));
     try (var db = database(); var sql = db.createStatement(); var rows = sql.executeQuery("SELECT count(*) FROM read_parquet(" + literal(matched.path("buildings").path("path").asText()) + ")")) { assertTrue(rows.next()); assertEquals(0, rows.getInt(1)); }
+  }
+
+  @Test void matchedOsmCompanionSealsNativeIdentityAndPreservesMatchingReceipts() throws Exception {
+    Path osm = Files.writeString(root.toRealPath().resolve("selected.osm.pbf"), "selected fixture");
+    ObjectNode pin = NativeInputStages.outputPin(osm), matched = matchedOsm(pin);
+    JsonNode stamp = pin.path("source_stamp");
+    Path target = Path.of(osm + ".source.json");
+    PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp);
+    var reader = object().put("schema", "bst.abt220.matched-osm-source/v1").put("status", "complete")
+      .put("bytes", Files.size(osm)).put("sha256", sha(osm)).put("source_kind", "derived-neutral-regional-selection");
+    reader.set("parent_planet_receipt", matched.path("parent_planet_receipt"));
+    reader.set("selection_evidence", matched.path("input_selection_receipt"));
+    var sealed = reader.deepCopy().set("fileIdentity", stamp);
+    assertTrue(same(sealed, read(target)));
+
+    for (JsonNode expected : List.of(sealed, reader)) {
+      checkpoint(target, expected);
+      Files.setLastModifiedTime(target, FileTime.fromMillis(946684800000L));
+      FileTime before = Files.getLastModifiedTime(target);
+      PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp);
+      assertEquals(before, Files.getLastModifiedTime(target));
+      assertTrue(same(expected, read(target)));
+    }
+
+    checkpoint(target, reader.deepCopy().put("sha256", "a".repeat(64)));
+    assertTrue(assertThrows(IOException.class, () -> PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp))
+      .getMessage().contains("source receipt changed"));
+    Files.writeString(osm, "changed despite old metadata");
+    assertTrue(assertThrows(IOException.class, () -> PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp))
+      .getMessage().contains("source identity changed"));
+  }
+
+  @Test void matchedOsmCompanionCanPublishWithoutEmbeddedIdentityAndRejectsLinkedDestination() throws Exception {
+    Path osm = Files.writeString(root.toRealPath().resolve("selected.osm.pbf"), "selected fixture");
+    ObjectNode pin = NativeInputStages.outputPin(osm);
+    JsonNode stamp = pin.remove("source_stamp");
+    ObjectNode matched = matchedOsm(pin);
+    Path target = Path.of(osm + ".source.json");
+    PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp);
+    assertFalse(read(target).has("fileIdentity"));
+    Path existing = Files.move(target, root.resolve("untouched.json"));
+    String digest = sha(existing);
+    Files.createDirectory(target);
+    assertThrows(IOException.class, () -> PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp));
+    Files.delete(target);
+    Files.createLink(target, existing);
+    assertTrue(assertThrows(IOException.class, () -> PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp))
+      .getMessage().contains("Hard-linked"));
+    Files.delete(target);
+    try { Files.createSymbolicLink(target, existing); }
+    catch (IOException | UnsupportedOperationException unavailable) { return; }
+    assertThrows(IOException.class, () -> PrepareMatchedInputs.publishOsmSourceReceipt(osm, matched, stamp));
+    assertTrue(Files.isSymbolicLink(target));
+    assertEquals(digest, sha(existing));
+  }
+
+  private static ObjectNode matchedOsm(ObjectNode pin) {
+    ObjectNode matched = object();
+    matched.set("osm", pin);
+    matched.putObject("parent_planet_receipt").put("path", "parent.json");
+    matched.putObject("input_selection_receipt").put("path", "input-selection.json");
+    return matched;
   }
 
   private ObjectNode fixture(String name) throws Exception {

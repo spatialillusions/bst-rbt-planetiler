@@ -67,11 +67,15 @@ class SourceReadersAndDamTargetsTest {
   }
 
   @Test void damTargetsUseNativeFilterAndJavaMemberChecksWithCompatibleReceipts() throws Exception {
-    Path osmium = osmium(); Path context = root.resolve("context"); Files.createDirectories(context.resolve("config"));
+    Path osmium = osmium();
+    Path context = Files.createDirectory(root.resolve("context")).toRealPath();
+    Files.createDirectories(context.resolve("config"));
     for (String name : List.of("dam-target-filters.json", "osm-area-rules.json", "osm-relation-member-rules.json")) Files.copy(Path.of("config", name), context.resolve("config").resolve(name));
     Path input = pbf(osmium, "complete", "<relation id='20'><member type='way' ref='10' role='outer'/><tag k='type' v='multipolygon'/><tag k='waterway' v='dam'/></relation>");
     ObjectNode parent = object().put("status", "complete").put("bytes", Files.size(input)).put("sha256", sha(input));
-    parent.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(input))); publish(Path.of(input + ".source.json"), parent);
+    Path parentReceipt = Path.of(input + ".source.json");
+    parent.set("fileIdentity", JSON.valueToTree(SourceAcquisitionSupport.identity(input)));
+    publish(parentReceipt, parent);
     Path output = context.resolve("extracts/dams.osm.pbf");
     ObjectNode request = object().put("context", context.toString()).put("input", input.toString()).put("output", output.toString())
       .put("workDirectory", context.resolve("work").toString()).put("osmium", osmium.toString()).put("maximumOutputBytes", 1024 * 1024)
@@ -79,6 +83,13 @@ class SourceReadersAndDamTargetsTest {
     JsonNode state = PrepareDamTargets.prepare(request); assertEquals("complete", state.path("status").asText());
     PrepareDamContext.validateTargetReceipt(output, sha(input), sha(output));
     assertTrue(same(state, PrepareDamTargets.prepare(request)));
+    Files.delete(parentReceipt);
+    assertTrue(same(state, PrepareDamTargets.prepare(request)));
+    assertFalse(Files.exists(Path.of(input + ".identity.json")));
+    parent.remove("fileIdentity");
+    parent.put("sha256", "0".repeat(64));
+    publish(parentReceipt, parent);
+    assertThrows(java.io.IOException.class, () -> PrepareDamTargets.prepare(request));
     try (var paths = Files.list(context.resolve("work/context"))) { assertEquals(0, paths.count()); }
   }
 

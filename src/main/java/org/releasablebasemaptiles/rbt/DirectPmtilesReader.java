@@ -2,6 +2,8 @@ package org.releasablebasemaptiles.rbt;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.core.JsonParser;
 import java.io.*;
 import java.nio.*;
 import java.nio.file.Path;
@@ -11,6 +13,10 @@ import static org.releasablebasemaptiles.rbt.DirectPmtilesFormat.*;
 
 /** Bounded reader for checking this producer's clustered MVT output and looking up individual addresses. */
 final class DirectPmtilesReader implements AutoCloseable {
+  private static final long TILE_ID_LIMIT=((1L<<28)-1)/3;
+  private static final ObjectMapper METADATA_JSON = new ObjectMapper()
+    .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
   private final RandomAccessFile file;
   private final List<Entry> root;
   private final LinkedHashMap<Long,List<Entry>> cached=new LinkedHashMap<>(8,.75f,true);
@@ -44,7 +50,7 @@ final class DirectPmtilesReader implements AutoCloseable {
       byte[] storedMetadata=block(metaOffset,(int)metaBytes);
       try { metadataGzipSha256=HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(storedMetadata)); }
       catch(java.security.NoSuchAlgorithmException failure){throw new AssertionError(failure);}
-      metadata=new ObjectMapper().readTree(inflate(storedMetadata,1<<20));
+      metadata=METADATA_JSON.readTree(inflate(storedMetadata,1<<20));
       if(metadata==null||!metadata.isObject())throw new IOException("Missing PMTiles metadata");
     }catch(IOException|RuntimeException failure){try{file.close();}catch(IOException closing){failure.addSuppressed(closing);}throw failure;}
   }
@@ -69,11 +75,18 @@ final class DirectPmtilesReader implements AutoCloseable {
     var input=new ByteArrayInputStream(inflate(block(pos,length),1<<20));
     long n=varint(input);if(n<1||n>2048)throw new IOException("Invalid direct directory entry count");
     int count=(int)n;long[] ids=new long[count];int[] runs=new int[count],sizes=new int[count];
+    long previous=0;
     for(int i=0;i<count;i++){
       long delta=varint(input);if(i>0&&delta==0)throw new IOException("Duplicate PMTiles ID");
-      ids[i]=Math.addExact(i==0?0:ids[i-1],delta);
+      if(delta>=TILE_ID_LIMIT-previous)throw new IOException("PMTiles directory ID outside the supported zoom range");
+      previous+=delta;
+      ids[i]=previous;
     }
-    for(int i=0;i<count;i++)runs[i]=Math.toIntExact(varint(input));
+    for(int i=0;i<count;i++){
+      long run=varint(input);
+      if(run>TILE_ID_LIMIT-ids[i])throw new IOException("PMTiles directory run exceeds the supported zoom range");
+      runs[i]=(int)run;
+    }
     for(int i=0;i<count;i++)sizes[i]=Math.toIntExact(varint(input));
     var result=new ArrayList<Entry>(count);long end=-1;
     for(int i=0;i<count;i++){
@@ -103,23 +116,52 @@ final class DirectPmtilesReader implements AutoCloseable {
   byte[] tile(long id) throws IOException {
     var entry=locate(id);return entry==null?null:block(dataOffset+entry.offset(),entry.length());
   }
+  long edgeTile(int zoom,boolean first) throws IOException {
+    long from=((1L<<(2*zoom))-1)/3,to=((1L<<(2*(zoom+1)))-1)/3;
+    return edgeTile(root,from,to,first,0,new int[]{8});
+  }
+  private long edgeTile(List<Entry> directory,long from,long to,boolean first,int depth,int[] remaining) throws IOException {
+    if (--remaining[0]<0 || depth>2) throw new IOException("PMTiles sample directory budget exceeded");
+    for (int step=0;step<directory.size();step++) {
+      int i=first?step:directory.size()-1-step;
+      var entry=directory.get(i);
+      if (entry.id()>=to) continue;
+      long end=i+1<directory.size()?directory.get(i+1).id():to;
+      if (entry.run()!=0) {
+        long lower=Math.max(from,entry.id()),upper=Math.min(to,entry.id()+entry.run());
+        if (lower<upper) return first?lower:upper-1;
+      } else if (from<end) {
+        var children=directoryAt(leafOffset+entry.offset(),entry.length());
+        if (children.getFirst().id()!=entry.id()) throw new IOException("PMTiles child start ID differs");
+        long match=edgeTile(children,from,Math.min(to,end),first,depth+1,remaining);
+        if (match>=0) return match;
+      }
+    }
+    return -1;
+  }
   @FunctionalInterface interface Visitor { void tile(long id,byte[] stored) throws Exception; }
   void visit(Visitor visitor) throws Exception {
+    visitRuns((first, count, stored) -> {
+      for (int i = 0; i < count; i++) visitor.tile(first + i, stored);
+    });
+  }
+  @FunctionalInterface interface RunVisitor { void run(long first, int count, byte[] stored) throws Exception; }
+  void visitRuns(RunVisitor visitor) throws Exception {
     long[] totals={0,0,-1};
-    visit(root,visitor,0,totals);
+    visitRuns(root,visitor,0,totals);
     if(totals[0]!=addressed || totals[1]!=entries)throw new IOException("PMTiles traversal count mismatch");
   }
-  private void visit(List<Entry> dir,Visitor visitor,int depth,long[] totals) throws Exception {
+  private void visitRuns(List<Entry> dir,RunVisitor visitor,int depth,long[] totals) throws Exception {
     for(Entry e:dir){
       if(e.run()==0){
         if(depth>=2)throw new IOException("PMTiles directory depth exceeds writer bound");
         var children=directoryAt(leafOffset+e.offset(),e.length());
         if(children.getFirst().id()!=e.id())throw new IOException("PMTiles child start ID differs");
-        visit(children,visitor,depth+1,totals);
+        visitRuns(children,visitor,depth+1,totals);
       }else{
-        if(e.id()<=totals[2] || e.id()+e.run()>((1L<<28)-1)/3)throw new IOException("Invalid direct PMTiles address run");
+        if(e.id()<=totals[2])throw new IOException("Invalid direct PMTiles address run");
         byte[] data=block(dataOffset+e.offset(),e.length());
-        for(int k=0;k<e.run();k++)visitor.tile(e.id()+k,data);
+        visitor.run(e.id(), e.run(), data);
         totals[0]+=e.run();totals[1]++;totals[2]=e.id()+e.run()-1;
       }
     }

@@ -16,6 +16,11 @@ final class LandcoverCellPartition implements AutoCloseable {
   private final int maximumRecords, maximumVertices;
   record Result(int components, long vertices, long maximumComponentVertices, long adjacencyPairs, long indexBytes) {}
   @FunctionalInterface interface Union { void accept(List<Geometry> shapes) throws Exception; }
+  @FunctionalInterface interface RecoveryFactory { ComponentRecovery start(int component) throws Exception; }
+  interface ComponentRecovery {
+    void add(Geometry shape) throws Exception;
+    void finish() throws Exception;
+  }
 
   LandcoverCellPartition(Connection connection, int maximumRecords, int maximumVertices) throws Exception {
     this.connection = connection; this.maximumRecords = maximumRecords; this.maximumVertices = maximumVertices;
@@ -27,15 +32,15 @@ final class LandcoverCellPartition implements AutoCloseable {
     }
   }
 
-  Result union(int zoom, String key, int x, int y, Union union) throws Exception {
+  Result union(int zoom, String key, int x, int y, Union union, RecoveryFactory recover) throws Exception {
     String context = "Land-cover z"+zoom+" cell "+x+","+y+" key "+key;
     try (var sql = connection.createStatement()) {
       sql.executeUpdate("DELETE FROM landcover_cell_roots"); sql.executeUpdate("DELETE FROM landcover_cell_members");
     }
     int count = 0;
-    try (var query = connection.prepareStatement("SELECT fid FROM features INDEXED BY landcover_groups WHERE family='landcover_source' AND json_extract(attrs,'$._key')=? AND json_extract(attrs,'$._cellx')=? AND json_extract(attrs,'$._celly')=? AND json_extract(attrs,'$._joinTop')>=? AND json_extract(attrs,'$._minimumZoom')<=? AND json_extract(attrs,'$._currentZoom')=? ORDER BY source_id,fid");
+    try (var query = connection.prepareStatement("SELECT fid "+DeferredLandcover.CELL_MEMBERS);
          var insert = connection.prepareStatement("INSERT INTO landcover_cell_members VALUES(?,?)")) {
-      query.setString(1,key); query.setInt(2,x); query.setInt(3,y); query.setInt(4,zoom); query.setInt(5,zoom); query.setInt(6,zoom);
+      DeferredLandcover.bindCell(query,zoom,key,x,y);
       try (var rows = query.executeQuery()) {
         while (rows.next()) {
           if (count >= maximumRecords) throw new IllegalStateException(context+" exceeds component record budget "+maximumRecords);
@@ -66,16 +71,24 @@ final class LandcoverCellPartition implements AutoCloseable {
          var query = connection.prepareStatement("SELECT f.geom FROM landcover_cell_roots r JOIN features f USING(fid) WHERE r.root=? ORDER BY f.source_id,f.fid")) {
       while (roots.next()) {
         int root = roots.getInt(1); query.setInt(1,root); var shapes = new ArrayList<Geometry>(); long vertices = 0;
+        ComponentRecovery bounded=null;
         try (var rows = query.executeQuery()) {
           while (rows.next()) {
             Geometry shape = DeferredLandcover.areal(reader.read(rows.getBytes(1)));
             if (shape.isEmpty()) continue;
             vertices += shape.getNumPoints();
-            if (vertices > maximumVertices) throw new IllegalStateException(context+" envelope component "+root+" exceeds union vertex budget "+maximumVertices+"; envelope-connected input still needs a bounded union strategy");
-            shapes.add(shape);
+            if (bounded==null && vertices>maximumVertices) {
+              bounded=recover.start(root);
+              for (var prefix : shapes) bounded.add(prefix);
+              shapes.clear();
+            }
+            if (bounded==null) shapes.add(shape);
+            else bounded.add(shape);
           }
         }
-        if (!shapes.isEmpty()) { union.accept(shapes); groups++; totalVertices += vertices; maximumComponentVertices = Math.max(maximumComponentVertices,vertices); }
+        if (bounded!=null) bounded.finish();
+        else if (!shapes.isEmpty()) union.accept(shapes);
+        if (vertices>0) { groups++; totalVertices += vertices; maximumComponentVertices = Math.max(maximumComponentVertices,vertices); }
       }
     }
     return new Result(groups,totalVertices,maximumComponentVertices,pairs,components.bytes());

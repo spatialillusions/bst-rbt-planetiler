@@ -41,13 +41,23 @@ public final class ReceiptFiles {
   }
 
   public static String sha(Path path) throws Exception {
+    return hash(path, false).sha256();
+  }
+
+  public record FileDigests(String sha256, String md5) {}
+
+  public static FileDigests hash(Path path, boolean verifyMd5) throws Exception {
     var digest = MessageDigest.getInstance("SHA-256");
+    var md5 = verifyMd5 ? MessageDigest.getInstance("MD5") : null;
     try (var input = Files.newInputStream(path)) {
       byte[] buffer = new byte[1024 * 1024];
       int count;
-      while ((count = input.read(buffer)) >= 0) digest.update(buffer, 0, count);
+      while ((count = input.read(buffer)) >= 0) {
+        digest.update(buffer, 0, count);
+        if (md5 != null) md5.update(buffer, 0, count);
+      }
     }
-    return HexFormat.of().formatHex(digest.digest());
+    return new FileDigests(HexFormat.of().formatHex(digest.digest()), md5 == null ? "" : HexFormat.of().formatHex(md5.digest()));
   }
 
   public static String sha(byte[] bytes) throws Exception {

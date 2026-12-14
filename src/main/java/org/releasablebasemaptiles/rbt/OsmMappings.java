@@ -1,5 +1,6 @@
 package org.releasablebasemaptiles.rbt;
 
+import com.google.common.hash.Hashing;
 import com.onthegomap.planetiler.reader.SourceFeature;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,6 +16,8 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
 /** Reviewed mapping substrate; individual layer processors implement the subsequent cartographic SQL. */
 public final class OsmMappings {
   public static final double EARTH_CIRCUMFERENCE = 40075016.6855785;
+  static final String UPSTREAM_TAGS = "upstream";
+  static final String REFERENCE_TAGS = "reference-2026-09";
   private record Table(String type, Map<String, List<Object>> mapping, List<String> matchKeys, List<Map<String, Object>> columns,
                        Map<String, Map<String, List<Object>>> filters) {}
   private final Map<String, Table> tables = new LinkedHashMap<>();
@@ -23,11 +26,15 @@ public final class OsmMappings {
 
   @SuppressWarnings("unchecked")
   public OsmMappings(Path folder) throws IOException {
-    this(folder, "upstream");
+    this(folder, UPSTREAM_TAGS);
   }
-  @SuppressWarnings("unchecked")
   public OsmMappings(Path folder, String compatibility) throws IOException {
-    if (!List.of("upstream", "reference-2026-09").contains(compatibility)) throw new IllegalArgumentException("Unknown tag compatibility: " + compatibility);
+    this(folder, compatibility, "");
+  }
+
+  @SuppressWarnings("unchecked")
+  OsmMappings(Path folder, String compatibility, String expectedBaseSha256) throws IOException {
+    if (!supportsTagCompatibility(compatibility)) throw new IllegalArgumentException("Unknown tag compatibility: " + compatibility);
     this.compatibility = compatibility;
     var rawTables = new LinkedHashMap<String,Map<String,Object>>();
     var loader = new Load(LoadSettings.builder().build());
@@ -52,12 +59,26 @@ public final class OsmMappings {
       }
     }
     Path basePath = folder.resolveSibling("imposm_base.yml");
-    Map<String,Object> base = compatibility.equals("upstream") && Files.isRegularFile(basePath) ? (Map<String,Object>) loader.loadFromString(Files.readString(basePath)) : Map.of();
+    Map<String,Object> base = Map.of();
+    if (!expectedBaseSha256.isEmpty() && (!expectedBaseSha256.matches("[0-9a-f]{64}")
+        || !compatibility.equals(UPSTREAM_TAGS) || !Files.isRegularFile(basePath))) {
+      throw new IOException("Reviewed Imposm base mapping requires upstream tag compatibility and imposm_base.yml");
+    }
+    if (compatibility.equals(UPSTREAM_TAGS) && Files.isRegularFile(basePath)) {
+      byte[] baseBytes = Files.readAllBytes(basePath);
+      if (!expectedBaseSha256.isEmpty() && !expectedBaseSha256.equals(Hashing.sha256().hashBytes(baseBytes).toString())) {
+        throw new IOException("Imposm base mapping differs from the reviewed render plan");
+      }
+      base = (Map<String,Object>) loader.loadFromString(new String(baseBytes, java.nio.charset.StandardCharsets.UTF_8));
+    }
     tagFilter = new OsmTagFilter(rawTables, base);
   }
 
   public SourceFeature prepare(SourceFeature source) { return tagFilter.prepare(source); }
   public String compatibility() { return compatibility; }
+  static boolean supportsTagCompatibility(String compatibility) {
+    return UPSTREAM_TAGS.equals(compatibility) || REFERENCE_TAGS.equals(compatibility);
+  }
 
   public static boolean truth(Object value) {
     return com.onthegomap.planetiler.util.Imposm3Parsers.bool(value);

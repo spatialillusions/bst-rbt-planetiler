@@ -50,6 +50,14 @@ public final class SourceAcquisitionSupport {
 
   /** Inherit a digest only through an unchanged local file identity, hashing legacy inputs once. */
   public static String verifiedDigest(Path path, JsonNode state) throws Exception {
+    return verifiedDigest(path, state, true);
+  }
+
+  public static String verifiedDigestReadOnly(Path path, JsonNode state) throws Exception {
+    return verifiedDigest(path, state, false);
+  }
+
+  static String verifiedDigest(Path path, JsonNode state, boolean persistBinding) throws Exception {
     String expected = state.path("sha256").asText();
     if (!expected.matches("[a-f0-9]{64}")) throw new java.io.IOException("Source lacks SHA256 receipt");
     Path binding = Path.of(path + ".identity.json");
@@ -65,9 +73,11 @@ public final class SourceAcquisitionSupport {
         if (!bound) {
           if (!org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.sha(path).equals(expected)) throw new java.io.IOException("Source SHA256 differs");
           if (!before.equals(handle.stamp())) throw new java.io.IOException("Source changed during digest binding");
-          var value = org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.object().put("sha256", expected);
-          value.set("fileIdentity", org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.JSON.valueToTree(before.sourceStamp()));
-          org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.checkpoint(binding, value);
+          if (persistBinding) {
+            var value = org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.object().put("sha256", expected);
+            value.set("fileIdentity", org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.JSON.valueToTree(before.sourceStamp()));
+            org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.checkpoint(binding, value);
+          }
         }
         return expected;
       }

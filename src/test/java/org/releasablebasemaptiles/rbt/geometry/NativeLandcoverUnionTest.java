@@ -41,6 +41,20 @@ class NativeLandcoverUnionTest {
       assertEquals(4,worker.union(List.of(a),"valid-after-budget-rejection").getArea());
     }
   }
+  @Test void aValidatedNativeOutputBudgetRejectionDoesNotPoisonTheWorker() throws Exception {
+    try (var worker = worker(10)) {
+      var a=wkt("POLYGON((1 4,8 4,8 5,1 5,1 4))");
+      var b=wkt("POLYGON((4 1,5 1,5 8,4 8,4 1))");
+      assertThrows(NativeLandcoverUnion.OutputBudgetExceeded.class,()->worker.union(List.of(a,b),"oversized-output"));
+      assertEquals(7,worker.union(List.of(a),"valid-after-output-budget-rejection").getArea());
+      assertFalse(Files.exists(worker.directory().resolve("failed-request.json")));
+      var lines=Files.readAllLines(worker.directory().resolve("calls.jsonl"));
+      var receipt=new com.fasterxml.jackson.databind.ObjectMapper().readTree(lines.getFirst());
+      assertEquals("output-vertices",receipt.path("sizeLimit").asText());
+      assertEquals(13,receipt.path("observedOutputSize").asInt());
+      assertEquals(0,receipt.path("outputBytes").asInt());
+    }
+  }
   @Test void singleInputFastPathIsPreservedInsteadOfAddingAnUnspecifiedPrecisionReduction() throws Exception {
     try (var worker = worker(1000)) {
       var source = wkt("POLYGON((0.0003 0,1.0003 0,1.0003 1,0.0003 1,0.0003 0))");

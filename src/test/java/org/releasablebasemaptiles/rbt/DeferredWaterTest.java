@@ -149,14 +149,24 @@ class DeferredWaterTest {
         sql.execute("INSERT INTO features SELECT 5000000000,family,source_id,attrs,geom,xmin,xmax,ymin,ymax FROM features WHERE fid=1");
       }
       var water=new org.releasablebasemaptiles.rbt.geometry.DeferredWater(store,2,1000);
-      water.add(20,reader.read("POLYGON((18 59,18.01 59,18.01 59.01,18 59.01,18 59))"),10);
-      water.add(21,reader.read("POLYGON((18.01 59,18.02 59,18.02 59.01,18.01 59.01,18.01 59))"),10);
+      var first = reader.read("POLYGON((18 59,18.01 59,18.01 59.01,18 59.01,18 59))");
+      var second = reader.read("POLYGON((18.01 59,18.02 59,18.02 59.01,18.01 59.01,18.01 59))");
+      water.add(21,first,10);
+      store.add("unrelated",2,Map.of(),reader.read("POINT(1 1)"));
+      water.add(20,second,10);
       var profile=new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("water_polygon"));
       var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
       var output=new ArrayList<FeatureCollector.Feature>();
       var diagnostics=water.finish(profile,factory,output::add);
       assertEquals(2,diagnostics.get("componentRecords"));assertEquals(12L,diagnostics.get("componentIndexBytes"));
       assertEquals(1L,diagnostics.get("clusters"));assertEquals(2L,diagnostics.get("touchingMembers"));assertEquals(3,output.size());
+      assertEquals(21L, output.get(0).source().id());
+      assertEquals(20L, output.get(1).source().id());
+      var writer = new org.locationtech.jts.io.WKBWriter();
+      assertArrayEquals(writer.write(com.onthegomap.planetiler.geo.GeoUtils.latLonToWorldCoords(first)),
+        writer.write(output.get(0).getGeometry()));
+      assertArrayEquals(writer.write(com.onthegomap.planetiler.geo.GeoUtils.latLonToWorldCoords(second)),
+        writer.write(output.get(1).getGeometry()));
       assertTrue(output.stream().allMatch(f->f.getGeometry().isValid()));
     }
   }

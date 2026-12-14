@@ -173,10 +173,10 @@
       "fixtureGzipSha256": "af044a1f6e4c59b488c91c08924125f2c97207f8ce5fb95792de6e081942cfb9",
       "originalFixture": "ocean-8-143-69-topology.json.gz",
       "originalFixtureSha256": "b8ce4d1d129946fa2ef8afa0a49cde4df79bce2f1b64f7e6783c32b9b2b97d7e",
-      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-all-residual-capture-v1\\corrected\\captures\\8-143-69-pre.json.gz",
+      "originalCapture": "<checkout>/test-output/ocean-all-residual-capture-v1/corrected/captures/8-143-69-pre.json.gz",
       "originalCaptureSha256": "12a9a8f6b44aca4a7fccb0fd9100f1c1352aead416f90929222acad98e2f1774",
-      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
-      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+      "sourceControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/native/native-verification.json",
+      "rootControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/root-fixtures/verification.json"
     },
     {
       "stem": "ocean-9-285-147",
@@ -207,10 +207,10 @@
       "fixtureGzipSha256": "0b41539675354318813ea980b253ee443cc6545e6aa86dac68b01a4b8bc4a0c6",
       "originalFixture": "ocean-9-285-147-topology.json.gz",
       "originalFixtureSha256": "9e85a0c0ba7febddff67a190a783acda02398cc168d9b8824f194eaa96b7e232",
-      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-all-residual-capture-v1\\corrected\\captures\\9-285-147-pre.json.gz",
+      "originalCapture": "<checkout>/test-output/ocean-all-residual-capture-v1/corrected/captures/9-285-147-pre.json.gz",
       "originalCaptureSha256": "c1e179a6d123ec77c8d09ead90701de9a0324406674234499eb51764a28afac3",
-      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
-      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+      "sourceControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/native/native-verification.json",
+      "rootControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/root-fixtures/verification.json"
     },
     {
       "stem": "ocean-11-1092-520",
@@ -241,10 +241,10 @@
       "fixtureGzipSha256": "37aaefcd936d813da8fad502275a84416e9af45bf012ed9cd7224f1364952f48",
       "originalFixture": "ocean-11-1092-520-topology.json.gz",
       "originalFixtureSha256": "768200abe7b8e649c4b9ea59ddb691374ffe55172dc11dd49645b5c4ea037672",
-      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-all-residual-capture-v1\\corrected\\captures\\11-1092-520-pre.json.gz",
+      "originalCapture": "<checkout>/test-output/ocean-all-residual-capture-v1/corrected/captures/11-1092-520-pre.json.gz",
       "originalCaptureSha256": "1c06a2b5c9971743d64f05d7a009a247a1cc2e209de15b7c7ae0f0176ab86a20",
-      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\native\\native-verification.json",
-      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json"
+      "sourceControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/native/native-verification.json",
+      "rootControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/root-fixtures/verification.json"
     },
     {
       "stem": "builtup-8-140-81",
@@ -276,10 +276,10 @@
       "fixtureGzipSha256": "b15c1f4be2a34e6b8c09901839a032dfa6b8e084fad6b4c9dc342bcf8e8c64a9",
       "originalFixture": "builtup-8-140-81-topology.json.gz",
       "originalFixtureSha256": "4634e480f7607c9f3d3ca8fc134949dd5b0943ad5afd7505d372f68e9ee5352c",
-      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-country-trace-v2\\captures\\8-140-81-pre.json.gz",
+      "originalCapture": "<checkout>/test-output/builtup-country-trace-v2/captures/8-140-81-pre.json.gz",
       "originalCaptureSha256": "4d48243a0fd347fe6c05fd06a899dfbc42771bb03b266e11f0ea3312d2fb6895",
-      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\native\\native-verification.json",
-      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+      "sourceControl": "<checkout>/test-output/builtup-native-attribution-v1/native/native-verification.json",
+      "rootControl": "<checkout>/test-output/builtup-native-attribution-v1/root-fixtures-v2/verification.json",
       "selection": "Exact class=osm feature group from captured pre-array, original order/commands/IDs/carriers unchanged; full builtup layer matches complete core separately."
     },
     {
@@ -312,10 +312,10 @@
       "fixtureGzipSha256": "c41d27a97a08e90df14013860ff2fcf3a06b8e5d143597d5f54acb240c65a499",
       "originalFixture": "builtup-8-142-81-topology.json.gz",
       "originalFixtureSha256": "6aa2e71d771843d9d4d924abe1ee4f423eee61d2b6c0976b0337a1b8a598208e",
-      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-country-trace-v2\\captures\\8-142-81-pre.json.gz",
+      "originalCapture": "<checkout>/test-output/builtup-country-trace-v2/captures/8-142-81-pre.json.gz",
       "originalCaptureSha256": "2060d8fe547024a11b2d1406dbf849f291cf5e874cda0dc76ff5425880876973",
-      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\native\\native-verification.json",
-      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+      "sourceControl": "<checkout>/test-output/builtup-native-attribution-v1/native/native-verification.json",
+      "rootControl": "<checkout>/test-output/builtup-native-attribution-v1/root-fixtures-v2/verification.json",
       "selection": "Exact class=osm feature group from captured pre-array, original order/commands/IDs/carriers unchanged; full builtup layer matches complete core separately."
     },
     {
@@ -348,16 +348,16 @@
       "fixtureGzipSha256": "f4b1dbd5ba8e4632de643c389e8ad9b646b543e2945bf2989bd16018183b8442",
       "originalFixture": "builtup-8-145-74-topology.json.gz",
       "originalFixtureSha256": "409a447260345231b59d3686a499fcd4017c70e99fcf82cac102a6a74c165b90",
-      "originalCapture": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-country-trace-v2\\captures\\8-145-74-pre.json.gz",
+      "originalCapture": "<checkout>/test-output/builtup-country-trace-v2/captures/8-145-74-pre.json.gz",
       "originalCaptureSha256": "301ebd067362f730940d521436ad7a7608cce580e5f23b891ca32fe455641ff0",
-      "sourceControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\native\\native-verification.json",
-      "rootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+      "sourceControl": "<checkout>/test-output/builtup-native-attribution-v1/native/native-verification.json",
+      "rootControl": "<checkout>/test-output/builtup-native-attribution-v1/root-fixtures-v2/verification.json",
       "selection": "Exact class=osm feature group from captured pre-array, original order/commands/IDs/carriers unchanged; full builtup layer matches complete core separately."
     }
   ],
-  "additionalOceanRootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\ocean-coalescer-only-native-v1\\root-fixtures\\verification.json",
+  "additionalOceanRootControl": "<checkout>/test-output/ocean-coalescer-only-native-v1/root-fixtures/verification.json",
   "binaryUnionNormalizedWkbExact": 140585,
   "binaryUnionSignedZeroOnlyDifferences": 1,
-  "additionalCountryBuiltupRootControl": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\builtup-native-attribution-v1\\root-fixtures-v2\\verification.json",
+  "additionalCountryBuiltupRootControl": "<checkout>/test-output/builtup-native-attribution-v1/root-fixtures-v2/verification.json",
   "additionalCountryBuiltupProfileSha256": "a47bba2fbd993db75e1dd1ad661a01957946c79520040c650bdfd09660d66918"
 }

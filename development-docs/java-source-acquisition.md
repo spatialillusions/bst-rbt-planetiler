@@ -41,6 +41,43 @@ The catalog retains existing `entries`, `id`, `path`, `url`, `format`, `zipped` 
 
 For a relative catalog `localSource`, provide `localSourceRoot`. This supports the vendored Natural Earth physical-centerline archive without a network request.
 
+For an all-layer render, pass these IDs as a nonempty `only` array of distinct, exact static catalog IDs. Omitting `only` selects all eligible static entries, including legacy inputs outside that recipe. [All-layer preparation](prepare-full-render.md#2-acquire-static-inputs-and-build-the-base-adapters)
+
+| Input group | Static catalog IDs |
+| --- | --- |
+| General cartography and ocean and ice outlines | `natural_earth_10m`, `ne_physical_centerlines`, `osm_ocean`, `osm_icesheet` |
+| Administration | `dos_lsib`, `fieldmaps_adm0_lines`, `fieldmaps_adm0_points`, `fieldmaps_adm0_polygons`, `fieldmaps_adm1_lines`, `fieldmaps_adm1_points`, `fieldmaps_adm2_lines`, `fieldmaps_adm2_points` |
+| Hydrographic names, airports and military installations | `usgs_domestic_names`, `ourairports_airports`, `ourairports_runways`, `disdi` |
+| Natural Earth depth bands, when selected | `ne_bathymetry` |
+
+Use the catalog to check the selection before invoking `acquire static`. That command publishes a cohort from accepted inputs. With downloads disabled, online acquisition can check provider metadata, but an uncached payload still needs explicit transfer permission. Offline acquisition can use a verified store, an `existingRoot` with the original adjacent `.source.json` receipts, or a catalog-provided local source. Adoption through `existingRoot` requires the existing verification receipt and its matching payload.
+
+The initialized GIS package supplies the centerline ZIP at `vendor/rbt-schema/static_data/ne_physical_centerlines.fgb.zip`. Set `localSourceRoot` to the initialized `vendor/rbt-schema` directory. The other mandatory static inputs have public catalog URLs. The Java acquisition request needs no provider credential or external download tool for them. If a provider is unavailable, use an accepted copy from the same intended edition with its original receipt and catalog entry. Use `prepare-sources` after acquisition to extract and inspect those bytes using the qualified GDAL runtime. This is separate from the Osmium-based OSM steps and the NGA and Overture acquisition commands.
+
+On 2026-12-11, the catalog initialized by the verified Windows package covered all 17 IDs. A metadata-only HEAD check returned HTTP 200 for all 16 public URLs without authentication. Their reported lengths totaled 3,211,268,917 bytes. Provider responses and editions can change, so use the recorded receipts to reproduce a specific edition.
+
+For a fresh offline cohort from the same store, choose a new `cohort` path
+and set `offline: true`, `allowDownloads: false` and `maximumDownloadBytes: 0`.
+A successful reuse reports `downloadedBytes: 0`. Reopening an existing
+cohort validates and returns its original immutable receipt, including the
+downloaded-byte count from its creation.
+
+Mutable URLs can publish a new snapshot. To use an older accepted download
+from a separate `existingRoot`, select the same catalog IDs, keep each file
+at its catalog-relative path with its original `.source.json`, and use the
+offline settings above with a new `store` and `cohort`. The receipt's source
+URL must match the catalog, and the original payload must still verify.
+A populated store can select its own verified snapshot, so use a separate
+store when choosing an older download deliberately.
+
+On 2026-12-11 the Windows x64 standalone JAR acquired `ourairports_airports`
+and `ne_bathymetry` from the public providers in 28,356,055 payload bytes.
+Two new offline cohorts reused both exact digests with zero payload bytes.
+The earlier verified airport snapshot also passed offline adoption after
+the live URL published a new snapshot.
+[OurAirports downloads](https://ourairports.com/data/) ·
+[Natural Earth bathymetry](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-bathymetry/)
+
 ## NGA
 
 ```json
@@ -64,7 +101,7 @@ Sync accepts `workers` as an integer from 1 through 32 or `auto`. Direct request
 
 Use `operation=check` with `catalog`, `store`, fresh `output`, optional `release` (default `latest`) and `products` (default building and land-cover products). Complete paginated S3 listings and their proofs produce the existing v2 `catalog.json` and `plan.json` contracts. Latest-release metadata follows the `overture` age setting. The default `checksumPolicy=full-object` checks provider HEAD metadata and accepts only provider-declared FULL_OBJECT SHA256 as cross-key content identity. `checksumPolicy=listing` retains the complete listing/ETag/length identity.
 
-Use `operation=sync` with `plan`, `store` and a fresh `receipt` path, plus explicit transfer admission settings. Sync preserves pending publication, verified existing objects and eligible cross-release hard-link reuse. It verifies GeoParquet footer, required typed schema, WKB/CRS metadata and at most 64 rows using pinned DuckDB JDBC. Its v2 sync receipt is accepted by the Java land-cover converter. Existing source digests are inherited only while their local Windows identity remains unchanged. Legacy inputs receive a compatible identity binding after one verified hash.
+Use `operation=sync` with `plan`, `store` and a fresh `receipt` path, plus explicit transfer admission settings. Sync preserves pending publication, verified existing objects and eligible cross-release reuse. The transfer links a verified object when supported and uses a space-checked, SHA-256-verified copy otherwise. It verifies GeoParquet footer, required typed schema, WKB/CRS metadata and at most 64 rows using pinned DuckDB JDBC. Its v2 sync receipt is accepted by the Java land-cover converter. Existing source digests are inherited only while their local Windows identity remains unchanged. Legacy inputs can be verified against their recorded checksums.
 
 Failed sync attempts retain immutable sibling reports named `RECEIPT.failed-UUID.json`. The success receipt remains available for a retry of the same bound request, which reuses completed object receipts and partial checkpoints. `resumableReceipt=false` retains the initial compatibility behavior of publishing the failure at the requested receipt path, requiring a fresh receipt path for the next attempt.
 
@@ -72,7 +109,7 @@ Failed sync attempts retain immutable sibling reports named `RECEIPT.failed-UUID
 
 `org.releasablebasemaptiles.rbt.PrepareRawSources` and `PrepareVectorAdapters` each accept `--request REQUEST.json` and expose `prepare(JsonNode)`.
 
-Shared request fields are `context` and `gdalConfiguration`. Raw preparation also accepts `catalog`, `only` (a source-ID glob), `cohort` (the static cohort file or directory), archive byte/entry budgets and `reserveBytes`. Without a cohort it reads the established context `test-data` layout. Cohort input paths are consumed directly. Raw input handles exclude Windows write/delete sharing during verification and preparation.
+Both requests require `context`. The standalone launcher supplies GDAL by default. Set `gdalConfiguration` to use an explicit installed configuration. Raw preparation also accepts `catalog`, `only` (a source-ID glob), `cohort` (the static cohort file or directory), archive byte/entry budgets and `reserveBytes`. Without a cohort it reads the established context `test-data` layout. Cohort input paths are consumed directly. Raw input handles exclude Windows write/delete sharing during verification and preparation.
 
 Raw preparation checks text headers/row shape/coordinates, GDAL schema/layer/CRS metadata and a ten-feature geometry sample. ZIP extraction checks central-directory Unix file modes, traversal/case collisions, member CRC/length, declared expansion and disk reserves. Member CRC and SHA are computed during streamed extraction. A verified raw digest is inherited under the held source guard. Routine bathymetry checks use metadata and the bounded sample. `deep=true` enables complete geometry inspection for fresh preparation. Routine builds retain the normal publication and structure checks.
 
@@ -90,15 +127,17 @@ Complete DISDI qualification used the retained 3.7-MB archive, all 52 members an
 
 ## Reader indexes and dam targets
 
-`PrepareSourceReaders --request REQUEST.json` accepts `action` (`ocean-index`, `ice-sheet-index` or `baseline`), `context` and `output`. Index creation also requires `gdalConfiguration`. Optional settings are `validationMode` (`routine` or `deep`), `abtRelease` (`2.2.0`) and `requireIceSheetIndex`. Existing schema names, group IDs and path/bytes/SHA256 pins are preserved. Payload digests are inherited from bound local identities. Raw cohort paths may be outside the fresh context. Newly extracted shapefile members remain inside it. Index generation checks unchanged original member identities, reopens the index and verifies fast spatial filtering and count. Deep mode rehashes the original members. Accepted indexes and baselines support verified same-input recovery.
+`PrepareSourceReaders --request REQUEST.json` accepts `action` (`ocean-index`, `ice-sheet-index` or `baseline`), `context` and `output`. Index creation uses the standalone GDAL binding or an explicit `gdalConfiguration`. Optional settings are `validationMode` (`routine` or `deep`), `abtRelease` (`2.2.0`) and `requireIceSheetIndex`. Existing schema names, group IDs and path/bytes/SHA256 pins are preserved. Payload digests are inherited from bound local identities. Raw cohort paths may be outside the fresh context. Newly extracted shapefile members remain inside it. Index generation checks unchanged original member identities, reopens the index and verifies fast spatial filtering and count. Deep mode rehashes the original members. Accepted indexes and baselines support verified same-input recovery.
 
 `PrepareDamTargets --request REQUEST.json` accepts `context`, `input`, `output`, `workDirectory` and the installed `osmium` executable. Explicit capacities are `maximumOutputBytes` (default 2 GiB), `maximumContextBytes` (default 1 GiB), `reserveBytes` (default 64 GiB) and `additionalReservedBytes`. Work and output belong inside the owned context and remain disjoint. Osmium performs tags-filter and node-reference validation. Java performs relation/way checks through the pinned SDK PBF decoder and a bounded SQLite merge. It preserves `dam-targets-v1`, filter selection, area/waterway report fields and the consumer's complete-reference requirements. Parent planet digests require the matching fully parsed physical-file receipt. Healthy native work has no total elapsed cutoff. Native failures, resource limits and cancellation retain diagnostics. Completed publication and member sidecars recover through durable receipts. Set `rbt.test.osmium` for the native-filter tests.
 
 ## Matched regional inputs
 
-`PrepareMatchedInputs --request PLAN.json` consumes the existing `bst.abt220.neutral-input-plan/v1` request, with `regions`, parent-planet/Osmium pins, complete building and land-cover source pins, output root, release and resource limits. An explicit `spatial_extension` is used when present. A standalone distribution can provide its pinned `rbt.spatial_extension` default. Region bounds and exact polygon geometry come from the caller's prepared selection. Polygon source pins and normalized inline geometry are verified before work.
+`prepare-matched --request PLAN.json` consumes the existing `bst.abt220.neutral-input-plan/v1` request, with `regions`, parent-planet/Osmium pins, complete building and land-cover source pins, output root, release and resource limits. An explicit `spatial_extension` is used when present. A standalone distribution can provide its pinned `rbt.spatial_extension` default. Region bounds and exact polygon geometry come from the caller's prepared selection. Polygon source pins and normalized inline geometry are verified before work.
 
 The command preserves smart batch extraction, parent reference closure, per-region complete reference closure and optional graph-only `complete_ways` extraction. Building attributes and whole intersecting geometries remain intact. The shared land-cover FlatGeobuf contains each original row once for the union of requested AOIs. Temporary FlatGeobuf filenames retain the `.fgb` suffix so GDAL produces a single file. Output manifests retain `bst.abt220.matched-regional-inputs/v1`, geometry/source pins and graph source stamps. Rectangle-only manifests preserve the legacy three-field pins.
+
+Before publishing `matched-inputs.json`, the producer writes `extract.osm.pbf.source.json` next to the selected OSM extract for regional source repair. Its schema is `bst.abt220.matched-osm-source/v1` and it binds the completed extract size and SHA-256 to the parent planet receipt and selection evidence. When the matched OSM pin includes a source stamp, the producer verifies the native output under a read guard and records it as `fileIdentity`. Recovery preserves an equivalent historical sidecar without `fileIdentity` and rejects a conflicting or linked sidecar. For public `render` requests, use the scope-specific receipt produced by `import-osm` or `extract-osm`. [Public render requests](render-workflow.md)
 
 Native stages and JDBC outputs retain completed identity-bound checkpoints. Recovery keeps accepted data and stable matched-manifest identities. Limit-only revisions are recorded independently from source selection. `maximum_seconds` remains a planning estimate. Disk allocation/reserves and explicit failures drive cancellation. Qualification covers overlapping rectangles, an outside-AOI referenced way, whole building geometry extending beyond selection bounds, polygon filtering beyond the bounding box, graph extraction, completed-stage reuse and an empty OSM seed. Set `rbt.test.spatialExtension` alongside the existing native test properties to run these cases.
 

@@ -13,6 +13,23 @@ class ProducerRunTest {
   @TempDir Path temporary;
   private static final ObjectMapper JSON=new ObjectMapper();
 
+  @Test void managedBuildUsesShortAttemptJoinPathUnlessItHasASeparateJoinLease() {
+    var plan=JSON.createObjectNode();
+    plan.putObject("render").put("format","pmtiles");
+    var step=JSON.createObjectNode().put("id","render-pmtiles").put("command","build");
+    Path scratch=temporary.resolve("supervision").resolve("s-attempt");
+    String expected="--rbt-join-scratch-dir="+scratch.resolve("joins");
+    assertEquals(expected,ProducerRun.defaultManagedJoinScratch(plan,step,true,scratch));
+    assertNull(ProducerRun.defaultManagedJoinScratch(plan,step,false,scratch));
+    assertNull(ProducerRun.defaultManagedJoinScratch(plan,step,true,null));
+    assertNull(ProducerRun.defaultManagedJoinScratch(plan,step.deepCopy().put("command","verify"),true,scratch));
+    var volumes=plan.putObject("scratchVolumes");
+    volumes.putObject("node");
+    assertEquals(expected,ProducerRun.defaultManagedJoinScratch(plan,step,true,scratch));
+    volumes.putObject("join");
+    assertNull(ProducerRun.defaultManagedJoinScratch(plan,step,true,scratch));
+  }
+
   @Test void checksEveryLeafEntrypointBeforeStartingAnyStage() throws Exception {
     Path context=Files.createDirectory(temporary.resolve("context"));
     var plan=JSON.createObjectNode().put("schema","bst.java-producer-run/v1")
@@ -47,6 +64,11 @@ class ProducerRunTest {
     step.putArray("outputs").add(result.toString()).add(root.resolve("cohort/static-sources.json").toString());
     Path file=root.resolve("plan.json");Files.writeString(file,JSON.writeValueAsString(plan));
     assertEquals(0,invoke(file,root.resolve("first.log")));
+    var supervision=JSON.readTree(root.resolve("run/result.json").toFile());
+    var initial=supervision.path("kernel");var terminal=supervision.path("kernelFinal");
+    for(String key:List.of("limitFlags","processCommitLimitBytes","aggregateCommitLimitBytes"))assertEquals(initial.path(key),terminal.path(key),key);
+    assertTrue(terminal.path("peakProcessMemoryUsedBytes").asLong()>0);
+    assertTrue(terminal.path("peakJobMemoryUsedBytes").asLong()>=initial.path("peakJobMemoryUsedBytes").asLong());
     byte[] accepted=Files.readAllBytes(root.resolve("run/steps/acquire/accepted.json"));
     assertEquals(0,invoke(file,root.resolve("second.log")));
     assertTrue(Files.readString(root.resolve("second.log")).contains("REUSE acquire"));

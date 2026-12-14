@@ -1,0 +1,43 @@
+{
+  "schema": "bst.rbt.macos-regional-runtime/v1",
+  "minimumMacOSMajor": 26,
+  "sqlite": {
+    "x86_64": {
+      "member": "org/sqlite/native/Mac/x86_64/libsqlitejdbc.dylib",
+      "bytes": 1288092,
+      "sha256": "42314ad270deddd384bd4a3730640877ce69675093e0704d3b3da78bba28f9ad",
+      "slices": {
+        "x86_64": {
+          "bytes": 1288092,
+          "minimumMacOS": "10.6.0"
+        }
+      }
+    },
+    "aarch64": {
+      "member": "org/sqlite/native/Mac/aarch64/libsqlitejdbc.dylib",
+      "bytes": 1124176,
+      "sha256": "a5867b26fa0712d17e7fd58b0e0fda0c15a5849da3fc49d947594ff6a1d4b7b9",
+      "slices": {
+        "aarch64": {
+          "bytes": 1124176,
+          "minimumMacOS": "11.0.0"
+        }
+      }
+    }
+  },
+  "duckdb": {
+    "member": "libduckdb_java.so_osx_universal",
+    "bytes": 107640704,
+    "sha256": "5702217abffade573a8c43f5fdd365230cc9f04edb392ddab4105d3681211cf9",
+    "slices": {
+      "x86_64": {
+        "bytes": 54338504,
+        "minimumMacOS": "26.0.0"
+      },
+      "aarch64": {
+        "bytes": 53294976,
+        "minimumMacOS": "26.0.0"
+      }
+    }
+  }
+}

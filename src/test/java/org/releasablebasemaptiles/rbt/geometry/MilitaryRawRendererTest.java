@@ -37,6 +37,41 @@ class MilitaryRawRendererTest {
       NativeGeometryWorkers.close();saved.forEach((key,value)->{if(value==null)System.clearProperty(key);else System.setProperty(key,value);});
     }
   }
+  @Test void oversizedWagyuCoalescingKeepsCoverageAndSharedPoolHealthy() throws Exception {
+    var saved = new HashMap<String, String>();
+    for (String key : List.of("rbt.military_grid", "rbt.military_cleaner", "rbt.tiny_polygon_reduction",
+        "rbt.geometry_repair_directory")) saved.put(key, System.getProperty(key));
+    try {
+      System.setProperty("rbt.military_grid", "tippecanoe");
+      System.setProperty("rbt.military_cleaner", "wagyu");
+      System.setProperty("rbt.tiny_polygon_reduction", "military");
+      System.setProperty("rbt.geometry_repair_directory", "test-output/military-wagyu-tests/" + UUID.randomUUID());
+      NativeGeometryWorkers.reset();
+      var reader = new org.locationtech.jts.io.WKTReader();
+      Geometry horizontal = reader.read("POLYGON ((0 1,3 1,3 2,0 2,0 1))");
+      Geometry vertical = reader.read("POLYGON ((1 0,2 0,2 3,1 3,1 0))");
+      var tags = Map.<String, Object>of("class", "military");
+      var layer = "us_military_installations_polygon";
+      var input = List.of(new VectorTile.Feature(layer, 1, VectorTile.encodeGeometry(horizontal), tags),
+        new VectorTile.Feature(layer, 2, VectorTile.encodeGeometry(vertical), tags));
+      var stats = Stats.inMemory();
+      var output = PolygonCoalescer.coalesce(input, 9, stats, 10);
+      var parts = new ArrayList<Geometry>();
+      for (var piece : output) {
+        assertEquals(tags, piece.tags());
+        var polygon = piece.geometry().decode();
+        assertTrue(polygon.getNumPoints() <= 10);
+        assertTrue(polygon.isValid());
+        parts.add(polygon);
+      }
+      assertEquals(5, org.locationtech.jts.operation.union.UnaryUnionOp.union(parts).getArea());
+      assertTrue(stats.dataErrors().containsKey("coalesce_oversized_recovered"));
+      assertEquals(3, NativeWagyu.clean(horizontal, 9, "after-oversized-coalesce", 10).getArea());
+    } finally {
+      try { NativeGeometryWorkers.close(); }
+      finally { saved.forEach((key, value) -> { if (value == null) System.clearProperty(key); else System.setProperty(key, value); }); }
+    }
+  }
   private static List<String> rings(Geometry geometry) {
     var result=new ArrayList<String>();
     for(int part=0;part<geometry.getNumGeometries();part++) {

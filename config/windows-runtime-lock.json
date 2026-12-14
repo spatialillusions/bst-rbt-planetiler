@@ -1,0 +1,185 @@
+{
+  "schema": "bst.rbt.windows-runtime-lock/v1",
+  "sourceGisGeos": {
+    "libraries": [
+      {
+        "name": "geos.dll",
+        "sha256": "efcf2f2ab7292201ef169cbe2728221ded44bf47ac5cc13802fdd9a84099ad7f"
+      },
+      {
+        "name": "geos_c.dll",
+        "sha256": "fcd9bb66b62d8e2e438157e3ba1011ff2b4172b4557f0a1ec03531a1b85027b7"
+      }
+    ],
+    "tree": {
+      "path": "native/gis",
+      "fileCount": 7,
+      "inventorySha256": "434be6ecfede1af3130cc13789cff44ece4d600cb3061d796bca884b50a70ecc"
+    }
+  },
+  "sourcePreparationGeos": {
+    "librarySha256": "c7dd09951cfbedc95eab5af6c29b2b4dc6109132d2123e8e3de36bf5ee6e1a0b",
+    "coreLibrarySha256": "27277382672fc0b3cce6489a0955a4535d8ebe11f718692a2a1c6db069568f4c",
+    "tree": {
+      "path": "native/abt-geos",
+      "fileCount": 2,
+      "inventorySha256": "92e4c71b6d60f96b7da834725301cae96890adf175b0c55ab9aacc70f8066519"
+    },
+    "notice": {
+      "path": "geos-3.14.1/COPYING",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "source": "https://github.com/libgeos/geos/blob/3.14.1/COPYING"
+    }
+  },
+  "trees": [
+    {
+      "path": "native/gis",
+      "fileCount": 7,
+      "inventorySha256": "095410ad880782fb4d4471e00c32a3400fb4631a66e6fcef91f8fc8c06027787"
+    },
+    {
+      "path": "native/abt-geos",
+      "fileCount": 3,
+      "inventorySha256": "ba037670882bf02dc9c1477128efa731775ebe1c2c2dd7a6e909001397cefeb6"
+    },
+    {
+      "path": "native/gdal-data",
+      "fileCount": 159,
+      "inventorySha256": "8ec1f088ff48cc77d5fce8cf33acb057c790eb9c8fb1b48c5757a60c1434ef7d"
+    },
+    {
+      "path": "native/proj-data",
+      "fileCount": 16,
+      "inventorySha256": "13ceff639c1f33a116dbb6871084d4e78b3454f6dfb403e3e3556a27e2c7403c"
+    }
+  ],
+  "files": [
+    {
+      "path": "lib/duckdb_jdbc-1.5.6.0-classes.jar",
+      "bytes": 248012,
+      "sha256": "7c62206bf919fc8f8e1a48a50f35ad77d8473b88a551f55cae53ee074e6c5cba"
+    },
+    {
+      "path": "native/duckdb_java.dll",
+      "bytes": 35077120,
+      "sha256": "3a9081714c788736eb1b9813e12068eb77a0f3e88374e1e01e9acc0464d9caad"
+    },
+    {
+      "path": "native/geodesic.h",
+      "bytes": 40145,
+      "sha256": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10"
+    },
+    {
+      "path": "native/spatial.duckdb_extension",
+      "bytes": 55629846,
+      "sha256": "3d37b43d9c69f9fb9ba2cdb102c08540be016a8bca62d26a1f30c102291ce765"
+    },
+    {
+      "path": "native/sqlitejdbc.dll",
+      "bytes": 1013248,
+      "sha256": "7d3281c7adbf3d2fe6b07462dee9cb310194c302154175f172ced3aac05c91c3"
+    },
+    {
+      "path": "native/wagyu.dll",
+      "bytes": 345600,
+      "sha256": "b3ea04abcadd6722aa5ba8929640300ddd78c061ffab48aae031d7f22f4f6558"
+    }
+  ],
+  "notices": [
+    {
+      "path": "duckdb-1.5.6/LICENSE",
+      "sha256": "7e17fd31249fa875cb3b1c5e05c6c3e99b75509f6a2804ca176c217834de1dcb",
+      "source": "https://raw.githubusercontent.com/duckdb/duckdb/v1.5.6/LICENSE"
+    },
+    {
+      "path": "duckdb-jdbc-1.5.6.0/LICENSE",
+      "sha256": "7e17fd31249fa875cb3b1c5e05c6c3e99b75509f6a2804ca176c217834de1dcb",
+      "source": "https://raw.githubusercontent.com/duckdb/duckdb-java/v1.5.6.0/LICENSE"
+    },
+    {
+      "path": "duckdb-jdbc-1.5.6.0/THIRD-PARTY-NOTICES.txt",
+      "sha256": "509f6960e8292e6c42f25f12e026228aa6ab863aaa57f3c973b954775f9c8108",
+      "source": "https://github.com/duckdb/duckdb/tree/069cc9f9b5be802405797faecc284961b07c70ef"
+    },
+    {
+      "path": "duckdb-spatial-04270fe/LICENSE",
+      "sha256": "a457b2e4e0dafab867e52b8deeaac344681706c5020b91556f69d90dbc973894",
+      "source": "https://raw.githubusercontent.com/duckdb/duckdb-spatial/04270fe7bb4eb412765cce8afde0276a9d81d3ba/LICENSE"
+    },
+    {
+      "path": "duckdb-spatial-04270fe/shapelib/LICENSE-MIT",
+      "sha256": "67f1348ec73ef6343f0dbb3fa0612c321da4073e1ee68ffc99fcd3f2d2a65813",
+      "source": "https://raw.githubusercontent.com/duckdb/duckdb-spatial/04270fe7bb4eb412765cce8afde0276a9d81d3ba/src/third_party/shapelib/LICENSE-MIT"
+    },
+    {
+      "path": "duckdb-spatial-04270fe/yyjson/LICENSE",
+      "sha256": "734d7fb3eb56f0a04e6b7ab0c5d3634624a8bfaa2acc87a2c03a029b20868cf8",
+      "source": "https://raw.githubusercontent.com/duckdb/duckdb-spatial/04270fe7bb4eb412765cce8afde0276a9d81d3ba/src/third_party/yyjson/LICENSE"
+    },
+    {
+      "path": "geos-3.15.0/COPYING",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "source": "https://raw.githubusercontent.com/libgeos/geos/3.15.0/COPYING"
+    },
+    {
+      "path": "hdf5-1.14.6/COPYING",
+      "sha256": "587b532c4c27b64ecff3192d6189e149231934a00c753a401d4559231af7f7a7",
+      "source": "https://raw.githubusercontent.com/HDFGroup/hdf5/hdf5_1.14.6/COPYING"
+    },
+    {
+      "path": "netcdf-c-4.10.1/COPYRIGHT",
+      "sha256": "d3b81bcbe2b4fd7057e7bc603f58dd0c855c5c9b5635966d2c22d9a13f384fb8",
+      "source": "https://raw.githubusercontent.com/Unidata/netcdf-c/v4.10.1/COPYRIGHT"
+    },
+    {
+      "path": "proj-9.9.0/COPYING",
+      "sha256": "6a8f30793e877d32e3f88b972f0970a051a3b5a26cd057d3993cb51e21c43319",
+      "source": "https://raw.githubusercontent.com/OSGeo/PROJ/9.9.0/COPYING"
+    },
+    {
+      "path": "proj-crs-registries/9.1.1/NOTICE.md",
+      "sha256": "fc668f69ca699f947572e3a5a7d82617f174f1df06242e893cb02b61385a426c",
+      "source": "https://github.com/OSGeo/PROJ/tree/9.1.1/data/sql"
+    },
+    {
+      "path": "proj-crs-registries/9.9.0/NOTICE.md",
+      "sha256": "6fc3ad5dea1de49ef983f53c6e41441118875416b3d9250635f322ef164918a3",
+      "source": "https://github.com/OSGeo/PROJ/tree/9.9.0/data/sql"
+    },
+    {
+      "path": "proj-crs-registries/esri/LICENSE",
+      "sha256": "0f0b36b3b0cfd0e515475992a95b105623d9c6e9d99d20c7ac48ee8d16c851bc",
+      "source": "https://raw.githubusercontent.com/Esri/projection-engine-db-doc/3d731f6b37e1cfa50d235886f6a26973ae17201b/license.txt"
+    },
+    {
+      "path": "proj-crs-registries/ignf-3.1.0/LICENCE-OUVERTE-1.0.pdf",
+      "sha256": "44ff23ae2b5cce0d729d1b53b20d17aae625189b131c2dd9cb98d1fe0d0a2a90",
+      "source": "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf"
+    },
+    {
+      "path": "proj-crs-registries/ignf-3.1.0/NOTICE.md",
+      "sha256": "5675bdeae48fabd3eb524ae0b4571490abdfd502285d611b7d9b4aaa5bba8527",
+      "source": "https://web.archive.org/web/20200805202756/https://www.data.gouv.fr/fr/datasets/repertoire-de-donnees-de-reference-geodesiques-et-des-codelists-iso-19115/"
+    },
+    {
+      "path": "proj-crs-registries/nkg/LICENSE",
+      "sha256": "cce5d01fa4a83b794271bd2c28cffdf99afd43c803e6ddefddae39b591ea7448",
+      "source": "https://raw.githubusercontent.com/NordicGeodesy/NordicTransformations/7303593512f0133cde17324496dddec4616bcdc7/LICENSE"
+    },
+    {
+      "path": "shapely-2.2.0/LICENSE.txt",
+      "sha256": "e8cd7d34604d2758ff589f0f34d6ed79c3f7fb14aaf5e12fb09221421391a3bf",
+      "source": "https://pypi.org/project/shapely/2.2.0/#files"
+    },
+    {
+      "path": "shapely-2.2.0/LICENSE_GEOS",
+      "sha256": "7233baa9a7d4a17257b357706b7dbdc4b675e5ca45425b3418673b16990cf239",
+      "source": "https://pypi.org/project/shapely/2.2.0/#files"
+    },
+    {
+      "path": "shapely-2.2.0/LICENSE_win32",
+      "sha256": "fdbb2abb8c598c8888755b52340bddcee38668a2def23e51e7d9e3f187bb8d51",
+      "source": "https://pypi.org/project/shapely/2.2.0/#files"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -166,6 +167,7 @@ public final class PrepareMatchedInputs {
             matched.set("landcover", graph == null ? threeFieldPin(landcoverPin) : landcoverPin);
             matched.set("auxiliary", plan.has("auxiliary") ? plan.path("auxiliary") : JSON.createArrayNode()); matched.set("input_selection_receipt", pin(selectionReceipt));
             if (graph != null) { matched.set("graph_osm", graph); matched.set("geometry", region.path("geometry")); matched.set("geometry_source", region.path("geometry_source")); }
+            publishOsmSourceReceipt(osm, matched, osmPin.path("source_stamp"));
             Path manifest = directory.resolve("matched-inputs.json"); metadata(manifest, matched); ((ArrayNode) result.path("regions")).add(pin(manifest));
           }
         }
@@ -182,6 +184,53 @@ public final class PrepareMatchedInputs {
       for (int index = guards.size() - 1; index >= 0; index--) try { guards.get(index).close(); } catch (Exception error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
       if (failure != null) throw failure;
     }
+  }
+
+  static void publishOsmSourceReceipt(Path osm, JsonNode matched, JsonNode nativeStamp) throws Exception {
+    JsonNode pin = matched.path("osm");
+    long bytes = number(pin, "bytes", -1);
+    String digest = text(pin, "sha256");
+    require(osm.equals(Path.of(text(pin, "path"))) && osm.isAbsolute() &&
+        Files.isRegularFile(osm, LinkOption.NOFOLLOW_LINKS) && osm.equals(osm.toRealPath()) &&
+        bytes >= 0 && digest.matches("[a-f0-9]{64}"), "Qualified matched OSM output required");
+    Path target = osm.resolveSibling(osm.getFileName() + ".source.json");
+    ObjectNode legacy = object().put("schema", "bst.abt220.matched-osm-source/v1").put("status", "complete")
+      .put("bytes", bytes).put("sha256", digest).put("source_kind", "derived-neutral-regional-selection");
+    require(matched.path("parent_planet_receipt").isObject() && matched.path("input_selection_receipt").isObject(),
+        "Matched OSM parent and selection evidence required");
+    legacy.set("parent_planet_receipt", matched.path("parent_planet_receipt"));
+    legacy.set("selection_evidence", matched.path("input_selection_receipt"));
+    try (var source = new SourceAcquisitionSupport.SourceGuard(osm)) {
+      // The native checkpoint also carries an identity for plain bounding-box selections.
+      require(Files.size(osm) == bytes && SourceAcquisitionSupport.matchesIdentity(osm, nativeStamp),
+          "Matched OSM source identity changed");
+      ObjectNode value = legacy;
+      if (pin.has("source_stamp")) {
+        require(same(pin.path("source_stamp"), nativeStamp), "Matched OSM source stamp differs from the native checkpoint");
+        value = legacy.deepCopy().set("fileIdentity", nativeStamp);
+      }
+      if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+        require(Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) && target.equals(target.toRealPath()),
+            "Linked or special matched OSM source receipt " + target);
+        try (var receipt = new SourceAcquisitionSupport.SourceGuard(target)) {
+          require(singleLink(target), "Hard-linked matched OSM source receipt " + target);
+          JsonNode previous = read(target);
+          require(previous != null && (same(previous, value) || same(previous, legacy)),
+              "Matched OSM source receipt changed " + target);
+        }
+      } else {
+        source.recheck();
+        publish(target, value);
+      }
+    }
+  }
+
+  private static boolean singleLink(Path path) throws Exception {
+    if (System.getProperty("os.name").startsWith("Windows")) {
+      try (var handle = new WindowsFileIdentity(path)) { return handle.linkCount() == 1; }
+    }
+    return !Files.getFileStore(path).supportsFileAttributeView("unix") ||
+        Integer.valueOf(1).equals(Files.getAttribute(path, "unix:nlink", LinkOption.NOFOLLOW_LINKS));
   }
 
   private static ObjectNode derive(Connection db, NativeInputStages stages, String select, Path target, String format) throws Exception {

@@ -31,7 +31,7 @@ Use a pinned upstream checkout or mirror. Fetching tags supports the review whil
 
 ```bash
 abt_checkout="$HOME/rbt-oracle/runtime/abt-7117cab284c90e975eacc3908c583587b3024748"
-review=/mnt/d/geodata/Temp/bst-rbt-planetiler/abt-upgrade-review
+review=/mnt/d/rbt/abt-upgrade-review
 old_sha=7117cab284c90e975eacc3908c583587b3024748
 target_tag=v2.2.0
 mkdir -p "$review"
@@ -75,7 +75,7 @@ The 2.2.0 review identified additional Overture `base/land_cover` and Natural Ea
 
 ### Reuse the existing infrastructure
 
-The Ubuntu WSL2 environment already contains earlier reference infrastructure under `/home/blackmoon/rbt-oracle`. Its private `bin/imposm`, PostgreSQL/PostGIS, GDAL/OGR, upstream source snapshots and export runtime support small reference builds. Previous runs include `lc-stockholm-regional-one-v1` and `lc-stockholm-regional-two-v1`.
+An Ubuntu WSL2 reference workspace such as `$HOME/rbt-oracle` can supply the Imposm binary, PostgreSQL/PostGIS, GDAL/OGR, upstream source snapshots and export runtime for small reference builds. Previous runs include `lc-stockholm-regional-one-v1` and `lc-stockholm-regional-two-v1`.
 
 Preserve and reuse these repository tools with new release-specific manifests.
 
@@ -101,7 +101,8 @@ The existing staged-input CLI can be inspected with these commands from Windows 
 
 ```powershell
 python scripts/stage-abt-oracle.py --help
-wsl -d Ubuntu -- python3 /mnt/d/GitHub/bst-rbt-planetiler/scripts/wsl/run-imposm-oracle.py --help
+$repoWsl = '/mnt/d/src/bst-rbt-planetiler'
+wsl -d Ubuntu -- python3 "$repoWsl/scripts/wsl/run-imposm-oracle.py" --help
 ```
 
 The historical `--cartographic-sql` choices cover selected families. The maintained complete runner now covers all 36 ABT 2.2 cartographic SQL scripts and 63 exports, including the original Overture building pipeline. Use its release-pinned plan and the [matched WSL guide](wsl-abt-comparison.md). A future release can require additional source/model adaptations. Record the exact commands and executed coverage in its adoption evidence.

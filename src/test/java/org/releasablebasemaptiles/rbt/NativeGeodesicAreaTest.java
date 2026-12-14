@@ -28,6 +28,17 @@ class NativeGeodesicAreaTest {
       assertEquals(0,calculator.area(new WKTReader().read("POINT(0 0)")));
       assertThrows(IllegalArgumentException.class,()->calculator.area(new WKTReader().read("POLYGON((0 91,1 91,1 92,0 91))")));
       calculator.verifyUnchanged();assertEquals("proj",calculator.provenance().get("mode"));
+
+      var area = new WKTReader().read("POLYGON((0 0,1 0,1 1,0 1,0 0))");
+      var factory = area.getFactory();
+      // A packed coordinate sequence crosses the native limit without the cost of
+      // millions of individual Coordinate objects or geodesic evaluations.
+      var sequence = new org.locationtech.jts.geom.impl.PackedCoordinateSequence.Double(2_000_000, 2, 0);
+      var oversized = factory.createGeometryCollection(new org.locationtech.jts.geom.Geometry[] {
+        area, factory.createLineString(sequence)
+      });
+      assertEquals(org.releasablebasemaptiles.rbt.layers.BuildingRules.groundArea(area), calculator.area(oversized));
+      assertEquals(1L, calculator.provenance().get("oversizedJavaFallbacks"));
     }
   }
 }

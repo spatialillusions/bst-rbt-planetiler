@@ -308,7 +308,7 @@ public final class MergeOwnedArchives {
     plan=materializedPlan(plan);
     Transactions.from(plan); // Reject invalid tuning before recovery bindings or output creation.
     if(!plan.path("schema").asText().equals("bst.rbt.owned-layer-merge/v1"))throw new IOException("Owned merge plan required");
-    if(!plan.path("sources").isArray() || plan.path("sources").size()<2 || plan.path("sources").size()>64 ||
+    if(!validSourceCount(plan,format) ||
        !Set.of("routine","deep").contains(plan.path("verificationMode").asText("routine")) ||
        plan.path("maximumOutputBytes").asLong()<4096)throw new IOException("Invalid merge mode or size budget");
     Path root=Path.of(plan.path("ownedRoot").asText()).toRealPath();
@@ -427,7 +427,7 @@ public final class MergeOwnedArchives {
     Path root=Path.of(plan.path("ownedRoot").asText()).toRealPath();Path output=owned(root,Path.of(plan.path("output").asText()),false),report=owned(root,Path.of(plan.path("report").asText()),false);
     int sourceCount=plan.path("sources").size();long maximum=plan.path("maximumOutputBytes").asLong();
     String mode=plan.path("verificationMode").asText("routine");boolean deep=mode.equals("deep");
-    if(!Set.of("routine","deep").contains(mode)||sourceCount<2||sourceCount>64||maximum<4096)throw new IOException("Invalid merge mode or size budget");
+    if(!Set.of("routine","deep").contains(mode)||!validSourceCount(plan,archiveFormat(plan.path("archiveFormat")))||maximum<4096)throw new IOException("Invalid merge mode or size budget");
     Files.createDirectories(output.getParent());Files.createDirectories(report.getParent());
     var sources=new ArrayList<Source>();var owners=new HashSet<String>();
     var counts=new TreeMap<String,long[]>();Map<String,MessageDigest> hashes=deep?new TreeMap<>():null;
@@ -444,6 +444,7 @@ public final class MergeOwnedArchives {
         if(!reserve.isIntegralNumber()||!reserve.canConvertToLong()||reserve.longValue()<0)throw new IOException("Direct PMTiles requires minimumFreeBytes");
         direct=BoundedPmtiles.write(output,output.resolveSibling("direct-scratch"),plan.path("metadata"),reserve.longValue(),deep,
           sink->stream(plan,compressor,timing,sources,counts,hashes,pass,sink));
+        if(Files.size(output)>maximum)throw new IOException("Direct PMTiles exceeds the output byte budget");
         tiles=pass.copied+pass.combined;
         if(deep)for(var hash:hashes.entrySet())conserved.put(hash.getKey(),HexFormat.of().formatHex(hash.getValue().digest()));
       }else
@@ -494,5 +495,12 @@ public final class MergeOwnedArchives {
       }
       Files.writeString(report,JSON.writeValueAsString(result)+"\n",StandardOpenOption.CREATE_NEW);return result;
     } finally {for(var source:sources)source.close();}
+  }
+
+  private static boolean validSourceCount(JsonNode plan,String format) {
+    JsonNode sources=plan.path("sources");
+    if(!sources.isArray())return false;
+    if(plan.path("publicSingleArchive").asBoolean(false))return format.equals("pmtiles")&&sources.size()==1;
+    return sources.size()>=2&&sources.size()<=64;
   }
 }

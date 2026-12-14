@@ -50,9 +50,16 @@ public final class RbtProfile implements Profile {
   private final OsmMappings mappings;
   private final Set<String> enabled;
   private PlaceLayers places = new PlaceLayers();
+  private Map<String, String> ngaAffectedLayers = Map.of();
   private String pointOrder="tippecanoe";
   private int minimumOutputZoom=0,maximumOutputZoom=13;
+  private GebcoBathymetryInputs gebcoInputs;
+  void bindGebco(GebcoBathymetryInputs inputs) {if(gebcoInputs!=null)throw new IllegalStateException("GEBCO already bound");gebcoInputs=inputs;}
+  public void verifyGebco() throws Exception {if(gebcoInputs!=null)gebcoInputs.recheck();}
+  public Map<String,Object> gebcoProvenance() {return gebcoInputs==null?null:java.util.Collections.unmodifiableMap(gebcoInputs.provenance);}
+  public Map<String,Object> gebcoDiagnostics() {return gebcoInputs==null?null:gebcoInputs.profile.diagnostics();}
   private int maximumTileRepairVertices=2_000_000;
+  private int maximumLandcoverVertices=2_000_000;
   private int finishRenderThreads=1;
   public void setFinishRenderThreads(int threads) {if(threads<1||threads>64)throw new IllegalArgumentException("Finish render threads must be 1..64");finishRenderThreads=threads;}
   public void setOutputZoomRange(int minimum,int maximum) {
@@ -75,6 +82,8 @@ public final class RbtProfile implements Profile {
   }
   private org.releasablebasemaptiles.rbt.geometry.SpatialStore geometryStore;
   private org.releasablebasemaptiles.rbt.geometry.DeferredWater deferredWater;
+  private int landcoverNativeWorkers;
+  void setLandcoverNativeWorkers(int workers) { landcoverNativeWorkers=workers; }
   private org.releasablebasemaptiles.rbt.geometry.DeferredCemeteries deferredCemeteries;
   private org.releasablebasemaptiles.rbt.geometry.DeferredPorts deferredPorts;
   private org.releasablebasemaptiles.rbt.geometry.DeferredIslands deferredIslands;
@@ -145,7 +154,7 @@ public final class RbtProfile implements Profile {
     }
   }
 
-  public long processingFailures() { return processingFailures.sum(); }
+  public long processingFailures() { return processingFailures.sum()+(gebcoInputs==null?0:gebcoInputs.profile.processingFailures.sum()); }
   public void setSourceExceptions(Map<Long,String> exceptions) { sourceExceptions = Map.copyOf(exceptions); }
   public List<Map<String,Object>> diagnosedSourceFailures() { return List.copyOf(diagnosedSourceFailures); }
   public static boolean matchesDiagnosedSourceFailure(long id, Throwable error, Map<Long,String> exceptions) {
@@ -157,7 +166,10 @@ public final class RbtProfile implements Profile {
     return false;
   }
   public void setPlaces(PlaceLayers places) { this.places = places; }
-  public void closeLookups() throws Exception { try {places.close();} finally {try {if(nativeBuildingArea!=null)nativeBuildingArea.close();} finally {try {if(damDependencyIndex!=null)damDependencyIndex.close();} finally {if(sourcePolygonPolicy!=null)sourcePolygonPolicy.close();}}} }
+  void setNgaAffectedLayers(Map<String, String> affectedLayers) {
+    ngaAffectedLayers = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(affectedLayers));
+  }
+  public void closeLookups() throws Exception { try {places.close();} finally {try {if(nativeBuildingArea!=null)nativeBuildingArea.close();} finally {try {if(damDependencyIndex!=null)damDependencyIndex.close();} finally {try{if(sourcePolygonPolicy!=null)sourcePolygonPolicy.close();}finally{if(gebcoInputs!=null)gebcoInputs.close();}}}} }
   public void setStats(com.onthegomap.planetiler.stats.Stats stats) { this.stats = stats; }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices) throws Exception {
     enableGeometryJoins(path,maxRecords,maxClusterVertices,false);
@@ -175,11 +187,15 @@ public final class RbtProfile implements Profile {
     enableGeometryJoins(path,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads,waterUnionThreads);
   }
   public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, boolean landcoverCellPartition, String landcoverUnion, int waterUnionThreads,int joinThreads,int waterConnectivityThreads) throws Exception {
+    enableGeometryJoins(path,maxRecords,maxClusterVertices,maxClusterVertices,landcoverCellPartition,landcoverUnion,waterUnionThreads,joinThreads,waterConnectivityThreads);
+  }
+  public void enableGeometryJoins(java.nio.file.Path path, int maxRecords, int maxClusterVertices, int maxLandcoverClusterVertices, boolean landcoverCellPartition, String landcoverUnion, int waterUnionThreads,int joinThreads,int waterConnectivityThreads) throws Exception {
     if (waterConnectivityThreads < 1 || waterConnectivityThreads > 64) throw new IllegalArgumentException("Water connectivity threads must be 1..64");
     if (waterUnionThreads < 1 || waterUnionThreads > 64) throw new IllegalArgumentException("Water union threads must be 1..64");
     if (joinThreads < 1 || joinThreads > 64) throw new IllegalArgumentException("Join threads must be 1..64");
     if (!Set.of("jts","geos").contains(landcoverUnion) || landcoverCellPartition && landcoverUnion.equals("geos")) throw new IllegalArgumentException("Select JTS with optional partition, or whole-group GEOS");
     maximumTileRepairVertices=maxClusterVertices;
+    maximumLandcoverVertices=maxLandcoverClusterVertices;
     if (enabled.stream().anyMatch(Set.of("water_polygon", "water_line", "landcover_polygon", "cemetery_polygon", "cemetery_label", "port_polygon", "port_label", "place_labels", "airport_label", "heliport_point", "dam_polygon", "dam_line", "dam_label")::contains)) {
       geometryStore = new org.releasablebasemaptiles.rbt.geometry.SpatialStore(path);
       if (enabled.contains("water_polygon")) deferredWater = new org.releasablebasemaptiles.rbt.geometry.DeferredWater(geometryStore, maxRecords, maxClusterVertices, waterUnionThreads, waterConnectivityThreads);
@@ -189,7 +205,7 @@ public final class RbtProfile implements Profile {
       if(enabled.contains("airport_label") || enabled.contains("heliport_point"))deferredAirports = new org.releasablebasemaptiles.rbt.geometry.DeferredAirports(geometryStore,joinThreads);
       if (enabled.stream().anyMatch(Set.of("dam_polygon", "dam_line", "dam_label")::contains)) deferredDams = new org.releasablebasemaptiles.rbt.geometry.DeferredDams(geometryStore,joinThreads);
       if (enabled.contains("water_line")) deferredRivers = new org.releasablebasemaptiles.rbt.geometry.DeferredRivers(geometryStore,maxClusterVertices,joinThreads);
-      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxClusterVertices,landcoverCellPartition,landcoverUnion,joinThreads);
+      if (enabled.contains("landcover_polygon")) deferredLandcover = new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(geometryStore,maxRecords,maxLandcoverClusterVertices,landcoverCellPartition,landcoverUnion,joinThreads);
     }
   }
   public Map<String,Object> deferredDiagnostics() { return deferredDiagnostics; }
@@ -304,6 +320,10 @@ public final class RbtProfile implements Profile {
   }
 
   private void processAuxiliary(SourceFeature source, FeatureCollector features) {
+    if(source.getSource().startsWith("gebco_bathymetry_z")) {
+      if(gebcoInputs==null)throw new IllegalArgumentException("Unbound GEBCO source");
+      gebcoInputs.profile.processFeature(source,features);return;
+    }
     if (source.getSource().equals("overture")) {
       Map<String, Object> attrs = BuildingRules.attributes(source,buildingSelectionBounds,buildingAreaCalculator);
       if (attrs != null) emit("building_polygon", source, features, attrs);
@@ -387,7 +407,13 @@ public final class RbtProfile implements Profile {
         if (enabled.contains("airport_label") || enabled.contains("heliport_point")) diagnostics.put("airports", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("airports",()->deferredAirports.finish(this, enabled, collectors, rendering)));
         if (deferredDams != null) diagnostics.put("dams", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("dams",()->deferredDams.finish(this,enabled,collectors,rendering)));
         if (deferredRivers != null) diagnostics.put("rivers", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("rivers",()->deferredRivers.finish(this,collectors,rendering)));
-        if (deferredLandcover != null) diagnostics.put("landcover", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("landcover",()->deferredLandcover.finish(this,collectors,rendering)));
+        if (deferredLandcover != null) {
+          if (landcoverNativeWorkers>0) {
+            rendering.flushPending();
+            org.releasablebasemaptiles.rbt.geometry.LandcoverSourceRepair.startLandcoverPhase(landcoverNativeWorkers);
+          }
+          diagnostics.put("landcover", org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("landcover",()->deferredLandcover.finish(this,collectors,rendering)));
+        }
         org.releasablebasemaptiles.rbt.geometry.PerformanceTrace.measure("render-drain",()->{rendering.drain();return null;});diagnostics.put("finishRendering",rendering.diagnostics());
         diagnostics.put("databaseBytes", java.nio.file.Files.size(geometryStore.path));
         diagnostics.put("database",geometryStore.path.toAbsolutePath().toString());
@@ -441,10 +467,13 @@ public final class RbtProfile implements Profile {
       // Reuse the internal feature-ID slot to retain the whole-line index through
       // clipping. Strip it before encoding; RBT output IDs remain zero.
       long orderingKey=lineOrder.equals("tippecanoe") && layer.geometry().equals("linestring") ? org.releasablebasemaptiles.rbt.geometry.LineOrder.fromWorldGeometry(feature.getGeometry()) : 0;
-      if(org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.usesImportOrder(id))
-        orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(
-          org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.enabled(id) ? org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.originalGeometry(source) : feature.getGeometry(),
-          java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--hilbert"));
+      if(org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.usesImportOrder(id)) {
+        boolean hilbertOrder = java.util.Arrays.asList(layer.tileFlags().split("\\s+")).contains("--hilbert");
+        orderingKey = org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.enabled(id)
+          ? org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.orderingId(
+            org.releasablebasemaptiles.rbt.geometry.MilitaryPolygonClipper.originalGeometry(source), hilbertOrder)
+          : org.releasablebasemaptiles.rbt.geometry.TippecanoePolygonImport.orderingId(feature.getGeometry(), hilbertOrder);
+      }
       if(pointOrder.equals("tippecanoe")&&layer.geometry().equals("point")&&org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.enabled(id))
         orderingKey=org.releasablebasemaptiles.rbt.geometry.TippecanoePointGrid.orderingId(feature.getGeometry());
       feature.setId(orderingKey).setZoomRange(start, end).setBufferPixels(5)
@@ -466,6 +495,12 @@ public final class RbtProfile implements Profile {
   public static String classifyWater(String value) { return org.releasablebasemaptiles.rbt.layers.WaterRules.classify(value); }
 
   @Override public Map<String,List<com.onthegomap.planetiler.VectorTile.Feature>> postProcessTileFeatures(com.onthegomap.planetiler.geo.TileCoord tile,Map<String,List<com.onthegomap.planetiler.VectorTile.Feature>> layers) {
+    if(gebcoInputs!=null)layers=gebcoInputs.profile.postProcessTileFeatures(tile,layers);
+    var overviewLandcover=layers.get(OverviewLandcoverGrid.LAYER);
+    if(tile.z()<=4 && overviewLandcover!=null && !overviewLandcover.isEmpty()) {
+      layers=new java.util.TreeMap<>(layers);
+      layers.put(OverviewLandcoverGrid.LAYER,OverviewLandcoverGrid.apply(tile,overviewLandcover));
+    }
     if(!pointOrder.equals("tippecanoe") && !lineOrder.equals("tippecanoe") && !org.releasablebasemaptiles.rbt.geometry.NativeMilitaryLabels.enabled("us_military_installations_label"))return layers;
     try {
       var result=new java.util.TreeMap<>(layers);
@@ -486,29 +521,35 @@ public final class RbtProfile implements Profile {
   }
 
   @Override public List<com.onthegomap.planetiler.VectorTile.Feature> postProcessLayerFeatures(String id, int zoom, List<com.onthegomap.planetiler.VectorTile.Feature> features) {
+    if(id.equals("bathymetry_polygon")&&gebcoInputs!=null)return gebcoInputs.profile.postProcessLayerFeatures(id,zoom,features);
     var definition = contract.layer(id);
+    int vertices = id.equals("landcover_polygon") ? maximumLandcoverVertices : maximumTileRepairVertices;
     if(org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.enabled(id,zoom)) {
       try {
         var measuredStats=stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats;
-        var reduced=org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.process(features,zoom,measuredStats,maximumTileRepairVertices,SIMPLIFICATION_PIXELS);
-        return id.equals("landcover_polygon")||id.equals("us_military_installations_polygon") ? org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(reduced,zoom,measuredStats,maximumTileRepairVertices) : reduced;
+        var reduced=org.releasablebasemaptiles.rbt.geometry.CemeteryTinyPolygons.process(features,zoom,measuredStats,vertices,SIMPLIFICATION_PIXELS);
+        return id.equals("landcover_polygon")||id.equals("us_military_installations_polygon") ? org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(reduced,zoom,measuredStats,vertices) : reduced;
       }
       catch(Exception error) { processingFailures.increment(); if(failureExamples.size()<100)failureExamples.add(Map.of("source","tiny_polygon:"+id,"id",-1,"error",error.toString()));throw new IllegalStateException("Raw polygon tile processing failed",error); }
     }
     if(lineOrder.equals("tippecanoe") && definition.geometry().equals("linestring"))return features.stream().map(f->f.copyWithIdAndGeometry(0,f.geometry())).toList();
     if (definition.geometry().equals("polygon") && java.util.Arrays.asList(definition.tileFlags().split("\\s+")).contains("--coalesce")) {
-      try { return org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(features,zoom,stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats,maximumTileRepairVertices); }
+      try { return org.releasablebasemaptiles.rbt.geometry.PolygonCoalescer.coalesce(features,zoom,stats==null?com.onthegomap.planetiler.stats.Stats.inMemory():stats,vertices); }
       catch (RuntimeException e) {
         processingFailures.increment(); if (failureExamples.size() < 100) failureExamples.add(Map.of("source", "postprocess:" + id, "id", -1, "error", e.toString()));
         throw e;
       }
+    }
+    if (id.equals("power_station_polygon")) {
+      return org.releasablebasemaptiles.rbt.geometry.TilePolygonRecovery.recoverInvalidOnOutputGrid(
+        features, zoom, stats == null ? com.onthegomap.planetiler.stats.Stats.inMemory() : stats);
     }
     return features;
   }
 
   @Override public String name() { return "Planetiler RBT development candidate"; }
   @Override public String version() { return "0.1.0"; }
-  @Override public String attribution() { return credits.path("attribution").asText(); }
+  @Override public String attribution() { return credits.path("attribution").asText()+(gebcoInputs==null?"":" <a href='https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid'>GEBCO Compilation Group (2026) GEBCO 2026 Grid</a> (DOI: 10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa)"); }
   @Override public Map<String, String> extraArchiveMetadata() {
     var metadata=new LinkedHashMap<>(Map.of("rbt:status", "partial-development", "rbt:implemented_layers", String.join(",", enabled.stream().sorted().toList()),
       "rbt:tag_compatibility", mappings.compatibility(),
@@ -520,10 +561,27 @@ public final class RbtProfile implements Profile {
       "rbt:known_gaps", "Remaining normalization, dissolve/repair/seam parity, global source ranks, source snapshot drift safeguards, dam dependency partitioning, complete Overture preparation, numerical LSIB audit parity, measured planet capacity, and regional/global acceptance pending",
       "rbt:upstream_revision", "9f1f2a3e90176be19f5b8acc398a1123bb140654"));
     metadata.put("rbt:abt_version","2.2.0");
+    if(enabled.contains(OverviewLandcoverGrid.LAYER))metadata.put("rbt:overview_landcover_grid_mvt",OverviewLandcoverGrid.POLICY);
     metadata.put("rbt:schema_version","2.1.0");
     metadata.put("rbt:polygon_repair_order",Boolean.getBoolean("rbt.canonical_polygon_repair")?"canonical":"planetiler");
     if ("imposm".equals(System.getProperty("rbt.point_placement", "planetiler"))) metadata.put("rbt:point_placement", "imposm");
     metadata.put("rbt:building_owned_shard",Boolean.toString(buildingOwnedShard));
+    if (!ngaAffectedLayers.isEmpty()) {
+      metadata.put("rbt:status", "partial-nga-outage");
+      metadata.put("rbt:nga_affected_layers", new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(ngaAffectedLayers).toString());
+    }
+    if(gebcoInputs!=null) {
+      var licenses=credits.path("license").deepCopy();
+      if(licenses instanceof com.fasterxml.jackson.databind.node.ArrayNode list)list.addObject().put("name","GEBCO Compilation Group (2026) GEBCO 2026 Grid")
+        .put("license","Public domain; source terms and safety disclaimer retained with qualified artifact")
+        .put("url","https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid")
+        .put("doi","10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa");
+      metadata.put("license",licenses.toString());
+      metadata.put("rbt:bathymetry_recipe",gebcoInputs.provenance.get("recipeFingerprint").toString());
+      metadata.put("rbt:bathymetry_qualification_sha256",gebcoInputs.provenance.get("qualificationSha256").toString());
+      metadata.put("rbt:bathymetry_source","GEBCO 2026; Natural Earth/OSM ocean masks; not for navigation or safety at sea");
+      metadata.put("rbt:bathymetry_source_doi","10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa");
+    }
     return Map.copyOf(metadata);
   }
 }

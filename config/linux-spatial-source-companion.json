@@ -1,0 +1,482 @@
+{
+  "schema": "bst.rbt.linux-spatial-source-companion-lock/v1",
+  "target": {
+    "platform": "linux_amd64",
+    "version": "1.5.6",
+    "duckdbCommit": "069cc9f9b5be802405797faecc284961b07c70ef",
+    "spatialCommit": "04270fe7bb4eb412765cce8afde0276a9d81d3ba",
+    "geosCommit": "7db6f62d50221a7ccac91c329a9a4fe61d172a56",
+    "geosCompiledVersion": "3.14.2dev-CAPI-1.20.5",
+    "geosVersionFileSha256": "e3e3f50df183ea9d00168c66dd83aa77d5750e9ba0107c1275d04a35b562b5bb",
+    "bytes": 80982694,
+    "sha256": "bcaa2dd6b967b20985bf34aef3f9f1c04621d81546580cf6ee897c388bdd67c0"
+  },
+  "toolchain": {
+    "extensionCiToolsRevision": "3fd6109fc01555673b7c7123eba8d0d143fe8ce4",
+    "vcpkgCommit": "84bab45d415d22042bd0b9081aea57f362da3f35",
+    "vcpkgCmakeRegistryCommit": "3c7b96fa186c27eae2226a1b5b292f2b2dd3cf8f",
+    "linuxHostAndTargetTriplet": "x64-linux-release",
+    "linuxBaseImageTag": "quay.io/pypa/manylinux_2_28_x86_64",
+    "linuxCmakeVersion": "4.0.2",
+    "linuxConfiguredMakeTargets": [
+      "configure_ci",
+      "release"
+    ],
+    "defaultVcpkgBinaryCache": "https://vcpkg-cache.duckdb.org",
+    "officialBuildJob": "https://github.com/duckdb/duckdb/actions/runs/36340148524/job/108678661022",
+    "officialExtensionUploadJob": "https://github.com/duckdb/duckdb/actions/runs/36340148524/job/108723014354"
+  },
+  "review": {
+    "materialCoverage": "bounded-reviewed-source-subset",
+    "buildProvenanceComplete": false,
+    "extensionRebuildReproduced": false,
+    "extensionRelinkReproduced": false,
+    "unbundledSources": [],
+    "outstanding": [
+      "Exact effective CI merged port/feature graph and binary-cache provenance, including which Expat 2.6.4 port was used.",
+      "Exact extension-template checkout, immutable Linux build image and compiler provenance.",
+      "Complete source and notices for all linked inputs beyond the scoped archives, including the engine source and build-shell submodules.",
+      "Build objects, link inputs, command and link map. Demonstrate extension rebuild/relink and complete redistribution review."
+    ]
+  },
+  "spatialSource": "sources/duckdb-spatial-04270fe.tar.gz",
+  "geosSource": "sources/geos-7db6f62.tar.gz",
+  "sourceRecipes": {
+    "sources/geos-7db6f62.tar.gz": "vcpkg_ports/geos/portfile.cmake",
+    "sources/gdal-3.8.5.tar.gz": "vcpkg_ports/gdal/portfile.cmake",
+    "sources/openssl-3.6.0.tar.gz": "build/vcpkg/ports/openssl/portfile.cmake",
+    "sources/sqlite-3.49.1.tar.gz": "vcpkg_ports/sqlite3/portfile.cmake",
+    "sources/expat-2.6.4.tar.gz": "build/duckdb-registry/ports/expat/portfile.cmake",
+    "sources/curl-8.17.0.tar.gz": "build/vcpkg/ports/curl/portfile.cmake",
+    "sources/zlib-1.3.1.tar.gz": "build/vcpkg/ports/zlib/portfile.cmake",
+    "sources/proj-9.1.1.tar.gz": "vcpkg_ports/proj/portfile.cmake"
+  },
+  "spatialMembers": {
+    "CMakeLists.txt": "e8f6922036fa2eda9b18d0f712ad30ed203590cf82a924061240fc205fe8c02e",
+    "vcpkg.json": "fb0b9cfc3120bf8ae1b45ba3796a191a46224ce0b68a3f77bfa09f3f9f296164",
+    "vcpkg_ports/geos/portfile.cmake": "3d2fe12e2d2f29b366a1806b387ac994cffa851ccce555e32247f09c95059f83",
+    "vcpkg_ports/geos/fix-exported-config.patch": "d097e22260d734c7261386c62aecc5bb46d05f60f83e30d6642ce66c61ca36d0",
+    "vcpkg_ports/gdal/portfile.cmake": "3a3e14fb87fe7b81f14832fc23a2dbbde364ddd3a72ebfabc9d950a6a0deda58",
+    "vcpkg_ports/proj/portfile.cmake": "9fbc47fd1b46904bb671132641541d2ea2d54e8f11a9194ae977ffaa38858804",
+    "vcpkg_ports/sqlite3/portfile.cmake": "cc05b4fec07b6563c01f0135bbe12a64529169fd1280ac50bffa90613ee6e2ca",
+    "vcpkg_ports/proj/vcpkg.json": "59d151befb0bbee24d0270fa77cbbf42e5735a031e3be575d257a27c1d849aa7",
+    "vcpkg_ports/proj/fix-win-output-name.patch": "706e536cfe9a90c1b071ab5b00932fa96bb35c67fcb0f96c0fc4feb7c0b44011",
+    "vcpkg_ports/proj/fix-proj4-targets-cmake.patch": "7fb53e84073856936dcf84242fe608af0ca0d425466e2a3c5e4db98fb252f5d4",
+    "vcpkg_ports/proj/remove-doc.patch": "d9e32aeea6f20834e7d69ffc9828e5b6d7c707f4c4a31d1976b5a202c8df53cd"
+  },
+  "buildEvidence": {
+    "build/duckdb/spatial.cmake": [
+      "04270fe7bb4eb412765cce8afde0276a9d81d3ba"
+    ],
+    "build/duckdb/_extension_distribution.yml": [
+      "override_repository: duckdb/extension-template",
+      "override_ref: main",
+      "use_merged_vcpkg_manifest: '1'"
+    ],
+    "build/extension-ci-tools/_extension_distribution.yml": [
+      "84bab45d415d22042bd0b9081aea57f362da3f35",
+      "default: \"release\"",
+      "make configure_ci",
+      "OPENSSL_USE_STATIC_LIBS=true"
+    ],
+    "build/extension-ci-tools/linux-amd64.Dockerfile": [
+      "FROM quay.io/pypa/manylinux_2_28_x86_64",
+      "cmake-4.0.2-linux-x86_64.sh",
+      "./bootstrap-vcpkg.sh"
+    ],
+    "build/vcpkg/triplets/x64-linux-release.cmake": [
+      "VCPKG_LIBRARY_LINKAGE static",
+      "VCPKG_BUILD_TYPE release"
+    ],
+    "build/duckdb-registry/versions/expat.json": [
+      "3e4394865270c20eec06d58f418f0c14dec3fb5d",
+      "2.6.4"
+    ],
+    "build/vcpkg/ports/expat-2.6.4/portfile.cmake": [
+      "6a6c5b0f6a1b2c70715701aeab688e476943704c492a0f2f8afd7fea84615a8d9569eb2b699912676058eff6a7bbdd78b48110ed67ab0250a3d41fe8f128f4e1"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "build/duckdb-registry/ports/expat/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/duckdb/vcpkg-duckdb-ports/3c7b96fa186c27eae2226a1b5b292f2b2dd3cf8f/ports/expat/portfile.cmake",
+      "bytes": 1690,
+      "sha256": "a6e025a84b9de8c3e26f76f0c3ffe5ac017da083ca39c79f3601f412c8f143a5"
+    },
+    {
+      "path": "build/duckdb-registry/ports/expat/vcpkg-cmake-wrapper.cmake",
+      "url": "https://raw.githubusercontent.com/duckdb/vcpkg-duckdb-ports/3c7b96fa186c27eae2226a1b5b292f2b2dd3cf8f/ports/expat/vcpkg-cmake-wrapper.cmake",
+      "bytes": 1127,
+      "sha256": "30b6f3987f322022ce0188ee9ec534984b91a5aa8c8f1d3afe0f5a17cfdffc50"
+    },
+    {
+      "path": "build/duckdb-registry/ports/expat/vcpkg.json",
+      "url": "https://raw.githubusercontent.com/duckdb/vcpkg-duckdb-ports/3c7b96fa186c27eae2226a1b5b292f2b2dd3cf8f/ports/expat/vcpkg.json",
+      "bytes": 323,
+      "sha256": "b25dba63a7e7aca258970628b923934d4b2c0b8292d10fcf9ad7ceb4bd774c16"
+    },
+    {
+      "path": "build/duckdb-registry/versions/baseline.json",
+      "url": "https://raw.githubusercontent.com/duckdb/vcpkg-duckdb-ports/3c7b96fa186c27eae2226a1b5b292f2b2dd3cf8f/versions/baseline.json",
+      "bytes": 254,
+      "sha256": "8fd61b4732b83df5bf23e86f2a54f7c096ffe3f3fd09ebe2051a767647d52f52"
+    },
+    {
+      "path": "build/duckdb-registry/versions/expat.json",
+      "url": "https://raw.githubusercontent.com/duckdb/vcpkg-duckdb-ports/3c7b96fa186c27eae2226a1b5b292f2b2dd3cf8f/versions/e-/expat.json",
+      "bytes": 148,
+      "sha256": "57e38df91fec468bdfc841bcfbf1ea9fdafa8acf4267d716f628c15ae875197c"
+    },
+    {
+      "path": "build/duckdb/Extensions.yml",
+      "url": "https://raw.githubusercontent.com/duckdb/duckdb/069cc9f9b5be802405797faecc284961b07c70ef/.github/workflows/Extensions.yml",
+      "bytes": 17808,
+      "sha256": "0fc9bb6bef1b3f24cb2c77965f71629c26e7eee906a289470bdcd05808e1ea5d"
+    },
+    {
+      "path": "build/duckdb/_extension_distribution.yml",
+      "url": "https://raw.githubusercontent.com/duckdb/duckdb/069cc9f9b5be802405797faecc284961b07c70ef/.github/workflows/_extension_distribution.yml",
+      "bytes": 2321,
+      "sha256": "68ca7ce93b9c40f794238a837f5bd35e43e9196d1e701a9da33ef025b2c135a8"
+    },
+    {
+      "path": "build/duckdb/extension-upload-repository.sh",
+      "url": "https://raw.githubusercontent.com/duckdb/duckdb/069cc9f9b5be802405797faecc284961b07c70ef/scripts/extension-upload-repository.sh",
+      "bytes": 1972,
+      "sha256": "2d64e5ab074fd4a0edc0b085cfd347e1b34bb55145af082440cb875b9e17aec8"
+    },
+    {
+      "path": "build/duckdb/spatial.cmake",
+      "url": "https://raw.githubusercontent.com/duckdb/duckdb/069cc9f9b5be802405797faecc284961b07c70ef/.github/config/extensions/spatial.cmake",
+      "bytes": 288,
+      "sha256": "b794ac5547afbf92421831d57d7f5fb93be45792b2e3dcb034daccdcd0e7e9c8"
+    },
+    {
+      "path": "build/extension-ci-tools/_extension_distribution.yml",
+      "url": "https://raw.githubusercontent.com/duckdb/extension-ci-tools/3fd6109fc01555673b7c7123eba8d0d143fe8ce4/.github/workflows/_extension_distribution.yml",
+      "bytes": 50505,
+      "sha256": "e8d9f67e03e6789a2b5a9939b880e54f73416592ccdc17fa1b8a2b150b5cf41b"
+    },
+    {
+      "path": "build/extension-ci-tools/distribution_matrix.json",
+      "url": "https://raw.githubusercontent.com/duckdb/extension-ci-tools/3fd6109fc01555673b7c7123eba8d0d143fe8ce4/config/distribution_matrix.json",
+      "bytes": 3257,
+      "sha256": "d905b3b5b218e1c21fc6be4b21f9ee4477143f67bd3ea21905daa1f6bfdad960"
+    },
+    {
+      "path": "build/extension-ci-tools/linux-amd64.Dockerfile",
+      "url": "https://raw.githubusercontent.com/duckdb/extension-ci-tools/3fd6109fc01555673b7c7123eba8d0d143fe8ce4/docker/linux_amd64/Dockerfile",
+      "bytes": 3568,
+      "sha256": "6227f22d3050bc98b7914eade8ae4a3d3087690a2f381fc60caf057859fb15ec"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/cmake-project-include.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/cmake-project-include.cmake",
+      "bytes": 311,
+      "sha256": "80347766650490a1666b7d7a4a0489d876fc0082fb13ea9f8e1df51649df48aa"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/dependencies.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/dependencies.patch",
+      "bytes": 7348,
+      "sha256": "210c4a28a9b429b3b158d1bcad357953b6f8d825dc6d50b0eb57de63e301bd68"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/pkgconfig-curl-config.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/pkgconfig-curl-config.patch",
+      "bytes": 4567,
+      "sha256": "b7069ee832b4d41a8d3275bd4881c97ba0c62ccb68b1f9efb83d0ddebf8952bf"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/portfile.cmake",
+      "bytes": 6166,
+      "sha256": "63a18bbbcb07d2806cafe75397645386b8d48a9c232c1aba50fc02d3bd4e4d4d"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/usage",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/usage",
+      "bytes": 135,
+      "sha256": "01f406a1f4a9845db86ed51f530d4373189cba9d29369e510e68f30073c1293c"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/vcpkg-cmake-wrapper.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/vcpkg-cmake-wrapper.cmake",
+      "bytes": 2294,
+      "sha256": "d62f2dcaaf203a3d4e0695c466193c12e15ad52d6b9fe5c5c551eb487a479ed2"
+    },
+    {
+      "path": "build/vcpkg/ports/curl/vcpkg.json",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/curl/vcpkg.json",
+      "bytes": 5547,
+      "sha256": "062c6ea4830fba52a712515d1d81677be48c56c5e134f2c2253c1e0b0aaa5d90"
+    },
+    {
+      "path": "build/vcpkg/ports/expat-2.6.4/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/0d9926a21dff5f8cf155340f047241211a2f3f24/ports/expat/portfile.cmake",
+      "bytes": 1614,
+      "sha256": "8d8549161ca661a0056fffd3b2b1ae1952fde2143ba1458502ff299f4465fa74"
+    },
+    {
+      "path": "build/vcpkg/ports/expat-2.6.4/vcpkg-cmake-wrapper.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/0d9926a21dff5f8cf155340f047241211a2f3f24/ports/expat/vcpkg-cmake-wrapper.cmake",
+      "bytes": 1155,
+      "sha256": "0d357034611e2487496d7a296f87d16e37ac03fd3590b2421ea0a976b50f3241"
+    },
+    {
+      "path": "build/vcpkg/ports/expat-2.6.4/vcpkg.json",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/0d9926a21dff5f8cf155340f047241211a2f3f24/ports/expat/vcpkg.json",
+      "bytes": 323,
+      "sha256": "b25dba63a7e7aca258970628b923934d4b2c0b8292d10fcf9ad7ceb4bd774c16"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/aes_cfb128_vaes_encdec_wrapper.diff",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/aes_cfb128_vaes_encdec_wrapper.diff",
+      "bytes": 897,
+      "sha256": "dea8f17bd5fc23369a56b8256eabbe956b5b8431f57d614e0e040e7f4ad4b5ce"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/cmake-config.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/cmake-config.patch",
+      "bytes": 2703,
+      "sha256": "9b4cd414b2f7ea82e9bc46507312ad6046ba62403834869b1cc7badc13597a27"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/command-line-length.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/command-line-length.patch",
+      "bytes": 648,
+      "sha256": "f901c068c91456b0405c726d2808ff53fb7b60775fc8a5cb22f2bd8feecf44eb"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/install-pc-files.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/install-pc-files.cmake",
+      "bytes": 1047,
+      "sha256": "001f4b55b3da7b4faa0910b906f9c587055abaa99edac9cfb3669a06b5387d44"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/openssl.pc.in",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/openssl.pc.in",
+      "bytes": 132,
+      "sha256": "add49223f08228831ced1bc35fc2c56a4ab0fe9741e1fb2bdc86c6d3da4b326a"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/portfile.cmake",
+      "bytes": 3340,
+      "sha256": "82c51bbe8f9db617b5ee4e8b977b7baa588605ea22cccd284c2d54a9899a52a2"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/script-prefix.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/script-prefix.patch",
+      "bytes": 757,
+      "sha256": "caa28374650ac6510fa5190a7645a91c86a7fd3570eb357e7fa0927b97e8f13e"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/android-cc.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/android-cc.patch",
+      "bytes": 704,
+      "sha256": "a3cde12ca3c7c7894e73d300e0ccf728de28b87afde13776e7d7267979c3ead2"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/configure",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/configure",
+      "bytes": 565,
+      "sha256": "96ef16490c8a7c240a0c96de7e641c93843d0b78400b4de7dc2c7d2e500f3480"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/move-openssldir.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/move-openssldir.patch",
+      "bytes": 628,
+      "sha256": "9e62ad861f8421e5b732bf488b7199131ac17a57f295f50c697d2591f5845e0e"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/no-empty-dirs.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/no-empty-dirs.patch",
+      "bytes": 1128,
+      "sha256": "a03d46642c903c9eb09184eabc553ce1467e000c28a9e7d7e92d995970004a62"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/no-static-libs-for-shared.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/no-static-libs-for-shared.patch",
+      "bytes": 543,
+      "sha256": "dc51d597ad7477fc56c2a394c84493c87a4de2b84898497dda2754dd0fd8cb53"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/portfile.cmake",
+      "bytes": 6537,
+      "sha256": "62af5f7cbafc5bdfcce2ebeda1e776084f6a12c96d4b9b5fde9cea3db638f89e"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/unix/remove-deps.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/unix/remove-deps.cmake",
+      "bytes": 314,
+      "sha256": "6f9560155faa36f82e249d20b80d28edebd546c55db144b8dabbe0affea6ab14"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/usage",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/usage",
+      "bytes": 195,
+      "sha256": "2f31595ba815f7c986ea9fed0f198f7a2691dc027f9e1a39dd3093753ed8bc79"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/vcpkg-cmake-wrapper.cmake.in",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/vcpkg-cmake-wrapper.cmake.in",
+      "bytes": 3224,
+      "sha256": "b29a6ba88f6f26f03a70cf57c31beb6de58ba0306ce8f3028f52fef4b86aec13"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/vcpkg.json",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/vcpkg.json",
+      "bytes": 963,
+      "sha256": "60ba2bb21c7220d5236fcdbcab814f15e4f8f54bd3c99815c122b45ee9e58939"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/windows/install-layout.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/windows/install-layout.patch",
+      "bytes": 766,
+      "sha256": "06bf9d3f9d78a99d6472bd8a63442065a90cf413af5c4e2946348bece1ce50f2"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/windows/install-pdbs.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/windows/install-pdbs.patch",
+      "bytes": 2103,
+      "sha256": "e913fdc775b5e7be3eb71bfc223d51c3d8fd7e933410493efdbc53c5a1e1f3b7"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/windows/install-programs.diff",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/windows/install-programs.diff",
+      "bytes": 565,
+      "sha256": "09b91267b364fb10e101b432d86e761247bafbfd42cb7688b5d7748ea6175e2a"
+    },
+    {
+      "path": "build/vcpkg/ports/openssl/windows/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/openssl/windows/portfile.cmake",
+      "bytes": 5893,
+      "sha256": "7f262ffb0219b3a0e2db7b172bec9ccad299898ac934f8de1e449fb749052582"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/0001-Prevent-invalid-inclusions-when-HAVE_-is-set-to-0.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/0001-Prevent-invalid-inclusions-when-HAVE_-is-set-to-0.patch",
+      "bytes": 1417,
+      "sha256": "750b9542cb55e6328cca01d3ca997f1373b9530afa95e04213168676936e7bfa"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/0002-build-static-or-shared-not-both.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/0002-build-static-or-shared-not-both.patch",
+      "bytes": 2235,
+      "sha256": "dd4945e8af55d9feb65af706cb0254a6925dc4ac12789586c0d28acf323ad075"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/0003-android-and-mingw-fixes.patch",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/0003-android-and-mingw-fixes.patch",
+      "bytes": 1096,
+      "sha256": "63e62c9bae3952b8cca832e01aa96ef3b2696b21976c5031d6d6d79937d8d54c"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/portfile.cmake",
+      "bytes": 2156,
+      "sha256": "b14cee469c2da06e036e63293c0b6e6509924462e9b341b317986df46b281695"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/usage",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/usage",
+      "bytes": 148,
+      "sha256": "be22662327df993eebc437495add75acb365ab18d37c7e5de735d4ea4f5d3083"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/vcpkg-cmake-wrapper.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/vcpkg-cmake-wrapper.cmake",
+      "bytes": 709,
+      "sha256": "5d49ef2ee6448479c2aad0e5f732e2676eaba0411860f9bebabe6002d66f57d1"
+    },
+    {
+      "path": "build/vcpkg/ports/zlib/vcpkg.json",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/ports/zlib/vcpkg.json",
+      "bytes": 230,
+      "sha256": "8ad7072167e1bf56d2ed531e43ecc95026d5b305ed0393140d5ec78f5c6b6c00"
+    },
+    {
+      "path": "build/vcpkg/triplets/x64-linux-release.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/triplets/community/x64-linux-release.cmake",
+      "bytes": 166,
+      "sha256": "17f3cf83da6ba9cf6ec5e9be9bb21aec0f86b5fbb884700720007caa5f4c9e5c"
+    },
+    {
+      "path": "build/vcpkg/vcpkg_from_github.cmake",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/scripts/cmake/vcpkg_from_github.cmake",
+      "bytes": 5163,
+      "sha256": "1284881728e98a182fc63e841be04e39b8c94753fdc361603c72a63c1adcf846"
+    },
+    {
+      "path": "build/vcpkg/versions/baseline.json",
+      "url": "https://raw.githubusercontent.com/microsoft/vcpkg/84bab45d415d22042bd0b9081aea57f362da3f35/versions/baseline.json",
+      "bytes": 215716,
+      "sha256": "999930452a1d242657514c456fccc12f2def632437d9b2e07ba981f7e95eefb4"
+    },
+    {
+      "path": "sources/curl-8.17.0.tar.gz",
+      "url": "https://codeload.github.com/curl/curl/tar.gz/curl-8_17_0",
+      "bytes": 3475963,
+      "sha256": "fd680a1b5378294d5c4df4387eec2e6d2a3b4708d3cff7de055db7ab81f8cde5",
+      "sha512": "ec2fa6c47d52feed943421b00e98370971bcc73b82842a85426ea9e42d36eaab51258a8d00197fdaaf5ec39e19385280fe387765f27e3b3dc1086c46236dc0bf"
+    },
+    {
+      "path": "sources/duckdb-spatial-04270fe.tar.gz",
+      "url": "https://codeload.github.com/duckdb/duckdb-spatial/tar.gz/04270fe7bb4eb412765cce8afde0276a9d81d3ba",
+      "bytes": 44479342,
+      "sha256": "ad42d377bc59afd8f6dab903828f13254de0320efb5dbf52be7ba9ec38f79341",
+      "sha512": "eedd0017454f895ef4625fe65d1fa1cacb4b5c51da7f2d0503361cf68c16ef25334fccfeffae217a14fb57f766008c2d4313285a1b9c8132f53b6a0377ec7dff"
+    },
+    {
+      "path": "sources/expat-2.6.4.tar.gz",
+      "url": "https://codeload.github.com/libexpat/libexpat/tar.gz/R_2_6_4",
+      "bytes": 8419100,
+      "sha256": "372b18f6527d162fa9658f1c74d22a37429b82d822f5a1e1fc7e00f6045a06a2",
+      "sha512": "6a6c5b0f6a1b2c70715701aeab688e476943704c492a0f2f8afd7fea84615a8d9569eb2b699912676058eff6a7bbdd78b48110ed67ab0250a3d41fe8f128f4e1"
+    },
+    {
+      "path": "sources/gdal-3.8.5.tar.gz",
+      "url": "https://codeload.github.com/OSGeo/gdal/tar.gz/v3.8.5",
+      "bytes": 35017877,
+      "sha256": "99d042077f292226871fae90774baf8f818eab7ecc25dd4626edb305fff91b1a",
+      "sha512": "5b155229225e904b3619628ec27efdd273d9f083c1ee4f6d94041897d5bc9c3133590b70885ad61fc8864da2f334a75cf32bafe7f776c40bbbc3673fe842c986"
+    },
+    {
+      "path": "sources/geos-7db6f62.tar.gz",
+      "url": "https://codeload.github.com/libgeos/geos/tar.gz/7db6f62d50221a7ccac91c329a9a4fe61d172a56",
+      "bytes": 7569625,
+      "sha256": "6fa7784fa295e9577ecf29299c9084803e971d1fb259d475e26fc2cec72b2d9c",
+      "sha512": "989edcfd65b49f9c1e063b39ceb0bec0196dce4f3fbfebb935005a9137c918b37dd3a6e866129c2ac1bac8eacf8e1f67a9569693b98711e1d25f2096d4512518"
+    },
+    {
+      "path": "sources/openssl-3.6.0.tar.gz",
+      "url": "https://codeload.github.com/openssl/openssl/tar.gz/openssl-3.6.0",
+      "bytes": 55165518,
+      "sha256": "1535d184cbd04ea6b20485b98719fa8d609e45c3657f7c65b8299ae606f78159",
+      "sha512": "3e1796708155454c118550ba0964b42c0c1055b651fec00cfb55038e8a8abbf5f85df02449e62b50b99d2a4a2f7b47862067f8a965e9c8a72f71dee0153672d9"
+    },
+    {
+      "path": "sources/proj-9.1.1.tar.gz",
+      "url": "https://codeload.github.com/OSGeo/PROJ/tar.gz/9.1.1",
+      "bytes": 43207514,
+      "sha256": "31d7d953837b3bc57fa83df057affa17a3ff7d488ce83784eb53cffbe734463a",
+      "sha512": "bdc3cba27f330829b30290f563cb1cded75d3861909399177334a354662f4cb54e05baef40b8d267978c746f41543c3de1c119ca08919c87fd9460506c5c566e"
+    },
+    {
+      "path": "sources/sqlite-3.49.1.tar.gz",
+      "url": "https://sqlite.org/2025/sqlite-autoconf-3490100.tar.gz",
+      "bytes": 3226385,
+      "sha256": "106642d8ccb36c5f7323b64e4152e9b719f7c0215acf5bfeac3d5e7f97b59254",
+      "sha512": "ace92f20fb13a28a8be0eb3560ebf79e71e882611108179b45abba6e77ec0964d75a96c1e187c0e5f883b83896fd44074ef244e1f589288b6354bc9db85223ca"
+    },
+    {
+      "path": "sources/zlib-1.3.1.tar.gz",
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/v1.3.1",
+      "bytes": 1572744,
+      "sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c",
+      "sha512": "8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088"
+    }
+  ]
+}

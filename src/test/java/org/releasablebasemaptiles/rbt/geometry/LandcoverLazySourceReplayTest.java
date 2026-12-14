@@ -86,6 +86,7 @@ public class LandcoverLazySourceReplayTest {
           for(String edge:expected){var ids=edge.split(":");oracle.union(Integer.parseInt(ids[0]),Integer.parseInt(ids[1]));}
           for(int i=1;i<=parts.size();i++)for(int j=1;j<=parts.size();j++)assertEquals(oracle.root(i)==oracle.root(j),components.root(i)==components.root(j));
           var counters=(Map<?,?>)report.get("qualification");
+          assertEquals(mode == DeferredLandcover.AdjacencySourceMode.LAZY ? "fid" : "source_id", counters.get("sourceOrder"));
           assertTrue(((Number)counters.get("exactMisses")).longValue()>0);
           if(mode==DeferredLandcover.AdjacencySourceMode.EAGER)eager=counters;
           else {assertEquals(eager.get("sqlCandidates"),counters.get("sqlCandidates"));
@@ -94,6 +95,28 @@ public class LandcoverLazySourceReplayTest {
           assertTrue(((Number)((Map<?,?>)report.get("workers")).get("peakActiveWorkers")).intValue()<=threads);
         }
       }
+    }
+  }
+  @Test void snapshotFallsBackToSourceOrderForOutOfOrderOrRepeatedIds() throws Exception {
+    for (var ids : List.of(List.of(19,3,7), List.of(3,7,7))) {
+      Path main = temporary.resolve("main-" + ids.getLast() + "-" + ids.getFirst() + ".sqlite");
+      Path snapshot = temporary.resolve("snapshot-" + ids.getLast() + "-" + ids.getFirst() + ".sqlite");
+      try (var store = new SpatialStore(main)) {
+        for (int i = 0; i < ids.size(); i++) {
+          var piece = rectangle(i * 500_000, 0, i * 500_000 + 900_000, 20, "wood");
+          store.add("landcover_pass1", ids.get(i), Map.of("_key", piece.key, "_cellx", piece.x, "_celly", piece.y), piece.geometry);
+        }
+        DeferredLandcover.captureAdjacencySnapshot(store, snapshot);
+      }
+      var original = new ArrayList<String>();
+      var recovered = new ArrayList<String>();
+      DeferredLandcover.replayAdjacency(main, 1, DeferredLandcover.AdjacencySourceMode.EAGER,
+        (id, neighbors) -> original.add(id + ":" + java.util.Arrays.toString(neighbors)));
+      var report = DeferredLandcover.replayAdjacency(snapshot, 2, DeferredLandcover.AdjacencySourceMode.LAZY,
+        (id, neighbors) -> recovered.add(id + ":" + java.util.Arrays.toString(neighbors)));
+      assertEquals(original, recovered);
+      assertEquals(ids.stream().sorted().toList(), recovered.stream().map(row -> Integer.parseInt(row.split(":")[0])).toList());
+      assertEquals("source_id", ((Map<?,?>) report.get("qualification")).get("sourceOrder"));
     }
   }
   /** args: frozen pass-1 DB, report JSON, eager|lazy, workers. Read-only replay.

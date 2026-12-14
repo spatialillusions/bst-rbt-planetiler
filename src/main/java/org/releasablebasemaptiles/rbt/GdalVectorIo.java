@@ -2,7 +2,9 @@ package org.releasablebasemaptiles.rbt;
 
 import static java.lang.foreign.ValueLayout.*;
 import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -31,12 +33,25 @@ public final class GdalVectorIo implements AutoCloseable {
   private final SymbolLookup symbols;
   private final Map<String, MethodHandle> methods = new HashMap<>();
 
+  static Path requestConfiguration(JsonNode request) throws IOException {
+    return selectConfiguration(request.has("gdalConfiguration") ? Path.of(text(request, "gdalConfiguration")) : null);
+  }
+
+  static Path selectConfiguration(Path requested) throws IOException {
+    if (requested != null) return requested;
+    String configuration = System.getProperty("rbt.geodesic_config", "");
+    require(!configuration.isBlank(), "Configure the standalone GIS runtime or supply a GDAL configuration");
+    return Path.of(configuration);
+  }
+
   public GdalVectorIo(Path configuration) throws Exception {
     var config = org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.read(configuration);
     Path library = config.hasNonNull("gdalLibrary") ? Path.of(config.path("gdalLibrary").asText())
       : Path.of(config.path("library").asText()).getParent().resolve("gdal.dll");
     if (config.hasNonNull("gdalLibrarySha256")) require(sha(library).equals(config.path("gdalLibrarySha256").asText()), "GDAL library pin changed");
+    if (config.hasNonNull("projDbSha256")) require(sha(Path.of(text(config, "projDb"))).equals(text(config, "projDbSha256")), "PROJ database pin changed");
     symbols = SymbolLookup.libraryLookup(library.toRealPath(), Arena.global());
+    if (config.hasNonNull("gdalVersion")) require(version().equals(text(config, "gdalVersion")), "GDAL native version differs from its pin");
     try (var arena = Arena.ofConfined()) {
       for (String key : List.of("GDAL_DATA", "PROJ_DATA", "PROJ_NETWORK", "OGR_ARC_STEPSIZE", "GDAL_NUM_THREADS")) {
         String value = switch (key) {

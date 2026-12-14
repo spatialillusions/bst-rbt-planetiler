@@ -55,6 +55,34 @@ class GeosWaterUnionTest {
     }
   }
 
+  @Test void waterOutputBudgetRejectionKeepsTheVerifiedWorkerUsable() throws Exception {
+    String configuration = System.getProperty("rbt.test.gdalConfiguration");
+    String root = System.getProperty("rbt.test.nativeWaterRoot");
+    Assumptions.assumeTrue(configuration != null && root != null && System.getProperty("os.name").startsWith("Windows"));
+    var settings = java.util.Map.of("rbt.geodesic_config", configuration, "rbt.geometry_worker_backend", "java",
+      "rbt.profile.sha256", "a".repeat(64));
+    var prior = new java.util.HashMap<String,String>();
+    settings.forEach((key,value) -> prior.put(key,System.setProperty(key,value)));
+    try {
+      var reader = new WKTReader();
+      var horizontal = reader.read("POLYGON((-3 -1,3 -1,3 1,-3 1,-3 -1))");
+      var vertical = reader.read("POLYGON((-1 -3,1 -3,1 3,-1 3,-1 -3))");
+      var worker = new NativeWaterUnion(java.nio.file.Path.of(root).resolve("vertex-budget"),10);
+      try (worker) {
+        assertThrows(NativeWaterUnion.VertexBudgetExceeded.class,() -> worker.union(List.of(horizontal,vertical),12));
+        assertTrue(worker.union(List.of(vertical),12).equalsTopo(vertical));
+      }
+      assertEquals(2L,worker.diagnostics().get("calls"));
+      assertEquals(1L,worker.diagnostics().get("vertexBudgetRejections"));
+      assertEquals(false,worker.diagnostics().get("failed"));
+    } finally {
+      prior.forEach((key,value) -> {
+        if (value == null) System.clearProperty(key);
+        else System.setProperty(key,value);
+      });
+    }
+  }
+
   private static void assertSeamDissolve(GeosKernel kernel, MemorySegment context, WKTReader reader, WKBWriter writer)
       throws Exception {
     var parts = new java.util.ArrayList<MemorySegment>();

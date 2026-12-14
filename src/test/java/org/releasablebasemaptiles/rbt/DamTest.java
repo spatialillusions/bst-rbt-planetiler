@@ -101,7 +101,9 @@ class DamTest {
     all.finish("osm",factory,expected::add);selective.finish("osm",factory,actual::add);
     assertEquals(expected.size(),actual.size());
     for(int i=0;i<expected.size();i++) {
+      assertEquals(expected.get(i).getId(),actual.get(i).getId());
       assertEquals(expected.get(i).getLayer(),actual.get(i).getLayer());
+      assertArrayEquals(new org.locationtech.jts.io.WKBWriter().write(expected.get(i).getGeometry()),new org.locationtech.jts.io.WKBWriter().write(actual.get(i).getGeometry()));
       assertEquals(expected.get(i).getGeometry(),actual.get(i).getGeometry());
       for(int zoom=9;zoom<=13;zoom++)assertEquals(expected.get(i).getAttrsAtZoom(zoom),actual.get(i).getAttrsAtZoom(zoom));
     }

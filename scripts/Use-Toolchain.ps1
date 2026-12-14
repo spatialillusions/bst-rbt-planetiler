@@ -17,9 +17,13 @@ if (-not $rbtJavaExe -or -not $rbtNodeExe -or -not $rbtMavenCmd) {
 $env:JAVA_HOME = Split-Path (Split-Path $rbtJavaExe.FullName)
 $env:Path = "$($rbtJavaExe.DirectoryName);$($rbtNodeExe.DirectoryName);$($rbtMavenCmd.DirectoryName);$env:Path"
 $rbtPythonExe = $env:RBT_PYTHON
+if ($rbtPythonExe -and -not (Test-Path -LiteralPath $rbtPythonExe -PathType Leaf)) {
+    throw 'RBT_PYTHON must name an installed Python executable.'
+}
 if (-not $rbtPythonExe) { $rbtPythonExe = Join-Path $env:LOCALAPPDATA 'Programs/Python/Python313/python.exe' }
 if (Test-Path -LiteralPath $rbtPythonExe -PathType Leaf) {
-    $env:RBT_PYTHON = (Resolve-Path -LiteralPath $rbtPythonExe).Path
+    $rbtPythonExe = (Resolve-Path -LiteralPath $rbtPythonExe).Path
+    $env:RBT_PYTHON = $rbtPythonExe
     $env:Path = "$(Split-Path $rbtPythonExe);$(Split-Path $rbtPythonExe)/Scripts;$env:Path"
 }
 $rbtOsmiumHome = Join-Path $env:LOCALAPPDATA 'Programs/BattleStaffTools/osmium'

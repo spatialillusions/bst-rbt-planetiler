@@ -18,7 +18,13 @@ import org.locationtech.jts.io.WKBWriter;
  * The existing source/cell/cross-cell budgets still apply; a failed worker cannot fall back silently.
  */
 public final class NativeLandcoverUnion implements AutoCloseable {
-  private static final int MAX_BYTES = 64 * 1024 * 1024;
+  static final int MAX_BYTES = 64 * 1024 * 1024;
+  public static final class OutputBudgetExceeded extends IOException {
+    OutputBudgetExceeded(String sizeLimit,long observed,long maximum) {
+      super("Native "+sizeLimit+" budget "+maximum+" exceeded by result of size "+observed);
+    }
+  }
+  private record Reply(Geometry geometry,OutputBudgetExceeded oversized) {}
   private static final PrecisionModel GRID = new PrecisionModel(1000);
   private final ObjectMapper json = new ObjectMapper();
   private final ExecutorService io = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("landcover-geos-io").factory());
@@ -88,8 +94,10 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     output = new DataOutputStream(new BufferedOutputStream(process.getOutputStream()));
     try {
       Map<String,Object> greeting = exchange(() -> readJsonFrame(),600);
+      String memoryField = javaWorker ? JavaWorkerRuntime.memoryCeilingField() : "processMemoryLimitBytes";
+      long memoryCeiling = javaWorker ? JavaWorkerRuntime.framedWorkerMemoryCeiling() : JavaWorkerRuntime.FRAMED_WORKER_MEMORY_BYTES;
       if(!operation.equals(greeting.get("operation")))throw new IOException("Native land-cover operation differs from request");
-      if (!Objects.equals(greeting.get("formatVersion"),operation.equals("mixed")?2:1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || ((Number)greeting.get("processMemoryLimitBytes")).longValue()!=2L*1024*1024*1024) throw new IOException("Unexpected native union greeting");
+      if (!Objects.equals(greeting.get("formatVersion"),operation.equals("mixed")?2:1) || ((Number)greeting.get("pid")).longValue()!=process.pid() || !"running".equals(greeting.get("status")) || ((Number)greeting.get("maximumVertices")).intValue()!=maximumVertices || !(greeting.get(memoryField) instanceof Number limit) || limit.longValue()!=memoryCeiling) throw new IOException("Unexpected native union greeting");
       if(javaWorker && (!"java-ffm/v1".equals(greeting.get("workerBackend")) || !helperSha.equals(greeting.get("workerCodeSha256")))) throw new IOException("Java native worker code differs");
       if(!javaWorker && operation.equals("mixed")&&!NativePolygonRepair.sha(Path.of("scripts/landcover-union-worker.py")).equals(greeting.get("originalHelperSha256")))throw new IOException("Original GEOS operation helper differs");
       if(!javaWorker && wagyu&&(!Objects.equals(greeting.get("wagyuConfigSha256"),wagyuPins.get(Path.of("config/wagyu-kernel.json")))||
@@ -123,7 +131,7 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     long expectedVertices = vertices;
     try {
       verifyHelpers();
-      Geometry result = requestExchange(() -> {
+      Reply result = requestExchange(() -> {
         var digest = MessageDigest.getInstance("SHA-256"); var writer = new WKBWriter(); long bytes = 0;
         if(operation.equals("mixed"))output.writeInt(switch(requestedOperation){case "union"->1;case "make-valid"->2;default->3;});
         output.writeInt(shapes.size());
@@ -136,10 +144,26 @@ public final class NativeLandcoverUnion implements AutoCloseable {
           digest.update(ByteBuffer.allocate(4).putInt(raw.length).array()); digest.update(raw);
         }
         output.flush();
-        byte[] raw = readFrame(MAX_BYTES); Map<String,Object> receipt = readJsonFrame();
+        int frameLength=input.readInt();
+        byte[] raw=frameLength==0?new byte[0]:readFrame(frameLength,MAX_BYTES);
+        Map<String,Object> receipt = readJsonFrame();
         if(!requestedOperation.equals(receipt.get("operation")))throw new IOException("Native response operation differs from request");
         String outputSha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));
         if (((Number)receipt.get("call")).longValue()!=completedCalls+1 || ((Number)receipt.get("inputGeometries")).intValue()!=shapes.size() || ((Number)receipt.get("inputVertices")).longValue()!=expectedVertices || ((Number)receipt.get("inputBytes")).longValue()!=bytes || !HexFormat.of().formatHex(digest.digest()).equals(receipt.get("inputSha256")) || !outputSha.equals(receipt.get("outputSha256")) || ((Number)receipt.get("outputBytes")).intValue()!=raw.length) throw new IOException("Native union reply identity differs from the request");
+        if (receipt.get("sizeLimit")!=null || raw.length==0) {
+          String limit=receipt.get("sizeLimit") instanceof String reason?reason:"";
+          long maximum=switch(limit) {
+            case "output-vertices" -> requestedOperation.equals("wagyu-clean")?Math.min(maximumVertices,2_000_000):maximumVertices;
+            case "output-bytes" -> MAX_BYTES;
+            default -> throw new IOException("Unknown native output size limit");
+          };
+          if (raw.length!=0 || !(receipt.get("observedOutputSize") instanceof Number observed) ||
+              observed.longValue()<=maximum || !(receipt.get("outputVertices") instanceof Number measuredVertices) ||
+              measuredVertices.longValue()<0 || limit.equals("output-vertices") && measuredVertices.longValue()!=observed.longValue())
+            throw new IOException("Invalid native output size rejection");
+          writeCall(receipt,context);
+          return new Reply(null,new OutputBudgetExceeded(limit,observed.longValue(),maximum));
+        }
         Geometry geometry = new WKBReader().read(raw);
         if (!geometry.isValid() || !requestedOperation.equals("make-valid") && !geometry.isEmpty() && !(geometry instanceof Polygonal) || geometry.getNumPoints()>maximumVertices || ((Number)receipt.get("outputVertices")).intValue()!=geometry.getNumPoints()) throw new IOException("Native operation violates output geometry/vertex requirements");
         long nonGridValues = 0; double maximumGridDistance = 0;
@@ -150,14 +174,18 @@ public final class NativeLandcoverUnion implements AutoCloseable {
         }
         if(qualificationTiming && receipt.get("seconds") instanceof Number seconds && Double.isFinite(seconds.doubleValue()) && seconds.doubleValue()>=0)
           nativeReportedRequestNanos+=(long)(seconds.doubleValue()*1e9);
-        var record = new LinkedHashMap<>(receipt); record.put("context",context);
         // GEOS's single/disjoint-input fast paths may preserve original vertices.
         // Record this rather than adding a precision-reduction operation absent from ABT SQL.
+        var record=new LinkedHashMap<>(receipt);
         record.put("nonGridCoordinateValues",nonGridValues); record.put("maximumGridDistanceMetres",maximumGridDistance);
-        calls.write(json.writeValueAsString(record)); calls.newLine(); calls.flush();
-        return geometry;
+        writeCall(record,context);
+        return new Reply(geometry,null);
       },requestTimeoutSeconds);
-      completedCalls++; verifyHelpers(); return result;
+      completedCalls++; verifyHelpers();
+      if (result.oversized!=null) throw result.oversized;
+      return result.geometry;
+    } catch (OutputBudgetExceeded error) {
+      throw error;
     } catch (Exception error) {
       fail(error);
       try {
@@ -169,8 +197,14 @@ public final class NativeLandcoverUnion implements AutoCloseable {
     }
   }
 
+  private void writeCall(Map<String,Object> receipt,String context) throws IOException {
+    var record=new LinkedHashMap<>(receipt);record.put("context",context);
+    calls.write(json.writeValueAsString(record));calls.newLine();calls.flush();
+  }
   private byte[] readFrame(int maximum) throws IOException {
-    int length = input.readInt();
+    return readFrame(input.readInt(),maximum);
+  }
+  private byte[] readFrame(int length,int maximum) throws IOException {
     if (length <= 0 || length > maximum) throw new IOException("Native union returned an invalid frame length");
     byte[] raw = input.readNBytes(length);
     if (raw.length != length) throw new EOFException("Truncated native union response");

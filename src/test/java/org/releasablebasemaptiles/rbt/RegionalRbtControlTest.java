@@ -5,16 +5,19 @@ import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.onthegomap.planetiler.VectorTile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.locationtech.jts.io.WKTReader;
 
 class RegionalRbtControlTest {
   @Test void sourcePolicyMustBeAnExplicitUniqueDependency() throws Exception {
@@ -34,13 +37,46 @@ class RegionalRbtControlTest {
 
   @Test void bindsAuditsMergesAndPublishesRoutineCandidateWithOriginalContracts() throws Exception {
     Fixture fixture = fixture(object().put("transactionRows",500).put("compressionWorkers",1));
+    assertEquals("fresh-physical-generated-namespace-bound", RegionalRbtControl.run("context", fixture.request).path("status").asText());
     assertEquals("regional-inputs-bound-no-producer-launched", RegionalRbtControl.run("bind", fixture.request).path("status").asText());
-    assertThrows(Exception.class, () -> RegionalRbtControl.run("bind", fixture.request));
+    assertEquals("regional-inputs-bound-no-producer-launched", RegionalRbtControl.run("bind", fixture.request).path("status").asText());
+    assertThrows(Exception.class, () -> RegionalRbtControl.run("bind", fixture.request.deepCopy().put("bounds", "18,59,20,60")));
     JsonNode state = read(fixture.root.resolve("source-bindings.json"));
     assertEquals(14, read(fixture.root.resolve("prepared-input-inventory.json")).path("groups").size());
+    String park = """
+        {"id":"park_polygon","fields":{"area":"Number","name":"String"},"description":"Parks","minzoom":9,"maxzoom":9}
+        """;
+    String cemetery = """
+        {"id":"cemetery_label","fields":{"name":"String"},"minzoom":11,"maxzoom":11}
+        """;
+    String building = """
+        {"id":"building_polygon","fields":{"area":"Number","has_parts":"Boolean"},"minzoom":12,"maxzoom":12}
+        """;
     for (String family : List.of("core", "cemeteries", "landcover", "buildings")) {
       Path work = fixture.root.resolve(family), archive = work.resolve("output.mbtiles");
-      try (var db = DriverManager.getConnection("jdbc:sqlite:" + archive); var sql = db.createStatement()) { sql.execute("CREATE TABLE metadata(name TEXT,value TEXT)"); sql.execute("INSERT INTO metadata VALUES('format','pbf')"); }
+      try (var db = DriverManager.getConnection("jdbc:sqlite:" + archive); var sql = db.createStatement()) {
+        sql.execute("CREATE TABLE metadata(name TEXT,value TEXT)");
+        sql.execute("CREATE TABLE tiles(zoom_level INTEGER,tile_column INTEGER,tile_row INTEGER,tile_data BLOB,PRIMARY KEY(zoom_level,tile_column,tile_row)) WITHOUT ROWID");
+        sql.execute("INSERT INTO metadata VALUES('format','pbf'),('minzoom','0'),('maxzoom','13')");
+        switch (family) {
+          case "core" -> familyTile(db, 9, "park_polygon", "POLYGON((10 10,12 10,12 12,10 10))", Map.of("area", 2.0, "name", "Park"));
+          case "cemeteries" -> familyTile(db, 11, "cemetery_label", "POINT(10 10)", Map.of("name", "Cemetery"));
+          case "buildings" -> familyTile(db, 12, "building_polygon", "POLYGON((10 10,12 10,12 12,10 10))", Map.of("area", 2L, "has_parts", true));
+          case "landcover" -> sql.execute("INSERT INTO metadata VALUES('rbt:overview_landcover_grid_mvt','8,8,4,4,4')");
+          default -> throw new AssertionError(family);
+        }
+        String layers = switch (family) {
+          case "core" -> park;
+          case "cemeteries" -> cemetery;
+          case "buildings" -> building;
+          case "landcover" -> "";
+          default -> throw new AssertionError(family);
+        };
+        try (var insert = db.prepareStatement("INSERT INTO metadata VALUES('json',?)")) {
+          insert.setString(1, "{\"vector_layers\":[" + layers + "]" + (family.equals("core") ? ",\"independent_sibling\":\"retained\"}" : "}"));
+          insert.executeUpdate();
+        }
+      }
       ObjectNode build = object().put("status", "partial-development").put("processingFailures", 0).put("sdkGeometryFailureCount", 0).put("profileArtifactSha256", fixture.profileSha).put("contractSha256", state.path("contract").path("sha256").asText()).put("osmPbfSourceRead", !family.equals("buildings"));
       build.set("enabledLayers", state.path("family_layers").path(family)); build.putArray("failureExamples"); build.putArray("partialSourceGeometryAudit"); build.putArray("diagnosedSourceGeometryFailures"); build.putObject("geometryDiagnostics"); build.putObject("sdkGeometryFailures");
       if (family.equals("buildings")) build.set("sourceGeometryPolicy", object().put("policy", "repair").put("osmAuditRequired", false));
@@ -53,10 +89,45 @@ class RegionalRbtControlTest {
       assertEquals("family-source-and-routine-archive-checks-pass", RegionalRbtControl.run("audit", request).path("status").asText());
     }
     assertEquals(4, RegionalRbtControl.run("merge-plan", fixture.request).path("sources").asInt());
-    JsonNode plan = read(fixture.root.resolve("merge-plan.json")); assertEquals(500,plan.path("mergeOptions").path("transactionRows").intValue()); assertEquals(1,plan.path("mergeOptions").path("compressionWorkers").intValue()); assertEquals(64L<<20,plan.path("mergeOptions").path("transactionBytes").longValue()); assertEquals("routine", plan.path("verificationMode").asText()); assertEquals(4, plan.path("sources").size()); assertFalse(plan.path("sources").get(0).has("expectedTiles"));
-    Path merged = fixture.root.resolve("output.mbtiles"); Files.copy(fixture.root.resolve("core/output.mbtiles"), merged);
-    publish(fixture.root.resolve("archive.validation.json"), qa(merged));
-    publish(fixture.root.resolve("merge-report.json"), object().put("status", "pass").put("verificationMode", "routine").put("tiles", 0).put("sourceCount", 4).put("completedSources", 4));
+    ObjectNode plan = (ObjectNode) read(fixture.root.resolve("merge-plan.json")); assertEquals(500,plan.path("mergeOptions").path("transactionRows").intValue()); assertEquals(1,plan.path("mergeOptions").path("compressionWorkers").intValue()); assertEquals(64L<<20,plan.path("mergeOptions").path("transactionBytes").longValue()); assertEquals("routine", plan.path("verificationMode").asText()); assertEquals(4, plan.path("sources").size()); assertFalse(plan.path("sources").get(0).has("expectedTiles"));
+    assertEquals("8,8,4,4,4", plan.path("metadata").path("rbt:overview_landcover_grid_mvt").asText());
+    JsonNode expected = JSON.readTree("[" + building + "," + cemetery + "," + park + "]");
+    assertTrue(plan.path("metadata").path("json").isTextual());
+    MergeOwnedArchives.merge(plan);
+    Path merged = fixture.root.resolve("output.mbtiles"), mergeReport = fixture.root.resolve("merge-report.json");
+    try (var db = DriverManager.getConnection("jdbc:sqlite:" + merged); var sql = db.createStatement();
+         var row = sql.executeQuery("SELECT value FROM metadata WHERE name='json'")) {
+      assertTrue(row.next());
+      JsonNode actual = JSON.readTree(row.getString(1));
+      assertEquals(expected, actual.path("vector_layers"));
+      assertEquals("retained", actual.path("independent_sibling").asText());
+    }
+    Set<String> allowed = Set.of(plan.path("metadata").path("rbt:implemented_layers").asText().split(","));
+    assertEquals(63, allowed.size());
+    LayerContract contract = new LayerContract(Path.of("config/layer-contract.json"));
+    Map<String, Object> mergedQa = ValidateArchive.routine(merged, contract, allowed, mergeReport, "regional", true);
+    assertEquals(Set.of("building_polygon", "cemetery_label", "park_polygon"), ((Map<?, ?>) mergedQa.get("layers")).keySet());
+    assertEquals("pass", ValidateArchive.scan(merged, contract, false, 1, "coordinate", allowed).get("status"));
+    publish(fixture.root.resolve("archive.validation.json"), JSON.valueToTree(mergedQa));
+
+    Path pmtiles = fixture.root.resolve("fixture.pmtiles"), pmtilesReport = fixture.root.resolve("fixture-pmtiles.json");
+    ObjectNode direct = plan.deepCopy().put("archiveFormat", "pmtiles").put("minimumFreeBytes", 0)
+        .put("output", pmtiles.toString()).put("report", pmtilesReport.toString());
+    MergeOwnedArchives.merge(direct);
+    try (var reader = new DirectPmtilesReader(pmtiles)) {
+      assertEquals(expected, reader.metadata.path("vector_layers"));
+      assertEquals("8,8,4,4,4", reader.metadata.path("rbt:overview_landcover_grid_mvt").asText());
+    }
+    assertEquals("pass", DirectPmtilesValidation.verify(pmtiles, pmtilesReport, allowed, "regional", "routine", contract).get("status"));
+
+    Path missing = fixture.root.resolve("missing-schema.pmtiles"), missingReport = fixture.root.resolve("missing-schema.json");
+    direct.put("output", missing.toString()).put("report", missingReport.toString());
+    ((ObjectNode) direct.path("metadata")).put("json", "{\"vector_layers\":[" + park + "]}");
+    MergeOwnedArchives.merge(direct);
+    var missingSchema = assertThrows(java.io.IOException.class,
+        () -> DirectPmtilesValidation.verify(missing, missingReport, allowed, "regional", "routine", contract));
+    assertTrue(missingSchema.getMessage().contains("building_polygon, cemetery_label"));
+
     assertEquals("fresh-regional-rbt-candidate-complete", RegionalRbtControl.run("finish", fixture.request).path("status").asText());
     // A killed publication copy may restart only through its exact candidate binding.
     Path destination = Path.of(fixture.request.path("publication_root").asText());
@@ -66,6 +137,28 @@ class RegionalRbtControlTest {
     assertFalse(published.path("verification_coverage").path("publicationReadback").asBoolean());
     assertEquals(sha(merged), published.path("archive").path("sha256").asText()); assertTrue(same(published, RegionalRbtControl.run("publish", fixture.request)));
     Files.writeString(fixture.source, "changed-source"); assertThrows(Exception.class, () -> RegionalRbtControl.run("finish", fixture.request));
+
+    try (var db = DriverManager.getConnection("jdbc:sqlite:" + merged);
+         var update = db.prepareStatement("UPDATE metadata SET value=? WHERE name='json'")) {
+      update.setString(1, direct.path("metadata").path("json").asText());
+      assertEquals(1, update.executeUpdate());
+    }
+    assertTrue(assertThrows(java.io.IOException.class,
+        () -> ValidateArchive.routine(merged, contract, allowed, mergeReport, "regional", true))
+        .getMessage().contains("building_polygon, cemetery_label"));
+    assertTrue(assertThrows(java.io.IOException.class,
+        () -> ValidateArchive.scan(merged, contract, false, 1, "coordinate", allowed))
+        .getMessage().contains("building_polygon, cemetery_label"));
+  }
+
+  private static void familyTile(java.sql.Connection db, int zoom, String layer, String wkt, Map<String, Object> attributes) throws Exception {
+    var feature = new VectorTile.Feature(layer, 1, VectorTile.encodeGeometry(new WKTReader().read(wkt)), attributes);
+    var tile = new VectorTile().addLayerFeatures(layer, List.of(feature));
+    try (var insert = db.prepareStatement("INSERT INTO tiles VALUES(?,0,0,?)")) {
+      insert.setInt(1, zoom);
+      insert.setBytes(2, tile.encode());
+      insert.executeUpdate();
+    }
   }
 
   @Test void bindsResolvedDefaultMergePolicyBeforeAnyFamilyRuns() throws Exception {
@@ -137,6 +230,24 @@ class RegionalRbtControlTest {
     ((ObjectNode) build.path("geometryDiagnostics")).removeAll();
     Path journal = Path.of(archive + ".source-geometry.jsonl"); Files.writeString(journal, "{}\n");
     assertThrows(Exception.class, () -> RegionalSourceGeometry.verify(build, archive, digest, digest));
+  }
+
+  @Test void nativeLinuxReceiptsRequireClosedWorkerAndNoSwapWithinTheAdmittedCeiling() throws Exception {
+    var worker = object().put("status", "complete").put("workerBackend", "java-ffm/v1")
+      .put("memoryScope", "shared-linux-cgroup-v2").put("sharedCgroupMemoryCeilingBytes", 1024);
+    worker.putObject("kernel").put("cgroupMemoryMaxBytes", 1000).put("cgroupMemorySwapMaxBytes", 0)
+      .put("cgroupPeakMemoryBytes", 512);
+    RegionalRbtControl.verifyNativeWorkers(worker, temporary, new HashSet<>());
+    var legacy = worker.deepCopy().put("processMemoryLimitBytes", 1024);
+    legacy.remove("sharedCgroupMemoryCeilingBytes");
+    RegionalRbtControl.verifyNativeWorkers(legacy, temporary, new HashSet<>());
+    for (var field : Map.of("cgroupMemoryMaxBytes", 1025, "cgroupMemorySwapMaxBytes", 1, "cgroupPeakMemoryBytes", 0).entrySet()) {
+      var changed = worker.deepCopy();
+      ((ObjectNode) changed.path("kernel")).put(field.getKey(), field.getValue());
+      assertThrows(Exception.class, () -> RegionalRbtControl.verifyNativeWorkers(changed, temporary, new HashSet<>()));
+    }
+    worker.put("status", "running");
+    assertThrows(Exception.class, () -> RegionalRbtControl.verifyNativeWorkers(worker, temporary, new HashSet<>()));
   }
 
   private ObjectNode policy(Path archive, String inputSha, String profileSha) throws Exception {

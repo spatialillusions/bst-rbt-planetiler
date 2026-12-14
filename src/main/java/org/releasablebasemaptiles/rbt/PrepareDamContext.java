@@ -1,6 +1,7 @@
 package org.releasablebasemaptiles.rbt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.onthegomap.planetiler.FeatureCollector;
 import com.onthegomap.planetiler.Planetiler;
 import com.onthegomap.planetiler.Profile;
@@ -11,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles;
 import org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex;
 import org.releasablebasemaptiles.rbt.layers.DamRules;
 
@@ -21,7 +23,13 @@ import org.releasablebasemaptiles.rbt.layers.DamRules;
 public final class PrepareDamContext {
   private PrepareDamContext() {}
   public static void main(String[] argv) throws Exception {
+    run(argv,OsmMappings.REFERENCE_TAGS);
+  }
+
+  static void run(String[] argv,String defaultTagCompatibility) throws Exception {
     var args=Arguments.fromArgsOrConfigFile(argv).withDefault("minzoom",0).withDefault("maxzoom",0);
+    String compatibility=args.getString("tag_compatibility","Imposm tag retention: upstream or reference-2026-09",defaultTagCompatibility);
+    if(!OsmMappings.supportsTagCompatibility(compatibility))throw new IllegalArgumentException("Unknown tag compatibility: "+compatibility);
     String sourceGeometryPolicy=args.getString("source_geometry_policy","Source polygon handling: strict or repair","repair");
     if(!java.util.Set.of("strict","repair").contains(sourceGeometryPolicy))throw new IllegalArgumentException("Unknown source geometry policy");
     int maximumPartial=args.getInteger("maximum_partial_source_polygons","Finite partial source polygon budget",10000);
@@ -41,14 +49,21 @@ public final class PrepareDamContext {
     System.setProperty("rbt.node_coordinates",coordinates);
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(Map.of());
     Path mappingPath=Path.of(args.getString("osm_mapping","OSM mappings","vendor/rbt-schema/import/osm"));
-    String compatibility=args.getString("tag_compatibility","Tag retention","reference-2026-09");
+    if (compatibility.equals(OsmMappings.UPSTREAM_TAGS) && !Files.isRegularFile(mappingPath.resolveSibling("imposm_base.yml"))) {
+      throw new IllegalArgumentException("Upstream tag compatibility requires imposm_base.yml beside the OSM mappings");
+    }
     var mappings=new OsmMappings(mappingPath,compatibility);
-    long sourceBytes=Files.size(source),sourceTime=Files.getLastModifiedTime(source).toMillis();
-    String sourceSha=DamDependencyIndex.sha256(source);
+    String osmReceipt=args.getString("osm_receipt","Explicit verified local parent OSM source receipt","");
+    Path parentReceipt=osmReceipt.isEmpty()?null:Path.of(osmReceipt).toAbsolutePath().normalize();
+    Path targetReceipt=input.equals(source)?null:Path.of(input+".source.json");
+    try (var sourceGuard=new SourceAcquisitionSupport.SourceGuard(source);
+         var parentReceiptGuard=parentReceipt==null?null:new SourceAcquisitionSupport.SourceGuard(parentReceipt);
+         var targetGuard=targetReceipt==null?null:new SourceAcquisitionSupport.SourceGuard(input);
+         var targetReceiptGuard=targetReceipt==null?null:new SourceAcquisitionSupport.SourceGuard(targetReceipt)) {
+    var digests=inputDigests(source,input,parentReceipt,targetReceipt);
+    String sourceSha=digests.parent(),targetSha=digests.target();
     var sourceReviews=Map.<Long,String>of();
     com.onthegomap.planetiler.RbtMultipolygonAudit.configure(sourceReviews);
-    String targetSha=input.equals(source)?sourceSha:DamDependencyIndex.sha256(input);
-    if(!input.equals(source))validateTargetReceipt(input,sourceSha,targetSha);
     var identity=DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates,jtsGraphKeys);
     Files.createDirectories(work);Files.createDirectories(output.getParent());
     Path database=work.resolve("targets.partial.sqlite");
@@ -96,7 +111,7 @@ public final class PrepareDamContext {
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(work.resolve("target-geometry-audit.json").toFile(),audit);
       }
       if(failureCount.get()!=0 || !losses.isEmpty() || unreviewedPartial)throw new IllegalStateException("Dam context rejected: target/SDK geometry failures or partial source rings; inspect "+work.resolve("target-geometry-audit.json"));
-      if(Files.size(source)!=sourceBytes || Files.getLastModifiedTime(source).toMillis()!=sourceTime || !targetSha.equals(DamDependencyIndex.sha256(input)) || !identity.equals(DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates,jtsGraphKeys)))throw new IllegalStateException("Dam context input/code changed during preparation");
+      if(!identity.equals(DamContextIdentity.create(sourceSha,mappingPath,compatibility,coordinates,jtsGraphKeys)))throw new IllegalStateException("Dam context input/code changed during preparation");
       counts=builder.complete();
     }
     String sha=DamDependencyIndex.sha256(database);
@@ -105,13 +120,42 @@ public final class PrepareDamContext {
     var json=new ObjectMapper();var geometryAudit=json.readTree(work.resolve("target-geometry-audit.json").toFile());receipt.put("sourceGeometryAudit",geometryAudit);
     if(sourcePolicy!=null){receipt.put("partialSourceGeometryAudit",geometryAudit.path("partialSourceGeometryAudit"));receipt.put("geometryDiagnostics",geometryAudit.path("geometryDiagnostics"));}
     Path pending=work.resolve("completed.source.json");json.writerWithDefaultPrettyPrinter().writeValue(pending.toFile(),receipt);
+    // Windows guards exclude writers and replacement throughout the SDK read and publication.
+    // Retain the final content check where SourceGuard can only recheck file attributes.
+    digests.recheckTarget(input);
+    sourceGuard.recheck();
+    if(parentReceiptGuard!=null)parentReceiptGuard.recheck();
+    if(targetGuard!=null)targetGuard.recheck();
+    if(targetReceiptGuard!=null)targetReceiptGuard.recheck();
     Files.move(database,output);Files.move(pending,Path.of(output+".source.json"));
     System.out.println("READY dam context "+output+" "+counts);
     }
+    }
+  }
+
+  record InputDigests(String parent,String target) {
+    void recheckTarget(Path input) throws Exception {
+      if(!System.getProperty("os.name").startsWith("Windows") && !target.equals(DamDependencyIndex.sha256(input)))
+        throw new IllegalStateException("Dam context target input changed during preparation");
+    }
+  }
+
+  /** Resolve provenance while the parent, selected target and their receipts are guarded. */
+  static InputDigests inputDigests(Path source,Path input,Path parentReceipt,Path targetReceipt) throws Exception {
+    String parentSha=parentReceipt==null?DamDependencyIndex.sha256(source):
+      RbtMain.verifiedOsmReceipt(source,parentReceipt).path("sha256").asText();
+    if(targetReceipt==null)return new InputDigests(parentSha,parentSha);
+    JsonNode state=ReceiptFiles.read(targetReceipt);
+    String targetSha=state.path("sha256").asText();
+    validateTargetReceipt(input,state,parentSha,targetSha);
+    return new InputDigests(parentSha,SourceAcquisitionSupport.verifiedDigestReadOnly(input,state));
   }
 
   static void validateTargetReceipt(Path input,String parentSha,String targetSha) throws Exception {
-    var state=new ObjectMapper().readTree(Path.of(input+".source.json").toFile());
+    validateTargetReceipt(input,ReceiptFiles.read(Path.of(input+".source.json")),parentSha,targetSha);
+  }
+
+  private static void validateTargetReceipt(Path input,JsonNode state,String parentSha,String targetSha) throws Exception {
     var filters=new java.util.HashSet<String>();state.path("filters").forEach(value->filters.add(value.asText()));
     var expected=java.util.Set.of("nwr/waterway=dam,weir,sluice_gate,flood_gate","nwr/water=dam,weir,sluice_gate,flood_gate");
     var area=state.path("areaMembers");var river=state.path("waterwayMembers");

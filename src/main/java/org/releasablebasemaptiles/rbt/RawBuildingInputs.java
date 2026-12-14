@@ -27,6 +27,9 @@ public final class RawBuildingInputs {
   }
   public static Selection load(Path manifest,Envelope requested,Path root) throws Exception {
     var json=new ObjectMapper();var state=json.readTree(manifest.toFile());
+    if (ImportOvertureBuildings.SCHEMA.equals(state.path("schema").asText())) {
+      return ImportOvertureBuildings.load(manifest, state, requested);
+    }
     if(!state.path("status").asText().equals("complete") || !state.path("id").asText().equals("overture-raw-inputs") || state.path("formatVersion").asInt()!=1)
       throw new IllegalArgumentException("Prepare a complete version-1 raw Overture manifest first");
     Path catalog=root.resolve("config/auxiliary-sources.json");
@@ -106,6 +109,9 @@ public final class RawBuildingInputs {
   }
   @SuppressWarnings("unchecked")
   public static void verifyUnchanged(List<Map<String,Object>> inputs) throws Exception {
+    for (var input : inputs) if (ImportOvertureBuildings.MODE.equals(input.get("mode"))) {
+      ImportOvertureBuildings.verifyUnchanged(input);
+    }
     for(var input:inputs)if("raw".equals(input.get("mode")) && "overture_buildings".equals(input.get("id"))) {
       if(!sha(Path.of(input.get("provenanceFile").toString())).equals(input.get("provenanceSha256")))throw new IllegalArgumentException("Raw Overture manifest changed during build");
       if(!sha(Path.of(input.get("catalogPath").toString())).equals(input.get("catalogSha256")))throw new IllegalArgumentException("Raw Overture catalog changed during build");

@@ -19,8 +19,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.releasablebasemaptiles.rbt.PrepareNgaSnapshot;
+import org.releasablebasemaptiles.rbt.SourceAcquisitionSupport;
 
 class AcquisitionTest {
   @TempDir Path root;
@@ -89,6 +92,38 @@ class AcquisitionTest {
       Files.writeString(part, "wrong");
       assertThrows(Exception.class, () -> transfer.acquire(entry(server.url(), "geoparquet"), remote, target, object()));
       assertEquals("wrong", Files.readString(part));
+    }
+  }
+
+  @Test void resumedTransferRetryKeepsCorrectCheckpointDigest() throws Exception {
+    byte[] bytes = "PAR1abcdefghPAR1".getBytes(StandardCharsets.US_ASCII);
+    AtomicInteger requests = new AtomicInteger();
+    try (var server = new Fixture(exchange -> {
+      String range = exchange.getRequestHeaders().getFirst("Range");
+      int start = Integer.parseInt(range.substring(6, range.length() - 1));
+      exchange.getResponseHeaders().set("ETag", "\"v1\"");
+      exchange.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + (bytes.length - 1) + "/" + bytes.length);
+      exchange.sendResponseHeaders(206, bytes.length - start);
+      int responseBytes = requests.incrementAndGet() == 1 ? 3 : bytes.length - start;
+      exchange.getResponseBody().write(bytes, start, responseBytes);
+      exchange.close();
+    })) {
+      Path target = root.resolve("retry.parquet"), part = Path.of(target + ".part");
+      Path checkpointPath = Path.of(part + ".json");
+      Files.write(part, java.util.Arrays.copyOf(bytes, 5));
+      ObjectNode remote = object().put("url", server.url()).put("etag", "v1").put("bytes", bytes.length);
+      var saved = object().put("committedBytes", 5).put("prefixSha256", sha(part));
+      saved.set("identity", remote);
+      checkpoint(checkpointPath, saved);
+
+      var transfer = new SourceTransfer(new AcquisitionPolicy(policy(100)));
+      var entry = entry(server.url(), "geoparquet").put("expectedSha256", "0".repeat(64));
+      var failure = assertThrows(java.io.IOException.class, () -> transfer.acquire(entry, remote, target, object()));
+      assertEquals("Provider SHA256 differs", failure.getMessage());
+      assertEquals(2, requests.get());
+      assertFalse(Files.exists(target));
+      assertEquals(bytes.length, read(checkpointPath).path("committedBytes").asInt());
+      assertEquals(sha(bytes), read(checkpointPath).path("prefixSha256").asText());
     }
   }
 
@@ -163,6 +198,34 @@ class AcquisitionTest {
     assertEquals(state, result); assertEquals(state, read(Path.of(target + ".source.json"))); assertFalse(Files.exists(Path.of(target + ".pending.json")));
   }
 
+  @Test void publisherMd5IsCheckedBeforePublicationAndDuringOfflineReuse() throws Exception {
+    byte[] bytes = "snapshot".getBytes(StandardCharsets.US_ASCII);
+    try (var server = new Fixture(exchange -> {
+      exchange.getResponseHeaders().set("ETag", "\"v1\"");
+      exchange.sendResponseHeaders(200, bytes.length);
+      exchange.getResponseBody().write(bytes);
+      exchange.close();
+    })) {
+      var remote = object().put("url", server.url()).put("etag", "v1").put("bytes", bytes.length);
+      var transfer = new SourceTransfer(new AcquisitionPolicy(policy(2 * bytes.length)));
+      var entry = entry(server.url(), "txt").put("expectedMd5", "0".repeat(32));
+      Path bad = root.resolve("wrong-snapshot.txt");
+      var failure = assertThrows(java.io.IOException.class, () -> transfer.acquire(entry, remote, bad, object()));
+      assertTrue(failure.getMessage().contains("Provider MD5 differs"));
+      assertFalse(Files.exists(bad));
+      assertFalse(Files.exists(Path.of(bad + ".source.json")));
+
+      String digest = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("MD5").digest(bytes));
+      Path good = root.resolve("snapshot.txt");
+      var verifiedEntry = entry.deepCopy().put("expectedMd5", digest);
+      var accepted = transfer.acquire(verifiedEntry, remote, good, object());
+      assertEquals(digest, accepted.path("verifiedProviderMd5").asText());
+      var offline = new SourceTransfer(new AcquisitionPolicy(policy(0).put("offline", true)));
+      assertTrue(same(accepted, offline.acquire(verifiedEntry, remote, good, object())));
+      assertThrows(java.io.IOException.class, () -> offline.acquire(entry, remote, good, object()));
+    }
+  }
+
   @Test void staticCohortsFreezeVersionAndAgeOnlyChecksMetadata() throws Exception {
     AtomicReference<String> value = new AtomicReference<>("first"); AtomicInteger heads = new AtomicInteger(), gets = new AtomicInteger();
     try (var server = new Fixture(exchange -> {
@@ -211,7 +274,100 @@ class AcquisitionTest {
 
   @Test void ngaLiveAcquisitionFeedsExistingFrozenConverterAndRecoversOffline() throws Exception {
     List<String> fields = List.of("objectid", "long_dd", "lat_dd", "cc_ft", "name");
-    try (var server = new Fixture(exchange -> {
+    try (var server = ngaFixture(fields, new AtomicInteger())) {
+      Path config = root.resolve("nga-config.json"); ObjectNode configuration = object().put("service", server.url().replaceAll("/$", "")).put("pageSize", 10);
+      configuration.set("fields", JSON.valueToTree(fields)); configuration.putArray("families").addObject().put("id", "hydrographic").put("layer", 0); publish(config, configuration);
+      Path raw = root.resolve("nga"); ObjectNode request = policy(1024 * 1024).put("configuration", config.toString()).put("family", "hydrographic")
+        .put("output", raw.toString()).put("store", root.resolve("nga-cache").toString());
+      ObjectNode state = NgaAcquisition.acquire(request); assertEquals(2, state.path("rows").asInt());
+      assertTrue(same(state, NgaAcquisition.acquire(request.put("offline", true))));
+      Path second = root.resolve("nga-second-cohort");
+      assertTrue(same(state.deepCopy().put("path", second.resolve("records.tsv").toString()),
+        NgaAcquisition.acquire(request.deepCopy().put("output", second.toString()))));
+      assertTrue(Files.isSameFile(raw.resolve("records.tsv"), second.resolve("records.tsv")));
+      JsonNode converted = PrepareNgaSnapshot.generate(object().put("schema", "bst.nga-fresh-snapshot/v1").put("source_directory", raw.toString())
+        .put("output", root.resolve("fresh").toString()).put("configuration", config.toString()).put("maximum_output_bytes", 1024 * 1024));
+      assertEquals("fresh-offline-nga-assembly-verified", converted.path("status").asText());
+
+      Path legacy = Files.createDirectory(root.resolve("nga-legacy-cohort"));
+      ObjectNode selected = (ObjectNode) read(raw.resolve("acquisition-cohort.json"));
+      selected.remove("materializedReceiptSha256");
+      publish(legacy.resolve("acquisition-cohort.json"), selected);
+      Path source = Path.of(text(selected, "sourceDirectory"));
+      Files.copy(source.resolve("records.source.json"), legacy.resolve("records.source.json"));
+      assertTrue(same(read(source.resolve("records.source.json")),
+        NgaAcquisition.acquire(request.deepCopy().put("output", legacy.toString()))));
+      assertEquals(text(selected, "sourceReceiptSha256"), sha(legacy.resolve("records.source.json")));
+      assertTrue(same(selected, read(legacy.resolve("acquisition-cohort.json"))));
+    }
+  }
+
+  @Test @EnabledOnOs(OS.LINUX) void ngaOfflineCacheMaterializesLocalCompleteReceiptAcrossFilesystems() throws Exception {
+    Path sharedMemory = Path.of("/dev/shm");
+    org.junit.jupiter.api.Assumptions.assumeTrue(Files.isWritable(sharedMemory) &&
+      !Files.getFileStore(sharedMemory).equals(Files.getFileStore(root)), "Requires an independent writable filesystem");
+    List<String> fields = List.of("objectid", "long_dd", "lat_dd", "cc_ft", "name");
+    AtomicInteger networkCalls = new AtomicInteger();
+    try (var server = ngaFixture(fields, networkCalls)) {
+      Path config = root.resolve("nga-cross-device.json");
+      var configBody = object().put("service", server.url().replaceAll("/$", "")).put("pageSize", 10);
+      configBody.set("fields", JSON.valueToTree(fields));
+      configBody.putArray("families").addObject().put("id", "hydrographic").put("layer", 0);
+      publish(config, configBody);
+      Path first = root.resolve("first-cohort");
+      var request = policy(1024 * 1024).put("configuration", config.toString()).put("family", "hydrographic")
+        .put("scope", "stockholm-test").put("store", root.resolve("nga-store").toString()).put("output", first.toString());
+      request.putArray("requestBounds").add(17).add(58).add(19).add(60);
+      var accepted = NgaAcquisition.acquire(request);
+      ObjectNode selected = (ObjectNode) read(first.resolve("acquisition-cohort.json"));
+      Path source = Path.of(text(selected, "sourceDirectory"));
+      Path originReceipt = source.resolve("records.source.json");
+      assertEquals(text(selected, "sourceReceiptSha256"), sha(originReceipt));
+      assertTrue(networkCalls.get() > 0);
+      int usedNetwork = networkCalls.get();
+      Path output = Files.createTempDirectory(sharedMemory, "rbt-nga-cohort-");
+      Path frozen = output.resolve("acquisition-cohort.json"), receipt = output.resolve("records.source.json");
+      Path records = output.resolve("records.tsv"), snapshot = output.resolve("snapshot.json");
+      Path page = Path.of("pages/000000000001-000000000002.json.gz");
+      try {
+        request.put("output", output.toString()).put("offline", true).put("allowDownloads", false);
+        var space = assertThrows(java.io.IOException.class,
+          () -> NgaAcquisition.acquire(request.deepCopy().put("reserveBytes", 1L << 60)));
+        assertTrue(space.getMessage().contains("Source disk headroom insufficient"));
+        assertTrue(Files.exists(frozen));
+        assertFalse(Files.exists(receipt));
+
+        // Recreate the legacy marker left behind by an old cross-device link failure.
+        selected.remove("materializedReceiptSha256");
+        checkpoint(frozen, selected);
+        Files.writeString(snapshot, "unrelated snapshot");
+        assertThrows(java.io.IOException.class, () -> NgaAcquisition.acquire(request));
+        assertFalse(Files.exists(receipt));
+        assertEquals("unrelated snapshot", Files.readString(snapshot));
+        Files.delete(snapshot);
+
+        JsonNode result = NgaAcquisition.acquire(request);
+        assertEquals(usedNetwork, networkCalls.get());
+        assertTrue(same(accepted.deepCopy().put("path", records.toString()), result));
+        assertTrue(same(result, read(receipt)));
+        assertEquals(accepted.path("sha256").asText(), sha(records));
+        assertFalse(Files.isSameFile(records, source.resolve("records.tsv")));
+        assertEquals(sha(source.resolve(page)), sha(output.resolve(page)));
+        assertEquals(text(selected, "sourceReceiptSha256"), sha(originReceipt));
+        assertEquals(sha(receipt), text(read(frozen), "materializedReceiptSha256"));
+        assertTrue(same(result, NgaAcquisition.acquire(request)));
+      } finally {
+        for (Path member : List.of(receipt, frozen, records, snapshot, output.resolve("service-metadata.json"),
+          output.resolve("download.lock"), output.resolve(page), output.resolve(page + ".source.json"))) Files.deleteIfExists(member);
+        Files.deleteIfExists(output.resolve("pages"));
+        Files.deleteIfExists(output);
+      }
+    }
+  }
+
+  private static Fixture ngaFixture(List<String> fields, AtomicInteger requestCount) throws Exception {
+    return new Fixture(exchange -> {
+      requestCount.incrementAndGet();
       String query = exchange.getRequestURI().getRawQuery();
       ObjectNode response = object();
       if (exchange.getRequestURI().getPath().equals("/0")) {
@@ -225,18 +381,7 @@ class AcquisitionTest {
         for (int id = 1; id <= 2; id++) rows.addObject().putObject("attributes").put("objectid", id).put("long_dd", 18.5).put("lat_dd", 59.2).put("cc_ft", "SE").put("name", "quoted\t\"å\"");
       }
       byte[] bytes = JSON.writeValueAsBytes(response); exchange.sendResponseHeaders(200, bytes.length); exchange.getResponseBody().write(bytes); exchange.close();
-    })) {
-      Path config = root.resolve("nga-config.json"); ObjectNode configuration = object().put("service", server.url().replaceAll("/$", "")).put("pageSize", 10);
-      configuration.set("fields", JSON.valueToTree(fields)); configuration.putArray("families").addObject().put("id", "hydrographic").put("layer", 0); publish(config, configuration);
-      Path raw = root.resolve("nga"); ObjectNode request = policy(1024 * 1024).put("configuration", config.toString()).put("family", "hydrographic")
-        .put("output", raw.toString()).put("store", root.resolve("nga-cache").toString());
-      ObjectNode state = NgaAcquisition.acquire(request); assertEquals(2, state.path("rows").asInt());
-      assertTrue(same(state, NgaAcquisition.acquire(request.put("offline", true))));
-      assertTrue(same(state, NgaAcquisition.acquire(request.put("output", root.resolve("nga-second-cohort").toString()))));
-      JsonNode converted = PrepareNgaSnapshot.generate(object().put("schema", "bst.nga-fresh-snapshot/v1").put("source_directory", raw.toString())
-        .put("output", root.resolve("fresh").toString()).put("configuration", config.toString()).put("maximum_output_bytes", 1024 * 1024));
-      assertEquals("fresh-offline-nga-assembly-verified", converted.path("status").asText());
-    }
+    });
   }
 
   @Test void acceptedStaticSourcesAreAdoptedOfflineAndCrossKeyReuseNeedsPinnedContent() throws Exception {
@@ -250,11 +395,103 @@ class AcquisitionTest {
       .put("store", store.toString()).put("cohort", root.resolve("cohort").toString()));
     Path adopted = Path.of(result.path("files").get(0).path("path").asText());
     assertTrue(Files.isSameFile(original, adopted)); assertEquals("retained payload", Files.readString(adopted));
+    assertFalse(Files.exists(Path.of(original + ".identity.json")));
     ObjectNode entry = entry("https://example.test/other-key", "txt").put("expectedSha256", sha(original));
     Path target = root.resolve("reused.txt");
     new SourceTransfer(new AcquisitionPolicy(policy(0).put("offline", true))).reuse(entry,
       object().put("url", entry.path("url").asText()).put("bytes", Files.size(original)).put("etag", "other"), target, original, object());
     assertTrue(Files.isSameFile(original, target));
+  }
+
+  @Test void offlineReusePreservesExistingDestinationAndUnrelatedPartials() throws Exception {
+    Path origin = Files.writeString(root.resolve("canonical.txt"), "verified payload");
+    Path originReceipt = Path.of(origin + ".source.json");
+    String url = "https://example.test/data";
+    long bytes = Files.size(origin);
+    String digest = sha(origin);
+    publish(originReceipt, object().put("status", "complete").put("url", url).put("bytes", bytes).put("sha256", digest));
+    var entry = entry(url, "txt");
+    var remote = object().put("url", url).put("bytes", bytes).put("etag", "existing");
+    var transfer = new SourceTransfer(new AcquisitionPolicy(policy(0).put("offline", true)));
+    Path target = root.resolve("destination.txt"), part = Path.of(target + ".part");
+
+    Files.writeString(target, "foreign destination");
+    assertThrows(java.io.IOException.class, () -> transfer.reuse(entry, remote, target, origin, object()));
+    assertEquals("foreign destination", Files.readString(target));
+    Files.delete(target);
+
+    Files.writeString(part, "unrelated partial");
+    var mismatch = assertThrows(java.io.IOException.class, () -> transfer.reuse(entry, remote, target, origin, object()));
+    assertTrue(mismatch.getMessage().contains("Unfinished reuse content differs"));
+    assertEquals("unrelated partial", Files.readString(part));
+    Path checkpoint = Files.writeString(Path.of(part + ".json"), "existing download checkpoint");
+    var download = assertThrows(java.io.IOException.class, () -> transfer.reuse(entry, remote, target, origin, object()));
+    assertTrue(download.getMessage().contains("existing download checkpoint"));
+    assertEquals("existing download checkpoint", Files.readString(checkpoint));
+    assertEquals("unrelated partial", Files.readString(part));
+    assertFalse(Files.exists(target));
+    assertFalse(Files.exists(Path.of(target + ".pending.json")));
+
+    Files.delete(part);
+    Files.delete(checkpoint);
+    assertThrows(java.io.IOException.class,
+      () -> transfer.reuse(entry, remote, target, origin, object(), "0".repeat(64)));
+    assertFalse(Files.exists(part));
+    assertFalse(Files.exists(Path.of(target + ".source.json")));
+    assertFalse(Files.exists(Path.of(origin + ".identity.json")));
+    Files.copy(origin, part);
+    JsonNode accepted = transfer.reuse(entry, remote, target, origin, object());
+    assertEquals(digest, sha(target));
+    assertTrue(SourceAcquisitionSupport.matchesIdentity(target, accepted.path("fileIdentity")));
+    assertFalse(Files.isSameFile(origin, target));
+    assertFalse(Files.exists(part));
+  }
+
+  @Test @EnabledOnOs(OS.LINUX) void staticAcquisitionCopiesVerifiedSourceAcrossFilesystems() throws Exception {
+    Path sharedMemory = Path.of("/dev/shm");
+    org.junit.jupiter.api.Assumptions.assumeTrue(Files.isWritable(sharedMemory) &&
+      !Files.getFileStore(sharedMemory).equals(Files.getFileStore(root)), "Requires an independent writable filesystem");
+    Path existing = Files.createTempDirectory(sharedMemory, "rbt-acquisition-");
+    Path sourceDirectory = existing.resolve("auxiliary");
+    Path origin = sourceDirectory.resolve("test.txt"), originReceipt = Path.of(origin + ".source.json");
+    try {
+      Files.createDirectory(sourceDirectory);
+      Files.writeString(origin, "verified cross-filesystem payload");
+      String digest = sha(origin);
+      String url = "https://example.test/data";
+      publish(originReceipt, object().put("status", "complete").put("url", url).put("bytes", Files.size(origin))
+        .put("sha256", digest).put("etag", "opaque").put("completedUtc", "2026-11-01T00:00:00Z"));
+      String originReceiptDigest = sha(originReceipt);
+      Path catalog = root.resolve("catalog.json");
+      ObjectNode value = object(); value.putArray("entries").add(entry(url, "txt")); publish(catalog, value);
+      Path store = root.resolve("store");
+      ObjectNode request = policy(0).put("offline", true).put("catalog", catalog.toString())
+        .put("store", store.toString()).put("cohort", root.resolve("cohort").toString()).put("existingRoot", existing.toString());
+      var disk = assertThrows(java.io.IOException.class,
+        () -> AcquireSources.acquireStatic(request.deepCopy().put("reserveBytes", 1L << 60)));
+      assertTrue(disk.getMessage().contains("Source disk headroom insufficient"));
+      assertFalse(Files.exists(root.resolve("cohort/static-sources.json")));
+
+      ObjectNode result = AcquireSources.acquireStatic(request);
+      JsonNode accepted = result.path("files").get(0);
+      Path destination = Path.of(accepted.path("path").asText());
+      assertEquals(0, result.path("downloadedBytes").asLong());
+      assertEquals(digest, sha(destination));
+      assertEquals(digest, sha(origin));
+      assertEquals(originReceiptDigest, sha(originReceipt));
+      assertFalse(Files.isSameFile(origin, destination));
+      assertTrue(SourceAcquisitionSupport.matchesIdentity(destination, accepted.path("source").path("fileIdentity")));
+      assertFalse(Files.exists(Path.of(origin + ".identity.json")));
+      assertTrue(same(result, AcquireSources.acquireStatic(request)));
+      try (var files = Files.list(destination.getParent())) {
+        assertEquals(2, files.count());
+      }
+    } finally {
+      Files.deleteIfExists(originReceipt);
+      Files.deleteIfExists(origin);
+      Files.deleteIfExists(sourceDirectory);
+      Files.deleteIfExists(existing);
+    }
   }
 
   @Test void parquetReceiptChecksRealFooterSchemaCrsAndBoundedRows() throws Exception {

@@ -134,10 +134,17 @@ public final class AbtGeometry {
     return checked(buffer(buffer(buffer(shape, -150 * k, 4), 150 * k, 4), 200 * k, 4));
   }
 
+  public record MeasuredPolygon(Polygon polygon,double area) {}
+
   public List<Polygon> urbanComponent(List<Geometry> members) throws Exception {
+    return measuredUrbanComponent(members).stream().map(MeasuredPolygon::polygon)
+      .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+  }
+
+  public List<MeasuredPolygon> measuredUrbanComponent(List<Geometry> members) throws Exception {
     Geometry dissolved = union(members);
     double k = scale(project(dissolved, true));
-    var result = new ArrayList<Polygon>();
+    var result = new ArrayList<MeasuredPolygon>();
     for (var part : polygons(buffer(dissolved, -200 * k, 4))) {
       if (area(part) / (k*k) < 13.72e6) continue;
       var holes = new ArrayList<LinearRing>();
@@ -147,7 +154,10 @@ public final class AbtGeometry {
       }
       var filled = factory.createPolygon((LinearRing) part.getExteriorRing(), holes.toArray(LinearRing[]::new));
       Geometry smooth = simplify(buffer(buffer(buffer(filled,150*k,8),-300*k,8),150*k,8),50*k);
-      for (var polygon : polygons(checked(smooth))) if (area(polygon) / (k*k) >= 13.72e6) result.add(polygon);
+      for (var polygon : polygons(checked(smooth))) {
+        double measured=area(polygon);
+        if (measured/(k*k)>=13.72e6) result.add(new MeasuredPolygon(polygon,measured));
+      }
     }
     return result;
   }

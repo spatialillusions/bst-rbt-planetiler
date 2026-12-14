@@ -21,6 +21,21 @@ import org.locationtech.jts.io.WKBWriter;
 class GdalVectorIoTest {
   @TempDir Path root;
 
+  @Test void packagedConfigurationIsUsedWhenTheRequestHasNoOverride() throws Exception {
+    String key = "rbt.geodesic_config";
+    Path installed = root.resolve("bound.json"), explicit = root.resolve("explicit.json");
+    String previous = System.setProperty(key, installed.toString());
+    try {
+      assertEquals(installed, GdalVectorIo.requestConfiguration(object()));
+      assertEquals(explicit, GdalVectorIo.requestConfiguration(object().put("gdalConfiguration", explicit.toString())));
+      System.clearProperty(key);
+      assertThrows(java.io.IOException.class, () -> GdalVectorIo.requestConfiguration(object()));
+    } finally {
+      if (previous == null) System.clearProperty(key);
+      else System.setProperty(key, previous);
+    }
+  }
+
   Path configuration() {
     String value = System.getProperty("rbt.test.gdalConfiguration");
     Assumptions.assumeTrue(value != null, "Set rbt.test.gdalConfiguration for installed native integration qualification");

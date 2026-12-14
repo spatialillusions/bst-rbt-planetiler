@@ -61,7 +61,8 @@ public final class BuildingRules {
 
   private static double ringArea(LineString ring, Geodesic geodesic) {
     PolygonArea area = new PolygonArea(geodesic, false);
-    for (var coordinate : ring.getCoordinates()) area.AddPoint(coordinate.y, coordinate.x);
+    var coordinates = ring.getCoordinateSequence();
+    for (int i = 0; i < coordinates.size(); i++) area.AddPoint(coordinates.getY(i), coordinates.getX(i));
     return Math.abs(area.Compute(false, true).area);
   }
 }

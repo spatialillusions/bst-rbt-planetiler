@@ -41,7 +41,7 @@ public final class CemeteryTinyPolygons {
       org.locationtech.jts.algorithm.Area.ofRingSigned(ring.getCoordinateSequence()) < 0 :
       Orientation.isCCW(ring.getCoordinateSequence());
   }
-  private static Geometry orient(Geometry geometry,boolean originalGrid) {
+  static Geometry orient(Geometry geometry,boolean originalGrid) {
     if (geometry instanceof Polygon polygon) {
       var shell=(LinearRing)polygon.getExteriorRing(); if (!counterClockwise(shell,originalGrid)) shell=(LinearRing)shell.reverse();
       var holes=new LinearRing[polygon.getNumInteriorRing()];
@@ -125,24 +125,68 @@ public final class CemeteryTinyPolygons {
       // itself; an arbitrary non-polygonal decode remains an error below.
       if(feature.geometry().commands().length==0){EMPTY_COMMANDS.increment();DROPPED.increment();continue;}
       boolean originalGrid=TippecanoePolygonGrid.enabled(feature.layer());
-      Geometry raw=originalGrid?feature.geometry().decodeSignedArea():feature.geometry().decode();if(raw.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Raw cemetery feature exceeds vertex budget");
-      var commands=new ArrayList<TinyPolygonReducer.Command>();append(raw,factor,commands);var reduced=reducer.reduce(commands);
-      if(reduced.reducedAway())REDUCED.increment();
-      if(reduced.commands().isEmpty()){DROPPED.increment();continue;}
-      Geometry result=geometry(reduced.commands(),factor);
-      if(reduced.stillNeedsSimplification())result=originalGrid?TippecanoePolygonSimplifier.simplify(result,zoom,tolerance):DouglasPeuckerSimplifier.simplify(result,tolerance);
-      if(result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery feature exceeds vertex budget");
-      if(NativeWagyu.enabled(feature.layer()))result=NativeWagyu.clean(result,zoom,"military-per-feature-z"+zoom,maximumVertices);
-      else {
-        if(originalGrid)result=TippecanoePolygonGrid.tileGeometry(result,zoom);
-        result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
+      Geometry raw=originalGrid?feature.geometry().decodeSignedArea():feature.geometry().decode();
+      boolean oversized = raw.getNumPoints() > maximumVertices;
+      if (oversized || raw.getNumPoints() > TinyPolygonReducer.MAXIMUM_COMMANDS) {
+        TilePolygonRecovery.warn(feature, zoom, raw.getNumPoints(), Math.min(maximumVertices,
+          TinyPolygonReducer.MAXIMUM_COMMANDS), stats, "tiny_cemetery");
       }
-      if(result.isEmpty()){DROPPED.increment();continue;}
-      if(!(result instanceof Polygonal)||!result.isValid()||result.getNumPoints()>maximumVertices)throw new IllegalArgumentException("Reduced cemetery output violates area/vertex requirements");
-      result=orient(result,originalGrid);
-      var encoded=VectorTile.encodeGeometry(result,RbtPrecision.outputScale(zoom));
-      if(!encoded.isEmpty()){output.add(feature.copyWithIdAndGeometry(usesImportOrder(feature.layer())?feature.id():0,encoded));OUTPUTS.increment();}else DROPPED.increment();
+      int before = output.size();
+      if (raw.getNumPoints() <= TinyPolygonReducer.MAXIMUM_COMMANDS) {
+        reduce(raw, feature, reducer, zoom, stats, maximumVertices, tolerance, factor, originalGrid, oversized, output);
+      } else {
+        var parts = new ArrayList<Geometry>();
+        var partition = OversizedGeometry.split(raw, TinyPolygonReducer.MAXIMUM_COMMANDS, 0,
+          piece -> parts.add(orient(piece, originalGrid)));
+        if (partition.dropped() > 0) stats.dataError("tiny_cemetery_oversized_collapsed");
+        for (var part : parts) {
+          reduce(part, feature, reducer, zoom, stats, maximumVertices, tolerance, factor, originalGrid, true, output);
+        }
+      }
+      int emitted = output.size() - before;
+      if (emitted == 0) DROPPED.increment();
+      else OUTPUTS.add(emitted);
     }
     return output;
+  }
+
+  private static void reduce(Geometry raw, VectorTile.Feature feature, TinyPolygonReducer reducer, int zoom,
+      Stats stats, int maximum, double tolerance, double factor, boolean originalGrid, boolean warned,
+      List<VectorTile.Feature> output) throws Exception {
+    var commands=new ArrayList<TinyPolygonReducer.Command>();append(raw,factor,commands);var reduced=reducer.reduce(commands);
+    if(reduced.reducedAway())REDUCED.increment();
+    if(reduced.commands().isEmpty())return;
+    Geometry result=geometry(reduced.commands(),factor);
+    if(reduced.stillNeedsSimplification())result=originalGrid?TippecanoePolygonSimplifier.simplify(result,zoom,tolerance):DouglasPeuckerSimplifier.simplify(result,tolerance);
+    long id = usesImportOrder(feature.layer()) ? feature.id() : 0;
+    boolean wagyu = NativeWagyu.enabled(feature.layer());
+    int repairMaximum = wagyu ? Math.min(maximum, 2_000_000) : maximum;
+    if (result.getNumPoints() > repairMaximum) {
+      if (!warned) TilePolygonRecovery.warn(feature, zoom, result.getNumPoints(), repairMaximum, stats, "tiny_cemetery");
+      if (originalGrid && !wagyu) result=TippecanoePolygonGrid.tileGeometry(result,zoom);
+      output.addAll(TilePolygonRecovery.recover(result, feature, id, zoom, repairMaximum, stats, "tiny_cemetery"));
+      return;
+    }
+    if(wagyu) {
+      try { result=NativeWagyu.clean(result,zoom,"military-per-feature-z"+zoom,maximum); }
+      catch (NativeLandcoverUnion.OutputBudgetExceeded excess) {
+        if (!warned) TilePolygonRecovery.warn(feature, zoom, stats, "tiny_cemetery", excess.getMessage());
+        output.addAll(TilePolygonRecovery.recover(result, feature, id, zoom, repairMaximum, stats, "tiny_cemetery"));
+        return;
+      }
+    }
+    else {
+      if(originalGrid)result=TippecanoePolygonGrid.tileGeometry(result,zoom);
+      result=GeoUtils.snapAndFixPolygon(result,new PrecisionModel(16<<RbtPrecision.outputScale(zoom)),stats,"tiny_cemetery");
+    }
+    if(result.isEmpty())return;
+    if(!(result instanceof Polygonal)||!result.isValid())throw new IllegalArgumentException("Reduced cemetery output violates area requirements");
+    if (result.getNumPoints() > maximum) {
+      if (!warned) TilePolygonRecovery.warn(feature, zoom, result.getNumPoints(), maximum, stats, "tiny_cemetery");
+      output.addAll(TilePolygonRecovery.recover(result, feature, id, zoom, maximum, stats, "tiny_cemetery"));
+      return;
+    }
+    var encoded=VectorTile.encodeGeometry(orient(result,originalGrid),RbtPrecision.outputScale(zoom));
+    if(!encoded.isEmpty())output.add(feature.copyWithIdAndGeometry(id,encoded));
   }
 }

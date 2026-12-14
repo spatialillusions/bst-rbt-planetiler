@@ -32,7 +32,10 @@ class PolygonCoalescerTest {
     try {
       System.setProperty("rbt.canonical_polygon_repair",Boolean.toString(canonical));
       System.setProperty("rbt.native_polygon_repair","true");
-      var output=PolygonCoalescer.coalesce(features,input.path("zoom").asInt());assertEquals(1,output.size());
+      var stats=com.onthegomap.planetiler.stats.Stats.inMemory();
+      var output=PolygonCoalescer.coalesce(features,input.path("zoom").asInt(),stats,2_000_000);assertEquals(1,output.size());
+      assertTrue(stats.dataErrors().containsKey("coalesce_native_geos_repair"));
+      assertFalse(stats.dataErrors().containsKey("coalesce_uniform_topology_retry"));
       var actual=output.getFirst().geometry().decode();assertTrue(actual.isValid());assertEquals(Map.of("class","osm"),output.getFirst().tags());
       assertEquals(expected.getArea(),actual.getArea(),1e-9);assertTrue(expected.norm().equalsExact(actual.norm()));
     } finally {
@@ -71,9 +74,23 @@ class PolygonCoalescerTest {
     var result=PolygonCoalescer.coalesce(List.of(new VectorTile.Feature("urban",0,VectorTile.encodeGeometry(geometry),Map.of("class","ne"))),10);
     assertTrue(result.getFirst().geometry().decode().isValid());assertEquals(6,result.getFirst().geometry().decode().getArea());
   }
-  @Test void requiredTileRepairCannotBypassTheVertexBudget() throws Exception {
+  @Test void oversizedTileRepairKeepsBoundedPiecesAndTheirCoverage() throws Exception {
     var geometry=new WKTReader().read("MULTIPOLYGON(((0 0,2 0,2 2,0 2,0 0)),((1 0,3 0,3 2,1 2,1 0)))");
-    assertThrows(IllegalStateException.class,()->PolygonCoalescer.coalesce(List.of(new VectorTile.Feature("urban",0,VectorTile.encodeGeometry(geometry),Map.of())),10,com.onthegomap.planetiler.stats.Stats.inMemory(),5));
+    var feature = new VectorTile.Feature("urban", 8, VectorTile.encodeGeometry(geometry), Map.of("class", "ne"));
+    var stats = com.onthegomap.planetiler.stats.Stats.inMemory();
+    var output = PolygonCoalescer.coalesce(List.of(feature), 10, stats, 5);
+    assertEquals(2, output.size());
+    var decoded = new java.util.ArrayList<org.locationtech.jts.geom.Geometry>();
+    for (var part : output) {
+      assertEquals(feature.id(), part.id());
+      assertEquals(feature.tags(), part.tags());
+      var shape = part.geometry().decode();
+      assertTrue(shape.isValid());
+      assertTrue(shape.getNumPoints() <= 5);
+      decoded.add(shape);
+    }
+    assertEquals(6, org.locationtech.jts.operation.union.UnaryUnionOp.union(decoded).getArea());
+    assertTrue(stats.dataErrors().containsKey("coalesce_oversized_recovered"));
   }
   @Test void emptyEncodedGeometryCannotMakeAnOtherwiseValidPolygonLayerFail() throws Exception {
     var polygon=VectorTile.encodeGeometry(new WKTReader().read("POLYGON((0 0,1 0,1 1,0 0))"));

@@ -57,4 +57,37 @@ class SpatialStoreIndexTest {
       try(var rows=sql.executeQuery("SELECT count(*) FROM features f JOIN bounds b USING(fid) WHERE b.xmin>f.xmin OR b.xmax<f.xmax OR b.ymin>f.ymin OR b.ymax<f.ymax")) {assertTrue(rows.next());assertEquals(0,rows.getInt(1));}
     }
   }
+
+  @Test void repeatedCascadeMutationsKeepBindingsAndRtreeRowsInSync() throws Exception {
+    Path path = temporary.resolve("updated.sqlite");
+    var reader = new WKTReader();
+    var original = reader.read("POINT(0 0)");
+    var replacement = reader.read("POLYGON ((1 2,4 2,4 6,1 6,1 2))");
+    try (var store = new SpatialStore(path)) {
+      store.add("landcover_source", 91, Map.of("step", 0), original);
+      store.add("landcover_source", 92, Map.of("step", 0), original);
+      store.add("landcover_parts", 93, Map.of(), original);
+      store.connection();
+      store.update(1, Map.of("step", 1), replacement);
+      store.update(2, Map.of("step", 2), original);
+      store.delete(2);
+      store.delete(33);
+      store.deleteFamily("landcover_parts");
+      store.deleteFamily("missing_family");
+      store.update(1, Map.of("step", 3), replacement);
+    }
+    try (var db = DriverManager.getConnection("jdbc:sqlite:" + path); var sql = db.createStatement();
+         var rows = sql.executeQuery("SELECT source_id,json_extract(attrs,'$.step'),geom,b.xmin,b.xmax,b.ymin,b.ymax,(SELECT count(*) FROM bounds) FROM features f JOIN bounds b USING(fid)")) {
+      assertTrue(rows.next());
+      assertEquals(91, rows.getLong(1));
+      assertEquals(3, rows.getInt(2));
+      assertArrayEquals(new WKBWriter().write(replacement), rows.getBytes(3));
+      assertEquals(1, rows.getDouble(4));
+      assertEquals(4, rows.getDouble(5));
+      assertEquals(2, rows.getDouble(6));
+      assertEquals(6, rows.getDouble(7));
+      assertEquals(1, rows.getInt(8));
+      assertFalse(rows.next());
+    }
+  }
 }

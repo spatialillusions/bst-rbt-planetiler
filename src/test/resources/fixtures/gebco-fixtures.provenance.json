@@ -1,0 +1,56 @@
+{
+  "schema": "bst.gebco-regression-fixtures/v1",
+  "purpose": "Minimal real-source numerical/topology regressions; no published output or qualification approval",
+  "source": {
+    "name": "GEBCO Compilation Group (2026) GEBCO 2026 Grid",
+    "doi": "10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+    "archiveSha256": "39bb6eb45a785101da606749a00cf0ec3217f32160d25859b48fd5db9c6d9368",
+    "masks": [
+      "Natural Earth ne_50m_ocean (public domain)",
+      "OpenStreetMap ocean mask (ODbL1.0; OSM contributors)"
+    ]
+  },
+  "derivation": "Bounded actual static-contour/SDK callback inputs from 2026-12-05 qualification; raw integer partition cases preserve their original public-source coordinates and depth classes",
+  "members": [
+    {
+      "path": "gebco-world-clip-z1-input.json.gz",
+      "bytes": 401733,
+      "sha256": "5c6adace1d77271bfe9f7c60757a3f6c9510bb77fb56d79411f4f62b48398f01"
+    },
+    {
+      "path": "gebco-z0-input.pbf.gz",
+      "bytes": 68144,
+      "sha256": "d191aae4c53380896f871e3ea18155c3f58d8e9f01041c86a93f748880c12047"
+    },
+    {
+      "path": "gebco-z0-integer-partition.json",
+      "bytes": 24033,
+      "sha256": "dcc7a52f2d940ce9359294e2b1a3d1dcf158787f9ec566e5d7deb42de0d029b9"
+    },
+    {
+      "path": "gebco-hard-z1-0-0-input.pbf.gz",
+      "bytes": 34628,
+      "sha256": "580a951c148e571e87a53b10bb07dcd7a1b783a612e9885112e7ff979942e0d1"
+    },
+    {
+      "path": "gebco-hard-z1-1-1-input.pbf.gz",
+      "bytes": 26109,
+      "sha256": "780af9c8ee00aba247ca71d59141d1666a9965757fd66d15ec7a7c45f8a1cc83"
+    },
+    {
+      "path": "gebco-high-z8-17-132-input.pbf.gz",
+      "bytes": 1864,
+      "sha256": "dccb8ba1ab33e0bf6084c446ef9dbc01e15b6d7562358823e6f2791b397be0cf"
+    },
+    {
+      "path": "gebco-z3-normalization-wire.wkb.gz",
+      "bytes": 14579,
+      "sha256": "9d117d00c0e01261744bb6eaf8b6f781c26506eaae794618e10e59f9e947cc56"
+    },
+    {
+      "path": "gebco-integer-portrayal-cases.zip",
+      "bytes": 367640,
+      "sha256": "cbd2b4c6d5e8ec6c78d461afaa86298930d924a3625e888fab8577a112700737"
+    }
+  ]
+}

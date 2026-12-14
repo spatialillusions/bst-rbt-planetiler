@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.sql.DriverManager;
+import java.sql.Statement;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,7 +22,8 @@ import java.util.Properties;
 /** Fresh ABT land-cover extraction from the producer's verified acquisition plan using JDBC. */
 public final class PrepareOvertureLandcover {
   static final String PREDICATE = "(subtype = 'urban' AND cartography.min_zoom = 8) OR cartography.max_zoom <= 7";
-  private static final String UPSTREAM = "9f1f2a3e90176be19f5b8acc398a1123bb140654";
+  static final String UPSTREAM = "9f1f2a3e90176be19f5b8acc398a1123bb140654";
+  private static final boolean WINDOWS = System.getProperty("os.name").startsWith("Windows");
   private static final ObjectMapper JSON = new ObjectMapper();
   private PrepareOvertureLandcover() {}
 
@@ -39,7 +41,8 @@ public final class PrepareOvertureLandcover {
     Path receiptFile = physical(Path.of(text(request, "sync_receipt")), true);
     Path store = physical(Path.of(text(request, "store")), true);
     Path output = physical(Path.of(text(request, "output")), false);
-    Path extension = physical(Path.of(text(request, "spatial_extension")), true);
+    Path requestedExtension = request.has("spatial_extension") ? Path.of(text(request, "spatial_extension")) : null;
+    Path extension = physical(SpatialExtensionBinding.select(requestedExtension), true);
     int memory = Math.toIntExact(integer(request, "memory_mb"));
     long scratchBytes = integer(request, "scratch_bytes"), reserve = integer(request, "reserve_bytes");
     require(memory >= 64 && memory <= 1024 && scratchBytes > 0 && reserve >= 0, "Bounded extraction memory/scratch/reserve required");
@@ -77,17 +80,7 @@ public final class PrepareOvertureLandcover {
             String paths = "[" + String.join(",", verified.sources.stream().map(row -> literal(row.path())).toList()) + "]";
             String query = "SELECT subtype, cartography.min_zoom AS min_zoom, cartography.max_zoom AS max_zoom, geometry FROM read_parquet(" + paths + ") WHERE " + PREDICATE;
             System.err.println("Extracting ABT land-cover from " + verified.sources.size() + " retained partitions");
-            count = statement.executeLargeUpdate("COPY (" + query + ") TO " + literal(staging)
-              + " WITH (FORMAT GDAL, DRIVER 'FlatGeobuf', SRS 'EPSG:4326')");
-            require(count >= 0, "Extraction row accounting missing");
-            // Routine verification uses the successful COPY count and format
-            // metadata. Complete geometry parity belongs to bounded qualification.
-            try (var meta = statement.executeQuery("SELECT driver_short_name,layers[1].feature_count,"
-                + "layers[1].geometry_fields[1].crs.auth_name,layers[1].geometry_fields[1].crs.auth_code,"
-                + "list_transform(layers[1].fields,x -> x.name) = ['subtype','min_zoom','max_zoom'] FROM ST_Read_Meta(" + literal(staging) + ")")) {
-              require(meta.next() && meta.getString(1).equals("FlatGeobuf") && meta.getLong(2) == count
-                && "EPSG".equals(meta.getString(3)) && "4326".equals(meta.getString(4)) && meta.getBoolean(5), "Extracted FlatGeobuf schema/CRS/count differs");
-            }
+            count = writeFlatGeobuf(statement, query, staging);
           }
           verified.recheck();
           require(metadata.equals(identities(new ArrayList<>(metadata.keySet()))), "Extraction metadata/runtime changed");
@@ -102,13 +95,14 @@ public final class PrepareOvertureLandcover {
           state.putArray("columns").add("subtype").add("min_zoom").add("max_zoom").add("geometry");
           ObjectNode pins = state.putObject("sourcePins");
           pins.put("plan", planHash).put("receipt", receiptHash).put("adapter", classSha(PrepareOvertureLandcover.class))
-            .put("sourceIdentityAdapter", classSha(WindowsFileIdentity.class)).put("planFingerprintAdapter", classSha(SourceJson.class))
+            .put("sourceIdentityAdapter", classSha(WINDOWS ? WindowsFileIdentity.class : SourceAcquisitionSupport.class)).put("planFingerprintAdapter", classSha(SourceJson.class))
             .put("spatialExtension", extensionHash);
           var sources = state.putArray("sources");
           for (Source row : verified.sources) {
             var item = sources.addObject();
-            item.put("path", row.path().toString()).put("bytes", row.stamp().size()).put("sha256", row.digest());
-            item.putArray("identity").add(row.stamp().inode()).add(row.stamp().size()).add(row.stamp().modifiedNanos());
+            item.put("path", row.path().toString()).put("bytes", row.bytes()).put("sha256", row.digest());
+            if (WINDOWS) item.putArray("identity").add(row.identity().path("inode")).add(row.bytes()).add(row.identity().path("mtime_ns"));
+            else item.set("identity", row.identity());
           }
           Files.move(staging, output);
           state.set("fileIdentity",JSON.valueToTree(SourceAcquisitionSupport.identity(output)));
@@ -128,17 +122,38 @@ public final class PrepareOvertureLandcover {
     }
   }
 
-  record Source(Path path, String digest, WindowsFileIdentity.Stamp stamp) {}
+  static long writeFlatGeobuf(Statement statement, String query, Path staging) throws Exception {
+    long count = statement.executeLargeUpdate("COPY (" + query + ") TO " + literal(staging)
+      + " WITH (FORMAT GDAL, DRIVER 'FlatGeobuf', SRS 'EPSG:4326')");
+    require(count >= 0, "Extraction row accounting missing");
+    try (var meta = statement.executeQuery("SELECT driver_short_name,layers[1].feature_count,"
+        + "layers[1].geometry_fields[1].crs.auth_name,layers[1].geometry_fields[1].crs.auth_code,"
+        + "list_transform(layers[1].fields,x -> x.name) = ['subtype','min_zoom','max_zoom'] FROM ST_Read_Meta(" + literal(staging) + ")")) {
+      require(meta.next() && meta.getString(1).equals("FlatGeobuf") && meta.getLong(2) == count
+        && "EPSG".equals(meta.getString(3)) && "4326".equals(meta.getString(4)) && meta.getBoolean(5), "Extracted FlatGeobuf schema/CRS/count differs");
+    }
+    return count;
+  }
+
+  record Source(Path path, String digest, long bytes, JsonNode identity) {}
 
   static final class VerifiedSources implements AutoCloseable {
     final JsonNode plan;
     final List<Source> sources = new ArrayList<>();
-    final List<WindowsFileIdentity> handles = new ArrayList<>();
+    final List<SourceAcquisitionSupport.SourceGuard> handles = new ArrayList<>();
     int inheritedDigests;
     long rehashedBytes;
     VerifiedSources(JsonNode plan) { this.plan = plan; }
     void recheck() throws Exception {
-      for (int index = 0; index < sources.size(); index++) require(handles.get(index).stamp().equals(sources.get(index).stamp()), "Raw source changed during extraction");
+      for (int index = 0; index < sources.size(); index++) {
+        var source = sources.get(index);
+        handles.get(index).recheck();
+        if (!WINDOWS) {
+          require(sha(source.path()).equals(source.digest()), "Raw source SHA-256 changed during extraction");
+          handles.get(index).recheck();
+          rehashedBytes = Math.addExact(rehashedBytes, source.bytes());
+        }
+      }
     }
     @Override public void close() throws Exception {
       Exception failure = null;
@@ -211,25 +226,27 @@ public final class PrepareOvertureLandcover {
           && integer(state, "bytes") == bytes && etag.equals(entry.path("etag").asText()) && digest.matches("[a-f0-9]{64}")
           && row.path("sha256").asText().equals(digest), "Raw source differs from complete receipt");
         if (entry.hasNonNull("expectedSha256")) require(entry.path("expectedSha256").asText().equals(digest), "Provider source checksum differs");
-        var handle = new WindowsFileIdentity(path);
+        var handle = new SourceAcquisitionSupport.SourceGuard(path);
         result.handles.add(handle);
-        WindowsFileIdentity.Stamp stamp = handle.stamp();
-        require(stamp.size() == bytes, "Object length differs");
-        boolean bound = stamp.matches(state.path("fileIdentity"));
+        JsonNode identity = JSON.valueToTree(SourceAcquisitionSupport.identity(path));
+        require(identity.path("size").asLong(-1) == bytes, "Object length differs");
+        // Windows holds a read-sharing handle that excludes writes and deletion.
+        // Linux holds the managed store lock and hashes again after extraction.
+        boolean bound = WINDOWS && SourceAcquisitionSupport.matchesIdentity(path, state.path("fileIdentity"));
         Path binding = Path.of(path + ".identity.json");
-        if (!bound && Files.exists(binding)) {
-          JsonNode identity = read(binding);
-          bound = identity.path("sha256").asText().equals(digest) && stamp.matches(identity.path("fileIdentity"));
+        if (WINDOWS && !bound && Files.exists(binding)) {
+          JsonNode saved = read(binding);
+          bound = saved.path("sha256").asText().equals(digest) && SourceAcquisitionSupport.matchesIdentity(path, saved.path("fileIdentity"));
         }
         if (bound) result.inheritedDigests++;
         else {
           require(allowRehash, "Qualification requires an existing unchanged local source identity binding");
           require(sha(path).equals(digest), "Local source SHA-256 differs");
           result.rehashedBytes = Math.addExact(result.rehashedBytes, bytes);
-          checkpointIdentity(binding, digest, stamp);
+          if (WINDOWS) checkpointIdentity(binding, digest, identity);
         }
-        require(handle.stamp().equals(stamp), "Source identity changed during admission");
-        result.sources.add(new Source(path, digest, stamp));
+        handle.recheck();
+        result.sources.add(new Source(path, digest, bytes, identity));
       }
       require(paths.equals(observed.keySet()) && !result.sources.isEmpty(), "Incomplete raw release receipt");
       var products = new ArrayList<>(counts.keySet());
@@ -290,12 +307,12 @@ public final class PrepareOvertureLandcover {
       return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(stream.readAllBytes()));
     }
   }
-  private static void checkpointIdentity(Path path, String digest, WindowsFileIdentity.Stamp stamp) throws Exception {
+  private static void checkpointIdentity(Path path, String digest, JsonNode stamp) throws Exception {
     physical(path, false);
     ObjectNode document = JSON.createObjectNode();
     document.put("sha256", digest);
-    document.putObject("fileIdentity").put("device", stamp.device()).put("inode", stamp.inode())
-      .put("bytes", stamp.size()).put("mtimeNs", stamp.modifiedNanos());
+    document.putObject("fileIdentity").setAll(Map.of("device", stamp.path("device"), "inode", stamp.path("inode"),
+      "bytes", stamp.path("size"), "mtimeNs", stamp.path("mtime_ns")));
     Path temporary = Path.of(path + ".tmp-" + java.util.UUID.randomUUID());
     try {
       Files.writeString(temporary, document.toString(), StandardOpenOption.CREATE_NEW);

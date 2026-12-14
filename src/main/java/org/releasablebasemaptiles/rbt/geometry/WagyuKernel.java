@@ -17,8 +17,15 @@ final class WagyuKernel {
   final Map<String,Object> identity;
 
   WagyuKernel() throws Exception {
-    Path config = Path.of(System.getProperty("rbt.wagyu_config", "config/wagyu-kernel.json")).toAbsolutePath().normalize();
+    String configured = System.getProperty("rbt.wagyu_config");
+    if (JavaWorkerRuntime.isLinux() && (configured == null || configured.isBlank())) {
+      throw new IOException("Set rbt.wagyu_config to a pinned Linux Wagyu worker lock");
+    }
+    Path config = Path.of(configured == null ? "config/wagyu-kernel.json" : configured).toAbsolutePath().normalize();
     var lock = new ObjectMapper().readTree(config.toFile());
+    if (JavaWorkerRuntime.isLinux() && !"linux-x86_64".equals(lock.path("platform").asText())) {
+      throw new IOException("A Linux x64 Wagyu worker lock is required");
+    }
     Path selected = Path.of(lock.path("library").asText());
     Path base = selected.startsWith(".tools") ? config.getParent().getParent() : config.getParent();
     Path library = (selected.isAbsolute() ? selected : base.resolve(selected)).toRealPath();
@@ -128,6 +135,13 @@ final class WagyuKernel {
   }
 
   record Cleaned(byte[] wkb,int vertices) {}
+  static final class OutputVerticesExceeded extends IOException {
+    final long minimumVertices;
+    OutputVerticesExceeded(long minimumVertices) {
+      super("Wagyu exceeded its output vertex budget");
+      this.minimumVertices = minimumVertices;
+    }
+  }
 
   Cleaned apply(byte[] raw, int budget) throws Exception {
     if (budget < 1 || budget > maximum) throw new IOException("Wagyu vertex budget differs from kernel limit");
@@ -141,9 +155,15 @@ final class WagyuKernel {
       try {
         int status = (int) clean.invokeExact(input, (long) commands, (long) budget, pointer, count, error, 4096L);
         output = pointer.get(ADDRESS, 0);
-        if (status != 0) throw new IOException("Wagyu cleanup failed: " + error.getString(0));
+        if (status != 0) {
+          String reason = error.getString(0);
+          // The pinned ABI returns no count when its post-cleanup size guard fires.
+          if (reason.equals("Wagyu output exceeds vertex budget")) throw new OutputVerticesExceeded(budget + 1L);
+          throw new IOException("Wagyu cleanup failed: " + reason);
+        }
         long size = count.get(JAVA_LONG, 0);
-        if (size < 0 || size > budget || size > 0 && output.address() == 0) throw new IOException("Wagyu output exceeds vertex budget");
+        if (size < 0 || size > 0 && output.address() == 0) throw new IOException("Invalid Wagyu output frame");
+        if (size > budget) throw new OutputVerticesExceeded(size);
         var result = new ArrayList<long[]>();
         if (size > 0) {
           var data = output.reinterpret(size * 24);

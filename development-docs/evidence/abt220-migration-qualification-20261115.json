@@ -45,9 +45,9 @@
     "scope": "All global RBT-derived input/building/family preparation and global controller execution"
   },
   "canonical_qualification": {
-    "path": "D:\\geodata\\Planetiler\\history\\abt220-comparison-20261114-v1\\qualified.json",
+    "path": "<geodata-root>/Planetiler/history/abt220-comparison-20261114-v1/qualified.json",
     "bytes": 15261,
     "sha256": "1af284b6b11a82f58cd5460f227301887c1ec69fc3e68b7f9e33757f59017a3e"
   },
-  "canonical_publication": "D:\\geodata\\Planetiler\\history\\abt220-comparison-20261114-v1\\publication.json"
+  "canonical_publication": "<geodata-root>/Planetiler/history/abt220-comparison-20261114-v1/publication.json"
 }

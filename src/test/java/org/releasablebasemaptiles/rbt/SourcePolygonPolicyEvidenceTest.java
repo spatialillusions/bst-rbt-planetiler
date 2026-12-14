@@ -2,16 +2,23 @@ package org.releasablebasemaptiles.rbt;
 
 import static org.junit.jupiter.api.Assertions.*;
 import com.carrotsearch.hppc.LongArrayList;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.onthegomap.planetiler.RbtMultipolygonAudit;
 import com.onthegomap.planetiler.reader.osm.OsmMultipolygon;
 import com.onthegomap.planetiler.reader.osm.RbtSourcePolygonRecovery;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 import org.locationtech.jts.geom.Coordinate;
 
+@ResourceLock(Resources.SYSTEM_PROPERTIES)
 class SourcePolygonPolicyEvidenceTest {
   @TempDir Path temporary;
   @Test void modeRestoresPropertiesAndRejectsConcurrentBinding() {
@@ -51,5 +58,83 @@ class SourcePolygonPolicyEvidenceTest {
     try(var audit=new SourcePolygonPolicy(temporary.resolve("missing.mbtiles"),1,1,1024*1024)) {
       assertThrows(IllegalStateException.class,audit::requireComplete);
     }
+  }
+
+  @Test void aRetryKeepsPriorEvidenceAndAcceptsOnlyTheNewAttemptSeal() throws Exception {
+    var json=new ObjectMapper();
+    Path root=temporary.toRealPath();
+    Path archive=root.resolve("output.pmtiles");
+    Path build=root.resolve("output.pmtiles.build.json");
+    Path source=Files.writeString(root.resolve("source.osm.pbf"),"source");
+    String sha="a".repeat(64);
+    Path legacy=Files.writeString(Path.of(archive+".source-geometry.jsonl"),"legacy");
+    Path first=newAttempt(root);
+    Path retry=newAttempt(root);
+    var outputs=json.createArrayNode().add(archive.toString()).add(build.toString());
+    var manifest=json.createObjectNode().put("sourceGeometryPolicyMode","repair").put("osmPbfSourceRead",true)
+      .put("input",source.toString()).put("inputBytes",Files.size(source)).put("osmSourceSha256",sha);
+    String property=SourcePolygonPolicy.MANAGED_ATTEMPT_PROPERTY;
+    String previous=System.getProperty(property);
+    try {
+      System.setProperty(property,first.toString());
+      try(var audit=new SourcePolygonPolicy(archive,1,1,1024*1024)) {
+        audit.bindProvenance(source,sha,"test-profile");
+        SourcePolygonPolicy.recordUnusable(1);
+        audit.checkpoint(0,Map.of());
+        manifest.set("sourceGeometryPolicy",json.valueToTree(audit.report()));
+      }
+      json.writeValue(build.toFile(),manifest);
+      assertThrows(IOException.class,()->ProducerRun.managedSourceEvidence(retry,outputs));
+      assertThrows(IllegalArgumentException.class,()->new SourcePolygonPolicy(archive,1,1,1024*1024));
+
+      System.setProperty(property,retry.toString());
+      try(var audit=new SourcePolygonPolicy(archive,1,1,1024*1024)) {
+        audit.bindProvenance(source,sha,"test-profile");
+        SourcePolygonPolicy.recordUnusable(2);
+        audit.checkpoint(0,Map.of());
+        manifest.set("sourceGeometryPolicy",json.valueToTree(audit.report()));
+      }
+      json.writeValue(build.toFile(),manifest);
+      var evidence=ProducerRun.managedSourceEvidence(retry,outputs);
+      assertEquals("complete-source-stage",evidence.get("status"));
+      var accepted=json.createObjectNode().put("sourceGeometryAttempt",retry.toString());
+      accepted.set("sourceGeometryEvidence",json.valueToTree(evidence));
+      assertDoesNotThrow(()->ProducerRun.verifyManagedSourceEvidence(accepted,outputs));
+      assertEquals("legacy",Files.readString(legacy));
+      assertTrue(Files.size(first.resolve("source-geometry/source-geometry.jsonl"))>0);
+      Path journal=retry.resolve("source-geometry/source-geometry.jsonl");
+      var modified=Files.getLastModifiedTime(journal);
+      Files.writeString(journal," ".repeat(Math.toIntExact(Files.size(journal))));
+      Files.setLastModifiedTime(journal,modified);
+      assertThrows(IOException.class,()->ProducerRun.verifyManagedSourceEvidence(accepted,outputs));
+
+      System.setProperty(property,Files.createDirectory(root.resolve("foreign")).toString());
+      assertThrows(IOException.class,()->new SourcePolygonPolicy(archive,1,1,1024*1024));
+    } finally {
+      if(previous==null)System.clearProperty(property);else System.setProperty(property,previous);
+    }
+  }
+
+  @Test void managedStrictAndNonOsmBuildsRetainTheirNoAuditPolicy() throws Exception {
+    var json=new ObjectMapper();
+    Path root=temporary.toRealPath();
+    Path archive=root.resolve("output.pmtiles");
+    Path build=root.resolve("output.pmtiles.build.json");
+    var outputs=json.createArrayNode().add(archive.toString()).add(build.toString());
+    Path attempt=newAttempt(root);
+    for (String mode : List.of("strict","repair")) {
+      boolean readsOsm=mode.equals("strict");
+      var manifest=json.createObjectNode().put("sourceGeometryPolicyMode",mode).put("osmPbfSourceRead",readsOsm);
+      manifest.putObject("sourceGeometryPolicy").put("policy",mode).put("osmAuditRequired",false);
+      json.writeValue(build.toFile(),manifest);
+      assertEquals(Map.of("policy",mode,"osmPbfSourceRead",readsOsm,"status","audit-not-required"),
+        ProducerRun.managedSourceEvidence(attempt,outputs));
+    }
+  }
+
+  private static Path newAttempt(Path root) throws IOException {
+    Path attempt=root.resolve("supervision/steps/render-pmtiles/attempt-"+UUID.randomUUID());
+    Files.createDirectories(attempt.resolve(SourcePolygonPolicy.EVIDENCE_DIRECTORY));
+    return attempt;
   }
 }

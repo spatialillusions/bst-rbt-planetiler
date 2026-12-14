@@ -13,14 +13,7 @@ public final class RbtSources {
   private RbtSources() {}
   public record NgaSource(Path data, Path manifest) {}
   public static NgaSource ngaSource(String family, String region) throws Exception {
-    // Keep the bounded development lookup stable when a global download completes mid-session.
-    for (String scope : new String[]{region,"global"}) {
-      Path manifest = Path.of("test-data/auxiliary/nga-rest",scope,family,"records.source.json");
-      if (!Files.isRegularFile(manifest)) continue;
-      var state = new ObjectMapper().readValue(manifest.toFile(),Map.class); Path data = Path.of(state.get("path").toString());
-      if ("complete".equals(state.get("status")) && Files.isRegularFile(data) && Files.size(data) == ((Number)state.get("bytes")).longValue()) return new NgaSource(data,manifest);
-    }
-    throw new IllegalArgumentException("Acquire complete NGA REST " + family + " inputs first; original feature-class ZIP coverage is incomplete");
+    return NgaRenderSources.legacySource(family, region);
   }
   @SuppressWarnings("unchecked")
   public static Path preparedSource(String id) throws Exception {
@@ -38,13 +31,31 @@ public final class RbtSources {
     for(int z=args.getInteger("minzoom","Minimum output zoom",0);z<=args.getInteger("maxzoom","Maximum output zoom",13);z++)if(contract.layer(layer).visible(attrs,z))return true;
     return false;
   }
-  public static List<Map<String,Object>> register(Planetiler builder, Set<String> enabled, Arguments args,LayerContract contract) throws Exception {
+  public static List<Map<String,Object>> register(Planetiler builder, Set<String> enabled, Arguments args,LayerContract contract,RbtProfile profile) throws Exception {
+    var nga = NgaRenderSources.resolve(args, enabled);
+    if (!nga.affectedLayers().isEmpty()) {
+      if (profile == null) throw new IllegalArgumentException("NGA outage rendering requires profile-aware source registration");
+      profile.setNgaAffectedLayers(nga.affectedLayers());
+    }
+    return registerResolved(builder, enabled, GebcoBathymetryInputs.resolveSelection(args,enabled.contains("bathymetry_polygon")),
+      contract, profile, nga);
+  }
+
+  static List<Map<String,Object>> registerResolved(Planetiler builder, Set<String> enabled, Arguments args,LayerContract contract,
+                                           RbtProfile profile, NgaRenderSources.Selection nga) throws Exception {
     var inputs = new java.util.ArrayList<Map<String,Object>>();
-    if(enabled.stream().anyMatch(Set.of("landcover_small_polygon","bathymetry_polygon","builtup_polygon")::contains)) {
+    boolean gebco=GebcoBathymetryInputs.requested(args);
+    if(gebco) {
+      if(!enabled.contains("bathymetry_polygon"))throw new IllegalArgumentException("GEBCO override requires bathymetry layer");
+      var source=GebcoBathymetryInputs.open(args);profile.bindGebco(source);
+      source.register(builder,args.getInteger("minzoom","Minimum output zoom",0),args.getInteger("maxzoom","Maximum output zoom",13));
+      inputs.add(source.provenance);
+    }
+    if(enabled.stream().anyMatch(id->Set.of("landcover_small_polygon","builtup_polygon").contains(id)||id.equals("bathymetry_polygon")&&!gebco)) {
       Path manifest=Path.of(args.getString("abt220_auxiliary_manifest","Verified fresh ABT2.2 prepared geometry receipt", "test-data/prepared/adapters/abt220/prepared.json"));
       var prepared=new ObjectMapper().readTree(manifest.toFile());
       if(!"bst.abt220.prepared/v1".equals(prepared.path("schema").asText()) || !"complete".equals(prepared.path("status").asText()) ||
-        !"9f1f2a3e90176be19f5b8acc398a1123bb140654".equals(prepared.path("upstream_commit").asText()))
+        !PrepareAbtAuxiliary.UPSTREAM.equals(prepared.path("upstream_commit").asText()))
         throw new IllegalArgumentException("Fresh release-pinned ABT2.2 auxiliary receipt required");
       var found=new java.util.HashSet<String>();
       for(var item:prepared.path("outputs")) {
@@ -52,14 +63,15 @@ public final class RbtSources {
         if(!Set.of("landcover_small_polygon","bathymetry_polygon","builtup_polygon").contains(id) || !found.add(id))
           throw new IllegalArgumentException("Unexpected or duplicate ABT2.2 auxiliary layer");
         if(!enabled.contains(id))continue;
+        if(gebco&&id.equals("bathymetry_polygon"))continue;
         Path data=Path.of(item.path("path").asText());
         if(Files.size(data)!=item.path("bytes").asLong() || !SourceAcquisitionSupport.verifiedDigest(data,item).equals(item.path("sha256").asText()))
           throw new IllegalArgumentException("Prepared ABT2.2 geometry identity differs: "+id);
         builder.addGeoPackageSource("abt220_"+id,data,null);
         inputs.add(describe("abt220_"+id,data,manifest));
       }
-      if(!found.equals(Set.of("landcover_small_polygon","bathymetry_polygon","builtup_polygon")))
-        throw new IllegalArgumentException("Complete ABT2.2 auxiliary layer inventory required");
+      if(!AbtAuxiliaryOutputs.validInventory(found, enabled.contains(AbtAuxiliaryOutputs.BATHYMETRY) && !gebco))
+        throw new IllegalArgumentException("ABT2.2 receipt does not contain the required layers for the selected bathymetry");
     }
     if (enabled.stream().anyMatch(Set.of("us_military_installations_polygon", "us_military_installations_label")::contains)) {
       String override=args.getString("disdi_path","Optional verified versioned DISDI adapter","");
@@ -80,38 +92,24 @@ public final class RbtSources {
     if (enabled.contains("glacier_polygon") && visible(contract,args,"glacier_polygon",Map.of("source","osm"))) {
       Path data = preparedSource("osm_icesheet"); builder.addShapefileSource("osm_icesheet", data); inputs.add(describe("osm_icesheet", data, Path.of("test-data/prepared/auxiliary/osm_icesheet/prepared.json")));
     }
-    if (enabled.contains("place_labels")) inputs.add(describe("nga_geonames_populated_places",Path.of(args.getString("nga_places_path","Frozen NGA populated-place records",null)),Path.of(args.getString("nga_places_manifest","Frozen NGA populated-place provenance",null))));
+    if (nga.places() != null && nga.places().source() != null) {
+      var source = nga.places().source();
+      var description = new java.util.LinkedHashMap<>(describe("nga_geonames_populated_places", source.data(), source.manifest()));
+      if (nga.places().cachedOutage() != null) description.put("ngaFallback", nga.places().cachedOutage());
+      inputs.add(description);
+    }
     if (enabled.contains("airport_label") || enabled.contains("heliport_point")) inputs.add(describe("ourairports_airports",preparedSource("ourairports_airports"),Path.of("test-data/prepared/auxiliary/ourairports_airports/prepared.json")));
     if (enabled.contains("airport_label")) inputs.add(describe("ourairports_runways",preparedSource("ourairports_runways"),Path.of("test-data/prepared/auxiliary/ourairports_runways/prepared.json")));
-    if (enabled.contains("hydrographic_label")) {
-      String region = args.getString("region","Prepared regional source name","stockholm");
-      Path regional = Path.of("test-data/prepared/regions",region,"hydrographic-label/labels.parquet");
-      // Use regional recovery until the complete global NGA source has been acquired/prepared.
-      Path data = Path.of(args.getString("hydrographic_path","Prepared hydrographic labels GeoParquet",regional.toString()));
-      Path manifest = data.resolveSibling("labels.source.json");
-      if (!Files.isRegularFile(data) || !Files.isRegularFile(manifest)) throw new IllegalArgumentException("Run scripts/prepare-hydrographic.py first");
-      var state = new ObjectMapper().readValue(manifest.toFile(),Map.class);
-      if (!"complete".equals(state.get("status")) || Files.size(data) != ((Number)state.get("bytes")).longValue()) throw new IllegalArgumentException("Hydrographic adapter is not finalized: " + data);
-      builder.addParquetSource("hydrographic",List.of(data)); inputs.add(describe("hydrographic_labels",data,manifest));
-    }
-    if (enabled.stream().anyMatch(id -> id.matches("adm[012]_(line|label)"))) {
-      Path directory = Path.of(args.getString("admin_path","Prepared administrative GeoParquet directory","test-data/prepared/adapters/admin"));
-      Path manifest = directory.resolve("admin.source.json");
-      if (!Files.isRegularFile(manifest)) throw new IllegalArgumentException("Run scripts/prepare-admin.py first");
-      var state = new ObjectMapper().readTree(manifest.toFile());
-      if (!"complete".equals(state.path("status").asText())) throw new IllegalArgumentException("Administrative adapter is not finalized");
-      var found = new java.util.HashSet<String>();
-      for (var item : state.path("outputs")) {
-        String id = item.path("layer").asText();
-        if (!enabled.contains(id)) continue;
-        Path data = directory.resolve(id + ".parquet");
-        if (!Files.isRegularFile(data) || Files.size(data) != item.path("bytes").asLong()) throw new IllegalArgumentException("Administrative adapter missing/changed: " + id);
-        builder.addParquetSource("admin_" + id,List.of(data));
-        var description = new java.util.LinkedHashMap<>(describe(id,data,manifest));
-        description.put("sha256",item.path("sha256").asText()); description.put("rows",item.path("rows").asLong()); description.put("lsibAuditSha256",state.path("lsibAuditSha256").asText());
-        inputs.add(description); found.add(id);
+    for (var layer : nga.layers()) {
+      builder.addParquetSource(layer.source(), List.of(layer.data()));
+      if (layer.layerReceipt() == null) inputs.add(describe("hydrographic_labels", layer.data(), layer.manifest()));
+      else {
+        var description = new java.util.LinkedHashMap<>(describe(layer.layer(), layer.data(), layer.manifest()));
+        description.put("sha256", layer.layerReceipt().path("sha256").asText());
+        description.put("rows", layer.layerReceipt().path("rows").asLong());
+        description.put("lsibAuditSha256", layer.lsibAuditSha256());
+        inputs.add(description);
       }
-      if (enabled.stream().anyMatch(id -> id.matches("adm[012]_(line|label)") && !found.contains(id))) throw new IllegalArgumentException("Administrative layer absent from manifest");
     }
     if (enabled.contains("building_polygon")) {
       String mode=args.getString("buildings_mode","Building source: prepared or experimental raw","prepared");
@@ -130,13 +128,29 @@ public final class RbtSources {
     return List.copyOf(inputs);
   }
 
+  /** Preserve Natural Earth ABI for older shared drivers; never silently ignore
+   * an approved GEBCO selection when the caller cannot bind its profile. */
+  public static List<Map<String,Object>> register(Planetiler builder,Set<String> enabled,Arguments args,LayerContract contract) throws Exception {
+    args=GebcoBathymetryInputs.resolveSelection(args,enabled.contains("bathymetry_polygon"));
+    if(GebcoBathymetryInputs.requested(args))throw new IllegalArgumentException(
+      "GEBCO requires profile-aware source registration; this legacy/shared entrypoint must be rebuilt or Natural Earth selected explicitly");
+    var nga = NgaRenderSources.resolve(args, enabled);
+    if (!nga.affectedLayers().isEmpty())
+      throw new IllegalArgumentException("NGA outage rendering requires profile-aware source registration");
+    return registerResolved(builder,enabled,args,contract,null,nga);
+  }
+
   static Path verifiedDisdi(Path data,Path manifest) throws Exception {
+    return verifiedDisdi(data,manifest,Path.of("."),true);
+  }
+
+  static Path verifiedDisdi(Path data,Path manifest,Path context,boolean persistBinding) throws Exception {
     var state=new ObjectMapper().readTree(manifest.toFile());
     boolean legacy="gdal-linearized-disdi-v1".equals(state.path("kind").asText());
     boolean raw="gdal-raw-linearized-disdi-v2".equals(state.path("kind").asText());
     boolean current="gdal-raw-linearized-disdi-v3".equals(state.path("kind").asText());
     if(!"complete".equals(state.path("status").asText()) || !(legacy||raw||current) ||
-      state.path("bytes").asLong()!=Files.size(data) || !SourceAcquisitionSupport.verifiedDigest(data,state).equals(state.path("sha256").asText()) ||
+      state.path("bytes").asLong()!=Files.size(data) || !SourceAcquisitionSupport.verifiedDigest(data,state,persistBinding).equals(state.path("sha256").asText()) ||
       legacy&&!"1b6431806972b7186f6ae5bea099cc1bcb6f095a03f1afb1d625f14362ca832d".equals(state.path("sourceSha256").asText()) || state.path("arcStepDegrees").asDouble()!=4)
       throw new IllegalArgumentException("Versioned DISDI adapter identity/linearization receipt differs");
     var layers=new java.util.HashMap<String,Long>();
@@ -144,8 +158,8 @@ public final class RbtSources {
     if(current) {
       if(!layers.keySet().equals(Set.of("MirtaLocations","MirtaLocations_A")))throw new IllegalArgumentException("DISDI adapter layer inventory differs");
       var json=new ObjectMapper();
-      Path config=Path.of("config/disdi-source-preparation.json");var policy=json.readTree(config.toFile());
-      Path source=Path.of(policy.path("sourceManifest").asText("test-data/prepared/auxiliary/disdi/prepared.json"));
+      Path config=context.resolve("config/disdi-source-preparation.json");var policy=json.readTree(config.toFile());
+      Path source=context.resolve(policy.path("sourceManifest").asText("test-data/prepared/auxiliary/disdi/prepared.json"));
       var prepared=json.readTree(source.toFile());
       var signature=state.path("signature");
       var selected=new java.util.HashSet<String>();
@@ -169,7 +183,7 @@ public final class RbtSources {
     }
     if(!layers.equals(Map.of("MirtaLocations",831L,"MirtaLocations_A",825L)))throw new IllegalArgumentException("Versioned DISDI adapter has incomplete source coverage");
     if(raw) {
-      Path config=Path.of("config/disdi-source-preparation.json");var lock=new ObjectMapper().readTree(config.toFile());
+      Path config=context.resolve("config/disdi-source-preparation.json");var lock=new ObjectMapper().readTree(config.toFile());
       String configSha=org.releasablebasemaptiles.rbt.geometry.DamDependencyIndex.sha256(config);
       if(!lock.path("rawArchiveSha256").asText().equals(state.path("sourceSha256").asText())||
         !lock.path("gdalVersion").asText().equals(state.path("gdalVersion").asText())||

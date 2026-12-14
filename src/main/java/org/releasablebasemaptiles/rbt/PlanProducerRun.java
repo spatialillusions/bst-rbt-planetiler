@@ -29,6 +29,18 @@ public final class PlanProducerRun {
     String context = text(bindings, "planetiler_context");
     String root = Path.of(text(recipe, "physical_generated_root"), "rbt").toString();
     String publication = Path.of(text(bindings, "run_dir"), "rbt").toString();
+    Path controller=GeneratedPaths.canonical(Path.of(text(request,"work")));
+    Path generated=GeneratedPaths.canonical(Path.of(root).getParent());
+    Path namespace=GeneratedPaths.canonical(Path.of(context,"test-output"));
+    Path destination=GeneratedPaths.canonical(Path.of(publication));
+    for(Path owned:List.of(namespace,generated,destination))
+      require(!controller.startsWith(owned)&&!owned.startsWith(controller),
+        "Producer controller work must be separate from generated and publication namespaces");
+    if(request.has("output")){
+      Path planOutput=GeneratedPaths.canonical(Path.of(text(request,"output")));
+      for(Path owned:List.of(namespace,generated,destination))
+        require(!planOutput.startsWith(owned),"Exported plan cannot populate a generated or publication namespace");
+    }
     ObjectNode plan = object().put("schema", "bst.java-producer-run/v1")
       .put("context", context).put("work", text(request, "work"))
       .put("memoryMiB", recipe.path("limits").path("memory_mib").asLong());
@@ -40,6 +52,7 @@ public final class PlanProducerRun {
       if (bindings.hasNonNull(name)) commonInputs.add(text(bindings, name));
     }
     String mergedArchive="output."+MergeOwnedArchives.archiveFormat(recipe.path("archive_format"));
+    var fileDigests=new HashMap<Path,String>();
     String previous = null;
     for (JsonNode source : recipe.path("steps")) {
       var argv = new ArrayList<String>();
@@ -61,7 +74,11 @@ public final class PlanProducerRun {
       var options = step.putArray("jvmArguments");
       for (int index = 1; index < main; index++) {
         String option = argv.get(index);
-        if (option.equals("-cp")) { index++; continue; }
+        if (option.equals("-cp")) {
+          require(index+1<main,"Missing recipe classpath");
+          verifyClasspath(argv.get(++index),Path.of(context),fileDigests);
+          continue;
+        }
         if (option.startsWith("-Xmx")) {
           String size = option.substring(4).toLowerCase(Locale.ROOT);
           long multiplier = size.endsWith("g") ? 1024 : 1;
@@ -112,6 +129,26 @@ public final class PlanProducerRun {
     }
     require(!steps.isEmpty(), "Producer steps required");
     return plan;
+  }
+
+  private static void verifyClasspath(String classpath,Path context,Map<Path,String> digests) throws Exception {
+    String profile=System.getProperty("rbt.profile.path");
+    if(profile==null)return; // A development classpath does not represent a standalone distribution.
+    Path actualProfile=Path.of(profile).toRealPath();
+    Path actualSdk=Path.of(com.onthegomap.planetiler.Planetiler.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toRealPath();
+    String[] selected=classpath.split(";",-1);
+    require(selected.length>=2&&!selected[0].isBlank()&&!selected[1].isBlank(),"Recipe needs a frozen profile and SDK classpath");
+    verifyArtifact(context.resolve(selected[0]).toRealPath(),actualProfile,digests);
+    verifyArtifact(context.resolve(selected[1]).toRealPath(),actualSdk,digests);
+  }
+
+  private static void verifyArtifact(Path recipe,Path loaded,Map<Path,String> digests) throws Exception {
+    require(java.nio.file.Files.isRegularFile(recipe)&&java.nio.file.Files.isRegularFile(loaded),
+      "Frozen producer artifact required for standalone export");
+    if(java.nio.file.Files.isSameFile(recipe,loaded))return;
+    for(Path artifact:List.of(recipe,loaded))if(!digests.containsKey(artifact))digests.put(artifact,sha(artifact));
+    require(digests.get(recipe).equals(digests.get(loaded)),
+      "Recipe artifact differs from the running standalone distribution: "+recipe);
   }
 
   private static String expand(String value, JsonNode bindings) throws Exception {

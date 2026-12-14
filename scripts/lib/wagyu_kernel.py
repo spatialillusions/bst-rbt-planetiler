@@ -77,6 +77,10 @@ def wkb_from_commands(commands):
     return bytes(output)
 
 
+class WagyuOutputVerticesExceeded(Exception):
+    pass
+
+
 class Wagyu:
     def __init__(self):
         lock = ROOT/'config/wagyu-kernel.json'
@@ -101,8 +105,12 @@ class Wagyu:
         output = c.POINTER(c.c_int64)(); count = c.c_size_t(); error = c.create_string_buffer(4096)
         try:
             status = self.clean(data, len(commands), maximum, c.byref(output), c.byref(count), error, len(error))
-            if status: raise ValueError('Wagyu cleanup failed: '+error.value.decode('utf-8', errors='replace'))
-            if count.value > maximum: raise ValueError('Wagyu output vertex budget exceeded')
+            if status:
+                reason = error.value.decode('utf-8', errors='replace')
+                if reason == 'Wagyu output exceeds vertex budget':
+                    raise WagyuOutputVerticesExceeded(maximum + 1)
+                raise ValueError('Wagyu cleanup failed: ' + reason)
+            if count.value > maximum: raise WagyuOutputVerticesExceeded(count.value)
             return [(output[i*3], output[i*3+1], output[i*3+2]) for i in range(count.value)]
         finally:
             if output: self.free(output)
@@ -113,8 +121,15 @@ class Wagyu:
         if not 0 < length <= MAX_BYTES: raise ValueError('Wagyu input byte budget exceeded')
         raw = exact(stream, length)
         commands = commands_from_wkb(raw, min(maximum_vertices, self.maximum))
-        result = self.clean_commands(commands, min(maximum_vertices, self.maximum))
-        output = wkb_from_commands(result)
-        return output, {'operation': 'wagyu-clean', 'inputGeometries': 1, 'inputVertices': len(commands), 'outputVertices': len(result),
+        refusal = {}
+        try:
+            result = self.clean_commands(commands, min(maximum_vertices, self.maximum))
+            output = wkb_from_commands(result)
+            vertices = len(result)
+        except WagyuOutputVerticesExceeded as error:
+            vertices = error.args[0]
+            output = b''
+            refusal = {'sizeLimit': 'output-vertices', 'observedOutputSize': vertices}
+        return output, {'operation': 'wagyu-clean', 'inputGeometries': 1, 'inputVertices': len(commands), 'outputVertices': vertices,
                         'inputBytes': length, 'outputBytes': len(output), 'inputSha256': hashlib.sha256(header+raw).hexdigest(),
-                        'outputSha256': hashlib.sha256(output).hexdigest(), 'seconds': time.monotonic()-started}
+                        'outputSha256': hashlib.sha256(output).hexdigest(), 'seconds': time.monotonic()-started, **refusal}

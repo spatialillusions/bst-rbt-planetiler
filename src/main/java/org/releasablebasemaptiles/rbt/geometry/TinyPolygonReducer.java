@@ -32,6 +32,7 @@ import java.util.List;
  */
 public final class TinyPolygonReducer {
   public static final int MOVE_TO = 1, LINE_TO = 2;
+  static final int MAXIMUM_COMMANDS = 1_000_000;
   private static final double MAX_EXACT_DOUBLE = (1L << 53) - 1;
   private static final long LIMIT = 1L << 39;
   public record Command(int operation, long x, long y) {
@@ -49,7 +50,7 @@ public final class TinyPolygonReducer {
   }
 
   public Result reduce(List<Command> input) {
-    if (input.size()>1_000_000) throw new IllegalArgumentException("Tiny-polygon input exceeds the coordinate budget");
+    if (input.size()>MAXIMUM_COMMANDS) throw new IllegalArgumentException("Tiny-polygon input exceeds the coordinate budget");
     var output = new ArrayList<Command>(); boolean includedLastOuter = false, simplify = false, reduced = false;
     double threshold = pixel*pixel;
     for (int start=0;start<input.size();) {

@@ -26,13 +26,14 @@ public final class PrepareHydrographic {
     for (int index = 0; index < arguments.length; index += 2) {
       if (index + 1 == arguments.length || !List.of("--context", "--spatial-extension", "--region", "--output-directory").contains(arguments[index])
         || options.put(arguments[index], arguments[index + 1]) != null) {
-        throw new IllegalArgumentException("Usage: PrepareHydrographic --context ROOT --spatial-extension LIBRARY [--region ID] [--output-directory DIR]");
+        throw new IllegalArgumentException("Usage: prepare-hydrographic --context ROOT [--spatial-extension LIBRARY] [--region ID] [--output-directory DIR]");
       }
     }
-    if (!options.containsKey("--context") || !options.containsKey("--spatial-extension")) {
-      throw new IllegalArgumentException("Explicit context and installed spatial extension required");
+    if (!options.containsKey("--context")) {
+      throw new IllegalArgumentException("Explicit hydrographic context required");
     }
-    generate(Path.of(options.get("--context")), Path.of(options.get("--spatial-extension")), options.get("--region"),
+    generate(Path.of(options.get("--context")), options.containsKey("--spatial-extension") ? Path.of(options.get("--spatial-extension")) : null,
+      options.get("--region"),
       options.containsKey("--output-directory") ? Path.of(options.get("--output-directory")) : null);
   }
 
@@ -41,7 +42,7 @@ public final class PrepareHydrographic {
     if (region != null && !region.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,95}")) {
       throw new IllegalArgumentException("Portable hydrographic region ID required");
     }
-    extension = extension.toRealPath();
+    extension = SpatialExtensionBinding.select(extension).toRealPath();
     Path rule = context.resolve("vendor/rbt-schema/carto_sql/006_geonames_hydrographic.sql");
     JsonNode provenance = read(context.resolve("vendor/rbt-schema-provenance.json"));
     String ruleHash = sha(rule);

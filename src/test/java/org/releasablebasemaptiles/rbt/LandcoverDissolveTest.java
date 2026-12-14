@@ -121,10 +121,16 @@ class LandcoverDissolveTest {
     assertEquals(1L,levels.getFirst().get("crossCellAdjacencyPairs")); assertEquals(1L,levels.getFirst().get("crossCellClusters"));
     try (var connection = java.sql.DriverManager.getConnection("jdbc:sqlite:"+temporary.resolve("joins.sqlite")); var sql=connection.createStatement(); var rows=sql.executeQuery("SELECT count(*) FROM features WHERE family LIKE 'landcover_%'")) { assertEquals(0,rows.getLong(1)); }
   }
-  @Test void anOversizedCellFailsExplicitlyInsteadOfKeepingUnboundedUnionInput() throws Exception {
+  @Test void anOversizedEnvelopeConnectedCellKeepsItsCoverage() throws Exception {
     var profile = profile(9);
-    assertThrows(IllegalStateException.class,() -> run(profile,List.of(source(1,rectangle(10000,10000,20000,20000),"broadleaved"),source(2,rectangle(15000,10000,25000,20000),"broadleaved"))));
-    assertEquals(1,profile.processingFailures());
+    var output=run(profile,List.of(source(1,rectangle(10000,10000,20000,20000),"broadleaved"),source(2,rectangle(15000,10000,25000,20000),"broadleaved")));
+    assertBoundedCoverage(at(output,13),9,150000000);
+    var first=(Map<?,?>)((List<?>)((Map<?,?>)profile.deferredDiagnostics().get("landcover")).get("levels")).getFirst();
+    assertEquals(1L,first.get("partitionedCellComponents"));
+    var recovery=(Map<?,?>)first.get("cellVertexBudgetRecovery");
+    assertEquals(1L,recovery.get("oversizedGroups"));
+    assertEquals(2L,recovery.get("batches"));
+    assertEquals(0,profile.processingFailures());
   }
   @Test void anOversizedCellOfSeparateWoodsStillReconcilesAcrossCellBoundaries() throws Exception {
     var sources = List.of(source(1,rectangle(10000,0,11000,1000),"broadleaved"),
@@ -143,11 +149,95 @@ class LandcoverDissolveTest {
     assertEquals(1L,levels.getFirst().get("partitionedCells")); assertEquals(3L,levels.getFirst().get("partitionedCellComponents"));
     assertEquals(1L,levels.getFirst().get("crossCellClusters")); assertEquals(0,bounded.processingFailures());
   }
-  @Test void theDefaultApiRejectsAnOversizedCellUntilPartitionGeometryIsAccepted() throws Exception {
+  private static void assertBoundedCoverage(List<FeatureCollector.Feature> output,int budget,double expectedArea) {
+    assertFalse(output.isEmpty());
+    for (var part : output) {
+      assertTrue(part.getGeometry().isValid());
+      assertTrue(part.getGeometry().getNumPoints()<=budget);
+      assertEquals("broadleaved",part.getAttrsAtZoom(13).get("leaf_type"));
+      assertEquals(13L,part.getAttrsAtZoom(13).get("z_level"));
+    }
+    double area=org.locationtech.jts.operation.union.UnaryUnionOp.union(output.stream().map(FeatureCollector.Feature::getGeometry).toList()).getArea();
+    assertEquals(expectedArea,area*CIRC*CIRC,.1);
+  }
+  private record DirectDissolve(List<FeatureCollector.Feature> output,Map<?,?> level,Map<String,Object> report) {}
+  private DirectDissolve direct(Path database,String kernel,int budget,Geometry... inputs) throws Exception {
     var profile = new RbtProfile(new LayerContract(Path.of("config/layer-contract.json")),new OsmMappings(Path.of("vendor/rbt-schema/import/osm")),Set.of("landcover_polygon"));
-    profile.enableGeometryJoins(temporary.resolve("joins-disabled.sqlite"),10000,9);
-    var error = assertThrows(IllegalStateException.class,() -> run(profile,List.of(source(1,rectangle(10000,0,11000,1000),"broadleaved"),source(2,rectangle(20000,0,21000,1000),"broadleaved"))));
-    assertTrue(error.getCause().getMessage().contains("partition is disabled")); assertEquals(1,profile.processingFailures());
+    var factory=new FeatureCollector.Factory(PlanetilerConfig.defaults(),Stats.inMemory());
+    var output=new ArrayList<FeatureCollector.Feature>();
+    try (var store=new org.releasablebasemaptiles.rbt.geometry.SpatialStore(database)) {
+      var dissolve=new org.releasablebasemaptiles.rbt.geometry.DeferredLandcover(store,10000,budget,false,kernel);
+      for (int i=0;i<inputs.length;i++) dissolve.addMetres(i+1,inputs[i],Map.of("subclass","wood","leaf_type","broadleaved"),13,13,13);
+      var report=dissolve.finish(profile,factory,output::add);
+      return new DirectDissolve(output,(Map<?,?>)((List<?>)report.get("levels")).getFirst(),report);
+    }
+  }
+  @Test void defaultRecoveryStreamsOversizedCellsAndCrossCellClusters() throws Exception {
+    var result=direct(temporary.resolve("bounded.sqlite"),"jts",9,
+      rectangle(10000,0,11000,1000),rectangle(20000,0,21000,1000),
+      rectangle(99000,0,100000,1000),rectangle(100000,0,101000,1000));
+    assertBoundedCoverage(result.output,9,4000000);
+    assertEquals(1L,result.level.get("crossCellClusters"));
+    for (String stage : List.of("cellVertexBudgetRecovery","crossCellVertexBudgetRecovery")) {
+      var recovery=(Map<?,?>)result.level.get(stage);
+      assertEquals(1L,recovery.get("oversizedGroups"));
+      assertTrue(((Number)recovery.get("batches")).longValue()>1);
+      assertEquals(0L,recovery.get("droppedPieces"));
+    }
+  }
+  @Test void anOversizedPrimitiveKeepsItsHoleInBoundedOutputs() throws Exception {
+    var shape=new org.locationtech.jts.io.WKTReader().read("POLYGON((0 0,10000 0,10000 10000,0 10000,0 0),(2000 2000,2000 8000,8000 8000,8000 2000,2000 2000))");
+    var result=direct(temporary.resolve("primitive.sqlite"),"jts",9,shape);
+    assertBoundedCoverage(result.output,9,shape.getArea());
+    var recovery=(Map<?,?>)result.level.get("cellVertexBudgetRecovery");
+    assertEquals(1L,recovery.get("oversizedGroups"));
+    assertTrue(((Number)recovery.get("splitPieces")).longValue()>1);
+    assertEquals(0L,recovery.get("droppedPieces"));
+  }
+  @Test void aBudgetBelowTheMinimumClosedRingStillEmitsBoundedPieces() throws Exception {
+    var result=direct(temporary.resolve("minimum-ring.sqlite"),"jts",1,rectangle(1000,0,2000,1000));
+    assertBoundedCoverage(result.output,4,1000000);
+    var recovery=(Map<?,?>)result.level.get("cellVertexBudgetRecovery");
+    assertEquals(1L,recovery.get("budgetTooSmallForPolygon"));
+    assertEquals(0L,recovery.get("batches"));
+  }
+  @Test void nativeOversizedResultKeepsCoverageAndContinuesUsingGeos() throws Exception {
+    org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isRegularFile(Path.of(org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython())));
+    String previousWorkers=System.getProperty("rbt.geometry_native_workers");
+    System.setProperty("rbt.geometry_native_workers","1");
+    try {
+      var result=direct(Path.of("test-output/tests/native-landcover-profile",java.util.UUID.randomUUID()+".sqlite"),"geos",10,
+        rectangle(1000,4000,8000,5000),rectangle(4000,1000,5000,8000),rectangle(200000,0,201000,1000));
+      assertBoundedCoverage(result.output,10,14000000);
+      var recovery=(Map<?,?>)result.level.get("cellVertexBudgetRecovery");
+      assertEquals(1L,recovery.get("nativeOutputRecoveries"));
+      assertEquals(2L,recovery.get("nativeRetryCalls"));
+      assertEquals("geos",result.report.get("unionKernel"));
+      assertEquals(4L,((Map<?,?>)result.report.get("nativeUnion")).get("completedCalls"));
+    } finally {
+      if (previousWorkers==null) System.clearProperty("rbt.geometry_native_workers");
+      else System.setProperty("rbt.geometry_native_workers",previousWorkers);
+    }
+  }
+  @Test void overlappingRecoveredPolygonMembersReachGeosAsSeparateValidInputs() throws Exception {
+    org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isRegularFile(Path.of(org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython())));
+    String previousWorkers=System.getProperty("rbt.geometry_native_workers");
+    System.setProperty("rbt.geometry_native_workers","1");
+    try {
+      var recovered=FACTORY.createGeometryCollection(new Geometry[]{
+        rectangle(1000,1000,3000,3000),rectangle(2000,1000,4000,3000)
+      });
+      for (int budget : List.of(10,9)) {
+        var result=direct(Path.of("test-output/tests/native-landcover-profile",java.util.UUID.randomUUID()+".sqlite"),"geos",budget,recovered);
+        assertBoundedCoverage(result.output,budget,6000000);
+        assertEquals(budget==10?1:2, result.output.size());
+        var nativeReport=(Map<?,?>)result.report.get("nativeUnion");
+        assertEquals(budget==10?1L:2L,nativeReport.get("completedCalls"));
+      }
+    } finally {
+      if (previousWorkers==null) System.clearProperty("rbt.geometry_native_workers");
+      else System.setProperty("rbt.geometry_native_workers",previousWorkers);
+    }
   }
   @Test void nativeWholeGroupKernelAlsoReconcilesCrossCellWoods() throws Exception {
     org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isRegularFile(Path.of(org.releasablebasemaptiles.rbt.geometry.NativePolygonRepair.defaultPython())));

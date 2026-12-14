@@ -97,6 +97,17 @@ def main(cli, source, direct, expected_depth):
     direct_header, direct_meta, actual_depth = check_archive(direct, expected)
     ref_header, ref_meta, _ = check_archive(reference, expected)
     assert actual_depth == expected_depth
+    direct_source = MemorySource(direct.read_bytes())
+    overview_end = zxy_to_tileid(4, 0, 0)
+    for depth, entry in directory_entries(direct_source, direct_header,
+                                          direct_header["root_offset"], direct_header["root_length"]):
+        if entry.tile_id < overview_end:
+            assert depth == 1, f"overview tile {entry.tile_id} requires a child directory"
+            assert entry.tile_id + entry.run_length <= overview_end
+        else:
+            assert depth > 1, f"detail tile {entry.tile_id} should be in a leaf fixture"
+    direct_reader = Reader(direct_source)
+    assert direct_reader.get(3, 7, 0) == direct_reader.get(4, 0, 0) == expected[(4, 0, 0)]
     assert direct_meta == ref_meta
     assert direct_meta["name"] == "Coastal islands" and direct_meta["attribution"] == "Fixture"
     assert [layer["id"] for layer in direct_meta["vector_layers"]] == ["a", "b"]

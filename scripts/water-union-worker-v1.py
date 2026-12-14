@@ -107,6 +107,17 @@ def main():
             started = time.monotonic()
             digest = hashlib.sha256()
             raw_vertices = reduced_vertices = input_bytes = 0
+            def budget_exceeded(stage, vertices):
+                state['calls'] += 1
+                state['kernel'] = job.snapshot()
+                call = {'status': 'vertex-budget-exceeded', 'input': source.name, 'inputBytes': input_bytes,
+                        'inputSha256': digest.hexdigest(), 'inputVertices': raw_vertices,
+                        'inputGeometries': count, 'budgetStage': stage, 'observedVertices': vertices}
+                with (root / 'calls.jsonl').open('a', encoding='utf-8') as log:
+                    log.write(json.dumps(call) + '\n')
+                write_json(receipt, state)
+                print(json.dumps(call), flush=True)
+
             try:
                 with source.open('rb') as stream:
                     def exact(length):
@@ -137,13 +148,15 @@ def main():
                             raw_vertices += points
                             if raw_vertices > args.maximum_vertices:
                                 raise ValueError('Water component vertex budget exceeded')
-                            reduced = precision(ctx, raw, 0.000001, 0)
-                            if not reduced:
-                                raise RuntimeError('Original water precision reduction failed')
-                            inputs.append(reduced)
-                            reduced_vertices += geos.coordinates(ctx, reduced)
-                            if reduced_vertices > args.maximum_vertices:
-                                raise ValueError('Reduced water component vertex budget exceeded')
+                            if reduced_vertices <= args.maximum_vertices:
+                                reduced = precision(ctx, raw, 0.000001, 0)
+                                if not reduced:
+                                    raise RuntimeError('Original water precision reduction failed')
+                                inputs.append(reduced)
+                                reduced_points = geos.coordinates(ctx, reduced)
+                                if reduced_points < 0:
+                                    raise ValueError('Cannot count reduced water vertices')
+                                reduced_vertices += reduced_points
                         finally:
                             geos.destroy(ctx, raw)
                     if stream.read(1):
@@ -154,6 +167,9 @@ def main():
                         or digest.hexdigest() != request.get('inputSha256')
                         or raw_vertices != request.get('inputVertices') or count != request.get('inputGeometries')):
                     raise ValueError('Whole-water input changed or accounting differs')
+                if reduced_vertices > args.maximum_vertices:
+                    budget_exceeded('precision', reduced_vertices)
+                    continue
                 group = geos.collection(ctx, 7, (c.c_void_p * len(inputs))(*inputs), len(inputs))
                 if not group:
                     raise RuntimeError('GEOS collection construction failed')
@@ -165,10 +181,13 @@ def main():
                     raise RuntimeError('Original whole-water union failed')
                 union_seconds = time.monotonic() - begin_union
                 points = geos.coordinates(ctx, result)
-                if not 0 <= points <= args.maximum_vertices or geos.valid(ctx, result) != 1:
-                    raise ValueError('Whole-water result is invalid or over budget')
+                if points < 0 or geos.valid(ctx, result) != 1:
+                    raise ValueError('Whole-water result is invalid')
                 if geos.empty(ctx, result) != 1 and geos.kind(ctx, result) not in (3, 6):
                     raise ValueError('Whole-water result changed dimension')
+                if points > args.maximum_vertices:
+                    budget_exceeded('output', points)
+                    continue
                 length = c.c_size_t()
                 buffer = geos.write(ctx, result, c.byref(length))
                 if not buffer or not 0 < length.value <= COMPONENT_BYTES:

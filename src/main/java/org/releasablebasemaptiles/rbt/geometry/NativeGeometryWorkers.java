@@ -12,9 +12,23 @@ import org.locationtech.jts.geom.Geometry;
 public final class NativeGeometryWorkers {
   private NativeGeometryWorkers() {}
   private static Pool instance;
-  private static boolean accepting=true;
+  private static volatile boolean accepting=true;
   private static Map<String,Object> terminal=Map.of("completedCalls",0,"workers",0);
+  private static Map<String,Object> sourcePhase;
+  private static volatile int landcoverWorkers;
   public static int configuredWorkers() {return Integer.parseInt(System.getProperty("rbt.geometry_native_workers","1"));}
+  public static boolean useSharedLandcoverWorkers() {return landcoverWorkers>0 && accepting || configuredWorkers()>1;}
+  public static int landcoverWorkerCount() {return landcoverWorkers>0?landcoverWorkers:configuredWorkers();}
+  static synchronized void startLandcoverPhase(int workers) throws Exception {
+    if (workers<1 || workers>8) throw new IllegalArgumentException("Landcover native workers must be 1..8");
+    if (!accepting || landcoverWorkers!=0) throw new IllegalStateException("Native pool cannot enter landcover phase");
+    if (instance!=null) instance.sealIdleForTransition();
+    close();
+    sourcePhase=terminal;
+    instance=new Pool(workers);
+    landcoverWorkers=workers;
+    accepting=true;
+  }
   static synchronized Pool pool() {
     if(!accepting)throw new IllegalStateException("Native pool is closed; reset before a new run");
     if(instance==null)instance=new Pool(configuredWorkers());return instance;
@@ -31,8 +45,19 @@ public final class NativeGeometryWorkers {
       if(instance.retired)instance=null;
     }
   }
-  public static synchronized void reset() throws Exception {close();terminal=Map.of("completedCalls",0,"workers",0);accepting=true;}
-  public static synchronized Map<String,Object> diagnostics() {return instance==null?terminal:instance.summary();}
+  public static synchronized void reset() throws Exception {
+    close();terminal=Map.of("completedCalls",0,"workers",0);sourcePhase=null;landcoverWorkers=0;accepting=true;
+  }
+  static synchronized Map<String,Object> sourceDiagnostics() {
+    return sourcePhase==null ? diagnostics() : sourcePhase;
+  }
+  public static synchronized Map<String,Object> diagnostics() {
+    var current=instance==null?terminal:instance.summary();
+    if (sourcePhase==null) return current;
+    var summary=new java.util.LinkedHashMap<>(current);
+    summary.put("phase","landcover");summary.put("sourcePhase",sourcePhase);
+    return summary;
+  }
 
   private static final class Slot {
     volatile NativeLandcoverUnion worker;
@@ -40,6 +65,9 @@ public final class NativeGeometryWorkers {
   }
   static final class Pool implements AutoCloseable {
     final int count, workerVertices;
+    private final boolean sharedLinuxCgroup = JavaWorkerRuntime.enabled() && JavaWorkerRuntime.isLinux();
+    private final long memoryCeiling = sharedLinuxCgroup ? JavaWorkerRuntime.framedWorkerMemoryCeiling() :
+      JavaWorkerRuntime.FRAMED_WORKER_MEMORY_BYTES;
     final ArrayDeque<Slot> available;
     private final Object lifecycle=new Object();
     private int admitted;
@@ -97,8 +125,12 @@ public final class NativeGeometryWorkers {
           case "make-valid" -> slot.worker.makeValid(input.getFirst(),context);
           default -> slot.worker.wagyuClean(input.getFirst(),context);
         };
-        if(result.getNumPoints()>maximumVertices)throw new IllegalStateException("Native output exceeds caller's vertex budget");
+        if(result.getNumPoints()>maximumVertices)
+          throw new NativeLandcoverUnion.OutputBudgetExceeded("output-vertices",result.getNumPoints(),maximumVertices);
         synchronized(this){completed++;}return result;
+      } catch(NativeLandcoverUnion.OutputBudgetExceeded error) {
+        synchronized(this){completed++;}
+        throw error;
       } catch(Exception error) {
         // Queue cancellation/rejection is not a worker failure. Retain the first
         // actual leased-call failure before notifying and aborting peer workers.
@@ -123,6 +155,13 @@ public final class NativeGeometryWorkers {
       if(closed)throw new IllegalStateException("Native pool is closed; reset before a new run");
       if(failed)throw new IllegalStateException("Shared native pool failed",firstFailure.get());
     }
+    private void sealIdleForTransition() {
+      synchronized(lifecycle) {
+        checkOpen();
+        if (admitted!=0) throw new IllegalStateException("Drain admitted native requests before starting the landcover phase");
+        closed=true;
+      }
+    }
     private void abortWorkers() {for(var peer:slots)if(peer.worker!=null)peer.worker.abort();}
 
     private void retire(Slot slot) throws Exception {
@@ -138,9 +177,15 @@ public final class NativeGeometryWorkers {
       }
     }
     synchronized Map<String,Object> summary() {
-      var result=Map.<String,Object>of("workers",count,"processMemoryLimitBytesEach",2L*1024*1024*1024,"maximumNativeProcessCommitBytes",count*2L*1024*1024*1024,"completedCalls",completed,"peakConcurrentCalls",peak.get(),"closedSessions",List.copyOf(sessions),"failed",failed,"closed",closed,"retired",retired);
+      var result=new java.util.LinkedHashMap<>(Map.<String,Object>of("workers",count,"completedCalls",completed,
+        "peakConcurrentCalls",peak.get(),"closedSessions",List.copyOf(sessions),"failed",failed,"closed",closed,"retired",retired));
+      if (sharedLinuxCgroup) JavaWorkerRuntime.describeMemoryCeiling(result, memoryCeiling);
+      else {
+        result.put("processMemoryLimitBytesEach", memoryCeiling);
+        result.put("maximumNativeProcessCommitBytes", count * memoryCeiling);
+      }
       if(!qualificationTiming)return result;
-      var measured=new java.util.LinkedHashMap<>(result);measured.put("qualificationTiming",qualificationSummary());return measured;
+      result.put("qualificationTiming",qualificationSummary());return result;
     }
     private Map<String,Object> qualificationSummary() {
       var totals=new java.util.LinkedHashMap<String,Object>();

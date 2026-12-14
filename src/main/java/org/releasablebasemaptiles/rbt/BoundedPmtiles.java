@@ -13,7 +13,8 @@ final class BoundedPmtiles {
   @FunctionalInterface interface TileSink { void put(int z,int x,int tmsRow,byte[] data) throws Exception; }
   @FunctionalInterface interface TileProducer { void send(TileSink sink) throws Exception; }
   @FunctionalInterface interface Hash { byte[] digest(byte[] bytes); }
-  private static final int BATCH=8000, BUF=64<<10, ROOT_ITEMS=512, LEAF_ITEMS=2048;
+  static final int BATCH=8000, BUF=64<<10, ROOT_ITEMS=512, LEAF_ITEMS=2048;
+  private static final long FIRST_DETAIL_ID=(1+4+16+64); // first z4 address
 
   static Map<String,Object> write(Path output,Path scratch,JsonNode metadata,long reserveBytes,TileProducer producer) throws Exception {
     return write(output,scratch,metadata,reserveBytes,false,producer);
@@ -110,7 +111,7 @@ final class BoundedPmtiles {
         writeEntry(entries,last); counts.entries++;
       }
       db.commit();
-      var meta=metadata(metadata,counts.min);
+      var meta=metadata(metadata,counts.min,counts.max);
       long metaOffset=PREFIX+counts.tileBytes;
       out.seek(metaOffset);out.write(meta.compressed());
       long leafOffset=out.getFilePointer();
@@ -178,24 +179,36 @@ final class BoundedPmtiles {
     int min=14,max=-1;
     long input,empty,addressed,walked,entries,contents,tileBytes;
   }
-  private static final class Reserve {
-    final Path volume; final long minimum;
-    long sinceCheck;
-    Reserve(Path volume,long minimum){this.volume=volume;this.minimum=minimum;}
+  static final class Reserve {
+    final Path volume;
+    final long minimum, maximumArchive;
+    long remaining;
+    long pending;
+    Reserve(Path volume,long minimum) { this(volume,minimum,Long.MAX_VALUE); }
+    Reserve(Path volume,long minimum,long maximumArchive) {
+      this.volume=volume; this.minimum=minimum; this.maximumArchive=maximumArchive;
+    }
     void before(long bytes) throws IOException {
-      checkInterrupted();sinceCheck+=bytes;
-      if(sinceCheck>=1<<20){
-        long available=Files.getFileStore(volume).getUsableSpace();
-        if(available<minimum || available-minimum<bytes)throw new IOException("Direct PMTiles volume reserve reached");
-        sinceCheck=0;
-      }
+      checkInterrupted();
+      if (bytes < 0) throw new IllegalArgumentException("Invalid PMTiles disk reservation");
+      if (pending >= 1<<20 || remaining-pending < bytes) check();
+      if (remaining < bytes) throw new IOException("Direct PMTiles volume reserve reached");
+      pending += bytes;
+    }
+    void archiveBefore(long pos,long bytes) throws IOException {
+      if (pos<0 || bytes<0 || pos>maximumArchive || bytes>maximumArchive-pos)
+        throw new IOException("Direct PMTiles maximum archive bytes exceeded");
+      before(bytes);
     }
     void check() throws IOException {
       checkInterrupted();
-      if(Files.getFileStore(volume).getUsableSpace()<minimum)throw new IOException("Direct PMTiles volume reserve reached");
+      long available=Files.getFileStore(volume).getUsableSpace();
+      if (available<minimum) throw new IOException("Direct PMTiles volume reserve reached");
+      remaining=available-minimum;
+      pending=0;
     }
   }
-  private static void checkInterrupted() throws InterruptedIOException {
+  static void checkInterrupted() throws InterruptedIOException {
     if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("Direct PMTiles cancelled");
   }
   private static boolean equal(RandomAccessFile a,long from,RandomAccessFile b,long to,int n,byte[] x,byte[] y) throws IOException {
@@ -207,30 +220,63 @@ final class BoundedPmtiles {
     a.seek(from);b.seek(to);
     while(n>0){int take=Math.min(n,x.length);a.readFully(x,0,take);b.write(x,0,take);n-=take;}
   }
-  private static void writeEntry(DataOutput out,Entry e) throws IOException {
+  static void writeEntry(DataOutput out,Entry e) throws IOException {
     out.writeLong(e.id());out.writeLong(e.offset());out.writeInt(e.length());out.writeInt(e.run());
   }
-  private static byte[] directories(Path entries,RandomAccessFile out,long count,Reserve reserve,int leafItems,int rootItems) throws IOException {
+  static byte[] directories(Path entries,RandomAccessFile out,long count,Reserve reserve,int leafItems,int rootItems) throws IOException {
+    long leafBase=out.getFilePointer();
+    byte[] root=writeDirectories(entries,out,count,reserve,leafItems,rootItems,true);
+    if(root.length<=PREFIX-HEADER)return root;
+
+    // Keep the conventional layout if the mixed root cannot fit in the initial range.
+    out.setLength(leafBase);
+    out.seek(leafBase);
+    return writeDirectories(entries,out,count,reserve,leafItems,rootItems,false);
+  }
+
+  private static byte[] writeDirectories(Path entries,RandomAccessFile out,long count,Reserve reserve,
+      int leafItems,int rootItems,boolean promoteOverview) throws IOException {
     long leafBase=out.getFilePointer();
     var root=new ArrayList<Entry>();var children=new ArrayList<Entry>();
     try(var in=new DataInputStream(new BufferedInputStream(Files.newInputStream(entries)))){
-      for(long read=0;read<count;){
+      long read=0;
+      if(count<=rootItems){
+        for(;read<count;read++)root.add(readEntry(in));
+        return directory(root);
+      }
+      if(promoteOverview){
+        // The spool keeps runs within a zoom, so no run can straddle FIRST_DETAIL_ID.
+        while(read<count){
+          in.mark(24); // long ID + long offset + int length + int run
+          Entry entry=readEntry(in);
+          if(entry.id()>=FIRST_DETAIL_ID){in.reset();break;}
+          root.add(entry);
+          read++;
+        }
+      }
+      long detailCount=count-read;
+      for(;read<count;){
         var block=new ArrayList<Entry>();
         int n=(int)Math.min(leafItems,count-read);
-        for(int i=0;i<n;i++)block.add(new Entry(in.readLong(),in.readLong(),in.readInt(),in.readInt()));
+        for(int i=0;i<n;i++)block.add(readEntry(in));
         read+=n;
-        if(count<=rootItems)return directory(block);
         children.add(appendDirectory(block,out,leafBase,reserve));
-        if(count>(long)leafItems*rootItems && (children.size()==rootItems || read==count)){
+        if(detailCount>(long)leafItems*rootItems && (children.size()==rootItems || read==count)){
           root.add(appendDirectory(children,out,leafBase,reserve));children.clear();
         }
       }
     }
-    // RBT maxzoom 13 admits fewer than 90M unique IDs, hence < 86 third-level pointers.
-    return directory(root.isEmpty()?children:root);
+    // Use real child start IDs after removing the promoted entries from the leaves.
+    root.addAll(children);
+    return directory(root);
   }
+
+  private static Entry readEntry(DataInput in) throws IOException {
+    return new Entry(in.readLong(),in.readLong(),in.readInt(),in.readInt());
+  }
+
   private static Entry appendDirectory(List<Entry> entries,RandomAccessFile out,long base,Reserve reserve) throws IOException {
-    byte[] data=directory(entries);reserve.before(data.length);long pos=out.getFilePointer();
+    byte[] data=directory(entries);long pos=out.getFilePointer();reserve.archiveBefore(pos,data.length);
     out.write(data);return new Entry(entries.getFirst().id(),pos-base,data.length,0);
   }
 }

@@ -8,11 +8,15 @@ Run `scripts/Build.ps1` using the documented installed toolchain. `scripts/Publi
 
 The existing producer SDK JAR remains necessary on the classpath. The wrappers default to `.tools/planetiler/planetiler-d88cf89.jar` and accept `-SdkJar` for an installed producer SDK. Each wrapper also accepts `-ProfileJar` and `-Java`. JDBC wrappers accept `-DuckdbJar`. Standalone conversion commands resolve installed Java directly.
 
+The commands below are development wrappers with explicit native paths. The standalone `java -jar` commands use the package's GDAL and Spatial bindings when those paths are omitted. An explicit Spatial path in external-runtime mode must match the package's pin. [Standalone source preparation](prepare-full-render.md)
+
 ```powershell
-./scripts/Prepare-NgaSnapshot.ps1 -Request D:/geodata/Temp/producer/run/nga-request.json
-./scripts/Prepare-Hydrographic.ps1 -Context D:/geodata/Temp/producer/run/context -SpatialExtension C:/path/spatial.duckdb_extension
-./scripts/Prepare-Admin.ps1 -Context D:/geodata/Temp/producer/run/context -SpatialExtension C:/path/spatial.duckdb_extension -GdalConfiguration ./dist/native/native-geodesic-windows.json
-./scripts/Prepare-OvertureLandcover.ps1 -Request D:/geodata/Temp/producer/run/landcover-request.json
+$run = 'D:/rbt/run'
+$spatial = 'D:/rbt/standalone/native/spatial.duckdb_extension'
+./scripts/Prepare-NgaSnapshot.ps1 -Request "$run/nga-request.json"
+./scripts/Prepare-Hydrographic.ps1 -Context "$run/context" -SpatialExtension $spatial
+./scripts/Prepare-Admin.ps1 -Context "$run/context" -SpatialExtension $spatial -GdalConfiguration ./dist/native/native-geodesic-windows.json
+./scripts/Prepare-OvertureLandcover.ps1 -Request "$run/landcover-request.json"
 ```
 
 Hydrographic conversion accepts optional `-Region ID` to select a previously prepared regional NGA snapshot. Administrative and hydrographic commands accept `-OutputDirectory` under the context's prepared-data or owned generated root. They consume the existing prepared-source manifests and vendored policy SQL. Defaults produce the established six administrative GeoParquet files and hydrographic label GeoParquet.
@@ -24,11 +28,11 @@ The land-cover request has explicit resource and acquisition bindings.
 ```json
 {
   "schema": "bst.overture-landcover-jdbc/v1",
-  "plan": "D:/geodata/Planetiler/inputs/source-catalogs/run/landcover/plan.json",
-  "sync_receipt": "D:/geodata/Overture/updates/sync-run.json",
-  "store": "D:/geodata/Overture",
-  "output": "D:/geodata/Temp/producer/run/landcover.fgb",
-  "spatial_extension": "C:/path/spatial.duckdb_extension",
+  "plan": "D:/rbt/run/landcover-discovery/plan.json",
+  "sync_receipt": "D:/rbt/run/landcover-sync.json",
+  "store": "D:/rbt/sources/overture",
+  "output": "D:/rbt/run/landcover.fgb",
+  "spatial_extension": "D:/rbt/standalone/native/spatial.duckdb_extension",
   "memory_mb": 512,
   "scratch_bytes": 10737418240,
   "reserve_bytes": 751619276800

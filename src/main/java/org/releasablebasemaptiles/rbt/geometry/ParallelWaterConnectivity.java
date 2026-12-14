@@ -3,6 +3,7 @@ package org.releasablebasemaptiles.rbt.geometry;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -15,6 +16,7 @@ import java.util.concurrent.Future;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
+import org.locationtech.jts.geom.prep.PreparedGeometry;
 import org.locationtech.jts.io.WKBReader;
 import org.locationtech.jts.precision.GeometryPrecisionReducer;
 
@@ -87,7 +89,7 @@ public final class ParallelWaterConnectivity {
       }
     } finally {
       Exception failure = null;
-      for (var worker : workers) try { worker.connection.close(); }
+      for (var worker : workers) try { worker.close(); }
       catch (Exception error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
       if (failure != null) throw failure;
     }
@@ -106,8 +108,11 @@ public final class ParallelWaterConnectivity {
       "sqliteCacheKiBPerWorker", 8192, "geometryCache", geometryCache);
   }
 
-  private static final class Worker {
+  private static final class Worker implements AutoCloseable {
+    private static final String SOURCE_SQL = "SELECT f.fid,d.cid,f.geom FROM water_component_ids d JOIN features f USING(fid) WHERE d.cid BETWEEN ? AND ? ORDER BY f.fid";
+    private static final String NEIGHBOR_SQL = "SELECT d.cid,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid JOIN water_component_ids d ON d.fid=f.fid WHERE f.family='water' AND f.fid>? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=? ORDER BY f.fid";
     private final Connection connection;
+    private final PreparedStatement source, neighbors;
     private final WKBReader reader = new WKBReader();
     private final PrecisionModel precision = new PrecisionModel(1_000_000);
     private final LinkedHashMap<Integer,Geometry> cache = new LinkedHashMap<>(128, .75f, true);
@@ -121,9 +126,16 @@ public final class ParallelWaterConnectivity {
       this.cacheVertices = cacheVertices; this.maximumBatchPairs = maximumBatchPairs;
       // URI read-only mode prevents accidental source changes in replay and production.
       connection = DriverManager.getConnection("jdbc:sqlite:" + database.toAbsolutePath().toUri() + "?mode=ro");
-      try (var sql = connection.createStatement()) {
-        sql.execute("PRAGMA query_only=ON"); sql.execute("PRAGMA cache_size=-8192"); sql.execute("PRAGMA temp_store=FILE");
-      } catch (Exception error) { connection.close(); throw error; }
+      try {
+        try (var sql = connection.createStatement()) {
+          sql.execute("PRAGMA query_only=ON"); sql.execute("PRAGMA cache_size=-8192"); sql.execute("PRAGMA temp_store=FILE");
+        }
+        source = connection.prepareStatement(SOURCE_SQL);
+        neighbors = connection.prepareStatement(NEIGHBOR_SQL);
+      } catch (Exception error) {
+        try { connection.close(); } catch (Exception cleanup) { error.addSuppressed(cleanup); }
+        throw error;
+      }
     }
     private byte[] materialize(ResultSet rows, int column) throws Exception {
       byte[] bytes = rows.getBytes(column);
@@ -138,41 +150,48 @@ public final class ParallelWaterConnectivity {
       misses++;
       result = GeometryPrecisionReducer.reduce(reader.read(bytes == null ? materialize(rows, column) : bytes), precision);
       decodedVertices += result.getNumPoints();
-      while (!cache.isEmpty() && coordinates + result.getNumPoints() > cacheVertices) {
+      int vertices = result.getNumPoints();
+      // Uncacheable shapes cannot make room for themselves by evicting useful entries.
+      if (result.isEmpty() || vertices > cacheVertices) return result;
+      while (!cache.isEmpty() && coordinates + vertices > cacheVertices) {
         var iterator = cache.entrySet().iterator(); coordinates -= iterator.next().getValue().getNumPoints(); iterator.remove();
       }
-      // Empty geometries must not grow a nominally vertex-bounded cache without limit.
-      if (!result.isEmpty() && result.getNumPoints() <= cacheVertices) { cache.put(id, result); coordinates += result.getNumPoints(); }
+      cache.put(id, result);
+      coordinates += vertices;
       return result;
     }
     private int[] read(int first, int last) throws Exception {
       int[] edges = new int[Math.min(256, maximumBatchPairs * 2)]; int size = 0;
-      try (var source = connection.prepareStatement("SELECT f.fid,d.cid,f.geom FROM water_component_ids d JOIN features f USING(fid) WHERE d.cid BETWEEN ? AND ? ORDER BY f.fid");
-           var neighbors = connection.prepareStatement("SELECT d.cid,f.geom FROM bounds b CROSS JOIN features f ON f.fid=b.fid JOIN water_component_ids d ON d.fid=f.fid WHERE f.family='water' AND f.fid>? AND b.xmin<=? AND b.xmax>=? AND b.ymin<=? AND b.ymax>=? ORDER BY f.fid")) {
-        source.setInt(1, first); source.setInt(2, last);
-        try (var rows = source.executeQuery()) {
-          while (rows.next()) {
-            if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Water connectivity cancelled");
-            long fid = rows.getLong(1); int id = rows.getInt(2);
-            Geometry a = snapped(id, rows, 3);
-            var box = a.getEnvelopeInternal(); var prepared = PreparedGeometryFactory.prepare(a);
-            neighbors.setLong(1, fid); neighbors.setDouble(2, box.getMaxX()+.000001); neighbors.setDouble(3, box.getMinX()-.000001);
-            neighbors.setDouble(4, box.getMaxY()+.000001); neighbors.setDouble(5, box.getMinY()-.000001);
-            try (var candidates = neighbors.executeQuery()) {
-              while (candidates.next()) {
-                if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Water connectivity cancelled");
-                int other = candidates.getInt(1); Geometry b = snapped(other, candidates, 2);
-                if (!a.isEmpty() && !b.isEmpty() && prepared.intersects(b)) {
-                  if (size / 2 >= maximumBatchPairs) throw new IllegalStateException("Water adjacency batch exceeds bounded pair budget; reduce batch size before retrying");
-                  if (size + 2 > edges.length) edges = Arrays.copyOf(edges, Math.min(maximumBatchPairs * 2, edges.length * 2));
-                  edges[size++] = id; edges[size++] = other;
-                }
+      source.setInt(1, first); source.setInt(2, last);
+      try (var rows = source.executeQuery()) {
+        while (rows.next()) {
+          if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Water connectivity cancelled");
+          long fid = rows.getLong(1); int id = rows.getInt(2);
+          Geometry a = snapped(id, rows, 3);
+          var box = a.getEnvelopeInternal();
+          PreparedGeometry prepared = null;
+          neighbors.setLong(1, fid); neighbors.setDouble(2, box.getMaxX()+.000001); neighbors.setDouble(3, box.getMinX()-.000001);
+          neighbors.setDouble(4, box.getMaxY()+.000001); neighbors.setDouble(5, box.getMinY()-.000001);
+          try (var candidates = neighbors.executeQuery()) {
+            while (candidates.next()) {
+              if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Water connectivity cancelled");
+              int other = candidates.getInt(1); Geometry b = snapped(other, candidates, 2);
+              if (a.isEmpty() || b.isEmpty()) continue;
+              if (prepared == null) prepared = PreparedGeometryFactory.prepare(a);
+              if (prepared.intersects(b)) {
+                if (size / 2 >= maximumBatchPairs) throw new IllegalStateException("Water adjacency batch exceeds bounded pair budget; reduce batch size before retrying");
+                if (size + 2 > edges.length) edges = Arrays.copyOf(edges, Math.min(maximumBatchPairs * 2, edges.length * 2));
+                edges[size++] = id; edges[size++] = other;
               }
             }
           }
         }
       }
       return Arrays.copyOf(edges, size);
+    }
+
+    @Override public void close() throws Exception {
+      try (connection; source; neighbors) { }
     }
   }
 }

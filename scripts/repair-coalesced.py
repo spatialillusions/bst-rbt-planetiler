@@ -62,7 +62,9 @@ def main():
     united=collection.UnionCascaded();fixed=united.SetPrecision(args.grid_size)
     if not fixed.IsValid() or not fixed.IsEmpty() and fixed.GetDimension()!=2:raise ValueError('Native union/reduction did not produce a valid area')
     result=bytes(fixed.ExportToWkb())
-    if len(result)>64*1024**2:raise ValueError('Native repair output exceeds its byte budget')
+    if len(result)>64*1024**2:
+        print(json.dumps({'status':'size-limit','inputSha256':hashlib.sha256(raw).hexdigest(),'outputBytes':len(result)}))
+        return
     output.write_bytes(gzip.compress(result,mtime=0))
     print(json.dumps({'status':'complete','inputSha256':hashlib.sha256(raw).hexdigest(),'outputSha256':hashlib.sha256(result).hexdigest(),'gridSize':args.grid_size,'inputParts':len(parts),'area':fixed.GetArea(),'outputParts':fixed.GetGeometryCount(),'gdalVersion':gdal.VersionInfo('RELEASE_NAME'),'geosVersion':'.'.join(map(str,[ogr.GetGEOSVersionMajor(),ogr.GetGEOSVersionMinor(),ogr.GetGEOSVersionMicro()])),'pythonVersion':sys.version.split()[0],'processMemoryLimitBytes':MEMORY_LIMIT,'peakCommittedMemoryBytes':peak_memory()}))
 

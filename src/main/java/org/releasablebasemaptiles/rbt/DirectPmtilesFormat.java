@@ -54,7 +54,7 @@ final class DirectPmtilesFormat {
     }
     return out.toByteArray();
   }
-  static Metadata metadata(JsonNode input,int minZoom) throws IOException {
+  static Metadata metadata(JsonNode input,int minZoom,int maxZoom) throws IOException {
     if(!input.isObject() || !"pbf".equals(input.path("format").asText()))throw new IOException("Direct PMTiles requires PBF metadata");
     var json=JSON.createObjectNode();
     int west=-1800000000,south=-850000000,east=1800000000,north=850000000,lon=0,lat=0,zoom=0;
@@ -82,6 +82,7 @@ final class DirectPmtilesFormat {
       }
     }
     if(zoom==0 && lon==0 && lat==0){zoom=minZoom;lon=(int)(((long)west+east)/2);lat=(int)(((long)south+north)/2);}
+    zoom=Math.clamp(zoom,minZoom,maxZoom);
     byte[] metadata=JSON.writeValueAsBytes(json);
     if(metadata.length>1<<20)throw new IOException("Oversized merged archive metadata");
     return new Metadata(gzip(metadata),west,south,east,north,lon,lat,zoom);

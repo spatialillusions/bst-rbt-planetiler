@@ -26,18 +26,19 @@ public final class PrepareAdmin {
     var options = new LinkedHashMap<String, String>();
     for (int index = 0; index < arguments.length; index += 2) {
       require(index + 1 < arguments.length && List.of("--context", "--spatial-extension", "--gdal-config", "--output-directory").contains(arguments[index]),
-        "Usage: PrepareAdmin --context ROOT --spatial-extension LIBRARY --gdal-config JSON [--output-directory DIR]");
+        "Usage: prepare-admin --context ROOT [--spatial-extension LIBRARY] [--gdal-config JSON] [--output-directory DIR]");
       require(options.put(arguments[index], arguments[index + 1]) == null, "Duplicate administrative option");
     }
-    require(options.keySet().containsAll(List.of("--context", "--spatial-extension", "--gdal-config")), "Explicit administrative context and native bindings required");
-    generate(Path.of(options.get("--context")), Path.of(options.get("--spatial-extension")), Path.of(options.get("--gdal-config")),
+    require(options.containsKey("--context"), "Explicit administrative context required");
+    generate(Path.of(options.get("--context")), options.containsKey("--spatial-extension") ? Path.of(options.get("--spatial-extension")) : null,
+      options.containsKey("--gdal-config") ? Path.of(options.get("--gdal-config")) : null,
       options.containsKey("--output-directory") ? Path.of(options.get("--output-directory")) : null);
   }
 
   public static ObjectNode generate(Path context, Path extension, Path gdalConfig, Path selectedOutput) throws Exception {
     context = context.toRealPath();
-    extension = extension.toRealPath();
-    gdalConfig = gdalConfig.toRealPath();
+    extension = SpatialExtensionBinding.select(extension).toRealPath();
+    gdalConfig = GdalVectorIo.selectConfiguration(gdalConfig).toRealPath();
     Path rule = context.resolve("vendor/rbt-schema/carto_sql/027_admin.sql");
     String ruleHash = sha(rule);
     boolean pinned = false;

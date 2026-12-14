@@ -1,5 +1,6 @@
-test-data/
-test-output/
+# WSL can see checkout-local Windows junctions as entries instead of directories.
+test-data
+test-output
 .tools/
 target/
 node_modules/

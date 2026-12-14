@@ -35,6 +35,36 @@ class ParallelFinishRendererTest {
   try {for(int mib:new int[]{0,64}){System.setProperty("rbt.finish_render_memory_mib",Integer.toString(mib));checkTransport();}}
   finally{if(previous==null)System.clearProperty("rbt.finish_render_memory_mib");else System.setProperty("rbt.finish_render_memory_mib",previous);}
  }
+ @Test void boundedQueueFlushesAndRendersIndividualOversizedFeaturesInOrder() throws Exception {
+  var config = PlanetilerConfig.defaults();
+  var stats = Stats.inMemory();
+  var factory = new FeatureCollector.Factory(config, stats);
+  var center = GeoUtils.JTS_FACTORY.createPoint(new org.locationtech.jts.geom.Coordinate(.52, .32));
+  var small = SimpleFeature.fromWorldGeometry(center.buffer(.002, 2), 1);
+  var large = SimpleFeature.fromWorldGeometry(center.buffer(.002, 24), 2);
+  var input = new ArrayList<FeatureCollector.Feature>();
+  for (int i = 0; i < 7; i++) {
+   input.add(factory.get(i == 3 ? large : small).polygon("water_polygon").setZoomRange(5, 5)
+     .setMinPixelSize(0).setAttr("order", i));
+  }
+  var expected = new ArrayList<String>();
+  try (var renderer = new FeatureRenderer(config, r -> expected.add(signature(r)), stats)) {
+   input.forEach(renderer);
+  }
+  var actual = new ArrayList<String>();
+  Path directory = Path.of("test-output/finish-render-tests/" + UUID.randomUUID());
+  try (var target = new FeatureRenderer(config, r -> actual.add(signature(r)), stats);
+      var renderer = new ParallelFinishRenderer(target, 2, 20, directory)) {
+   input.forEach(renderer);
+   renderer.drain();
+   assertEquals(byTile(expected), byTile(actual));
+   assertEquals(2L, renderer.diagnostics().get("vertexBudgetBatchFlushes"));
+   assertEquals(1L, renderer.diagnostics().get("oversizedSerialFeatures"));
+   var workers = (Map<?, ?>) renderer.diagnostics().get("workers");
+   assertTrue(((Number) workers.get("peakQueuedInputWeight")).longValue() <= 20);
+   assertFalse(actual.isEmpty());
+  } finally {java.nio.file.Files.deleteIfExists(directory);}
+ }
  private void checkTransport() throws Exception {
   var config=PlanetilerConfig.defaults();var stats=Stats.inMemory();var collectors=new FeatureCollector.Factory(config,stats);
   var serial=new ArrayList<String>();try(var renderer=new FeatureRenderer(config,r->serial.add(signature(r)),stats)){inputs(collectors,renderer);}

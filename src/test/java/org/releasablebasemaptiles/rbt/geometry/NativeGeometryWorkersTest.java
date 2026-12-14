@@ -69,6 +69,40 @@ class NativeGeometryWorkersTest {
    if(directory==null)System.clearProperty("rbt.geometry_repair_directory");else System.setProperty("rbt.geometry_repair_directory",directory);
   }
  }
+ @Test void landcoverPhaseRetiresSourceSessionsBeforeStartingFourDeterministicWorkers() throws Exception {
+  try (var fixture=new LifecycleFixture()) {
+   var input=List.of(fixture.shape);
+   byte[] expected=new WKBWriter().write(NativeGeometryWorkers.apply("union",input,"ingestion",2_000_000));
+   var old=NativeGeometryWorkers.pool();
+   NativeGeometryWorkers.startLandcoverPhase(4);
+   assertTerminal(old.summary());
+   assertThrows(IllegalStateException.class, ()->old.apply("union",input,"stale source lease",2_000_000));
+   assertNotSame(old,NativeGeometryWorkers.pool());
+   assertEquals(1,NativeGeometryWorkers.configuredWorkers());
+   assertEquals(4,NativeGeometryWorkers.landcoverWorkerCount());
+   assertTrue(NativeGeometryWorkers.useSharedLandcoverWorkers());
+   var leased=new CountDownLatch(4);
+   var release=new CountDownLatch(1);
+   NativeGeometryWorkers.pool().lifecycleObserver=event->{if(event.equals("leased")){leased.countDown();await(release);}};
+   try (var executor=Executors.newFixedThreadPool(4)) {
+    var jobs=new ArrayList<Future<byte[]>>();
+    for (int i=0;i<4;i++) jobs.add(executor.submit(()->new WKBWriter().write(
+      NativeGeometryWorkers.apply("union",input,"landcover phase",2_000_000))));
+    try { assertTrue(leased.await(10,TimeUnit.SECONDS)); }
+    finally { release.countDown(); }
+    for (var job:jobs) assertArrayEquals(expected,job.get(20,TimeUnit.SECONDS));
+   }
+   NativeGeometryWorkers.close();
+   var summary=NativeGeometryWorkers.diagnostics();
+   assertEquals(4,summary.get("peakConcurrentCalls"));
+   assertEquals(4L,summary.get("completedCalls"));
+   assertEquals(4,((List<?>)summary.get("closedSessions")).size());
+   assertEquals(1L,NativeGeometryWorkers.sourceDiagnostics().get("completedCalls"));
+   assertEquals("landcover",summary.get("phase"));
+   assertTerminal(summary);
+   assertTerminal(NativeGeometryWorkers.sourceDiagnostics());
+  } finally { NativeGeometryWorkers.reset(); }
+ }
  @org.junit.jupiter.api.RepeatedTest(3) void staleCallerCannotRestartADetachedClosedPool() throws Exception {
   try(var fixture=new LifecycleFixture()) {
    var stale=NativeGeometryWorkers.pool();

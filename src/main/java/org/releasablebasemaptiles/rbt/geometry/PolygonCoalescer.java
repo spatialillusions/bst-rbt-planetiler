@@ -8,9 +8,18 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Polygonal;
+import org.locationtech.jts.geom.PrecisionModel;
+import org.locationtech.jts.geom.TopologyException;
+import org.locationtech.jts.operation.overlayng.OverlayGraphMode;
+import org.locationtech.jts.operation.overlayng.UnaryUnionNG;
 
 /** Combine equal-attribute parts and repair overlap at the exact output grid, like tile-side coalescing. */
 public final class PolygonCoalescer {
+  private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(PolygonCoalescer.class);
+  private static final AtomicLong UNIFORM_REPAIRS = new AtomicLong();
   private PolygonCoalescer() {}
   public static List<VectorTile.Feature> coalesce(List<VectorTile.Feature> features, int zoom) {
     return coalesce(features,zoom,com.onthegomap.planetiler.stats.Stats.inMemory(),2_000_000);
@@ -44,11 +53,25 @@ public final class PolygonCoalescer {
       }
       try {
         if(encoded.isEmpty())continue;
+        var feature = group.getFirst();
+        long id = nativeOrder ? 0 : feature.id();
         // Original tile.cpp repeats cleanup only when multiple features were
         // actually coalesced; a singleton already passed per-feature cleanup.
         if(group.size()>1&&NativeWagyu.enabled(group.getFirst().layer())) {
           try {
-            var cleaned=NativeWagyu.clean(encoded.decodeSignedArea(),zoom,"military-coalesced-z"+zoom,maximumRepairVertices);
+            var raw = encoded.decodeSignedArea();
+            int nativeMaximum = Math.min(maximumRepairVertices, 2_000_000);
+            if (raw.getNumPoints() > nativeMaximum) {
+              recover(raw, feature, id, zoom, nativeMaximum, stats, result);
+              continue;
+            }
+            org.locationtech.jts.geom.Geometry cleaned;
+            try { cleaned=NativeWagyu.clean(raw,zoom,"military-coalesced-z"+zoom,maximumRepairVertices); }
+            catch (NativeLandcoverUnion.OutputBudgetExceeded excess) {
+              TilePolygonRecovery.warn(feature, zoom, stats, "coalesce", excess.getMessage());
+              result.addAll(TilePolygonRecovery.recover(raw, feature, id, zoom, nativeMaximum, stats, "coalesce"));
+              continue;
+            }
             if(cleaned.isEmpty()) {
               stats.dataError("coalesce_empty_after_native_cleanup");
               continue;
@@ -58,8 +81,11 @@ public final class PolygonCoalescer {
         }
         var geometry=encoded.decode();
         if(geometry.isEmpty())continue;
+        if (geometry.getNumPoints() > maximumRepairVertices) {
+          recover(geometry, feature, id, zoom, maximumRepairVertices, stats, result);
+          continue;
+        }
         if(!geometry.isValid()) {
-          if(geometry.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget: "+geometry.getNumPoints());
           var precision=new org.locationtech.jts.geom.PrecisionModel(16<<scale);
           org.locationtech.jts.geom.Geometry united;
           try { united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(geometry,precision); }
@@ -67,18 +93,37 @@ public final class PolygonCoalescer {
             // An invalid collection can have valid individual polygons yet fail
             // the fixed-grid union. Repair the complete collection first, then
             // repeat on the same output grid; never skip the failed features.
-            var fixed=org.locationtech.jts.geom.util.GeometryFixer.fix(geometry);
-            if(fixed.getNumPoints()>maximumRepairVertices)throw new IllegalStateException("Tile polygon repair exceeds configured vertex budget after fixing: "+fixed.getNumPoints(),e);
-            try { united=org.locationtech.jts.operation.overlayng.UnaryUnionNG.union(fixed,precision); }
-            catch(org.locationtech.jts.geom.TopologyException gridFailure) {
-              if(!Boolean.getBoolean("rbt.native_polygon_repair"))throw gridFailure;
-              try {united=NativePolygonRepair.repair(geometry,precision,maximumRepairVertices,stats);}
-              catch(java.io.IOException ioFailure){throw new IllegalStateException("Native polygon repair failed",ioFailure);}
-              catch(InterruptedException interruptFailure){Thread.currentThread().interrupt();throw new IllegalStateException("Native polygon repair interrupted",interruptFailure);}
+            Geometry fixed = null;
+            try {
+              fixed = org.locationtech.jts.geom.util.GeometryFixer.fix(geometry);
+              united = fixed.getNumPoints() > maximumRepairVertices ? fixed : UnaryUnionNG.union(fixed, precision);
+            } catch (TopologyException gridFailure) {
+              // An explicitly selected native fallback owns its historical exact
+              // geometry when the legacy fixer produced input for it. The scoped
+              // built-up retry recovers the default path (or a failed fixer),
+              // without replacing that caller-selected GEOS repair policy.
+              united = fixed != null && Boolean.getBoolean("rbt.native_polygon_repair") ? null :
+                retryBuiltupWithUniformKeys(geometry, precision, feature, zoom, stats, gridFailure);
+              if (united == null) {
+                if (fixed == null || !Boolean.getBoolean("rbt.native_polygon_repair")) throw gridFailure;
+                try { united = NativePolygonRepair.repair(geometry, precision, maximumRepairVertices, stats); }
+                catch (NativeLandcoverUnion.OutputBudgetExceeded excess) {
+                  TilePolygonRecovery.warn(feature, zoom, stats, "coalesce", excess.getMessage());
+                  result.addAll(TilePolygonRecovery.recover(fixed, feature, id, zoom,
+                    maximumRepairVertices, stats, "coalesce"));
+                  continue;
+                }
+                catch(java.io.IOException ioFailure){throw new IllegalStateException("Native polygon repair failed",ioFailure);}
+                catch(InterruptedException interruptFailure){Thread.currentThread().interrupt();throw new IllegalStateException("Native polygon repair interrupted",interruptFailure);}
+              }
             }
             stats.dataError("coalesce_union_topology_repair");
           }
           if(!united.isValid())united=org.locationtech.jts.geom.util.GeometryFixer.fix(united);
+          if (united.getNumPoints() > maximumRepairVertices) {
+            recover(united, feature, id, zoom, maximumRepairVertices, stats, result);
+            continue;
+          }
           // SDK helper orients shells clockwise in Cartesian coordinates. Reverse
           // afterwards for the MVT Y-down winding, retaining the full z13 grid.
           united=com.onthegomap.planetiler.geo.GeoUtils.snapAndFixPolygon(united,precision,stats,"coalesce").reverse();
@@ -90,6 +135,10 @@ public final class PolygonCoalescer {
             continue;
           }
           if(!(united instanceof org.locationtech.jts.geom.Polygonal))throw new IllegalStateException("Polygon coalescing repair changed dimension");
+          if (united.getNumPoints() > maximumRepairVertices) {
+            recover(united, feature, id, zoom, maximumRepairVertices, stats, result);
+            continue;
+          }
           encoded=VectorTile.encodeGeometry(united,scale);
           if(!encoded.decode().isValid())throw new IllegalStateException("Polygon coalescing remains invalid after repair");
           stats.dataError("coalesce_union_repair");
@@ -102,6 +151,36 @@ public final class PolygonCoalescer {
       }
     }
     return result;
+  }
+
+  private static Geometry retryBuiltupWithUniformKeys(Geometry geometry, PrecisionModel precision,
+      VectorTile.Feature feature, int zoom, com.onthegomap.planetiler.stats.Stats stats, TopologyException legacyFailure) {
+    if (!feature.layer().equals("builtup_polygon") || OverlayGraphMode.usesUniformKeys()) return null;
+    Geometry repaired;
+    try {
+      repaired = OverlayGraphMode.withUniformKeys(() -> UnaryUnionNG.union(geometry, precision));
+      if (repaired.isEmpty() || !(repaired instanceof Polygonal) || !repaired.isValid()) {
+        legacyFailure.addSuppressed(new TopologyException("Uniform graph keys produced no valid polygon area"));
+        return null;
+      }
+    } catch (TopologyException uniformFailure) {
+      legacyFailure.addSuppressed(uniformFailure);
+      return null;
+    }
+    stats.dataError("coalesce_uniform_topology_retry");
+    long count = UNIFORM_REPAIRS.incrementAndGet();
+    if (count <= 20 || Long.bitCount(count) == 1) {
+      LOGGER.warn("Built-up polygon z{} feature {} recovered with uniform graph keys after a topology failure: {}",
+        zoom, Long.toUnsignedString(feature.id()), legacyFailure.getMessage());
+    }
+    return repaired;
+  }
+
+  private static void recover(org.locationtech.jts.geom.Geometry geometry, VectorTile.Feature feature, long id,
+      int zoom, int maximum, com.onthegomap.planetiler.stats.Stats stats, List<VectorTile.Feature> result)
+      throws com.onthegomap.planetiler.geo.GeometryException {
+    TilePolygonRecovery.warn(feature, zoom, geometry.getNumPoints(), maximum, stats, "coalesce");
+    result.addAll(TilePolygonRecovery.recover(geometry, feature, id, zoom, maximum, stats, "coalesce"));
   }
   private static String captureFailure(List<VectorTile.Feature> group,int zoom) throws java.io.IOException {
     long commands=group.stream().mapToLong(f->f.geometry().commands().length).sum();

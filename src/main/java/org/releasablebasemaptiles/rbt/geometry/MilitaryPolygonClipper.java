@@ -39,11 +39,19 @@ import org.locationtech.jts.geom.*;
  */
 public final class MilitaryPolygonClipper {
   private static final int MAXIMUM_SOURCE_VERTICES=2_000_000,MAXIMUM_CLIPPED_VERTICES=4_000_000;
+  private static final System.Logger LOGGER=System.getLogger(MilitaryPolygonClipper.class.getName());
+  private static final java.util.concurrent.atomic.AtomicLong FALLBACKS=new java.util.concurrent.atomic.AtomicLong();
+
+  static final class VertexBudgetExceeded extends IllegalArgumentException {
+    VertexBudgetExceeded(String stage,long observed,int maximum) {
+      super("Military "+stage+" has "+observed+" vertices, above its limit of "+maximum);
+    }
+  }
   private record Ring(long[] x,long[] y,long minX,long maxX,long minY,long maxY) {}
   private record Part(Ring shell,List<Ring> holes) {}
   private record Point(double x,double y) {}
   private final List<Part> parts;
-  private final int zoom;
+  private final int zoom, maximumClippedVertices;
   private final long extent;
 
   public static boolean enabled(String layer) {
@@ -55,14 +63,59 @@ public final class MilitaryPolygonClipper {
   public static MilitaryPolygonClipper fromSource(SourceFeature source,int zoom) {
     return new MilitaryPolygonClipper(originalGeometry(source),zoom);
   }
+  public static MilitaryPolygonClipper fromSourceOrNull(SourceFeature source,int zoom) {
+    return fromGeometryOrNull(originalGeometry(source),zoom,MAXIMUM_SOURCE_VERTICES,MAXIMUM_CLIPPED_VERTICES);
+  }
+  static MilitaryPolygonClipper fromGeometryOrNull(Geometry world,int zoom,int sourceLimit,int clippedLimit) {
+    try {
+      return new MilitaryPolygonClipper(world,zoom,sourceLimit,clippedLimit);
+    } catch (VertexBudgetExceeded size) {
+      warn(size,zoom);
+      return null;
+    }
+  }
+  public static Geometry clipOrFallback(MilitaryPolygonClipper clipper,Geometry sliced,TileCoord tile,double buffer,String layer) {
+    if (clipper != null) {
+      try {
+        return clipper.clip(tile,buffer);
+      } catch (VertexBudgetExceeded size) {
+        warn(size,tile.z());
+      }
+    }
+    return CemeteryTinyPolygons.intermediateGeometry(sliced,tile.z(),layer);
+  }
+  private static void warn(VertexBudgetExceeded size,int zoom) {
+    long ordinal=FALLBACKS.incrementAndGet();
+    if (ordinal <= 10 || Long.bitCount(ordinal) == 1) {
+      LOGGER.log(System.Logger.Level.WARNING,size.getMessage()+" at z"+zoom
+        +", using the already-sliced tile geometry (fallback "+ordinal+")");
+    }
+  }
+  public static boolean skipGridImport(String layer,Geometry geometry) {
+    return enabled(layer) && geometry.getNumPoints()>MAXIMUM_SOURCE_VERTICES;
+  }
+  public static long orderingId(Geometry world,boolean hilbert) {
+    if (world.getNumPoints()<=MAXIMUM_SOURCE_VERTICES) return TippecanoePolygonImport.orderingId(world,hilbert);
+    // Oversized sources skip the native import traversal. Give them a stable
+    // spatial key without allocating an additional prepared source.
+    var center=world.getEnvelopeInternal().centre();
+    if (center==null) return 0;
+    long x=round(center.x*0x1.0p32),y=round(center.y*0x1.0p32);
+    return hilbert ? TippecanoePolygonImport.hilbert(x,y) : PointOrder.quadkey(x,y);
+  }
   public static Geometry originalGeometry(SourceFeature source) {
     try{return GeoUtils.latLonToWorldCoords(source.latLonGeometry());}
     catch(com.onthegomap.planetiler.geo.GeometryException error){throw new IllegalStateException("Cannot recover original military source part order",error);}
   }
   public MilitaryPolygonClipper(Geometry world,int zoom) {
-    if(zoom<9||zoom>13||!(world instanceof Polygonal)||world.getNumPoints()>MAXIMUM_SOURCE_VERTICES)
-      throw new IllegalArgumentException("Military raw clipping requires bounded polygonal source geometry at z9–13");
-    this.zoom=zoom;this.extent=1L<<(32-zoom);
+    this(world,zoom,MAXIMUM_SOURCE_VERTICES,MAXIMUM_CLIPPED_VERTICES);
+  }
+  MilitaryPolygonClipper(Geometry world,int zoom,int sourceLimit,int clippedLimit) {
+    if(zoom<9||zoom>13||!(world instanceof Polygonal)||sourceLimit<1||sourceLimit>MAXIMUM_SOURCE_VERTICES||clippedLimit<1)
+      throw new IllegalArgumentException("Military raw clipping requires bounded polygonal source geometry at z9-13");
+    int count=world.getNumPoints();
+    if(count>sourceLimit) throw new VertexBudgetExceeded("source",count,sourceLimit);
+    this.zoom=zoom;this.extent=1L<<(32-zoom);this.maximumClippedVertices=clippedLimit;
     var prepared=TippecanoePolygonImport.prepare(world,0x1.0p32);var values=new ArrayList<Part>();
     for(int i=0;i<prepared.getNumGeometries();i++) {
       var polygon=(Polygon)prepared.getGeometryN(i);if(polygon.isEmpty())continue;
@@ -110,11 +163,12 @@ public final class MilitaryPolygonClipper {
           boolean before=inside(previous,edge,parentLow,parentHigh),after=inside(point,edge,parentLow,parentHigh);
           if(before!=after)points.add(intersect(previous,point,edge,parentLow,parentHigh));
           if(after)points.add(point);
-          if(points.size()>MAXIMUM_CLIPPED_VERTICES)throw new IllegalArgumentException("Military clipped ring exceeds vertex budget");
+          checkClippedVertices("clipped ring",points.size());
           previous=point;
         }
       }
       if(!points.isEmpty()&&!points.getFirst().equals(points.getLast()))points.add(points.getFirst());
+      checkClippedVertices("clipped ring",points.size());
       var global=new ArrayList<Point>(points.size());
       for(var point:points) {
         var rounded=new Point(round(point.x)+parentX,round(point.y)+parentY);
@@ -125,6 +179,7 @@ public final class MilitaryPolygonClipper {
     var local=new ArrayList<Point>(points.size());for(var point:points)local.add(new Point(point.x-originX,point.y-originY));points=local;
     if(points.isEmpty())return null;
     if(!points.getFirst().equals(points.getLast()))points.add(points.getFirst());
+    checkClippedVertices("clipped ring",points.size());
     // Fewer than four closed-ring coordinates have zero area, so the original
     // reducer contributes nothing and leaves its accumulator unchanged.
     if(points.size()<4)return null;
@@ -132,18 +187,28 @@ public final class MilitaryPolygonClipper {
     for(int i=0;i<coordinates.length;i++)coordinates[i]=new Coordinate(round(points.get(i).x)/factor,round(points.get(i).y)/factor);
     return GeoUtils.JTS_FACTORY.createLinearRing(coordinates);
   }
+  private void checkClippedVertices(String stage,long count) {
+    if(count>maximumClippedVertices) throw new VertexBudgetExceeded(stage,count,maximumClippedVertices);
+  }
   public Geometry clip(TileCoord tile,double bufferPixels) {
     if(tile.z()!=zoom||!Double.isFinite(bufferPixels)||bufferPixels<0||bufferPixels>128||bufferPixels!=Math.rint(bufferPixels))
       throw new IllegalArgumentException("Military clip tile/whole-pixel buffer differs from prepared source");
     long originX=extent*tile.x(),originY=extent*tile.y(),buffer=(long)(bufferPixels*extent/256d);
-    var result=new ArrayList<Polygon>();int vertices=0;
+    var result=new ArrayList<Polygon>();long vertices=0;
     for(var part:parts) {
       var shell=clipRing(part.shell,originX,originY,-buffer,extent+buffer);if(shell==null)continue;
+      vertices+=shell.getNumPoints();
+      checkClippedVertices("clipped feature",vertices);
       var holes=new ArrayList<LinearRing>();
-      for(var ring:part.holes){var hole=clipRing(ring,originX,originY,-buffer,extent+buffer);if(hole!=null)holes.add(hole);}
-      var polygon=GeoUtils.JTS_FACTORY.createPolygon(shell,holes.toArray(LinearRing[]::new));vertices+=polygon.getNumPoints();
-      if(vertices>MAXIMUM_CLIPPED_VERTICES)throw new IllegalArgumentException("Military clipped feature exceeds vertex budget");
-      result.add(polygon);
+      for(var ring:part.holes) {
+        var hole=clipRing(ring,originX,originY,-buffer,extent+buffer);
+        if(hole!=null) {
+          vertices+=hole.getNumPoints();
+          checkClippedVertices("clipped feature",vertices);
+          holes.add(hole);
+        }
+      }
+      result.add(GeoUtils.JTS_FACTORY.createPolygon(shell,holes.toArray(LinearRing[]::new)));
     }
     return GeoUtils.JTS_FACTORY.createMultiPolygon(result.toArray(Polygon[]::new));
   }

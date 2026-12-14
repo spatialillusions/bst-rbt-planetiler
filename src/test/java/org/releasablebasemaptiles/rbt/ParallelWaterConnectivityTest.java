@@ -59,6 +59,9 @@ class ParallelWaterConnectivityTest {
     var reader = new WKTReader();
     var square = reader.read("POLYGON((0 0,1 0,1 1,0 1,0 0))");
     try (var store = new SpatialStore(temporary.resolve("cache.sqlite"))) {
+      try (var sql = store.connection().createStatement()) {
+        sql.execute("CREATE TABLE water_component_ids(fid INTEGER PRIMARY KEY,cid INTEGER UNIQUE)");
+      }
       store.flush();
       try (var worker = new WorkerProbe(store.path,10)) {
         var first = worker.snap(1,square);
@@ -68,9 +71,16 @@ class ParallelWaterConnectivityTest {
         assertSame(first,worker.snap(1,square),"Cache access must refresh LRU ownership");
         worker.snap(2,square);
         assertEquals(4,worker.fetches,"Least recently used geometry must be evicted at the vertex budget");
+        var oversized = square.getCentroid().buffer(.4, 8);
+        assertTrue(oversized.getNumPoints() > 10);
+        var retained = worker.snap(1,square);
+        worker.snap(5,oversized);
+        worker.snap(5,oversized);
+        assertSame(retained,worker.snap(1,square),"An oversized cache miss must keep existing prepared inputs resident");
         var empty = reader.read("POLYGON EMPTY");
+        int beforeEmpty = worker.fetches;
         worker.snap(4,empty); worker.snap(4,empty);
-        assertEquals(6,worker.fetches,"Empty geometries must not accumulate cache entries");
+        assertEquals(beforeEmpty+2,worker.fetches,"Empty geometries must not accumulate cache entries");
       }
       try (var worker = new WorkerProbe(store.path,4)) {
         worker.snap(1,square); worker.snap(1,square);
@@ -137,7 +147,10 @@ class ParallelWaterConnectivityTest {
         });
       return (org.locationtech.jts.geom.Geometry)snapped.invoke(worker,id,rows,3);
     }
-    @Override public void close() throws Exception { connection.close(); }
+    @Override public void close() throws Exception {
+      ((AutoCloseable) worker).close();
+      assertTrue(connection.isClosed());
+    }
   }
 
 }

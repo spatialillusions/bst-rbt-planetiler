@@ -72,7 +72,7 @@ public final class PrepareSourceReaders {
     ObjectNode binding = object().put("sourceManifestSha256", sha(manifest)).put("implementationSha256", SourceAcquisitionSupport.codeIdentity(PrepareSourceReaders.class, GdalVectorIo.class));
     binding.set("members", members);
     Path pending = Path.of(qix + ".pending.json");
-    try (var lock = new Locked(Path.of(qix + ".prepare.lock")); var gdal = new GdalVectorIo(Path.of(text(request, "gdalConfiguration")))) {
+    try (var lock = new Locked(Path.of(qix + ".prepare.lock")); var gdal = new GdalVectorIo(GdalVectorIo.requestConfiguration(request))) {
       if (Files.exists(output)) {
         ObjectNode old = (ObjectNode) read(output);
         require(same(old.path("signature"), binding) && same(old.path("source_members"), members)

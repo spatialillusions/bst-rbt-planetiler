@@ -1,7 +1,7 @@
 {
   "status": "component-readiness-qualified",
   "actual_regional_reference_produced": false,
-  "evidence_directory": "D:\\geodata\\Planetiler\\history\\abt220-comparison-readiness-20261114",
+  "evidence_directory": "<geodata-root>/Planetiler/history/abt220-comparison-readiness-20261114",
   "checks": [
     "wsl-postgis-preflight.json",
     "wsl-unit-probe.json",

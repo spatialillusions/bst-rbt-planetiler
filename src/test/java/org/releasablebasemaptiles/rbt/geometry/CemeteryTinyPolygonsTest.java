@@ -16,6 +16,27 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 
 class CemeteryTinyPolygonsTest {
+  @Test void oversizedReducedFeatureRetainsCoverageAndAttributes() throws Exception {
+    int zoom = 9;
+    var geometry = new org.locationtech.jts.io.WKTReader().read(
+      "POLYGON ((1 1,13 1,13 13,1 13,1 1),(4 4,4 10,10 10,10 4,4 4))");
+    var encoded = com.onthegomap.planetiler.VectorTile.encodeGeometry(geometry, CemeteryTinyPolygons.scale(zoom));
+    var raw = new com.onthegomap.planetiler.VectorTile.Feature("cemetery_polygon", 8, encoded, java.util.Map.of("area", 108));
+    var stats = Stats.inMemory();
+    var output = CemeteryTinyPolygons.process(List.of(raw), zoom, stats, 5, 0);
+    assertTrue(output.size() > 1);
+    var decoded = new ArrayList<Geometry>();
+    for (var part : output) {
+      assertEquals(raw.tags(), part.tags());
+      var shape = part.geometry().decode();
+      assertTrue(shape.isValid());
+      assertTrue(shape.getNumPoints() <= 5);
+      decoded.add(shape);
+    }
+    assertEquals(108, org.locationtech.jts.operation.union.UnaryUnionOp.union(decoded).getArea());
+    assertTrue(stats.dataErrors().containsKey("tiny_cemetery_oversized_recovered"));
+  }
+
   @Test void sdkQuantizedPolygonHasNoCommandsAndMustNotBreakTheTileAccumulator() throws Exception {
     String previous=System.getProperty("rbt.tiny_polygon_reduction");
     try {

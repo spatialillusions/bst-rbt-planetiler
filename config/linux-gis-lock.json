@@ -1,0 +1,76 @@
+{
+  "schema": "bst.rbt.linux-gis-lock/v1",
+  "host": {"distribution": "ubuntu", "version": "26.04", "architecture": "amd64"},
+  "packages": {
+    "libgdal38": "3.12.2+dfsg-1build2",
+    "gdal-data": "3.12.2+dfsg-1build2",
+    "libproj25": "9.7.1-1",
+    "proj-data": "9.7.1-1",
+    "libgeos-c1t64": "3.14.1-2",
+    "libgeos3.14.1": "3.14.1-2"
+  },
+  "ubuntuSnapshot": {
+    "url": "https://snapshot.ubuntu.com/ubuntu/20260501T120000Z",
+    "suite": "resolute",
+    "component": "universe",
+    "debSha256": {
+      "libgdal38_3.12.2+dfsg-1build2_amd64.deb": "fb1223778f005edb0d0ecd443bf5362d868d67a7fbff324ca0b6730c1809dd93",
+      "gdal-data_3.12.2+dfsg-1build2_all.deb": "e152a1d3265ab517063839e3bd3e55c46a82ff7a808ba86e38819e58a37e0947",
+      "libproj25_9.7.1-1_amd64.deb": "b616b50b7a2286334602451c222706bd906ab0f633681c8f802246e6f56fcd52",
+      "proj-data_9.7.1-1_all.deb": "a358115ce485de4376250b45592f1bf5acc54b5f0fa95a43539d7a034c5b3116",
+      "libgeos-c1t64_3.14.1-2_amd64.deb": "f692b95440db44c9e09e2f0d63fdad089aea0085b72f38eabc51ec344030888f",
+      "libgeos3.14.1_3.14.1-2_amd64.deb": "8a66193db34230f147e2eba27b65931a090bc6a122002c5050219a5ca42be7b6"
+    }
+  },
+  "gdal": {
+    "version": "3.12.2",
+    "library": "/usr/lib/x86_64-linux-gnu/libgdal.so.38.3.12.2",
+    "librarySha256": "4e722b3884c5d3b2b5c2c7de0bcb8c25d03eb16537e3812442d2cf3914ba9dcd",
+    "data": "/usr/share/gdal",
+    "dataFileCount": 158,
+    "dataSha256": "f888cbc361c9f95057244722ff791e02140b78bf8fd92589830f6abfb65174f7"
+  },
+  "proj": {
+    "version": "9.7.1",
+    "library": "/usr/lib/x86_64-linux-gnu/libproj.so.25.9.7.1",
+    "librarySha256": "857bf68c4494c0cec4dae9c9fa87906350e7d2da7e082547b3ca855006797163",
+    "data": "/usr/share/proj",
+    "dataFileCount": 23,
+    "dataSha256": "fedd5a2669fada88d4d11c1fb668d0fe4164f6068b605b30b7c4edc79540f9e3",
+    "databaseSha256": "5de5ca091a5e6be8222c71a89bc5f4ad673c3bd975684a4a5ab07e1fd1eb0e83",
+    "geodesicVersion": "2.2.0",
+    "geodGeodesicBytes": 408,
+    "headerUrl": "https://raw.githubusercontent.com/OSGeo/PROJ/9.7.1/src/geodesic.h",
+    "headerBytes": 40145,
+    "headerSha256": "a964a747bc4f388fb3a93cc9bc379aebe4cdd78b3ee909c071be711b82db4b10"
+  },
+  "preparationGeos": {
+    "version": "3.14.1",
+    "library": "/usr/lib/x86_64-linux-gnu/libgeos_c.so.1.20.5",
+    "librarySha256": "9f0c73d8e69c5d6059543958d393a2d16e7bb1fe5b0b167e1923905f5a7e598e",
+    "coreLibrary": "/usr/lib/x86_64-linux-gnu/libgeos.so.3.14.1",
+    "coreLibrarySha256": "af185338efff665fe8bf1c5d19bf1a27024bf8b007fd269c9a1a410f52bbcd26"
+  },
+  "spatial": {
+    "version": "1.5.6",
+    "url": "https://extensions.duckdb.org/v1.5.6/linux_amd64/spatial.duckdb_extension.gz",
+    "archiveBytes": 29020647,
+    "archiveSha256": "3aa7e084efff1ceb71218b3bf75911a2ff519f9530547be87f6729f3cd7a1b6a",
+    "bytes": 80982694,
+    "sha256": "bcaa2dd6b967b20985bf34aef3f9f1c04621d81546580cf6ee897c388bdd67c0",
+    "embeddedNotices": {
+      "revision": "04270fe",
+      "files": {
+        "Expat-2.6.4-COPYING": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534",
+        "GDAL-3.8.5-LICENSE.TXT": "1dae3468e81d00da56e2936f74d33b8b3ad09d726437f19ce209a5dabea41f77",
+        "NOTICE.md": "09a84f55f480ab5c8646d640c4a24908ecc97bc83ba90aa2adb76601c2fab623",
+        "OpenSSL-3.6.0-LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+        "PROJ-9.1.1-COPYING": "6a8f30793e877d32e3f88b972f0970a051a3b5a26cd057d3993cb51e21c43319",
+        "SQLite-3.49.1-COPYRIGHT.txt": "1472ec10e27c62157cebd95d9186e8912a75a1a829fe3a612611710da2992ed5",
+        "curl-8.17.0-COPYING": "e18f1989333b70044b2adfb7dc2f905d0119dbdcac3bc9f4bc9d540e3a29de5b",
+        "curl-8.17.0-third-party-notices.txt": "a55c0419ce4153be385d01b169a22d2fdef9f8daed1571aa0dd5f9b572f73459",
+        "zlib-1.3.1-LICENSE": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+      }
+    }
+  }
+}

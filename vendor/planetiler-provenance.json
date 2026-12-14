@@ -38,6 +38,18 @@
       "sha256": "2ed3688f4413fb77c20dbaf330a2eb8231708a24b8f84d8fa1da342517ab7a6d",
       "source": "Pinned SDK embedded public-domain source; original header retained",
       "containerSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/archive/TileArchives.java",
+      "sha256": "07dcf0deefc7af3e4d29c38f5f70d41500406be0101629c15862d0b723dfa598",
+      "source": "Pinned SDK embedded source; original kept unmodified",
+      "containerSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
+    },
+    {
+      "path": "planetiler-core/src/main/java/com/onthegomap/planetiler/archive/TileArchiveWriter.java",
+      "sha256": "fde6d42ac31272f3ee493fbd855583e4b60401249b29d6adef3b1384711bf408",
+      "source": "Pinned SDK embedded source; original kept unmodified",
+      "containerSha256": "356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e"
     }
   ]
 }

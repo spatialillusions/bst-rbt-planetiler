@@ -57,8 +57,52 @@ class MergeDirectPmtilesTest {
     }
     var qa=DirectPmtilesValidation.verify(out,report,Set.of(first,second),"regional","deep",new LayerContract(Path.of("config/layer-contract.json")));
     assertEquals(2L,qa.get("tiles"));assertEquals(1L,qa.get("omittedEmptyTiles"));assertEquals("pass",qa.get("status"));
+    var contract = new LayerContract(Path.of("config/layer-contract.json"));
+    assertThrows(java.io.IOException.class, () -> DirectPmtilesValidation.scanStandalone(out, null, contract));
     Files.delete(report);
     assertThrows(Exception.class,()->MergeOwnedArchives.merge(p));
     assertTrue(Files.exists(out));assertTrue(Files.exists(root.resolve(first+".mbtiles")));
+  }
+
+  @Test void scansStandalonePublicRenderWithoutClaimingCompletionProvenance() throws Exception {
+    var metadata = standaloneMetadata();
+    Path output = writeStandalone("public", metadata, layer("water_polygon"));
+    var contract = new LayerContract(Path.of("config/layer-contract.json"));
+    var report = DirectPmtilesValidation.scanStandalone(output, null, contract);
+    assertEquals("pass", report.get("status"));
+    assertEquals("deep", report.get("verificationMode"));
+    assertEquals(1L, report.get("tiles"));
+    var coverage = JSON.valueToTree(report.get("coverage"));
+    assertTrue(coverage.path("fullTileDecode").booleanValue());
+    assertFalse(coverage.path("producerCompletion").booleanValue());
+    assertFalse(coverage.has("sourceScope"));
+    assertFalse(report.containsKey("omittedEmptyTiles"));
+  }
+
+  @Test void rejectsInvalidStandaloneMetadataAndTileData() throws Exception {
+    var contract = new LayerContract(Path.of("config/layer-contract.json"));
+    Path badMetadata = writeStandalone("bad-metadata", standaloneMetadata().put("minzoom", "4.5"),
+      layer("water_polygon"));
+    assertThrows(java.io.IOException.class, () -> DirectPmtilesValidation.scanStandalone(badMetadata, null, contract));
+    Path duplicateLayer = writeStandalone("duplicate", standaloneMetadata()
+      .put("json", "{\"vector_layers\":[{\"id\":\"water_polygon\"},{\"id\":\"water_polygon\"}]}"), layer("water_polygon"));
+    assertThrows(java.io.IOException.class, () -> DirectPmtilesValidation.scanStandalone(duplicateLayer, null, contract));
+    Path missingLayer = writeStandalone("missing-metadata", standaloneMetadata().put("json", "{\"vector_layers\":[]}"),
+      layer("water_polygon"));
+    assertEquals("fail", DirectPmtilesValidation.scanStandalone(missingLayer, null, contract).get("status"));
+    Path corrupt = writeStandalone("bad-tile", standaloneMetadata(), new byte[]{31, (byte)139, 0});
+    assertThrows(java.io.IOException.class, () -> DirectPmtilesValidation.scanStandalone(corrupt, null, contract));
+  }
+
+  private ObjectNode standaloneMetadata() {
+    return JSON.createObjectNode().put("format", "pbf").put("minzoom", "0").put("maxzoom", "13")
+      .put("rbt:implemented_layers", "water_polygon").put("rbt:public_render_plan_sha256", "0".repeat(64))
+      .put("json", "{\"vector_layers\":[{\"id\":\"water_polygon\"}]}");
+  }
+
+  private Path writeStandalone(String name, ObjectNode metadata, byte[] tile) throws Exception {
+    Path output = root.resolve(name + ".pmtiles");
+    BoundedPmtiles.write(output, root.resolve(name + "-scratch"), metadata, 0, sink -> sink.put(4, 0, 0, tile));
+    return output;
   }
 }

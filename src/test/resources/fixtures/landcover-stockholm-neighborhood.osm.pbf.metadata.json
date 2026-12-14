@@ -1,5 +1,5 @@
 {
-  "source": "D:\\GitHub\\bst-rbt-planetiler\\test-data\\extracts\\stockholm-landcover-v1.osm.pbf",
+  "source": "<checkout>/test-data/extracts/stockholm-landcover-v1.osm.pbf",
   "sourceSha256": "fad7bc80d90fabbb4ff85c5f1309681f25f70a101314b9b42383e23de3b6a6cc",
   "sourceBytes": 13636782,
   "bounds": [
@@ -2893,7 +2893,7 @@
   "sourceTagsOrCoordinatesEdited": false,
   "sourcePbfSha256": "fe8719598803987f8a607bf3fc035c7a89844a739762074c9607e502de5348ff",
   "sourcePbfBytes": 162628,
-  "selectionReceipt": "D:\\GitHub\\bst-rbt-planetiler\\test-output\\abt-oracle\\stockholm-neighborhood-selection-v2\\selection.json",
+  "selectionReceipt": "<checkout>/test-output/abt-oracle/stockholm-neighborhood-selection-v2/selection.json",
   "selectionReceiptSha256": "cbc027f8c8de4e04324a5dc81f3e8fa6f8ef32d5ac61c09fd05e03d16e8ca148",
   "license": "Derived OpenStreetMap data, ODbL 1.0; attribution OpenStreetMap contributors. Retain source/extraction provenance.",
   "parityAccepted": false

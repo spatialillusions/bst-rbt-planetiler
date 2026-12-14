@@ -30,8 +30,11 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
     "bc4b08a60b223584a16d5844e0cd4831a3cdec1534bcc31972ef877623f83d1f",
     "409e6fd5ae51ba541f237408e16d595cdeaaf3ca718d5f23be6bca015642d95d",
     "5806563c07d3ef2c219f7f198acb5ef3e1310ee25cc57cdf71b2d5f41ec605e1",
-    "4cb096f3cb42444d2a034273d377ff550cb5057d617f1cc01c81915c097b15bf");
+    "4cb096f3cb42444d2a034273d377ff550cb5057d617f1cc01c81915c097b15bf",
+    // d88cf89 renderer overlay with the military clipping size fallback, compiled by Maven on JDK 25.0.4.1.
+    "b1746dc6ccc427c6c7b663b1ffd6a4ad9a371ab799486548cd27f03c5604d6c8");
   private static final long SPOOL_LIMIT=1024L*1024*1024;
+  private static final System.Logger LOGGER=System.getLogger(ParallelFinishRenderer.class.getName());
   private final Consumer<FeatureCollector.Feature> serial;
   private final Consumer<RenderedFeature> destination;
   private final PlanetilerConfig config;
@@ -39,6 +42,7 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   private final String rendererClassSha256;
   private final Path root;
   private final OrderedWorkQueue<RenderSpool> work;
+  private final long vertexBudget;
   private final AtomicLong memoryReserved=new AtomicLong();
   private final long memoryBudget=memoryBudget();
   private long memoryBatches,diskBatches;
@@ -50,6 +54,7 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   private int sourceFeatures;
   private long vertices;
   private long replayNanos,replayedFeatures;
+  private long budgetBatchFlushes, oversizedSerialFeatures;
   private boolean complete;
   private static long memoryBudget() {
     long mib=Long.getLong("rbt.finish_render_memory_mib",64L);
@@ -60,6 +65,7 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   @SuppressWarnings("unchecked")
   public ParallelFinishRenderer(Consumer<FeatureCollector.Feature> serial,int threads,long vertexBudget,Path directory) throws Exception {
     this.serial=serial;
+    this.vertexBudget=vertexBudget;
     if(memoryBudget<0||memoryBudget>256L*1024*1024)throw new IllegalArgumentException("Finish render memory must be 0..256 MiB");
     if(threads==1 || !(serial instanceof FeatureRenderer)) {
       destination=null;config=null;stats=null;rendererClassSha256=null;root=null;work=null;return;
@@ -82,6 +88,23 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
   @Override public void accept(FeatureCollector.Feature feature) {
     if(work==null){serial.accept(feature);return;}
     try {
+      long featureVertices = Math.max(1, feature.getGeometry().getNumPoints());
+      if (featureVertices > vertexBudget) {
+        flush();
+        work.drain();
+        long count = ++oversizedSerialFeatures;
+        if (count <= 10 || Long.bitCount(count) == 1) {
+          LOGGER.log(System.Logger.Level.WARNING, "Deferred " + feature.getLayer() + " feature has " +
+            featureVertices + " vertices above the " + vertexBudget +
+            "-vertex parallel render queue limit. Rendering on the caller thread (warning " + count + ").");
+        }
+        serial.accept(feature);
+        return;
+      }
+      if (vertices > vertexBudget - featureVertices) {
+        flush();
+        budgetBatchFlushes++;
+      }
       if(feature.source()!=current) {
         if(batch.size()>=128 || vertices>=65_536)flush();
         // A nonconsecutive appearance must not race another batch's lazy source caches.
@@ -89,7 +112,7 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
         current=feature.source();sourceFeatures=0;batchSources.add(current);
       }
       if(++sourceFeatures>256)throw new IllegalStateException("Too many rendered layers for one source");
-      vertices=Math.addExact(vertices,Math.max(1,feature.getGeometry().getNumPoints()));batch.add(feature);
+      vertices+=featureVertices;batch.add(feature);
     } catch(Exception error){throw new IllegalStateException("Parallel finish rendering failed",error);}
   }
   private void flush() throws Exception {
@@ -157,11 +180,13 @@ public final class ParallelFinishRenderer implements Consumer<FeatureCollector.F
       }
     } finally {spool.release();bytes.addAndGet(-length);replayNanos+=System.nanoTime()-started;}
   }
-  public void drain() throws Exception {if(work!=null){flush();work.drain();}complete=true;}
+  public void flushPending() throws Exception {if(work!=null){flush();work.drain();}}
+  public void drain() throws Exception {flushPending();complete=true;}
   public Map<String,Object> diagnostics() {
     if(work==null)return Map.of("mode","serial-or-collector-test");
     var result=new LinkedHashMap<String,Object>();result.put("mode","parallel-pinned-sdk");result.put("rendererClassSha256",rendererClassSha256);result.put("workers",work.diagnostics());
     result.put("peakSpoolBytes",peakBytes.get());result.put("maximumSpoolBytes",SPOOL_LIMIT);result.put("targetBatchFeatures",128);result.put("targetBatchVertices",65_536);result.put("replayedFeatures",replayedFeatures);result.put("orderedReplaySeconds",replayNanos/1e9);
+    result.put("vertexBudgetBatchFlushes",budgetBatchFlushes);result.put("oversizedSerialFeatures",oversizedSerialFeatures);
     result.put("memoryBudgetBytes",memoryBudget);result.put("memoryBatches",memoryBatches);result.put("diskBatches",diskBatches);result.put("reservedMemoryBytes",memoryReserved.get());return result;
   }
   @Override public void close() throws Exception {if(work!=null){work.close();if(complete&&bytes.get()!=0)throw new IOException("Finish spool was not fully drained");}}

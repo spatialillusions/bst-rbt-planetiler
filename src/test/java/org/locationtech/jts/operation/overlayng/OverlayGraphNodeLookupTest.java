@@ -90,4 +90,23 @@ class OverlayGraphNodeLookupTest {
       for (var result : results) assertDoesNotThrow(() -> result.get());
     }
   }
+
+  @Test void scopedRepairIsThreadLocalAndClearedOnFailure() throws Exception {
+    System.setProperty("rbt.experimental_normalized_graph_keys", "false");
+    try (var pool = Executors.newSingleThreadExecutor()) {
+      assertFalse(OverlayGraphMode.usesUniformKeys());
+      assertThrows(IllegalStateException.class, () -> OverlayGraphMode.withUniformKeys(() -> {
+        assertTrue(OverlayGraphMode.usesUniformKeys());
+        assertTrue(OverlayGraphMode.withUniformKeys(OverlayGraphMode::usesUniformKeys));
+        verifyMixedGraph();
+        try {
+          assertFalse(pool.submit(OverlayGraphMode::usesUniformKeys).get(5, TimeUnit.SECONDS));
+        } catch (Exception error) {
+          throw new AssertionError(error);
+        }
+        throw new IllegalStateException("test failure");
+      }));
+      assertFalse(OverlayGraphMode.usesUniformKeys());
+    }
+  }
 }

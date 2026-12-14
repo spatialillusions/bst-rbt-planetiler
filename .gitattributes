@@ -3,10 +3,12 @@
 
 # Upstream provenance hashes refer to the exact vendored bytes.
 vendor/** -text
+LICENSE -text whitespace=cr-at-eol
 src/test/resources/fixtures/*.pbf -text
 src/test/resources/fixtures/*.parquet -text
 
 # Preserve the original BSD license bytes, including its Markdown hard line break.
+src/main/resources/META-INF/licenses/** -text whitespace=cr-at-eol
 src/main/resources/META-INF/licenses/tippecanoe-LICENSE.md -text whitespace=-blank-at-eol
 
 # Preserve the locked manifest's CRLF identity and the pristine upstream notice.
@@ -18,3 +20,10 @@ development-docs/evidence/stock-planetiler-europe-20261025-files/** -text whites
 
 # Preserve the recorded upstream schema provenance bytes.
 vendor/rbt-schema-provenance.json -text whitespace=cr-at-eol
+
+# Keep the exact upstream native notices, including licensor spacing.
+vendor/windows-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+
+# Keep machine-specific evidence out of source release archives.
+/development-docs/evidence/installed-runtime-disdi-cli-20261114.json export-ignore
+/config/source-geometry-exceptions.json export-ignore

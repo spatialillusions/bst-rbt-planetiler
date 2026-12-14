@@ -1,0 +1,18 @@
+{
+  "schema": "bst.rbt.native-geos/v1",
+  "platform": "linux-x86_64",
+  "version": "3.15.0",
+  "library": "libgeos_c.so.1.21.0",
+  "librarySha256": "5476e6ef36c97eadd96196f7435f418e8d31aec4c66e2ea596497a74634c5355",
+  "coreLibrary": "libgeos.so.3.15.0",
+  "coreLibrarySha256": "0e41635dee0b3b5e48b8e3e54ff6c3a798030270a9278eec3d8559f246948470",
+  "distribution": {
+    "archive": "geos-3.15.0-hee9eb32_1.conda",
+    "url": "https://conda.anaconda.org/conda-forge/linux-64/geos-3.15.0-hee9eb32_1.conda",
+    "bytes": 2454927,
+    "sha256": "05087baf88003a293cde820bf5f8156babce81dc9396a66a660028931174fea1",
+    "license": "LGPL-2.1-only",
+    "licenseSha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+    "source": "https://github.com/libgeos/geos/releases/tag/3.15.0"
+  }
+}

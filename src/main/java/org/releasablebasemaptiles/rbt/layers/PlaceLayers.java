@@ -57,6 +57,11 @@ public final class PlaceLayers implements AutoCloseable {
     try { result.loadNaturalEarth(ne); return result; }
     catch (Exception e) { result.close(); throw e; }
   }
+  public static PlaceLayers loadNaturalEarthOnly(Path ne) throws Exception {
+    var result = new PlaceLayers();
+    result.loadNaturalEarth(ne);
+    return result;
+  }
   private void loadNaturalEarth(Path ne) throws Exception {
     var properties = new java.util.Properties(); properties.setProperty("open_mode", "1");
     try (var connection = DriverManager.getConnection("jdbc:sqlite:" + ne, properties); var query = connection.createStatement(); var rows = query.executeQuery("SELECT name,nameascii,rank_max,pop_max,geom FROM ne_10m_populated_places")) {

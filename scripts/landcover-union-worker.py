@@ -2,8 +2,9 @@
 
 Binary protocol: greeting JSON frame; requests contain a big-endian uint32
 geometry count followed by WKB frames. Zero count closes the worker. Replies
-contain one WKB frame and one JSON receipt frame. Inputs are never pre-snapped,
-normalized, clipped, fixed, or split into independent union calls.
+contain one WKB frame and one JSON receipt frame. A validated result above
+the output size budget has an empty WKB frame and a sizeLimit receipt.
+The worker passes the supplied inputs directly to GEOS.
 """
 import argparse
 import ctypes as c
@@ -137,18 +138,24 @@ class Geos:
             if not result:
                 raise RuntimeError('GEOS fixed-precision union failed')
             output_vertices = self.coordinates(ctx, result)
-            if output_vertices < 0 or output_vertices > maximum_vertices or self.valid(ctx, result) != 1:
-                raise ValueError('Native union violates output validity/vertex budget')
+            if output_vertices < 0 or self.valid(ctx, result) != 1:
+                raise ValueError('Native union violates output validity')
             if operation == 'union' and self.empty(ctx, result) != 1 and self.kind(ctx, result) not in (3, 6):
                 raise ValueError('Native union changed output dimension')
+            def response(raw, **extra):
+                return raw, dict(operation=operation, inputGeometries=count, inputVertices=vertices,
+                                 outputVertices=output_vertices, inputBytes=input_bytes, outputBytes=len(raw),
+                                 inputSha256=digest.hexdigest(), outputSha256=hashlib.sha256(raw).hexdigest(),
+                                 seconds=time.monotonic() - started, **extra)
+            if output_vertices > maximum_vertices:
+                return response(b'', sizeLimit='output-vertices', observedOutputSize=output_vertices)
             length = c.c_size_t()
             buffer = self.write(ctx, result, c.byref(length))
-            if not buffer or length.value > MAX_BYTES:
-                raise ValueError('Native union output exceeds the byte budget or cannot be serialized')
-            raw = c.string_at(buffer, length.value)
-            return raw, {'operation': operation, 'inputGeometries': count, 'inputVertices': vertices, 'outputVertices': output_vertices,
-                         'inputBytes': input_bytes, 'outputBytes': len(raw), 'inputSha256': digest.hexdigest(),
-                         'outputSha256': hashlib.sha256(raw).hexdigest(), 'seconds': time.monotonic() - started}
+            if not buffer or not length.value:
+                raise ValueError('Native union output cannot be serialized')
+            if length.value > MAX_BYTES:
+                return response(b'', sizeLimit='output-bytes', observedOutputSize=length.value)
+            return response(c.string_at(buffer, length.value))
         finally:
             if buffer:
                 self.free(ctx, buffer)

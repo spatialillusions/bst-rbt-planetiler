@@ -34,8 +34,7 @@ class OverlayGraph {
 
   // Opt-in only: broader fixed-grid/native geometry differences remain under
   // investigation. Freeze the choice for this graph's complete lifetime.
-  private final boolean normalizedNodeKeys =
-      Boolean.getBoolean("rbt.experimental_normalized_graph_keys");
+  private final boolean normalizedNodeKeys = OverlayGraphMode.usesUniformKeys();
 
   private List<OverlayEdge> edges = new ArrayList<OverlayEdge>();
   private Map<Coordinate, OverlayEdge> nodeMap = new HashMap<Coordinate, OverlayEdge>();

@@ -4,7 +4,7 @@ Reviewed 17 November 2026 using maintained source and the staged producer worktr
 
 ## Existing migration
 
-`PrepareNgaSnapshot`, `PrepareAdmin`, `PrepareHydrographic` and `PrepareOvertureLandcover` already implement the first conversions in Java. The caller's `tools/pipeline/java_sources.py` replaces their stages for new plans. Published capability resides in `dist/source-preparation`. Reuse this work after current production closure. The qualification and native packaging record is `D:/geodata/RBT-BattleStaffTools/history/java-migration-20261117/implementation-and-status.md`.
+`PrepareNgaSnapshot`, `PrepareAdmin`, `PrepareHydrographic` and `PrepareOvertureLandcover` already implement the first conversions in Java. The caller's `tools/pipeline/java_sources.py` replaces their stages for new plans. Published capability resides in `dist/source-preparation`. Reuse this work after current production closure. The qualification and native packaging record is `<history-root>/java-migration-20261117/implementation-and-status.md`.
 
 ## Remaining dependencies by entrypoint
 
@@ -29,7 +29,7 @@ The `...` Java prefix above is `org/releasablebasemaptiles/rbt`. These runtime P
 
 ## What the pinned SDK supplies
 
-Evidence below comes from `com/onthegomap/planetiler/` sources inside `D:/GitHub/bst-rbt-planetiler/.tools/planetiler/planetiler-d88cf89.jar`.
+Evidence below comes from `com/onthegomap/planetiler/` sources inside `.tools/planetiler/planetiler-d88cf89.jar`.
 
 - `util/Downloader.java` exposes `Downloader.create(PlanetilerConfig)`, `add(String,String,Path)`, `run()` and `openStream(String,PlanetilerConfig)`. It provides HEAD/redirect handling, chunked range transfers, retries, rate limiting, disk checks and progress. The implementation at lines 193–229 skips an existing file by Content-Length, deletes the old destination before transfer, deletes previous temporary data, and deletes temporary data on exit from the operation. It has no equivalent to the current durable ETag/prefix checkpoint and publication receipts. A production acquisition layer must supply those contracts. Direct reuse against canonical accepted outputs would change recovery behavior.
 - `Planetiler` exposes `addOsmSource`, `addShapefileSource`/`addShapefileGlobSource`, `addGeoPackageSource`, `addGeoJsonSource`, `addParquetSource` and `addOvertureSource`. They support feature ingestion. RBT source registration currently expects prepared manifests and files through `RbtSources`, with its own checks before `Planetiler.run()`.
