@@ -18,7 +18,15 @@ public final class AcquireSources {
     require(args.length == 5 && args[1].equals("--request") && args[3].equals("--result"),
       "Usage AcquireSources static|nga|overture|osm --request REQUEST.json --result RESULT.json");
     JsonNode request = read(Path.of(args[2]));
-    ObjectNode result = run(args[0], request);
+    ObjectNode result;
+    try {
+      result = run(args[0], request);
+    } catch (NgaAcquisition.Unavailable outage) {
+      var outcome = object().put("schema", "bst.source-acquisition-error/v1")
+        .put("source", "nga").put("code", "PUBLISHER_UNAVAILABLE");
+      System.err.println("BST_SOURCE_OUTCOME " + JSON.writeValueAsString(outcome));
+      throw outage;
+    }
     publish(Path.of(args[4]), result);
     System.out.println(JSON.writeValueAsString(result));
   }

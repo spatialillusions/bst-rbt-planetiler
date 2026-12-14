@@ -5,7 +5,9 @@ import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpServer;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,6 +18,35 @@ import org.junit.jupiter.api.io.TempDir;
 
 class NgaOutageTest {
   @TempDir Path directory;
+
+  @Test void cliReportsPublisherOutageWithoutPublishingAResult() throws Exception {
+    try (var service = new Service(directory)) {
+      Path request = directory.resolve("request.json");
+      Path result = directory.resolve("result.json");
+      publish(request, service.request("cli").put("maxAgeSeconds", 0));
+      String[] args = {"nga", "--request", request.toString(), "--result", result.toString()};
+      var diagnostics = new ByteArrayOutputStream();
+      var old = System.err;
+      try (var capture = new PrintStream(diagnostics, true, StandardCharsets.UTF_8)) {
+        System.setErr(capture);
+        service.status.set(403);
+        assertThrows(NgaAcquisition.Unavailable.class, () -> AcquireSources.main(args));
+        String event = diagnostics.toString(StandardCharsets.UTF_8).strip();
+        assertTrue(event.startsWith("BST_SOURCE_OUTCOME "));
+        assertEquals(object().put("schema", "bst.source-acquisition-error/v1").put("source", "nga")
+          .put("code", "PUBLISHER_UNAVAILABLE"), JSON.readTree(event.substring("BST_SOURCE_OUTCOME ".length())));
+        assertFalse(Files.exists(result));
+
+        diagnostics.reset();
+        service.status.set(400);
+        assertThrows(IOException.class, () -> AcquireSources.main(args));
+        assertFalse(diagnostics.toString(StandardCharsets.UTF_8).contains("BST_SOURCE_OUTCOME "));
+        assertFalse(Files.exists(result));
+      } finally {
+        System.setErr(old);
+      }
+    }
+  }
 
   @Test void outagePinsOriginalAndLocalReceiptsIndependently() throws Exception {
     try (var service = new Service(directory)) {

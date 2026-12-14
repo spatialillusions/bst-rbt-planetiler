@@ -80,6 +80,17 @@ the live URL published a new snapshot.
 
 ## NGA
 
+When acquisition exits because the NGA publisher is unavailable, stderr includes
+one line prefixed by `BST_SOURCE_OUTCOME ` with a JSON object:
+
+```json
+{"schema":"bst.source-acquisition-error/v1","source":"nga","code":"PUBLISHER_UNAVAILABLE"}
+```
+
+The command exits nonzero and leaves the requested success result unpublished.
+Callers can then request verified-cache reuse for the same configuration, family,
+and coverage. Invalid responses and corrupt cache evidence remain errors.
+
 ```json
 {
   "configuration": "/absolute/source-store/source-catalogs/run/nga-rest-sources.json",

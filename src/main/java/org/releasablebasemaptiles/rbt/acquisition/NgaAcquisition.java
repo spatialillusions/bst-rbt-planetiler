@@ -408,7 +408,7 @@ public final class NgaAcquisition {
       throw new Unavailable("NGA service returned error " + status, null);
     throw new IOException("NGA service error " + response.path("error"));
   }
-  private static final class Unavailable extends IOException {
+  static final class Unavailable extends IOException {
     Unavailable(String message, Throwable cause) { super(message, cause); }
   }
   private static String encode(String value) { return URLEncoder.encode(value, StandardCharsets.UTF_8); }
