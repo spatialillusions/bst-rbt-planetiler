@@ -40,7 +40,8 @@ class PublicDirectPmtilesTest {
 
   @Test void directProducerMatchesTheFormerBridgeAndSupportsBoundedAndDeepChecks() throws Exception {
     work=work.toRealPath();
-    Path input=Path.of("src/test/resources/fixtures/complete-reserve.osm.pbf").toRealPath();
+    Path input=Files.copy(Path.of("src/test/resources/fixtures/complete-reserve.osm.pbf"),
+      work.resolve("complete-reserve.osm.pbf"));
     Path receipt=work.resolve("osm.json");
     var source=object().put("schema","bst.rbt.osm-import/v1").put("status","complete")
         .put("path",input.toString()).put("bytes",Files.size(input)).put("sha256",sha(input));

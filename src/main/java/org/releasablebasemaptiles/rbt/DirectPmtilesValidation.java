@@ -11,6 +11,10 @@ import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
 final class DirectPmtilesValidation {
   static final int MAX_DEEP_WORKERS=4;
   private static final int MAXIMUM_COMPRESSED_SAMPLE=8*1024*1024,MAXIMUM_DECODED_SAMPLE=16*1024*1024;
+  private static final long DEEP_COMPRESSED_BUDGET=DirectPmtilesFormat.MAX_TILE;
+  private static final long DEEP_SHARED_HEAP_ALLOWANCE=DEEP_COMPRESSED_BUDGET+64*MIB;
+  // Inflation can simultaneously hold chunks and the result. Leave another tile's worth for parsing.
+  private static final long DEEP_WORKER_HEAP_ALLOWANCE=3L*DirectPmtilesFormat.MAX_TILE;
   private static boolean directProducer(JsonNode metadata) {
     return metadata.path("rbt:direct_pmtiles").asText().equals("producer-v1");
   }
@@ -230,8 +234,9 @@ final class DirectPmtilesValidation {
   }
 
   private static void scanTiles(DirectPmtilesReader reader, LayerContract contract, ValidateArchive.Audit audit,
-    Set<String> declaredLayers, int workers) throws Exception {
-    require(workers>=1 && workers<=MAX_DEEP_WORKERS, "Expected 1 to 4 deep PMTiles validation workers");
+    Set<String> declaredLayers, int requestedWorkers) throws Exception {
+    require(requestedWorkers>=1 && requestedWorkers<=MAX_DEEP_WORKERS, "Expected 1 to 4 deep PMTiles validation workers");
+    int workers=effectiveDeepWorkers(requestedWorkers,Runtime.getRuntime().maxMemory());
     int[] observedZoom = {-1, -1};
     DirectPmtilesReader.RunVisitor observe = (first, count, stored) -> {
       if (observedZoom[0]<0) observedZoom[0]=tileZoom(first);
@@ -260,6 +265,11 @@ final class DirectPmtilesValidation {
     require(observedZoom[0]==reader.minZoom && observedZoom[1]==reader.maxZoom, "PMTiles header zoom range differs from its stored tiles");
   }
 
+  static int effectiveDeepWorkers(int requestedWorkers, long maximumHeap) {
+    long affordable=(maximumHeap-DEEP_SHARED_HEAP_ALLOWANCE)/DEEP_WORKER_HEAP_ALLOWANCE;
+    return (int)Math.min(requestedWorkers,Math.max(1,affordable));
+  }
+
   private static void auditRun(DirectPmtilesReader reader, long first, int count, byte[] stored, LayerContract contract,
       ValidateArchive.Audit audit, Set<String> declaredLayers, boolean interruptible) throws Exception {
     byte[] decoded=null;
@@ -276,7 +286,6 @@ final class DirectPmtilesValidation {
   private record StoredRun(long first, int count, byte[] data) {}
 
   private static final class DeepAuditQueue implements AutoCloseable {
-    private static final long COMPRESSED_BUDGET=DirectPmtilesFormat.MAX_TILE;
     private static final long BATCH_BYTES=256L<<10;
     private static final int BATCH_RUNS=32;
     private static final int BATCH_ADDRESSES=64;
@@ -306,8 +315,8 @@ final class DirectPmtilesValidation {
 
     void beforeRead(int length) throws Exception {
       // Flush the partial batch before waiting if the next run will not fit alongside it.
-      if (outstanding+batchBytes+length>COMPRESSED_BUDGET) submit();
-      while (pending.size()>=maximumPending || outstanding+length>COMPRESSED_BUDGET) replay();
+      if (outstanding+batchBytes+length>DEEP_COMPRESSED_BUDGET) submit();
+      while (pending.size()>=maximumPending || outstanding+length>DEEP_COMPRESSED_BUDGET) replay();
     }
 
     void add(StoredRun run) {

@@ -96,6 +96,16 @@ class DeepPmtilesValidationTest {
       assertEquals(serial, DirectPmtilesValidation.scanStandalone(fixture.archive(), LAYERS, contract, workers));
   }
 
+  @Test void heapAllowanceLimitsParallelLanesAndPreservesSerialVerification() {
+    assertEquals(1,DirectPmtilesValidation.effectiveDeepWorkers(4,512L*MIB));
+    assertEquals(1,DirectPmtilesValidation.effectiveDeepWorkers(4,959L*MIB));
+    assertEquals(2,DirectPmtilesValidation.effectiveDeepWorkers(4,960L*MIB));
+    assertEquals(2,DirectPmtilesValidation.effectiveDeepWorkers(4,1024L*MIB));
+    assertEquals(3,DirectPmtilesValidation.effectiveDeepWorkers(4,1344L*MIB));
+    assertEquals(4,DirectPmtilesValidation.effectiveDeepWorkers(4,1728L*MIB));
+    assertEquals(1,DirectPmtilesValidation.effectiveDeepWorkers(1,4096L*MIB));
+  }
+
   @Test void earlierPayloadFailureWinsOverLaterPayloadAndTraversalFailures() throws Exception {
     long first = zoomStart(5);
     byte[] badCrc = gzip(pointTile(LAYER, 4096, 1));
@@ -116,9 +126,14 @@ class DeepPmtilesValidationTest {
         DirectPmtilesValidation.scanStandalone(fixture.archive(), LAYERS, contract, workers));
       assertEquals(serial.getMessage(), parallel.getMessage());
     }
-    assertFalse(Thread.getAllStackTraces().keySet().stream()
-      .anyMatch(thread -> thread.getName().startsWith("pmtiles-deep-audit-")));
     Files.delete(fixture.archive());
+    // Executor termination can be signaled just before the platform thread exits.
+    for (Thread thread : Thread.getAllStackTraces().keySet()) {
+      if (thread.getName().startsWith("pmtiles-deep-audit-")) {
+        thread.join(1000);
+        assertFalse(thread.isAlive());
+      }
+    }
   }
 
   @Test void verifiesIdentityAndIndependentlyHashesAllBytesOnlyInProducerDeepMode() throws Exception {
