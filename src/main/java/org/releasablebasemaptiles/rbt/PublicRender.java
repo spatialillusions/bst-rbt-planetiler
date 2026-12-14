@@ -103,7 +103,8 @@ public final class PublicRender {
           "Producer did not record the selected OSM import or extract receipt");
       var qa = JSON.<ObjectNode>valueToTree(pmtiles
           ? DirectPmtilesValidation.verifyProducer(archive,buildPath,selection.layers(),scope,mode,selection.contract(),
-              selection.allowNgaPartial(),selection.planSha(),render.path("coverage").path("bounds"),tagCompatibility)
+              selection.allowNgaPartial(),selection.planSha(),render.path("coverage").path("bounds"),tagCompatibility,
+              render.path("verificationWorkers").asInt(1))
           : verifyMbtiles(archive,buildPath,selection,scope,step.path("threads").asInt(1)));
       String receiptSha=selection.document().path("render").path("osmReceiptSha256").asText();
       String buildSha=sha(buildPath);
@@ -241,6 +242,10 @@ public final class PublicRender {
       "Render verificationMode must be routine or deep");
     String verificationMode=request.path("verificationMode").asText("routine");
     require(Set.of("routine","deep").contains(verificationMode),"Render verificationMode must be routine or deep");
+    boolean explicitVerificationWorkers=request.has("verificationWorkers");
+    require(!explicitVerificationWorkers || format.equals("pmtiles") && verificationMode.equals("deep"),
+      "Render verificationWorkers requires deep PMTiles verification");
+    int verificationWorkers=(int)integer(request,"verificationWorkers",1,1,DirectPmtilesValidation.MAX_DEEP_WORKERS);
     String tagCompatibility=request.has("tagCompatibility") ? request.path("tagCompatibility").textValue() : OsmMappings.UPSTREAM_TAGS;
     require(OsmMappings.supportsTagCompatibility(tagCompatibility),
         "Render tagCompatibility must be upstream or reference-2026-09");
@@ -384,6 +389,7 @@ public final class PublicRender {
             ? SourceAcquisitionSupport.codeIdentity(PublicRender.class,PublicRenderInputs.class,ProducerRun.class,
                 LandcoverWorkerBudget.class,DirectPmtilesValidation.class)
             : profileSha);
+    if (explicitVerificationWorkers) descriptor.put("verificationWorkers",verificationWorkers);
     if (mappingBaseSha!=null) descriptor.put("osmMappingBaseSha256",mappingBaseSha);
     var coverage = descriptor.putObject("coverage").put("scope", scope)
         .put("source", planet ? "Verified whole-planet PBF" : "Caller-selected geographic extract")

@@ -143,6 +143,13 @@ samples. Use `"verificationMode": "deep"` in the reviewed qualification request,
 or `--verification-mode deep` on the country shortcut. Deep mode checks every
 addressed tile and hashes the entire archive before acceptance. The validation
 receipt identifies the source scope, OSM receipt, build manifest and render plan.
+Deep PMTiles verification defaults to one worker. Set `"verificationWorkers": 2`
+in a deep PMTiles request to audit directory runs in parallel. The reviewed plan
+records an explicit maximum from 1 to 4. The validator uses fewer lanes when
+its available JVM heap is below 960 MiB for two workers, 1,344 MiB for three,
+or 1,728 MiB for four. Allow for JVM heap alignment when setting `-Xmx`. Every
+worker count checks the same tiles and retains the same directory order for
+reported errors.
 Repeating an accepted request checks these pins without decoding the archive again.
 
 Planet PMTiles plans retain the sorted feature database until archive acceptance.
@@ -155,6 +162,7 @@ points to the bounded trace under the context's `test-output` directory.
 The separate `verify` command can audit an existing archive. For a producer-bound
 PMTiles audit, provide the build manifest, layer IDs and source scope. An owned
 multi-source merge uses `--merge-report` with its frozen layer selection and scope.
+Use `--threads 2` to opt into parallel deep PMTiles validation with this command.
 
 To add buildings from your own regional Overture GeoParquet, run `import-overture-buildings`, add `building_polygon` alongside your OSM layers, and set `auxiliary.buildingsManifest` to the new receipt. The manifest's `processingBounds` must cover the render bounds. [Import regional Overture GeoParquet](build-with-your-own-sources.md#use-regional-overture-geoparquet)
 

@@ -271,7 +271,7 @@ class PublicRenderTest {
   }
 
   private void checkRejectedDeepAudit() throws Exception {
-    var request=archivedProducer(true,false);
+    var request=archivedProducer(true,false,null);
     Path work=Path.of(text(request,"workDirectory"));
     Path build=work.resolve("output.pmtiles.build.json");
     String archiveSha=sha(work.resolve("output.pmtiles")),buildSha=sha(build);
@@ -318,21 +318,49 @@ class PublicRenderTest {
     runArchivedQaInChild("accept-partial");
   }
 
+  @Test void verificationWorkersAreOnlyBoundWhenExplicitlyRequestedForDeepPmtiles() throws Exception {
+    var request=request();
+    var deep=request.deepCopy().put("verificationMode","deep");
+    var implicit=PublicRender.plan(deep);
+    assertFalse(implicit.document().path("render").has("verificationWorkers"));
+    var explicit=PublicRender.plan(deep.deepCopy().put("verificationWorkers",2));
+    assertEquals(2,explicit.document().path("render").path("verificationWorkers").asInt());
+    assertNotEquals(implicit.planSha(),explicit.planSha());
+    assertEquals(explicit.planSha(),PublicRender.plan(deep.deepCopy().put("verificationWorkers",2)).planSha());
+    for (var invalid:List.of(request.deepCopy().put("verificationWorkers",2),
+      deep.deepCopy().put("format","mbtiles").put("verificationWorkers",2),
+      deep.deepCopy().put("verificationWorkers",0),deep.deepCopy().put("verificationWorkers",5),
+      deep.deepCopy().put("verificationWorkers","2"),deep.deepCopy().putNull("verificationWorkers"))) {
+      assertTrue(assertThrows(IOException.class,()->PublicRender.plan(invalid)).getMessage().contains("verificationWorkers"));
+    }
+  }
+
   private void checkAcceptedArchivedPartialRender() throws Exception {
-    var request=archivedProducer(false,true);
+    var request=archivedProducer(false,true,2);
     Path work=Path.of(text(request,"workDirectory"));
     var result=PublicRender.run(request);
     assertEquals("partial-nga-outage",result.path("status").asText());
-    assertEquals("pass",read(work.resolve("archive-validation.json")).path("status").asText());
+    var qa=read(work.resolve("archive-validation.json"));
+    assertEquals("pass",qa.path("status").asText());
+    assertTrue(qa.path("coverage").path("fullTileDecode").asBoolean());
+    assertTrue(qa.path("coverage").path("fullArchiveHash").asBoolean());
+    assertEquals(2,read(work.resolve("render-plan.json")).path("render").path("verificationWorkers").asInt());
     assertTrue(deepRejections(work).isEmpty());
     assertTrue(same(result,PublicRender.run(request)));
+    assertThrows(IOException.class,()->PublicRender.run(request.deepCopy().put("verificationWorkers",4)));
+    var omitted=request.deepCopy();
+    omitted.remove("verificationWorkers");
+    assertThrows(IOException.class,()->PublicRender.run(omitted));
+    assertTrue(same(qa,read(work.resolve("archive-validation.json"))));
     assertTrue(deepRejections(work).isEmpty());
   }
 
   private void runArchivedQaInChild(String fixture) throws Exception {
     Path log=temporary.resolve("archived-qa.log");
     var command=List.of(Path.of(System.getProperty("java.home"),"bin/java.exe").toString(),
-        "-Xmx512m","-XX:ActiveProcessorCount=2","--enable-native-access=ALL-UNNAMED",
+        fixture.equals("accept-partial")?"-Xmx1200m":"-Xmx512m",
+        "-XX:ErrorFile="+temporary.resolve("hs_err_pid%p.log"),
+        "-XX:ActiveProcessorCount=2","--enable-native-access=ALL-UNNAMED",
         "-cp",System.getProperty("java.class.path"),PublicRenderTest.class.getName(),fixture,temporary.toString());
     // Producer supervision assigns the current Windows process to a job for its lifetime.
     Process child=new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
@@ -368,8 +396,9 @@ class PublicRenderTest {
     }
   }
 
-  private ObjectNode archivedProducer(boolean invalidExtent,boolean partial) throws Exception {
+  private ObjectNode archivedProducer(boolean invalidExtent,boolean partial,Integer workers) throws Exception {
     var request=request().put("planOnly",false).put("verificationMode","deep");
+    if (workers!=null) request.put("verificationWorkers",workers).put("memoryMiB",2048);
     String layer="barrier_line";
     if (partial) {
       request.put("ngaOutagePolicy","allow-partial");
