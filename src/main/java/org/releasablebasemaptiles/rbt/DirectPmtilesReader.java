@@ -146,20 +146,25 @@ final class DirectPmtilesReader implements AutoCloseable {
     });
   }
   @FunctionalInterface interface RunVisitor { void run(long first, int count, byte[] stored) throws Exception; }
+  @FunctionalInterface interface RunAdmission { void beforeRead(int length) throws Exception; }
   void visitRuns(RunVisitor visitor) throws Exception {
+    visitRuns(length -> {},visitor);
+  }
+  void visitRuns(RunAdmission admission, RunVisitor visitor) throws Exception {
     long[] totals={0,0,-1};
-    visitRuns(root,visitor,0,totals);
+    visitRuns(root,admission,visitor,0,totals);
     if(totals[0]!=addressed || totals[1]!=entries)throw new IOException("PMTiles traversal count mismatch");
   }
-  private void visitRuns(List<Entry> dir,RunVisitor visitor,int depth,long[] totals) throws Exception {
+  private void visitRuns(List<Entry> dir,RunAdmission admission,RunVisitor visitor,int depth,long[] totals) throws Exception {
     for(Entry e:dir){
       if(e.run()==0){
         if(depth>=2)throw new IOException("PMTiles directory depth exceeds writer bound");
         var children=directoryAt(leafOffset+e.offset(),e.length());
         if(children.getFirst().id()!=e.id())throw new IOException("PMTiles child start ID differs");
-        visitRuns(children,visitor,depth+1,totals);
+        visitRuns(children,admission,visitor,depth+1,totals);
       }else{
         if(e.id()<=totals[2])throw new IOException("Invalid direct PMTiles address run");
+        admission.beforeRead(e.length());
         byte[] data=block(dataOffset+e.offset(),e.length());
         visitor.run(e.id(), e.run(), data);
         totals[0]+=e.run();totals[1]++;totals[2]=e.id()+e.run()-1;

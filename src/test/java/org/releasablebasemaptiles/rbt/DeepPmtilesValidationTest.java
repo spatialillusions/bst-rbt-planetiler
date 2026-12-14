@@ -30,6 +30,7 @@ class DeepPmtilesValidationTest {
       new Run(firstAt13 + 2, 1, gzip(pointTile(LAYER, 16384, 2)))));
 
     var deep = verify(fixture, "deep");
+    for (int workers : List.of(2, 4)) assertEquals(deep, verify(fixture, "deep", workers));
     assertEquals("fail", deep.get("status"));
     assertEquals(5L, deep.get("addressedTiles"));
     assertEquals(5L, deep.get("features"));
@@ -81,11 +82,51 @@ class DeepPmtilesValidationTest {
     }
   }
 
+  @Test void parallelBatchesRetainTheFirstFiftyErrorsInDirectoryOrder() throws Exception {
+    var runs = new ArrayList<Run>();
+    var first = zoomStart(5);
+    byte[] stored = gzip(pointTile("park_polygon", 4096, 3));
+    for (int i = 0; i < 80; i++) runs.add(new Run(first + 3L * i, 2, stored));
+    var fixture = writeFixture(work, "batched-errors", 5, 5, runs);
+    var contract = new LayerContract(CONTRACT);
+    var serial = DirectPmtilesValidation.scanStandalone(fixture.archive(), LAYERS, contract);
+    assertEquals(320L, serial.get("errors"));
+    assertEquals(50, ((List<?>) serial.get("examples")).size());
+    for (int workers : List.of(2, 4))
+      assertEquals(serial, DirectPmtilesValidation.scanStandalone(fixture.archive(), LAYERS, contract, workers));
+  }
+
+  @Test void earlierPayloadFailureWinsOverLaterPayloadAndTraversalFailures() throws Exception {
+    long first = zoomStart(5);
+    byte[] badCrc = gzip(pointTile(LAYER, 4096, 1));
+    badCrc[badCrc.length - 8] ^= 1;
+    var fixture = writeFixture(work, "competing-failures", 5, 5, List.of(
+      new Run(first, 65, badCrc),
+      new Run(first + 65, 1, gzip(new byte[]{26, 2, 1}))));
+    // Both runs remain readable, but the final traversal count check will fail.
+    try (var file = new RandomAccessFile(fixture.archive().toFile(), "rw")) {
+      file.seek(72);
+      file.writeLong(Long.reverseBytes(67));
+    }
+    var contract = new LayerContract(CONTRACT);
+    var serial = assertThrows(ZipException.class, () ->
+      DirectPmtilesValidation.scanStandalone(fixture.archive(), LAYERS, contract));
+    for (int workers : List.of(2, 4)) {
+      var parallel = assertThrows(ZipException.class, () ->
+        DirectPmtilesValidation.scanStandalone(fixture.archive(), LAYERS, contract, workers));
+      assertEquals(serial.getMessage(), parallel.getMessage());
+    }
+    assertFalse(Thread.getAllStackTraces().keySet().stream()
+      .anyMatch(thread -> thread.getName().startsWith("pmtiles-deep-audit-")));
+    Files.delete(fixture.archive());
+  }
+
   @Test void verifiesIdentityAndIndependentlyHashesAllBytesOnlyInProducerDeepMode() throws Exception {
     var fixture = writeFixture(work, "hash", 3, 3, List.of(
       new Run(zoomStart(3), 1, gzip(pointTile(LAYER, 4096, 1))),
       new Run(zoomStart(3) + 1, 1, gzip(pointTile(LAYER, 4096, 2)))));
     var deep = verify(fixture, "deep");
+    for (int workers : List.of(2, 4)) assertEquals(deep, verify(fixture, "deep", workers));
     assertEquals("pass", deep.get("status"));
     assertEquals(sha(fixture.archive()), deep.get("archiveSha256"));
     assertEquals(true, ((Map<?, ?>) deep.get("coverage")).get("fullArchiveHash"));
@@ -116,6 +157,10 @@ class DeepPmtilesValidationTest {
     assertNotEquals(routine.get("archiveSha256"), sha(fixture.archive()));
     var mismatch = assertThrows(IOException.class, () -> verify(fixture, "deep"));
     assertEquals("Producer PMTiles SHA-256 differs", mismatch.getMessage());
+    for (int workers : List.of(2, 4)) {
+      var parallel = assertThrows(IOException.class, () -> verify(fixture, "deep", workers));
+      assertEquals(mismatch.getMessage(), parallel.getMessage());
+    }
   }
 
   @Test void acceptsTheLastSupportedAddressAndRunsEndingAtTheZoomLimit() throws Exception {
@@ -188,8 +233,12 @@ class DeepPmtilesValidationTest {
   }
 
   private static Map<String, Object> verify(Fixture fixture, String mode) throws Exception {
+    return verify(fixture, mode, 1);
+  }
+
+  private static Map<String, Object> verify(Fixture fixture, String mode, int workers) throws Exception {
     return DirectPmtilesValidation.verifyProducer(fixture.archive(), fixture.completion(), LAYERS, "regional", mode,
-      new LayerContract(CONTRACT), false, null, null, null);
+      new LayerContract(CONTRACT), false, null, null, null, workers);
   }
 
   // Construct deliberately malformed runs and a valid cross-zoom run, which the producer never emits.

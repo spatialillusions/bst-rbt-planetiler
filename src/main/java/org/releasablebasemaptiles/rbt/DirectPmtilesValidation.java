@@ -4,16 +4,22 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.*;
 import static org.releasablebasemaptiles.rbt.acquisition.ReceiptFiles.*;
 
 /** Bounded archive/merge handoff check. Full tile/geometry decoding requires explicit deep mode. */
 final class DirectPmtilesValidation {
+  static final int MAX_DEEP_WORKERS=4;
   private static final int MAXIMUM_COMPRESSED_SAMPLE=8*1024*1024,MAXIMUM_DECODED_SAMPLE=16*1024*1024;
   private static boolean directProducer(JsonNode metadata) {
     return metadata.path("rbt:direct_pmtiles").asText().equals("producer-v1");
   }
 
   static Map<String,Object> scanStandalone(Path archive, Set<String> selected, LayerContract contract) throws Exception {
+    return scanStandalone(archive,selected,contract,1);
+  }
+
+  static Map<String,Object> scanStandalone(Path archive, Set<String> selected, LayerContract contract, int workers) throws Exception {
     var before = SourceAcquisitionSupport.identity(archive);
     var audit = new ValidateArchive.Audit();
     try (var reader = new DirectPmtilesReader(archive)) {
@@ -27,7 +33,7 @@ final class DirectPmtilesValidation {
         (selected==null || selected.equals(allowed)), "PMTiles layer ownership metadata differs");
       var names = ValidateArchive.vectorLayerIds(metadata.path("vector_layers"), allowed);
       verifyGeography(reader,metadata,null);
-      scanTiles(reader, contract, audit, names);
+      scanTiles(reader, contract, audit, names, workers);
       require(audit.tiles==reader.addressed, "Decoded PMTiles address count differs");
     }
     require(before.equals(SourceAcquisitionSupport.identity(archive)), "Archive changed during direct verification");
@@ -44,6 +50,13 @@ final class DirectPmtilesValidation {
   static Map<String,Object> verifyProducer(Path archive,Path completion,Set<String> allowed,String scope,String mode,
       LayerContract contract,boolean allowNgaPartial,String expectedPlan,JsonNode expectedBounds,String expectedTagCompatibility)
       throws Exception {
+    return verifyProducer(archive,completion,allowed,scope,mode,contract,allowNgaPartial,expectedPlan,expectedBounds,
+      expectedTagCompatibility,1);
+  }
+
+  static Map<String,Object> verifyProducer(Path archive,Path completion,Set<String> allowed,String scope,String mode,
+      LayerContract contract,boolean allowNgaPartial,String expectedPlan,JsonNode expectedBounds,String expectedTagCompatibility,
+      int workers) throws Exception {
     require(completion!=null&&allowed!=null&&!allowed.isEmpty()&&contract.layers().keySet().containsAll(allowed)&&
       Set.of("planet","regional").contains(scope)&&Set.of("routine","deep").contains(mode),"Invalid PMTiles producer QA request");
     var before=SourceAcquisitionSupport.identity(archive);
@@ -100,7 +113,7 @@ final class DirectPmtilesValidation {
       require(layerIds.length==allowed.size()&&new HashSet<>(Arrays.asList(layerIds)).equals(allowed),"PMTiles layer ownership differs");
       var declared=ValidateArchive.vectorLayerIds(metadata.path("vector_layers"),allowed);
       if (mode.equals("deep")) {
-        scanTiles(reader,contract,audit,declared);
+        scanTiles(reader,contract,audit,declared,workers);
         require(audit.tiles==reader.addressed,"Decoded PMTiles address count differs");
       } else sampleTiles(reader,contract,audit,declared);
       require(allowed.containsAll(audit.layers.keySet()),"Decoded PMTiles layer ownership differs");
@@ -165,6 +178,11 @@ final class DirectPmtilesValidation {
   }
 
   static Map<String,Object> verify(Path archive,Path completion,Set<String> allowed,String scope,String mode,LayerContract contract) throws Exception {
+    return verify(archive,completion,allowed,scope,mode,contract,1);
+  }
+
+  static Map<String,Object> verify(Path archive,Path completion,Set<String> allowed,String scope,String mode,LayerContract contract,
+      int workers) throws Exception {
     require(completion!=null && allowed!=null && !allowed.isEmpty() && contract.layers().keySet().containsAll(allowed)
       && Set.of("planet","regional").contains(scope) && Set.of("deep","routine").contains(mode),"Invalid direct archive QA request");
     var before=SourceAcquisitionSupport.identity(archive);
@@ -198,7 +216,7 @@ final class DirectPmtilesValidation {
         && reader.bounds[0]<reader.bounds[2] && reader.bounds[1]<reader.bounds[3],"Direct PMTiles geographic or zoom metadata differs");
       if(mode.equals("deep")){
         require(proof.path("coverage").path("fullStoredPayloadConservation").asBoolean(),"Missing deep stored-tile conservation");
-        scanTiles(reader, contract, audit, null);
+        scanTiles(reader, contract, audit, null, workers);
         require(audit.tiles==reader.addressed && allowed.containsAll(audit.layers.keySet()),"Decoded PMTiles data differs");
         ValidateArchive.requireVectorLayers(names,audit.layers.keySet());
         report.put("features",audit.features);
@@ -212,26 +230,148 @@ final class DirectPmtilesValidation {
   }
 
   private static void scanTiles(DirectPmtilesReader reader, LayerContract contract, ValidateArchive.Audit audit,
-    Set<String> declaredLayers) throws Exception {
-    int[] observedZoom = {-1,-1};
-    reader.visitRuns((first, count, stored) -> {
-      byte[] decoded = null;
-      for (long id = first; id < first + count; id++) {
-        int z=0;while(id>=((1L<<(2*(z+1)))-1)/3)z++;
-        require(z>=reader.minZoom && z<=reader.maxZoom, "PMTiles tile lies outside the header zoom range");
-        if(observedZoom[0]<0)observedZoom[0]=z;
-        observedZoom[1]=z;
-        // A run can cross a zoom boundary, so each address still needs a full audit.
-        if (id == first) decoded = DirectPmtilesReader.inflate(stored, DirectPmtilesFormat.MAX_TILE);
-        inspectTile(id, decoded, contract, audit, declaredLayers);
+    Set<String> declaredLayers, int workers) throws Exception {
+    require(workers>=1 && workers<=MAX_DEEP_WORKERS, "Expected 1 to 4 deep PMTiles validation workers");
+    int[] observedZoom = {-1, -1};
+    DirectPmtilesReader.RunVisitor observe = (first, count, stored) -> {
+      if (observedZoom[0]<0) observedZoom[0]=tileZoom(first);
+      observedZoom[1]=tileZoom(first+count-1);
+    };
+    if (workers==1) {
+      reader.visitRuns((first, count, stored) -> {
+        auditRun(reader,first,count,stored,contract,audit,declaredLayers,false);
+        observe.run(first,count,stored);
+      });
+    } else {
+      try (var queue=new DeepAuditQueue(workers,audit,reader,contract,declaredLayers)) {
+        try {
+          reader.visitRuns(queue::beforeRead, (first, count, stored) -> {
+            observe.run(first,count,stored);
+            queue.add(new StoredRun(first,count,stored));
+          });
+        } catch (Exception traversalFailure) {
+          // A pending payload precedes a later directory/range-read failure.
+          if (!queue.replayFailed) queue.drain();
+          throw traversalFailure;
+        }
+        queue.drain();
       }
-    });
+    }
     require(observedZoom[0]==reader.minZoom && observedZoom[1]==reader.maxZoom, "PMTiles header zoom range differs from its stored tiles");
   }
-  private static void inspectTile(long id,byte[] decoded,LayerContract contract,ValidateArchive.Audit audit,
-      Set<String> declaredLayers) throws Exception {
+
+  private static void auditRun(DirectPmtilesReader reader, long first, int count, byte[] stored, LayerContract contract,
+      ValidateArchive.Audit audit, Set<String> declaredLayers, boolean interruptible) throws Exception {
+    byte[] decoded=null;
+    for (long id=first; id<first+count; id++) {
+      if (interruptible && Thread.currentThread().isInterrupted()) throw new InterruptedException();
+      int z=tileZoom(id);
+      require(z>=reader.minZoom && z<=reader.maxZoom,"PMTiles tile lies outside the header zoom range");
+      if (id==first) decoded=DirectPmtilesReader.inflate(stored,DirectPmtilesFormat.MAX_TILE);
+      // The layer extent can change within a run at a zoom boundary.
+      inspectTile(id,z,decoded,contract,audit,declaredLayers);
+    }
+  }
+
+  private record StoredRun(long first, int count, byte[] data) {}
+
+  private static final class DeepAuditQueue implements AutoCloseable {
+    private static final long COMPRESSED_BUDGET=DirectPmtilesFormat.MAX_TILE;
+    private static final long BATCH_BYTES=256L<<10;
+    private static final int BATCH_RUNS=32;
+    private static final int BATCH_ADDRESSES=64;
+    private record Pending(long bytes, Future<ValidateArchive.Audit> audit) {}
+    private final ExecutorService executor;
+    private final int maximumPending;
+    private final ValidateArchive.Audit target;
+    private final DirectPmtilesReader reader;
+    private final LayerContract contract;
+    private final Set<String> layers;
+    private final ArrayDeque<Pending> pending=new ArrayDeque<>();
+    private List<StoredRun> batch=new ArrayList<>(BATCH_RUNS);
+    private long outstanding, batchBytes;
+    private int batchAddresses;
+    private boolean replayFailed;
+
+    DeepAuditQueue(int workers, ValidateArchive.Audit target, DirectPmtilesReader reader, LayerContract contract,
+        Set<String> layers) {
+      // Each worker holds at most one inflated payload, capped by MAX_TILE.
+      executor=Executors.newFixedThreadPool(workers,Thread.ofPlatform().name("pmtiles-deep-audit-",0).factory());
+      maximumPending=workers*2;
+      this.target=target;
+      this.reader=reader;
+      this.contract=contract;
+      this.layers=layers;
+    }
+
+    void beforeRead(int length) throws Exception {
+      // Flush the partial batch before waiting if the next run will not fit alongside it.
+      if (outstanding+batchBytes+length>COMPRESSED_BUDGET) submit();
+      while (pending.size()>=maximumPending || outstanding+length>COMPRESSED_BUDGET) replay();
+    }
+
+    void add(StoredRun run) {
+      batch.add(run);
+      batchBytes+=run.data.length;
+      batchAddresses+=run.count;
+      if (batch.size()==BATCH_RUNS || batchAddresses>=BATCH_ADDRESSES || batchBytes>=BATCH_BYTES) submit();
+    }
+
+    private void submit() {
+      if (batch.isEmpty()) return;
+      List<StoredRun> runs=batch;
+      pending.addLast(new Pending(batchBytes,executor.submit(() -> {
+        var partial=new ValidateArchive.Audit();
+        for (StoredRun run:runs) auditRun(reader,run.first,run.count,run.data,contract,partial,layers,true);
+        return partial;
+      })));
+      outstanding+=batchBytes;
+      batch=new ArrayList<>(BATCH_RUNS);
+      batchBytes=0;
+      batchAddresses=0;
+    }
+
+    private void replay() throws Exception {
+      var first=pending.removeFirst();
+      try {
+        target.mergeTraversal(first.audit.get());
+        outstanding-=first.bytes;
+      } catch (InterruptedException interrupted) {
+        replayFailed=true;
+        Thread.currentThread().interrupt();
+        throw interrupted;
+      } catch (ExecutionException failed) {
+        replayFailed=true;
+        if (failed.getCause() instanceof Exception cause) throw cause;
+        if (failed.getCause() instanceof Error cause) throw cause;
+        throw failed;
+      }
+    }
+
+    void drain() throws Exception {
+      submit();
+      while (!pending.isEmpty()) replay();
+    }
+
+    @Override public void close() {
+      executor.shutdownNow();
+      executor.close();
+    }
+  }
+
+  private static int tileZoom(long id) {
     int z=0;
     while (id>=((1L<<(2*(z+1)))-1)/3) z++;
+    return z;
+  }
+
+  private static void inspectTile(long id,byte[] decoded,LayerContract contract,ValidateArchive.Audit audit,
+      Set<String> declaredLayers) throws Exception {
+    inspectTile(id,tileZoom(id),decoded,contract,audit,declaredLayers);
+  }
+
+  private static void inspectTile(long id,int z,byte[] decoded,LayerContract contract,ValidateArchive.Audit audit,
+      Set<String> declaredLayers) throws Exception {
     long distance=id-((1L<<(2*z))-1)/3;
     int x=0,y=0;
     for (int s=1;s<1<<z;s*=2) {

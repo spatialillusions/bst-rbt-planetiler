@@ -31,10 +31,7 @@ public final class ValidateArchive {
       }
     }
     void merge(Audit other) {
-      tiles+=other.tiles;features+=other.features;errors+=other.errors;
-      other.layers.forEach((key,value)->layers.merge(key,value,Long::sum));
-      other.categories.forEach((key,value)->categories.merge(key,value,Long::sum));
-      other.errorsByLayer.forEach((key,value)->errorsByLayer.merge(key,value,Long::sum));
+      mergeCounts(other);
       // Physical SQLite scans avoid random row lookups through the coordinate
       // index. Retain exactly the coordinate-ordered scan's first 50 errors.
       if(!other.orderedExamples.isEmpty()){
@@ -43,6 +40,16 @@ public final class ValidateArchive {
         if(orderedExamples.size()>50)orderedExamples.subList(50,orderedExamples.size()).clear();
         examples.clear();for(var example:orderedExamples)examples.add(example.value);
       }
+    }
+    void mergeTraversal(Audit other) {
+      mergeCounts(other);
+      examples.addAll(other.examples.subList(0, Math.min(50 - examples.size(), other.examples.size())));
+    }
+    private void mergeCounts(Audit other) {
+      tiles+=other.tiles;features+=other.features;errors+=other.errors;
+      other.layers.forEach((key,value)->layers.merge(key,value,Long::sum));
+      other.categories.forEach((key,value)->categories.merge(key,value,Long::sum));
+      other.errorsByLayer.forEach((key,value)->errorsByLayer.merge(key,value,Long::sum));
     }
   }
   static void inspectTile(byte[] compressed,int zoom,int x,int y,LayerContract contract,Audit audit) throws Exception {
@@ -283,11 +290,11 @@ public final class ValidateArchive {
   }
   public static void main(String[] args) throws Exception {
     if(args.length<2)throw new IllegalArgumentException("Usage: ValidateArchive INPUT.mbtiles|INPUT.pmtiles OUTPUT.json [--mode routine|deep] [--scope regional|planet --layers CSV --producer-build BUILD.json | --merge-report MERGE.json] [--allow-nga-partial] [--allow-empty-owned-building-shard] [--threads N] [--scan-order physical|coordinate]");
-    boolean allowEmpty=false,allowNgaPartial=false;int threads=Math.min(8,Runtime.getRuntime().availableProcessors());String scanOrder="physical",mode="routine",scope="regional";Path completion=null;boolean merged=false;Set<String> allowed=null;
+    boolean allowEmpty=false,allowNgaPartial=false;Integer requestedThreads=null;String scanOrder="physical",mode="routine",scope="regional";Path completion=null;boolean merged=false;Set<String> allowed=null;
     for(int i=2;i<args.length;i++) {
       if(args[i].equals("--allow-empty-owned-building-shard"))allowEmpty=true;
       else if(args[i].equals("--allow-nga-partial"))allowNgaPartial=true;
-      else if(args[i].equals("--threads")&&i+1<args.length)threads=Integer.parseInt(args[++i]);
+      else if(args[i].equals("--threads")&&i+1<args.length)requestedThreads=Integer.parseInt(args[++i]);
       else if(args[i].equals("--scan-order")&&i+1<args.length)scanOrder=args[++i];
       else if(args[i].equals("--mode")&&i+1<args.length)mode=args[++i];
       else if(args[i].equals("--scope")&&i+1<args.length)scope=args[++i];
@@ -306,10 +313,11 @@ public final class ValidateArchive {
     if(pmtiles && allowEmpty)throw new IllegalArgumentException("Empty building shard validation requires MBTiles");
     if(pmtiles && completion!=null && allowed==null)throw new IllegalArgumentException("PMTiles completion validation requires explicit layer ownership");
     Path archive=Path.of(args[0]);
+    int threads=requestedThreads==null?(pmtiles?1:Math.min(8,Runtime.getRuntime().availableProcessors())):requestedThreads;
     var report=pmtiles
-      ? completion==null ? DirectPmtilesValidation.scanStandalone(archive,allowed,contract)
-        : merged ? DirectPmtilesValidation.verify(archive,completion,allowed,scope,mode,contract)
-        : DirectPmtilesValidation.verifyProducer(archive,completion,allowed,scope,mode,contract,allowNgaPartial,null,null,null)
+      ? completion==null ? DirectPmtilesValidation.scanStandalone(archive,allowed,contract,threads)
+        : merged ? DirectPmtilesValidation.verify(archive,completion,allowed,scope,mode,contract,threads)
+        : DirectPmtilesValidation.verifyProducer(archive,completion,allowed,scope,mode,contract,allowNgaPartial,null,null,null,threads)
       : mode.equals("deep") ? scan(archive,contract,allowEmpty,threads,scanOrder,merged?allowed:null)
         : routine(archive,contract,allowed,completion,scope,merged,allowNgaPartial);
     if(!pmtiles && mode.equals("deep")){report.put("verificationMode","deep");report.put("coverage",Map.of("fullTileDecode",true,"fullArchiveHash",false));}
