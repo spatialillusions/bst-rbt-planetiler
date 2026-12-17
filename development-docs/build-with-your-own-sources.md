@@ -34,7 +34,7 @@ java -jar $jar --help
 java -jar $jar init --directory $ctx
 ```
 
-`init` installs the distribution's matching configuration and mappings. Use the same context on the commands below. Give each command a fresh output destination unless you are recovering the same bound run. Keep the source receipts, published archives and logs when retiring a completed run's disposable data. [Artifact retention and cleanup](artifact-retention-and-cleanup.md)
+`init` installs the distribution's matching configuration and mappings. Use the same context on the commands below. Give each command a fresh output destination unless you are recovering the same bound run. Keep the source receipts, published archives and logs when retiring a completed run's disposable data. [Managed scratch and cleanup](managed-scratch-volumes.md)
 
 For native source preparation, complete the GIS setup for your package. On Windows, run `java -Xmx1g -jar $jar doctor --working-directory="$ctx"` to check the installation. For Linux packages with native geometry workers, use the bounded `doctor` command in the Linux setup. The preparation examples use the runtime selected by the JAR. [Windows GIS setup](java-standalone-runtime.md#windows-package-with-caller-installed-gis) · [Linux GIS setup](linux-wsl-smoke-test.md#native-gis-and-geometry-package)
 

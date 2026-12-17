@@ -188,7 +188,7 @@ Set optional `merge_options` in the managed configuration to override individual
 
 Qualify changes on representative regional inputs before a planet build, then retain the completed run's required checks and release evidence with its published output.
 
-Current release contracts and family ownership are listed in the [layer register](layer-porting-register.md). Setup details are in [dependencies](dependencies.md). Historical experiment retention is described in the [curation review](source-curation-and-jvm-review.md).
+Current release contracts and family ownership are listed in the [layer register](layer-porting-register.md). Setup details are in [dependencies](dependencies.md). Historical experiment notes are available from the [documentation index](README.md).
 
 Keep generated processing data in owned temporary directories and publish reusable output outside them. Cleanup requirements are recorded in [AGENTS.md](../AGENTS.md).
 

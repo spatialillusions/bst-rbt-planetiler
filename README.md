@@ -4,12 +4,12 @@ Build Releasable Basemap Tiles from OpenStreetMap, Overture Maps, and other open
 
 The full standalone bundle targets Windows x64. Install Java 25 and keep `planetiler-rbt.jar` with its accompanying folders. Install Osmium for the PBF verification and extraction commands. The Linux x64 and arm64 regional packages use the same JAR entrypoint. Optional pinned Linux x64 native assets enable GIS source preparation and geometry workers. [Windows runtime and prerequisites](development-docs/java-standalone-runtime.md) · [Linux packages and verification](development-docs/linux-wsl-smoke-test.md)
 
-On macOS, use a Linux guest or a remote Linux host for managed builds. A native macOS 26+ candidate is available for qualifying direct regional builds on Apple Silicon and Intel. [macOS options](development-docs/macos-regional-qualification.md)
+Managed builds use Windows x64 or a qualified Linux environment. The full-planet qualification covers Windows x64.
 
-The optional single-file JAR carries the platform bundle and extracts it to a verified local cache. It was tested on Windows x64, Linux x64 in WSL and Linux arm64 under emulation. [Single-file package](scripts/single-jar/README.md)
+The qualified Windows x64 single-file JAR is built from `032a091`. It carries the pinned runtime and extracts it to a verified cache on first launch. The commands below also accept the inner `planetiler-rbt.jar` from its standalone directory. [Qualified Windows checksums](development-docs/publication-readiness.md#qualified-windows-single-file-jar) · [Single-file package](scripts/single-jar/README.md)
 
 ```powershell
-$jar = 'D:/rbt/standalone/planetiler-rbt.jar'
+$jar = 'D:/rbt/planetiler-bundle.jar'
 java -jar $jar --help
 java -jar $jar init --directory D:/rbt/context
 ```

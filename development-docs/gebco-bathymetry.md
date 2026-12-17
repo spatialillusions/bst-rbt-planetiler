@@ -196,7 +196,7 @@ logs and review evidence. After the producer is terminal and tier digests
 are verified, discard disposable extracted and weighted TIFFs, SDK stores
 and redundant shard GeoPackages in owned scratch. Preserve any stage still
 needed for active recovery and keep the raw inputs and accepted outputs.
-[Artifact retention and cleanup](artifact-retention-and-cleanup.md)
+[Managed scratch and cleanup](managed-scratch-volumes.md)
 
 ## Encode and qualify the candidate
 

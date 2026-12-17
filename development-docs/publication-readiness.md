@@ -1,6 +1,19 @@
 # Publication readiness
 
-The Windows x64 standalone directory is the candidate for a first native release. A single `java -jar planetiler-rbt.jar` entrypoint runs source acquisition, source preparation and rendering. Keep `lib`, `native`, `resources` and `distribution.json` with the JAR. Install Java 25 and the Visual C++ x64 runtime. Install Osmium separately for PBF verification, extraction and dam-target preparation. [Runtime and packaging](java-standalone-runtime.md) · [Local-source walkthrough](build-with-your-own-sources.md)
+The Windows x64 `032a091` single-file JAR is the full-planet qualified distribution. A single `java -jar planetiler-rbt.jar` entrypoint runs source acquisition, source preparation and rendering. With the directory distribution, keep `lib`, `native`, `resources` and `distribution.json` with `planetiler-rbt.jar`. Install Java 25 and the Visual C++ x64 runtime. Install Osmium separately for PBF verification, extraction and dam-target preparation. [Runtime and packaging](java-standalone-runtime.md) · [Local-source walkthrough](build-with-your-own-sources.md)
+
+## Qualified Windows single-file JAR
+
+The Windows planet release uses `planetiler-bundle.jar` from producer revision `032a0914567c4d7f880991f2957ce930b3fc1839`. The wrapper contains the Windows x64 runtime. The matching directory distribution supports preparation tools that need the explicit inner JAR and SDK paths.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Runnable single-file JAR | 175,431,840 | `7f6d80ea95c75a97c0073278005a8954dc324fc90e94f16d8d9d23c8b1af21d6` |
+| Inner `planetiler-rbt.jar` | 1,579,143 | `bcfe8ee0d1c43c1bf62500e8dd21ac9954f23af2dfb71512f57f345ccfb42825` |
+| `distribution.json` | 75,718 | `a45bd4437e2e7292838170ab4fe560b2fa795b9dbc9a31f5a9cee1592dd786f3` |
+| `lib/planetiler-sdk.jar` | 92,580,884 | `356fcfb2add293c1f6da579b369006f93eeeac3e361dedd98c4f8660e657436e` |
+
+The 17 December 2026 qualification decoded all 86,494,706 addressed planet tiles with zero errors and verified the final Mapbundle through local file and HTTP range reads. The release source for these binary hashes is `032a091`. The current source tree also carries `3a8240b`, whose structured NGA outage behavior passed focused release-package checks. [Local source builds](developer-build-and-qualification.md) · [Windows runtime inventory](windows-runtime-redistribution.md)
 
 ## Verify and use a transferred handoff
 
@@ -65,10 +78,9 @@ its `path`.
 
 | Key | Qualification and setup |
 | --- | --- |
-| `windows-x86_64` | Native Windows x64 regional workflows. Native GIS preparation requires the verified external GIS installation. |
+| `windows-x86_64` | Use the qualified bundled Windows x64 distribution above for full-planet and country builds. External-GIS package variants require their declared installed GIS runtime. |
 | `linux-x86_64` | Regional workflows qualified in WSL with the external-Spatial package. Configure the pinned GIS dependencies and use a bounded cgroup for rendering. |
 | `linux-aarch64` | Direct regional PMTiles qualified in an AArch64 Linux guest under emulation. Physical arm64 and managed-workflow qualification are pending. |
-| `macos-universal` | macOS 26+ regional candidate for Apple Silicon and Intel. Native execution is pending on both architectures. |
 
 With Java 25, run the following from `dist`. Substitute the selected
 `packages` entry's `path` for `PATH_FROM_MANIFEST`.
@@ -91,11 +103,11 @@ Static, Overture and NGA acquisition support bounded downloads and verified reus
 
 ## Platform and package coverage
 
-The full native bundle targets Windows x64. The Linux x64 standalone was relocated and tested through `java -jar` on WSL2. Its regional variant supports the tested OSM country layers, OSM import and extraction, regional Overture buildings and archive verification. The optional native variant qualified Linux GIS preparation and the GEOS, Wagyu, water-union and OGR worker calls. An Alpine render emitted 158 physical-label features over 147 tiles with zero validation errors. The isolated Windows and Linux workers produced identical WKB for four geometry fixtures. The Linux x64 native package also completed the 63-layer Stockholm regional recipe using verified local raw sources. Managed Linux renders require a bounded cgroup. Whole-planet Linux execution and native macOS execution remain pending. [Linux package and WSL qualification](linux-wsl-smoke-test.md) · [Stockholm regional qualification](#country-comparison) · [Platform tests](../src/test/java/org/releasablebasemaptiles/rbt/DistributionRuntimeTest.java)
+The full native bundle targets Windows x64. The Linux x64 standalone was relocated and tested through `java -jar` on WSL2. Its regional variant supports the tested OSM country layers, OSM import and extraction, regional Overture buildings and archive verification. The optional native variant qualified Linux GIS preparation and the GEOS, Wagyu, water-union and OGR worker calls. An Alpine render emitted 158 physical-label features over 147 tiles with zero validation errors. The isolated Windows and Linux workers produced identical WKB for four geometry fixtures. The Linux x64 native package also completed the 63-layer Stockholm regional recipe using verified local raw sources. Managed Linux renders require a bounded cgroup. Whole-planet Linux qualification is pending. [Linux package and WSL qualification](linux-wsl-smoke-test.md) · [Stockholm regional qualification](#country-comparison) · [Platform tests](../src/test/java/org/releasablebasemaptiles/rbt/DistributionRuntimeTest.java)
 
-The Linux arm64 regional package passed the Monaco comparison under AArch64 emulation with the same 10 tiles and 918 features. Its MBTiles file matched the Windows baseline byte for byte. The arm64 package also imported the regional GeoParquet fixture through DuckDB. An arm64 Linux guest is a route to regional builds on Apple Silicon. The Mac guest setup still needs an actual Mac run. [Linux arm64 verification](linux-wsl-smoke-test.md#relocatable-linux-packages) · [macOS options](macos-regional-qualification.md#linux-guest-or-remote-host)
+The Linux arm64 regional package passed the Monaco comparison under AArch64 emulation with the same 10 tiles and 918 features. Its MBTiles file matched the Windows baseline byte for byte. The arm64 package also imported the regional GeoParquet fixture through DuckDB. [Linux arm64 verification](linux-wsl-smoke-test.md#relocatable-linux-packages)
 
-The local Linux smoke checks a relocated package with an OSM park fixture under a hard systemd cgroup limit. It passed in WSL. The universal macOS 26+ candidate uses the pinned SQLite and DuckDB native libraries for Apple Silicon and Intel. Assembly, relocation and launcher policy passed local checks. The native fixture still needs to run on both Mac architectures. [Linux fixture](linux-wsl-smoke-test.md#local-package-fixture) · [macOS candidate and fixture](macos-regional-qualification.md)
+The local Linux smoke checks a relocated package with an OSM park fixture under a hard systemd cgroup limit and passed in WSL. [Linux fixture](linux-wsl-smoke-test.md#local-package-fixture)
 
 The optional single-file JAR embeds the complete standalone bundle and verifies its local cache before launching the original producer. The Windows and Linux x64 wrappers passed native `doctor` and rebuilt Monaco with the same MBTiles checksum as the old baseline. The Linux x64 tests ran in a 2 GiB no-swap cgroup under WSL. The Linux arm64 regional wrapper also reproduced the verified Monaco archive under AArch64 emulation. Each render plan identified its original producer JAR, which is also the identity used by prepared dam indexes. [Single-file package and cache](../scripts/single-jar/README.md)
 
@@ -117,7 +129,7 @@ The documented regional Overture export selected one source shard from release `
 
 A regional land-cover export from the same Overture release selected three shards and wrote 154 complete features whose bounding boxes overlap the processing area. The JAR retained 30 qualifying source features in its FlatGeobuf. It prepared the ABT inputs from that extract and the verified Natural Earth bathymetry. A Monaco build added `landcover_small_polygon` and `bathymetry_polygon` to the five OSM layers. Deep validation found 17 tiles, 514 land-cover features, 27 bathymetry features, 918 OSM features and zero errors. [Monaco land-cover workflow](build-with-your-own-sources.md#export-and-import-land-cover)
 
-The standalone also discovered the published planet metadata and reused the verified Monaco download offline without transferring bytes. The documented import and country request reproduced the Monaco archive from a fresh context. The same Windows package imported the retained Stockholm regional Overture GeoParquet and rendered it alongside OSM barriers. Deep validation found 33 tiles, 41,928 features and zero errors. With NGA sources withheld, a strict Monaco request stopped and the opt-in request produced a validated partial archive. Its receipt records the OSM and Natural Earth place-label fallback and the omitted hydrographic label layer. The small Monaco download lacked relation members used by some polygon layers. The comparison qualifies the five exercised layers. This regional qualification leaves all-layer acquisition from live providers and native macOS qualification open.
+The standalone also discovered the published planet metadata and reused the verified Monaco download offline without transferring bytes. The documented import and country request reproduced the Monaco archive from a fresh context. The same Windows package imported the retained Stockholm regional Overture GeoParquet and rendered it alongside OSM barriers. Deep validation found 33 tiles, 41,928 features and zero errors. With NGA sources withheld, a strict Monaco request stopped and the opt-in request produced a validated partial archive. Its receipt records the OSM and Natural Earth place-label fallback and the omitted hydrographic label layer. The small Monaco download lacked relation members used by some polygon layers. The comparison qualifies the five exercised layers. This regional qualification leaves all-layer acquisition from live providers open.
 
 The Windows JAR also acquired OurAirports and Natural Earth bathymetry from their publishers in 28,356,055 payload bytes. Fresh offline cohorts reused both downloads with zero transfer bytes. After the airport feed advanced, a separate offline cohort still verified the prior airport file and receipt. [Static acquisition and frozen cohorts](java-source-acquisition.md#static-sources)
 

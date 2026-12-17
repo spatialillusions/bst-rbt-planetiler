@@ -20,7 +20,7 @@ The user explicitly requires ongoing cleanup so generated artifacts do not fill 
 - Before creating a generated work root inside a checkout, verify that `git check-ignore` excludes it. Prefer owned roots outside the repository. Do not force-add generated stores or use broad staging without reviewing the paths; interrupted staging can leave enormous unreferenced Git objects even without a commit.
 - Keep the versioned `.githooks/pre-commit` guard enabled with repository-local `git config core.hooksPath .githooks`. It rejects generated datasets/work directories and staged blobs above 10 MiB, with a 1 MiB exception for deliberate minimal fixtures under `test/fixtures` or `src/test/resources`. Ignore rules prevent ingestion; the hook is an additional commit gate, not a replacement for them.
 
-See [artifact retention and cleanup](development-docs/artifact-retention-and-cleanup.md) and [current priorities and deferred work](development-docs/planet-mapbundle-next-steps.md) for current dispositions and evidence.
+See [managed scratch volumes](development-docs/managed-scratch-volumes.md) for workspace placement and cleanup and [publication readiness](development-docs/publication-readiness.md) for release evidence.
 
 ## Producer distributions
 
